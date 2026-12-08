@@ -1,6 +1,7 @@
 <div>
     <x-page-header :title="$conversion ? 'Edit '.$conversion->number : 'New currency conversion'" description="Foreign money leaves the foreign account and the PKR you actually received enters the PKR account. No exchange rate is needed; the effective rate is shown for information." />
     <form wire:submit="save" data-save-shortcut>
+<x-form-errors />
         <x-card>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <x-date-input label="Date" wire:model="conversion_date" required />

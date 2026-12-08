@@ -1,6 +1,7 @@
 <div>
     <x-page-header title="Return goods to vendor" :description="$receipt->number.' · '.$receipt->vendor->name" />
     <form wire:submit="save" class="space-y-6">
+<x-form-errors />
         <x-card class="max-w-4xl">
             <div class="grid gap-4 sm:grid-cols-3">
                 <x-date-input label="Return date" wire:model="return_date" required />

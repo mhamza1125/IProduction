@@ -69,6 +69,7 @@
                 @can('production_transactions.create')
                     <x-card title="Record a transaction">
                         <form wire:submit="record" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+<x-form-errors :for="['contractor_id', 'date', 'employee_id', 'from_stock', 'good', 'material_variant_id', 'over_reason', 'ptc_stage_id', 'quantity', 'rejected', 'tx_reason', 'type', 'worker_type']" />
                             <x-select label="Transaction" wire:model.live="type" :options="['material_issue' => 'Material Issue', 'extra_issue' => 'Extra Issue (reason)', 'stage_issue' => 'Stage Issue', 'stage_receive' => 'Stage Receive', 'reject' => 'Reject at stage', 'release' => 'Release to store', 'skip' => 'Skip optional stage']" />
                             @if ($type !== 'release')
                                 <x-select label="Stage" wire:model="ptc_stage_id" :options="$stages->mapWithKeys(fn ($s) => [$s->id => $s->sequence.'. '.$s->stage->name])" :placeholder="$type === 'material_issue' ? 'Any' : 'Choose…'" />
@@ -203,6 +204,7 @@
                 @if ($ptc->isActive())
                     @can('ptcs.create')
                         <form wire:submit="createChild" class="mb-4 grid gap-2 border-t border-line pt-3">
+<x-form-errors :for="['child_qty', 'child_stage_id']" />
                             <h3 class="text-sm font-semibold">New child PTC</h3>
                             <x-input label="Quantity" type="number" step="any" min="0" wire:model="child_qty" />
                             <x-select label="Start stage" wire:model="child_stage_id" :options="$stages->mapWithKeys(fn ($s) => [$s->stage_id => $s->stage->name])" placeholder="Same as this PTC" />

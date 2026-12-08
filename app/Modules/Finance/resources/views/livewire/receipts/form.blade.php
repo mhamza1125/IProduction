@@ -1,6 +1,7 @@
 <div>
     <x-page-header :title="$receipt ? 'Edit '.$receipt->number : 'New customer receipt'" description="Everything stays in the customer's currency. Amount cleared from the customer = deductions + net received. Anything not set against an invoice stays as an advance." />
     <form wire:submit="save" data-save-shortcut class="space-y-6">
+<x-form-errors />
         <x-card>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <x-select label="Customer" wire:model.live="customer_id" :options="$customers" placeholder="Choose…" required class="lg:col-span-2" />

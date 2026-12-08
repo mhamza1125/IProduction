@@ -2,6 +2,7 @@
     <x-page-header :title="$employee ? 'Edit employee' : 'New employee'" :description="$employee?->code" />
 
     <form wire:submit="save" data-save-shortcut class="max-w-4xl space-y-6">
+<x-form-errors />
         <x-card title="Employee">
             <div class="grid gap-4 sm:grid-cols-2">
                 <x-input label="Code" wire:model="code" :help="$employee ? null : 'Leave empty to number automatically.'" />

@@ -3,6 +3,7 @@
     @include('core::settings-tabs')
 
     <form wire:submit="save" data-save-shortcut class="max-w-2xl">
+<x-form-errors />
         <x-card>
             <div class="grid gap-4 sm:grid-cols-2">
                 <x-input label="Salary day basis" type="number" min="1" max="31" wire:model="salary_day_basis" required help="Daily rate = monthly salary ÷ this. Default 30." />

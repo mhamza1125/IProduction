@@ -2,6 +2,7 @@
     <x-page-header :title="$asset ? $asset->code.' · '.$asset->name : 'New asset'" description="Record only: it does not post to accounts or stock." />
     <div class="grid gap-6 xl:grid-cols-3">
         <form wire:submit="save" data-save-shortcut class="xl:col-span-2">
+<x-form-errors />
             <x-card>
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     <x-input label="Code" wire:model="code" placeholder="Automatic" />

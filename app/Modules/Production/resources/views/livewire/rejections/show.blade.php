@@ -29,6 +29,7 @@
             @can('rejections.create')
                 <x-card title="Add a decision" :description="'Undecided: '.\App\Support\Format::qty($open).' pieces. One rejection can be split across decisions.'">
                     <form wire:submit="decide" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+<x-form-errors />
                         <x-select label="Decision" wire:model.live="decision" :options="$decisions" />
                         @if ($decision !== 'recover')
                             <x-input label="Quantity" type="number" step="any" min="0" wire:model="quantity" />

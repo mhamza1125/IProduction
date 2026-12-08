@@ -71,15 +71,18 @@ class Form extends Component
     }
 
     /** Defaults the unit (purchase unit) and rate (purchase cost) when an item is picked. */
-    public function updatedLines(mixed $value, string $key): void
+    /** $key is "2.item_variant_id" when one cell changes, null when the whole grid is replaced. */
+    public function updatedLines(mixed $value, ?string $key = null): void
     {
+        if ($key === null) {
+            return;
+        }
         if (str_ends_with($key, '.item_variant_id') && $value) {
             $i = (int) explode('.', $key)[0];
             $variant = ItemVariant::query()->with('item')->find((int) $value);
             $this->lines[$i]['unit_id'] = $variant?->item->purchase_unit_id ?? $variant?->item->stock_unit_id;
-            if ($this->lines[$i]['rate'] === '' && auth()->user()?->can('cost.view')) {
-                $this->lines[$i]['rate'] = (string) $variant?->purchaseCost();
-            }
+            // The default rate is filled in the browser when the item is picked (see the
+            // view), so it can never replace a rate the user typed meanwhile.
         }
     }
 
@@ -136,8 +139,9 @@ class Form extends Component
 
         return view('purchasing::livewire.orders.form', [
             'vendors' => Vendor::query()->active()->orderBy('name')->get()->mapWithKeys(fn ($v) => [$v->id => $v->label()]),
-            'variants' => ItemVariant::query()->active()->whereHas('item', fn ($i) => $i->where('can_buy', true))->with('item')->get()
-                ->sortBy('sku')->mapWithKeys(fn ($v) => [$v->id => $v->fullLabel()]),
+            'variants' => $variants = ItemVariant::query()->active()->whereHas('item', fn ($i) => $i->where('can_buy', true))->with('item')->get()->sortBy('sku'),
+            // Default rates only for people who may see costs.
+            'rates' => auth()->user()?->can('cost.view') ? $variants->mapWithKeys(fn ($v) => [$v->id => $v->purchaseCost()]) : collect(),
             'units' => Unit::query()->active()->orderBy('name')->pluck('symbol', 'id'),
             'stages' => Stage::query()->ordered()->pluck('name', 'id'),
             'total' => $total,

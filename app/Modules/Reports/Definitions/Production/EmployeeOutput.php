@@ -41,10 +41,14 @@ class EmployeeOutput extends Report
 
     public function columns(): array
     {
-        return [
-            new Column('employee', 'Employee'), new Column('quantity', 'Accepted', 'qty', total: true), new Column('rejected', 'Rejected', 'qty', total: true),
-            new Column('amount', 'Wage amount', 'money', total: true), new Column('pending', 'Pending review', 'number'),
-        ];
+        $cols = [new Column('employee', 'Employee'), new Column('quantity', 'Accepted', 'qty', total: true), new Column('rejected', 'Rejected', 'qty', total: true)];
+        // Pay is shown to people who may see salaries and wages only.
+        if (auth()->user()?->can('salary.view')) {
+            $cols[] = new Column('amount', 'Wage amount', 'money', total: true);
+        }
+        $cols[] = new Column('pending', 'Pending review', 'number');
+
+        return $cols;
     }
 
     protected function build(array $filters): iterable

@@ -33,6 +33,7 @@
 
     <x-modal wire:model="showForm" :title="$editingId ? 'Edit account' : 'New account'" max-width="xl">
         <form wire:submit="save" id="acct-form" class="grid gap-4 sm:grid-cols-2">
+<x-form-errors />
             <x-input label="Name" wire:model="name" required class="sm:col-span-2" />
             <x-select label="Type" wire:model="type" :options="$types" required />
             <x-select label="Currency" wire:model="currency_code" :options="$currencies" required />

@@ -29,7 +29,8 @@
             @if (! $locked)
                 @can('opening.create')
                     <x-card title="Import a file">
-                        <form wire:submit="upload" class="grid gap-3">
+                        <form wire:submit="importFile" class="grid gap-3">
+<x-form-errors :for="['batch_date', 'file', 'notes', 'type']" />
                             <x-select label="Opening document" wire:model.live="type" :options="$types" />
                             <x-date-input label="Opening date" wire:model="batch_date" required />
                             <div>
@@ -39,7 +40,7 @@
                             </div>
                             <x-input label="Notes" wire:model="notes" />
                             <div class="flex items-center justify-between gap-2">
-                                <a href="{{ route('opening.template', $type) }}" class="text-sm text-link hover:underline">Download template</a>
+                                @if (isset($types[$type]))<a href="{{ route('opening.template', $type) }}" class="text-sm text-link hover:underline">Download template</a>@endif
                                 <x-button type="submit">Import and check</x-button>
                             </div>
                         </form>
@@ -48,6 +49,7 @@
                 @can('opening.override')
                     <x-card title="Go-live" description="When every opening document is posted and the cutover report matches, lock go-live. After that no more opening documents can be added, and the period up to the opening date is locked.">
                         <form wire:submit="lock" class="grid gap-3">
+<x-form-errors :for="['lock_reason']" />
                             <x-input label="Reason" wire:model="lock_reason" />
                             <x-button type="submit" variant="danger" wire:confirm="Lock go-live? This cannot be undone here.">Lock go-live</x-button>
                         </form>

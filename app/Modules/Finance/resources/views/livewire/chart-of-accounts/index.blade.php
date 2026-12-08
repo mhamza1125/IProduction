@@ -54,6 +54,7 @@
 
     <x-modal wire:model="showForm" :title="$editingId ? 'Edit account' : 'New account'">
         <form wire:submit="save" id="account-form" class="grid gap-4 sm:grid-cols-2">
+<x-form-errors />
             <x-input label="Code" wire:model="code" required />
             <x-select label="Type" wire:model.live="accountType" :options="$types" required />
             @if (in_array($accountType, ['asset', 'liability', 'clearing'], true))

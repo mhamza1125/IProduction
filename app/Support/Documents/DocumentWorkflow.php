@@ -186,6 +186,9 @@ class DocumentWorkflow
         if (trim($reason) === '') {
             throw new DocumentException('A reason is required.');
         }
+        if (mb_strlen($reason) > 500) {
+            throw new DocumentException('Keep the reason to 500 characters or fewer.');
+        }
     }
 
     /**

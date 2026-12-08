@@ -8,6 +8,7 @@
     </x-page-header>
 
     <form wire:submit="save" data-save-shortcut class="space-y-6">
+<x-form-errors />
         <x-card class="max-w-4xl">
             <div class="grid gap-4 sm:grid-cols-2">
                 <x-select label="Item" wire:model="item_id" :options="$items" placeholder="Choose an item that can be made…" required :disabled="(bool) $productionRoute" />

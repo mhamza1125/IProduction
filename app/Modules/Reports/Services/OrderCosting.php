@@ -36,12 +36,15 @@ use Illuminate\Support\Collection;
  */
 class OrderCosting
 {
+    /** @var array<string, string> */
+    private array $plannedCache = [];
+
     public function __construct(private readonly BomExplosion $explosion) {}
 
     /**
      * @return array{lines: Collection<int, array<string, mixed>>, categories: array<string, string>, actual: string, planned: string, revenue: string, currency: string, delivered_qty: string, sources: Collection<int, array{label: string, number: string, url: string}>}
      */
-    public function forOrder(SalesOrder $order): array
+    public function forOrder(SalesOrder $order, bool $withSources = true): array
     {
         $order->loadMissing(['lines.variant.item', 'customer']);
         $lines = $order->lines->map(fn (SalesOrderLine $l) => $this->forLine($l));
@@ -61,7 +64,8 @@ class OrderCosting
             'revenue' => Decimal::sum($lines->pluck('revenue')),
             'currency' => $order->currency_code,
             'delivered_qty' => Decimal::sum($lines->pluck('net_delivered'), 4),
-            'sources' => $this->sources($order),
+            // The linked documents are shown on the order cost screen only, not in list reports.
+            'sources' => $withSources ? $this->sources($order) : collect(),
         ];
     }
 
@@ -138,6 +142,13 @@ class OrderCosting
 
     /** Standard cost: BOM materials at purchase cost + route labour rates, or purchase cost when bought. */
     public function plannedCost(ItemVariant $variant, string $quantity): string
+    {
+        // Reports over many orders ask for the same item and quantity again; the BOM
+        // explosion behind it is the slow part, so it is worked out once per request.
+        return $this->plannedCache[$variant->id.':'.Decimal::round($quantity, 4)] ??= $this->computePlannedCost($variant, $quantity);
+    }
+
+    private function computePlannedCost(ItemVariant $variant, string $quantity): string
     {
         $variant->loadMissing('item');
         if (! $variant->item->can_make || $variant->item->activeBom() === null) {

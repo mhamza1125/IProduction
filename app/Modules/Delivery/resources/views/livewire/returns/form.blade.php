@@ -1,6 +1,7 @@
 <div>
     <x-page-header :title="$return ? 'Edit '.$return->number : 'New delivery return'" description="Returned goods come back in Returned status for inspection. A replacement reopens the order line." />
     <form wire:submit="save" data-save-shortcut>
+<x-form-errors />
         <x-card>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <x-select label="Customer" wire:model.live="customer_id" :options="$customers" placeholder="Choose…" required />

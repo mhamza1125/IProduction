@@ -2,6 +2,7 @@
     <x-page-header :title="$user ? 'Edit user' : 'New user'" :description="$user?->email" />
 
     <form wire:submit="save" data-save-shortcut class="max-w-2xl">
+<x-form-errors />
         <x-card>
             <div class="grid gap-4 sm:grid-cols-2">
                 <x-input label="Name" wire:model="name" required autofocus class="sm:col-span-2" />

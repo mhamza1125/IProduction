@@ -1,6 +1,7 @@
 <div>
     <x-page-header :title="$delivery ? 'Edit '.$delivery->number : 'New delivery'" description="Choose a customer, then take quantities from any of their open order lines. All lines share one customer and currency." />
     <form wire:submit="save" data-save-shortcut class="space-y-6">
+<x-form-errors />
         <x-card>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <x-select label="Customer" wire:model.live="customer_id" :options="$customers" placeholder="Choose…" required class="lg:col-span-2" />

@@ -26,6 +26,7 @@
     </x-card>
     <x-modal wire:model="showForm" :title="$editingId ? 'Edit location' : 'New store location'">
         <form wire:submit="save" id="loc-form" class="grid gap-4 sm:grid-cols-2">
+<x-form-errors />
             <x-input label="Code" wire:model="code" required />
             <x-input label="Name" wire:model="name" required />
             <x-checkbox wire:model="is_active" label="Active" class="sm:col-span-2" />

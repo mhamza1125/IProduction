@@ -1,6 +1,7 @@
 <div>
     <x-page-header :title="$job ? 'Edit '.$job->number : 'New contractor job'" description="Output lines are paid at the agreed rate for accepted pieces. Expected material is used to reconcile what the contractor holds." />
     <form wire:submit="save" data-save-shortcut class="space-y-6">
+<x-form-errors />
         <x-card>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <x-select label="Contractor" wire:model="contractor_id" :options="$contractors" placeholder="Choose…" required class="lg:col-span-2" />

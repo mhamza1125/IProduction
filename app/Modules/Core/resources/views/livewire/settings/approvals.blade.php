@@ -3,6 +3,7 @@
     @include('core::settings-tabs')
 
     <form wire:submit="save" data-save-shortcut class="max-w-2xl">
+<x-form-errors />
         <x-card :padding="false">
             <x-table empty="No document types yet. They appear here as modules are added.">
                 <x-slot:head>

@@ -1,6 +1,7 @@
 <div>
     <x-page-header :title="$order ? 'Edit '.$order->number : 'New sales order'" :description="$order && ! $order->isDraft() ? 'Approved order: quantities cannot go below what was delivered; lines with stock activity cannot be removed.' : null" />
     <form wire:submit="save" data-save-shortcut class="space-y-6">
+<x-form-errors />
         <x-card class="max-w-5xl">
             <div class="grid gap-4 sm:grid-cols-4">
                 <x-select label="Customer" wire:model.live="customer_id" :options="$customers" placeholder="Choose…" required class="sm:col-span-2" :disabled="$order && ! $order->isDraft()" />
@@ -24,8 +25,8 @@
                         @foreach ($lines as $i => $line)
                             <tr wire:key="sol-{{ $i }}-{{ $line['id'] ?? 'n' }}" class="align-top">
                                 <td class="px-3 py-2">
-                                    <select wire:model.live="lines.{{ $i }}.item_variant_id" aria-label="Item" class="w-80 rounded-md border-0 py-1.5 text-sm ring-1 ring-line-strong bg-surface">
-                                        <option value="">Choose…</option>@foreach ($variants as $id => $label)<option value="{{ $id }}">{{ $label }}</option>@endforeach
+                                    <select wire:model.live="lines.{{ $i }}.item_variant_id" x-on:change="$fillLineDefault($event, 'Unit price')" aria-label="Item" class="w-80 rounded-md border-0 py-1.5 text-sm ring-1 ring-line-strong bg-surface">
+                                        <option value="">Choose…</option>@foreach ($variants as $variant)<option value="{{ $variant->id }}" data-default="{{ $prices[$variant->id] ?? '' }}">{{ $variant->fullLabel() }}</option>@endforeach
                                     </select>
                                     @error("lines.$i.item_variant_id") <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
                                     <input type="text" wire:model="lines.{{ $i }}.description" placeholder="Description (optional)" aria-label="Description" class="mt-1 block w-80 rounded-md border-0 py-1 text-xs ring-1 ring-line bg-surface">

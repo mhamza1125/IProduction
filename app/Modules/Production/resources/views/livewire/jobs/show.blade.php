@@ -49,6 +49,7 @@
                     <div class="grid gap-6 lg:grid-cols-2">
                         <x-card title="Issue material">
                             <form wire:submit="issue" class="grid gap-3">
+<x-form-errors :for="['date', 'issue_qty', 'issue_variant_id']" />
                                 <x-select label="Material" wire:model="issue_variant_id" :options="$materialOptions" placeholder="Choose…" />
                                 <x-input label="Quantity" type="number" step="any" min="0" wire:model="issue_qty" />
                                 <x-date-input label="Date" wire:model="date" />
@@ -57,6 +58,7 @@
                         </x-card>
                         <x-card title="Receive output">
                             <form wire:submit="receive" class="grid gap-3 sm:grid-cols-2">
+<x-form-errors :for="['accepted', 'line_id', 'over_action', 'received', 'reject_reason', 'rejected']" />
                                 <x-select label="Line" wire:model="line_id" :options="$job->lines->mapWithKeys(fn ($l) => [$l->id => $l->variant->sku])" placeholder="Choose…" class="sm:col-span-2" />
                                 <x-input label="Received" type="number" step="any" min="0" wire:model="received" />
                                 <x-input label="Accepted" type="number" step="any" min="0" wire:model="accepted" />

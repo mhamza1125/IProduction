@@ -1,6 +1,7 @@
 <div>
     <x-page-header :title="$expense ? 'Edit '.$expense->number : 'New expense'" description="Pay it now from cash or bank, or record it as payable to a vendor and pay it later with a Payment." />
     <form wire:submit="save" data-save-shortcut>
+<x-form-errors />
         <x-card>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <x-date-input label="Date" wire:model="expense_date" required />

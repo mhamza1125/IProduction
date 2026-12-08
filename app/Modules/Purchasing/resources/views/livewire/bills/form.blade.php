@@ -1,6 +1,7 @@
 <div>
     <x-page-header :title="$bill ? 'Edit '.$bill->number : 'New vendor bill'" description="Bill the vendor's posted receipts. Billed quantity cannot exceed accepted quantity unless approved." />
     <form wire:submit="save" data-save-shortcut class="space-y-6">
+<x-form-errors />
         <x-card class="max-w-5xl">
             <div class="grid gap-4 sm:grid-cols-4">
                 <x-select label="Vendor" wire:model.live="vendor_id" :options="$vendors" placeholder="Choose…" required class="sm:col-span-2" :disabled="(bool) $bill" />

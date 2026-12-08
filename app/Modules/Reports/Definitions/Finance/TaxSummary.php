@@ -36,7 +36,8 @@ class TaxSummary extends Report
 
     public function permissions(): array
     {
-        return ['ledgers.view'];
+        // Output and input tax together: sales and purchase tax both visible.
+        return ['ledgers.view', 'invoices.view', 'vendor_bills.view'];
     }
 
     public function filters(): array

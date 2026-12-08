@@ -2,6 +2,7 @@
     <x-page-header :title="$vendor ? 'Edit vendor' : 'New vendor'" :description="$vendor?->code" />
 
     <form wire:submit="save" data-save-shortcut class="max-w-4xl space-y-6">
+<x-form-errors />
         <x-card title="Vendor">
             <div class="grid gap-4 sm:grid-cols-2">
                 <x-input label="Code" wire:model="code" :help="$vendor ? null : 'Leave empty to number automatically.'" />

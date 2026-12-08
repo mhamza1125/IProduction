@@ -1,6 +1,7 @@
 <div>
     <x-page-header :title="$advance ? 'Edit '.$advance->number : 'New salary advance'" description="Posting pays the advance from the account. Payroll deducts it in its salary month; any unused part carries forward." />
     <form wire:submit="save" data-save-shortcut>
+<x-form-errors />
         <x-card>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <x-select label="Employee" wire:model="employee_id" :options="$employees" placeholder="Choose…" required />

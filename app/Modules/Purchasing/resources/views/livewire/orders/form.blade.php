@@ -2,6 +2,7 @@
     <x-page-header :title="$order ? 'Edit '.$order->number : 'New purchase order'" />
 
     <form wire:submit="save" data-save-shortcut class="space-y-6">
+<x-form-errors />
         <x-card class="max-w-5xl">
             <div class="grid gap-4 sm:grid-cols-4">
                 <x-select label="Vendor" wire:model.live="vendor_id" :options="$vendors" placeholder="Choose…" required class="sm:col-span-2" />
@@ -26,9 +27,9 @@
                         @foreach ($lines as $i => $line)
                             <tr wire:key="pol-{{ $i }}" class="align-top">
                                 <td class="px-3 py-2">
-                                    <select wire:model.live="lines.{{ $i }}.item_variant_id" aria-label="Item" class="w-72 rounded-md border-0 py-1.5 text-sm ring-1 ring-line-strong bg-surface">
+                                    <select wire:model.live="lines.{{ $i }}.item_variant_id" x-on:change="$fillLineDefault($event, 'Rate')" aria-label="Item" class="w-72 rounded-md border-0 py-1.5 text-sm ring-1 ring-line-strong bg-surface">
                                         <option value="">Choose…</option>
-                                        @foreach ($variants as $id => $label) <option value="{{ $id }}">{{ $label }}</option> @endforeach
+                                        @foreach ($variants as $variant) <option value="{{ $variant->id }}" data-default="{{ $rates[$variant->id] ?? '' }}">{{ $variant->fullLabel() }}</option> @endforeach
                                     </select>
                                     @error("lines.$i.item_variant_id") <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
                                     <input type="text" wire:model="lines.{{ $i }}.description" placeholder="Description (optional)" aria-label="Description" class="mt-1 block w-72 rounded-md border-0 py-1 text-xs ring-1 ring-line bg-surface">

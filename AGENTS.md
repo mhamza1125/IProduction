@@ -8,7 +8,7 @@ The system is standalone: no email, no cloud or third-party service, no CDN. Eve
 
 - PHP 8.3+ (8.4 in production), Laravel 13, MySQL 8
 - Livewire 4 (class-based components) + Alpine.js (bundled with Livewire) + Tailwind CSS 4, built with Vite
-- Fortify (login, password reset, 2FA; registration is off), Spatie Permission, Spatie Activitylog
+- Fortify (login, 2FA; registration and email password reset are off: an administrator sets passwords), Spatie Permission, Spatie Activitylog
 - brick/math via `App\Support\Decimal` for every money/quantity calculation
 - Horizon + Redis for queues in production; the database driver locally
 - Pest 4, Larastan (level 6), Pint
@@ -90,6 +90,10 @@ app/Modules/Inventory/
 - Never name a view variable `$attributes`: Blade reserves it (use `$attributeList`).
 - Alerts for administrators (failed backup, failed job, scheduled task failure) go to the in-app bell through `Core\Services\Alerts::toAdmins()` (database notifications, keyed so a repeating failure alerts once until read). Never add email or outside services.
 - Exports neutralise spreadsheet formulas (`Support\Exports\SafeCell`); keep new export classes going through it.
+- Every Livewire `<form>` starts with `<x-form-errors />` (a summary of what stopped it saving, including line-grid errors; on screens with several forms pass `:for="[fields]"`). A save must never be refused without a visible reason.
+- A business-rule `DocumentException` or a database error escaping any Livewire action is shown as an error toast by `Support\Livewire\FriendlyErrors` (database errors are also logged): still catch expected `DocumentException`s where a better message or recovery fits, and add the missing validation when the log shows a database error.
+- Never name a Livewire action after a `$wire` helper (`upload`, `set`, `get`, `toggle`, `refresh`, `call`, `commit`, `watch`, `on`, `dispatch`, `js`…): `wire:submit="upload"` runs Livewire's own file-upload helper instead of your method.
+- Do not have the server rewrite a field the user may be typing in (`updated*` hooks setting a price, rate or quantity): a slow answer replaces what the user typed and the screen still shows their value. Fill such defaults in the browser (`$fillLineDefault`, `$syncAccepted` in `resources/js/line-defaults.js`) and validate consistency on save.
 - Notifications: `$this->dispatch('toast', message: '...')`, or `session()->flash('toast', '...')` before a redirect.
 - Mark properties the browser must not change with `#[Locked]` (IDs, file paths, the model being edited).
 - Keep component state small: store IDs, use computed properties for collections.
@@ -99,5 +103,6 @@ app/Modules/Inventory/
 - Feature tests run on MySQL (`iproduction_test`) with `RefreshDatabase`, not SQLite, so decimals, locking and unique indexes behave as in production.
 - Helpers in `tests/Pest.php`: `seedBase()` (settings, chart of accounts, Cash Book, locations), `admin()`, `userWith([...permissions])`, `markUsedWhen(Model::class, fn)`. `tests/Fixtures` has a sample `TestDocument` for framework tests.
 - `TestCase` refuses to run unless the database name ends in `_test`; destructive artisan commands are blocked in production.
+- `tests/Feature/Foundation/FormSubmissionTest.php` (group `forms`) submits every action of every screen on the demo company as loaded, cleared, with junk, too-large numbers and too-long text, and fails on any server error. Run it after changing forms: `vendor/bin/pest --group=forms`.
 - If a test run stops silently, run `PAO_DISABLE=1 vendor/bin/pest` to see the real error (laravel/pao reformats output for AI agents and can hide fatal errors).
 - Every module ships tests for its permissions, its validation and its posting rules.

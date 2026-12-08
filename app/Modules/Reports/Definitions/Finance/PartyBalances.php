@@ -36,7 +36,8 @@ class PartyBalances extends Report
 
     public function permissions(): array
     {
-        return ['ledgers.view'];
+        // Balances of every customer, vendor, employee and contractor: finance staff.
+        return ['ledgers.view', 'payments.view', 'receipts.view'];
     }
 
     public function filters(): array

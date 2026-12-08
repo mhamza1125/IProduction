@@ -59,7 +59,7 @@ class OrderCosts extends Report
             ->whereBetween('order_date', [$this->from($filters)?->toDateString(), $this->to($filters)?->toDateString()])
             ->when($filters['customer'] ?? null, fn ($q, $c) => $q->where('customer_id', $c))->orderBy('order_date')->get()
             ->map(function ($o) use ($costing) {
-                $c = $costing->forOrder($o);
+                $c = $costing->forOrder($o, withSources: false);
 
                 return ['order' => $o->number, 'url' => route('reports.order-cost', $o), 'customer' => $o->customer->name, 'date' => $o->order_date, 'status' => ucfirst(str_replace('_', ' ', $o->status)),
                     'delivered' => $c['delivered_qty'], 'planned' => $c['planned'], 'actual' => $c['actual'], 'variance' => Decimal::sub($c['actual'], $c['planned']),

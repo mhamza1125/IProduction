@@ -23,6 +23,7 @@
             @if ($openInvoices->isNotEmpty())
                 @can('receipts.post')
                     <form wire:submit="applyAdvance" class="mt-3 flex flex-wrap items-end gap-2">
+<x-form-errors />
                         <x-select label="Apply to invoice" wire:model="target" :options="$openInvoices" placeholder="Choose…" class="min-w-64" />
                         <x-input label="Amount" type="number" step="any" min="0" wire:model="apply_amount" />
                         <x-button type="submit" size="sm" variant="secondary">Apply</x-button>

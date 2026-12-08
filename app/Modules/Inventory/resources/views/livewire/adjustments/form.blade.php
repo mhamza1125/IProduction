@@ -2,6 +2,7 @@
     <x-page-header :title="$adjustment ? 'Edit '.$adjustment->number : 'New stock adjustment'" description="Positive quantity adds stock (a new Adjustment lot unless you pick a lot). Negative removes it (the chosen lot, else oldest first)." />
 
     <form wire:submit="save" data-save-shortcut class="space-y-6">
+<x-form-errors />
         <x-card class="max-w-4xl">
             <div class="grid gap-4 sm:grid-cols-3">
                 <x-date-input label="Date" wire:model="adjustment_date" required />

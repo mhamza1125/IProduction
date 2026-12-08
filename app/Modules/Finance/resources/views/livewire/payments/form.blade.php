@@ -1,13 +1,14 @@
 <div>
     <x-page-header :title="$payment ? 'Edit '.$payment->number : 'New payment'" description="Allocated amounts settle bills; anything left over stays as an advance." />
     <form wire:submit="save" data-save-shortcut class="space-y-6">
+<x-form-errors />
         <x-card class="max-w-4xl">
             <div class="grid gap-4 sm:grid-cols-3">
                 <x-select label="Paid to" wire:model.live="payee_kind" :options="$kinds" required />
                 @if ($payee_kind === 'expense')
                     <x-select label="Expense head" wire:model="expense_account_id" :options="$expenseAccounts" placeholder="Choose…" required class="sm:col-span-2" />
                 @else
-                    <x-select :label="$kinds[$payee_kind]" wire:model.live="payee_id" :options="$payees" placeholder="Choose…" required class="sm:col-span-2" />
+                    <x-select :label="$kinds[$payee_kind] ?? 'Payee'" wire:model.live="payee_id" :options="$payees" placeholder="Choose…" required class="sm:col-span-2" />
                 @endif
                 <x-select label="From account" wire:model="money_account_id" :options="$accounts" required />
                 <x-select label="Method" wire:model="payment_method_id" :options="$methods" placeholder="—" />

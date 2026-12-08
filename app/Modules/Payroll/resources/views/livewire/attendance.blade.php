@@ -1,6 +1,7 @@
 <div>
     <x-page-header title="Attendance" description="Monthly summary per employee, entered by hand. Rows can be edited until the employee's payroll for the month is posted." />
     <form wire:submit="save" data-save-shortcut>
+<x-form-errors />
         <x-card :padding="false">
             <div class="flex flex-wrap items-end gap-3 border-b border-line px-4 py-3">
                 <x-input label="Month" type="month" wire:model.live="month" />

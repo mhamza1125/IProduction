@@ -76,14 +76,15 @@ class Form extends Component
         $this->lines = array_values($this->lines);
     }
 
-    public function updatedLines(mixed $value, string $key): void
+    /** $key is "2.item_variant_id" when one cell changes, null when the whole grid is replaced. */
+    public function updatedLines(mixed $value, ?string $key = null): void
     {
-        if (str_ends_with($key, '.item_variant_id') && $value) {
-            $i = (int) explode('.', $key)[0];
-            if ($this->lines[$i]['unit_price'] === '') {
-                $this->lines[$i]['unit_price'] = (string) ItemVariant::query()->with('item')->find((int) $value)?->sellingPrice();
-            }
+        if ($key === null) {
+            return;
         }
+        // The default price is filled in the browser when the item is picked (see the
+        // view): filling it here raced with a price the user typed meanwhile, and the
+        // server's default silently replaced it.
     }
 
     public function save(SalesOrders $orders): void
@@ -139,8 +140,8 @@ class Form extends Component
 
         return view('sales::livewire.orders.form', [
             'customers' => Customer::query()->active()->orderBy('name')->get()->mapWithKeys(fn ($c) => [$c->id => $c->label().' ('.$c->currency_code.')']),
-            'variants' => ItemVariant::query()->active()->whereHas('item', fn ($i) => $i->where('can_sell', true))->with('item')->get()->sortBy('sku')
-                ->mapWithKeys(fn ($v) => [$v->id => $v->fullLabel()]),
+            'variants' => $variants = ItemVariant::query()->active()->whereHas('item', fn ($i) => $i->where('can_sell', true))->with('item')->get()->sortBy('sku'),
+            'prices' => $variants->mapWithKeys(fn ($v) => [$v->id => $v->sellingPrice()]),
             'currency' => $customer->currency_code ?? '',
             'total' => Decimal::sum(array_map(fn ($l) => is_numeric($l['quantity']) && is_numeric($l['unit_price']) ? Decimal::mul($l['quantity'], $l['unit_price']) : '0', $this->lines)),
         ])->title($this->order ? 'Edit '.$this->order->number : 'New sales order');

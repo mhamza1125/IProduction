@@ -46,9 +46,14 @@ class AttendanceGrid extends Component
         $this->load();
     }
 
+    /** The chosen month; a missing or mistyped month (from the URL) falls back to this month. */
     private function monthDate(): Carbon
     {
-        return Carbon::createFromFormat('Y-m', $this->month)->startOfMonth();
+        if (! preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $this->month)) {
+            $this->month = now()->format('Y-m');
+        }
+
+        return Carbon::createFromFormat('!Y-m', $this->month)->startOfMonth();
     }
 
     private function load(): void
@@ -70,9 +75,27 @@ class AttendanceGrid extends Component
     public function save(Attendance $attendance): void
     {
         $this->authorize('attendance.edit');
-        $this->validate(['month' => ['required', 'date_format:Y-m'], 'rows.*.*' => ['nullable']]);
+        $days = $this->monthDate()->daysInMonth;
+        $this->validate([
+            'month' => ['required', 'date_format:Y-m'],
+            'rows' => ['array'],
+            'rows.*.working_days' => ['nullable', 'numeric', 'min:0', 'max:'.$days],
+            'rows.*.days_off' => ['nullable', 'numeric', 'min:0', 'max:'.$days],
+            'rows.*.paid_leaves' => ['nullable', 'numeric', 'min:0', 'max:'.$days],
+            'rows.*.unpaid_leaves' => ['nullable', 'numeric', 'min:0', 'max:'.$days],
+            'rows.*.late_hours' => ['nullable', 'numeric', 'min:0', 'max:'.($days * 24)],
+            'rows.*.overtime_hours' => ['nullable', 'numeric', 'min:0', 'max:'.($days * 24)],
+            'rows.*.notes' => ['nullable', 'string', 'max:500'],
+        ], [
+            'rows.*.*.max' => 'A value is more than the month allows ('.$days.' days, '.($days * 24).' hours).',
+            'rows.*.*.numeric' => 'Attendance values must be numbers.',
+            'rows.*.*.min' => 'Attendance values must be zero or more.',
+            'rows.*.notes.max' => 'Notes can be at most 500 characters.',
+        ]);
+        // Only the employees on this grid: a row for anyone else is ignored.
+        $rows = array_intersect_key($this->rows, $this->employees()->keyBy('id')->all());
         try {
-            $count = $attendance->saveMonth($this->monthDate(), $this->rows);
+            $count = $attendance->saveMonth($this->monthDate(), $rows);
         } catch (DocumentException $e) {
             $this->dispatch('toast', type: 'error', message: $e->getMessage());
 

@@ -43,6 +43,7 @@
 
     <x-modal wire:model="showForm" :title="$editingId ? 'Edit currency' : 'New currency'">
         <form wire:submit="save" id="currency-form" class="grid gap-4 sm:grid-cols-2">
+<x-form-errors />
             <x-input label="Code" wire:model="code" maxlength="3" required placeholder="USD" help="ISO 4217, 3 letters" />
             <x-input label="Symbol" wire:model="symbol" maxlength="10" placeholder="$" />
             <x-input label="Name" wire:model="name" required class="sm:col-span-2" />

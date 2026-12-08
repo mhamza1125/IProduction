@@ -99,8 +99,12 @@ class Edit extends Component
     }
 
     /** Default the unit to the component's stock unit when the component changes. */
-    public function updatedLines(mixed $value, string $key): void
+    /** $key is "2.item_variant_id" when one cell changes, null when the whole grid is replaced. */
+    public function updatedLines(mixed $value, ?string $key = null): void
     {
+        if ($key === null) {
+            return;
+        }
         if (str_ends_with($key, '.component_item_id')) {
             $index = (int) explode('.', $key)[0];
             $item = Item::query()->find((int) $value);

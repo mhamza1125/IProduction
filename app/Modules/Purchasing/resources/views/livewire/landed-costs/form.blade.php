@@ -2,6 +2,7 @@
     <x-page-header :title="$landedCost ? 'Edit '.$landedCost->number : 'New landed cost'"
                    description="Freight, delivery, customs duty, clearing and other charges paid for goods you received. They are added to those goods' cost (and to what production made from them), not expensed." />
     <form wire:submit="save" data-save-shortcut class="space-y-6">
+<x-form-errors />
         <x-card>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <x-date-input label="Date" wire:model="cost_date" required />

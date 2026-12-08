@@ -34,13 +34,22 @@ class Attachments extends Component
         $this->model = $model;
     }
 
-    public function upload(): void
+    // Not named upload(): in Livewire 4 that name is its own browser-side file-upload
+    // helper, so wire:submit="upload" never reached this method.
+    public function attachFiles(): void
     {
         $this->authorize($this->model->permissionKey().'.edit');
 
         $this->validate([
             'files' => ['required', 'array', 'max:10'],
-            'files.*' => ['file', 'max:'.Attachment::MAX_KB, 'extensions:'.implode(',', Attachment::EXTENSIONS)],
+            // The extension and the file's actual content must both be allowed types
+            // (a renamed executable is refused). Office files are zip containers, which
+            // some systems report as zip, so that content is allowed for them.
+            'files.*' => ['file', 'max:'.Attachment::MAX_KB, 'extensions:'.implode(',', Attachment::EXTENSIONS), 'mimes:'.implode(',', [...Attachment::EXTENSIONS, 'zip'])],
+        ], [
+            'files.*.mimes' => 'Each file must really be one of: '.implode(', ', Attachment::EXTENSIONS).'.',
+            'files.*.extensions' => 'Each file must be one of: '.implode(', ', Attachment::EXTENSIONS).'.',
+            'files.*.max' => 'Each file must be '.(Attachment::MAX_KB / 1024).' MB or smaller.',
         ]);
 
         foreach ($this->files as $file) {
@@ -49,7 +58,7 @@ class Attachments extends Component
             $this->model->attachments()->create([
                 'disk' => 'local',
                 'path' => $path,
-                'original_name' => $file->getClientOriginalName(),
+                'original_name' => str(basename($file->getClientOriginalName()))->limit(250, '')->toString(),
                 'mime_type' => $file->getMimeType(),
                 'size' => $file->getSize(),
                 'uploaded_by' => auth()->id(),
@@ -61,6 +70,7 @@ class Attachments extends Component
             ->log('Attached files');
 
         $this->files = [];
+        $this->dispatch('attachments-saved');
         $this->dispatch('toast', message: 'Files attached.');
     }
 

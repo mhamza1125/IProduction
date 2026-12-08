@@ -40,6 +40,7 @@
                     @if ($credits->isNotEmpty() && (float) $inv->balance() > 0)
                         @can('credit_notes.post')
                             <form wire:submit="applyCredit" class="mt-4 grid gap-2 border-t border-line pt-3">
+<x-form-errors :for="['credit_amount', 'credit_note_id']" />
                                 <x-select label="Apply customer credit" wire:model="credit_note_id" :options="$credits" placeholder="Choose…" />
                                 <x-input label="Amount" type="number" step="any" min="0" wire:model="credit_amount" />
                                 <x-button type="submit" size="sm" variant="secondary">Apply</x-button>
@@ -77,6 +78,7 @@
 
     <x-modal wire:model="showShipping" title="Shipping details" maxWidth="2xl">
         <form wire:submit="saveShipping" id="shipping-form" class="grid gap-4 sm:grid-cols-2" data-save-shortcut>
+<x-form-errors :for="['shipping']" />
             <x-select label="Incoterm" wire:model="shipping.incoterm" :options="\App\Modules\Delivery\Models\Invoice::INCOTERMS" placeholder="None" />
             <x-input label="Named place" wire:model="shipping.incoterm_place" help="e.g. FOB Karachi, CIF Hamburg" />
             <x-input label="Port of loading" wire:model="shipping.port_of_loading" />

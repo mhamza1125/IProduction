@@ -60,6 +60,12 @@ class SalesOrderLine extends Model
         return Decimal::isNegative($left) ? '0.0000' : $left;
     }
 
+    /** @return list<string> relations reservationLabel() reads, loaded up front by lists */
+    public static function reservationEagerLoad(): array
+    {
+        return ['order'];
+    }
+
     public function reservationLabel(): string
     {
         return $this->order->number.' line '.($this->sort_order + 1);

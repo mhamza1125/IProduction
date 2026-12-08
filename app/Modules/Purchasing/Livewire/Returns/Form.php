@@ -37,6 +37,13 @@ class Form extends Component
 
     public function mount(): void
     {
+        if ($this->receiptId === null) {
+            // Opened without a receipt (an old link): a return starts from the goods receipt.
+            session()->flash('toast', 'Open the goods receipt and choose Return goods.');
+            $this->redirectRoute('purchasing.receipts.index', navigate: true);
+
+            return;
+        }
         $receipt = GoodsReceipt::query()->findOrFail($this->receiptId);
         abort_unless($receipt->isPosted(), 403, 'Only posted receipts can be returned.');
         $this->return_date = now()->format('Y-m-d');
@@ -112,6 +119,9 @@ class Form extends Component
 
     public function render(): View
     {
+        if ($this->receiptId === null) {
+            return view('purchasing::livewire.redirecting');
+        }
         $receipt = GoodsReceipt::query()->with('vendor')->findOrFail($this->receiptId);
 
         return view('purchasing::livewire.returns.form', ['receipt' => $receipt, 'buckets' => $this->buckets($receipt)])

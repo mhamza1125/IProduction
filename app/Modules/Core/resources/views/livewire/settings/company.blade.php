@@ -3,6 +3,7 @@
     @include('core::settings-tabs')
 
     <form wire:submit="save" data-save-shortcut class="max-w-3xl space-y-6">
+<x-form-errors />
         <x-card title="Company">
             <div class="grid gap-4 sm:grid-cols-2">
                 <x-input label="Company name" wire:model="name" required class="sm:col-span-2" />

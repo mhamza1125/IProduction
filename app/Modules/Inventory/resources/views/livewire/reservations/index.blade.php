@@ -40,6 +40,7 @@
                 @if ($releasing === $r->id)
                     <tr><td colspan="8" class="bg-sunken px-4 py-3">
                         <form wire:submit="release" class="flex flex-wrap items-end gap-2">
+<x-form-errors />
                             <x-input label="Reason for releasing" wire:model="reason" class="min-w-72 flex-1" required />
                             <x-button type="submit" variant="danger">Release</x-button>
                             <x-button variant="ghost" wire:click="$set('releasing', null)">Close</x-button>

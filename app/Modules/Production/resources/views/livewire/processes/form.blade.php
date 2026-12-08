@@ -1,6 +1,7 @@
 <div>
     <x-page-header :title="$process ? 'Edit '.$process->number : 'New material processing'" description="Output cost = input cost + labor − recoverable value, shared over the outputs by quantity. Record the actual yield." />
     <form wire:submit="save" data-save-shortcut class="space-y-6">
+<x-form-errors />
         <x-card>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <x-input label="Process" wire:model="process_name" required class="lg:col-span-2" placeholder="Cut thaan into pieces" />

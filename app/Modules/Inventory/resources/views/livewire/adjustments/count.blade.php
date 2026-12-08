@@ -2,6 +2,7 @@
     <x-page-header title="Physical count" description="Enter what you counted. Leave a row empty to skip it. Differences become a draft stock adjustment." />
 
     <form wire:submit="createAdjustment" class="space-y-6">
+<x-form-errors />
         <x-card>
             <div class="grid gap-4 sm:grid-cols-4">
                 <x-select label="Location" wire:model.live="location_id" :options="$locations" required />

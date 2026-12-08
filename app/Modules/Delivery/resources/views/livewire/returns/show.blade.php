@@ -13,6 +13,7 @@
                     @if ((float) $r->uninspected() > 0)
                         @can('delivery_returns.post')
                             <form wire:submit="inspect" class="grid gap-4 sm:grid-cols-4">
+<x-form-errors />
                                 <x-select label="Decision" wire:model.live="decision" :options="['restock' => 'Restock to Available', 'reject' => 'Rework, scrap or sell (to Rejections)']" class="sm:col-span-2" />
                                 <x-input label="Quantity" type="number" step="any" min="0" wire:model="quantity" />
                                 @if ($decision === 'restock')
