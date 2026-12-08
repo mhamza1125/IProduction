@@ -79,6 +79,10 @@ class Payrolls
                 ->when($run->department_id, fn ($q) => $q->where('department_id', $run->department_id))
                 ->when($run->employee_type, fn ($q) => $q->where('employee_type', $run->employee_type))
                 ->whereNotIn('id', PayrollLine::query()->whereDate('month', $run->month)->whereNotNull('posted_key')->select('employee_id'))
+                // An employee whose later month is already posted is left out: that payroll
+                // already settled the balance carried forward, loan installments and advances,
+                // and working out this month now would take them again.
+                ->whereNotIn('id', PayrollLine::query()->whereDate('month', '>', $run->month)->whereNotNull('posted_key')->select('employee_id'))
                 ->orderBy('name')->get();
 
             foreach ($employees as $employee) {
@@ -246,6 +250,9 @@ class Payrolls
                     $key = $employee->id.'-'.$month->format('Y-m');
                     if (PayrollLine::query()->where('posted_key', $key)->exists()) {
                         throw new DocumentException("{$employee->name} already has a posted payroll for ".$month->format('M Y').'.');
+                    }
+                    if (PayrollLine::query()->where('employee_id', $employee->id)->whereDate('month', '>', $month)->whereNotNull('posted_key')->exists()) {
+                        throw new DocumentException("{$employee->name} already has a later month's payroll posted; this month would take its carried-forward balance, loan and advance recoveries again. Remove them from this run (recalculate it).");
                     }
 
                     // Wage work and fines: refuse anything already paid / deducted.
