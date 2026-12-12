@@ -10,7 +10,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 | P1 | Regional settings and country pack | done (core; some deferred) | 253b2fa |
 | P2 | Module toggles and editions | done (core; some deferred) | bc6823a |
 | P3 | Configurable payroll rules | done | d035631 |
-| P4 | Licensing, installer and safe updates | todo | |
+| P4 | Licensing, installer and safe updates | done (core; some deferred) | 5a77ce6 |
 | P5 | Setup wizard and chart-of-accounts templates | todo | |
 | P6 | Translation readiness (i18n) | todo | |
 | P7 | Tax engine | todo | |
@@ -45,3 +45,9 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 - Built: rule inventory in `plans/P3.md`; `Payroll\Support\PayrollPolicy` value object (company default from `payroll.*` settings) and `payroll_policies` + `employee_payroll_policies` tables; HR > Payroll Policies screen (permission `payroll_policies.*`, logged); Settings > Payroll edits the default with the same fields; attendance gains half days, late arrivals, rest-day and holiday overtime; lines store `policy` snapshot, `rounding`, `written_off`; salary slip names the policy; posting adds rounding and write-off to the pay cost and refuses a blocked negative net.
 - Deferred: per-day attendance (grace is applied per late arrival from the monthly count).
 - Tests: 337 passed (2770 assertions), parallel, 535 s; Larastan 0 errors; Pint passed.
+
+### P4 Licensing, installer and safe updates: done (core; some deferred)
+- Built: `Support\Licensing` (Ed25519 verify, `License`, `Licensing` service, installation id); licence decides modules and the active-user limit; support end blocks updates only; commands `iproduction:check`, `iproduction:install`, `license:install`, `license:show`, `iproduction:update` (signed zip, version order, min version, licence support, SHA-256 per file, protected paths, maintenance, backup + verify, rollback copies, migrate, cache clear, smoke check, printed restore steps); `VERSION`, `CHANGELOG.md`, Settings › About (version, licence upload, installation id, changelog), version in the sidebar; vendor tools `tools/license/{keygen,make-license,make-update}.php`; `docs/LICENSING.md` with a real dry run transcript. Only a test key pair is committed.
+- Deferred: web setup screen (command-line installer only); automatic file rollback (restore steps printed, replaced files kept).
+- **Action for you:** generate the real key pair (`php tools/license/keygen.php`), keep the private key offline, and set `LICENSE_PUBLIC_KEY` in installations.
+- Tests: 345 passed (2831 assertions), parallel, 532 s; Larastan 0 errors; Pint passed.

@@ -38,3 +38,15 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **Net rounding** (nearest 1/5/10/100, half up) only for positive nets; the difference is a line item and part of the salary expense, so wages payable always equals net pay.
 - **Loan priority "advance first"** caps the loan installment to what is left; the unpaid part stays on the loan balance.
 - New attendance fields default to NULL, and new settings default to the old behaviour, so results for existing data are unchanged.
+
+## P4 Licensing, installer and safe updates
+
+- **One Ed25519 key pair signs both licences and update packages.** Alternative: separate keys. Reason: one secret to protect; easy to split later (the package verifier takes the key as a parameter).
+- **Public key from config/env (`LICENSE_PUBLIC_KEY`)**, empty by default. Without a key or licence the app runs unrestricted (all modules) and refuses updates. Reason: no lock-out; existing installs keep working. Embed the real public key in `config/iproduction.php` for release builds if you prefer.
+- **Installation id** is a random UUID in `storage/app/private/installation-id` (not a hardware fingerprint). Reason: stable, private and works on any server; moving servers means copying storage (or re-issuing the licence).
+- **An invalid licence file is ignored, never locks the system** (reason shown on Settings › About). The roadmap requires that data stays usable.
+- **User limit counts active users** and is checked when a user is created or re-activated.
+- **Update packages carry the full file list with SHA-256 hashes inside the signed manifest**; `.env`, `storage/` and `VERSION` can never be written by a package; paths with `..` or absolute paths are refused.
+- **Updates need a valid licence** whose support covers the release date. Reason: the roadmap's "expired support blocks updates"; an unlicensed install has no support.
+- **No web setup screen**: the command-line installer does the server part (one-time task for the installer person); the setup wizard (P5) does the company part in the browser. Deferred.
+- **No automatic file rollback**: on failure the site stays in maintenance mode and prints exact restore steps; replaced files are kept in `storage/app/private/update-rollback/`. Reason: automatic rollback after a half-applied migration is riskier than a guided restore from the verified backup.
