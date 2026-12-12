@@ -32,7 +32,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 | P26 | Tier 1: leave management and final settlement | done (core; some deferred) | d9c6664 |
 | X1 | Phase 6: provident fund | done (core; some deferred) | 934d5c7 |
 | X2 | Phase 6: bank salary transfer file and bank advice letter | done (core; some deferred) | 51c21a7 |
-| X3 | Phase 6: approval limits by amount | todo | |
+| X3 | Phase 6: approval limits by amount | done (core; some deferred) | 1b6bcc5 |
 | X4 | Phase 6: purchase requisitions | todo | |
 | X5 | Phase 6: quality inspection on goods receipts | todo | |
 | X6 | Phase 6: budgets and budget vs actual | todo | |
@@ -177,3 +177,9 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 - Built: bank branch; IBAN check (country length + mod-97) and normalising; bank file layouts as data (ordered whitelisted fields, headers, CSV/Excel, delimiter, header row, date format, decimals and decimal mark, narration, bank filter) on HR › Bank File Layouts; "Pay by bank" card on posted payrolls with per-bank advice letter PDF, transfer files per layout, and a cash list PDF; downloads logged; SafeCell on every cell.
 - Deferred: fixed-width and encrypted host-to-host formats; marking lines paid from the file (payments still recorded normally).
 - Tests: 491 passed; form harness passed; Larastan 0; Pint passed.
+
+### X3 Approval limits by amount: done (core; some deferred)
+- Already existed: yes/no approval per document type, separation of duties, approvals inbox, exchange rates.
+- Built: extra approval levels per document type above a base-currency amount, each with its own permission (new `high_value_documents.approve`) on Settings › Approvals; per-level approval records with the amount approved; different user per level, never the creator; history on the document and in the activity log; documents whose amount rises after approval return to draft; inbox and Approve buttons follow the next level; foreign currency converted at the latest rate (all levels without a rate). Existing settings unchanged (level 1).
+- Deferred: conditions other than amount; approver groups; delegation.
+- Tests: 498 passed; form harness passed; Larastan 0; Pint passed.
