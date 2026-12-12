@@ -231,3 +231,16 @@ it('renders the sales screens', function () {
         ->call('reserve')->assertSee('Reserve free stock');
     expect($this->planning->picture($order->lines()->first())['reserved'])->toBe('10.0000');
 });
+
+it('plans buy only when production is not enabled (trading edition)', function () {
+    $this->glove->item->update(['can_buy' => true]);
+    $line = salesOrder($this->glove)->lines()->first();
+    modules()->setEnabled(config('editions.trading.modules'));
+
+    expect(fn () => $this->planning->savePlan($line, '0', '10', '0', null))->toThrow(DocumentException::class, 'Production is not enabled')
+        ->and(fn () => $this->planning->savePlan($line, '0', '0', '10', null))->toThrow(DocumentException::class, 'Production is not enabled');
+    $this->planning->savePlan($line, '10', '0', '0', null);
+    expect($line->fresh()->plan_buy)->toBe('10.0000');
+
+    $this->get(route('sales.planning', ['line' => $line->id]))->assertOk()->assertDontSee('Make in-house');
+});

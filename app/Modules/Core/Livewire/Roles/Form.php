@@ -4,6 +4,7 @@ namespace App\Modules\Core\Livewire\Roles;
 
 use App\Modules\Core\Console\SyncPermissions;
 use App\Support\Modules\ModuleRegistry;
+use App\Support\Modules\Modules;
 use App\Support\Modules\PermissionSet;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
@@ -61,8 +62,12 @@ class Form extends Component
         // Matrix: one row per resource, one column per action, grouped by menu section.
         $groups = [];
 
+        // Permissions of disabled modules are hidden (they are denied anyway).
+        $enabled = app(Modules::class);
         foreach ($modules->permissionSets() as $set) {
-            $groups[$set->group][] = $set;
+            if ($enabled->allowsPermission(array_key_first($set->permissions()) ?? '')) {
+                $groups[$set->group][] = $set;
+            }
         }
 
         return view('core::livewire.roles.form', [

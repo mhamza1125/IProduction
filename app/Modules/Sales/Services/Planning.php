@@ -120,6 +120,13 @@ class Planning
             throw new DocumentException("Buy + make + contractor ({$sum}) is more than the {$uncovered} not covered by stock.");
         }
 
+        if (Decimal::compare(Decimal::add($make, $contractor, 4), '0') > 0 && ! modules()->enabled('production')) {
+            throw new DocumentException('Production is not enabled in this installation: plan to buy instead.');
+        }
+        if (Decimal::compare($buy, '0') > 0 && ! modules()->enabled('purchasing')) {
+            throw new DocumentException('Purchasing is not enabled in this installation.');
+        }
+
         $item = $line->variant->item;
         if (Decimal::compare($buy, '0') > 0 && ! $item->can_buy) {
             throw new DocumentException("{$item->code} cannot be bought.");

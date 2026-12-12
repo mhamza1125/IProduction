@@ -24,6 +24,8 @@ final readonly class PermissionSet
         public string $label,
         public array $actions,
         public string $group = 'General',
+        /** Module the permissions belong to when not the declaring module; disabled modules deny them. */
+        public ?string $module = null,
     ) {}
 
     /**

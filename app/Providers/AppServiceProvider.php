@@ -6,8 +6,10 @@ use App\Models\User;
 use App\Modules\Core\Console\SyncPermissions;
 use App\Support\Livewire\FriendlyErrors;
 use App\Support\Modules\ModuleRegistry;
+use App\Support\Modules\Modules;
 use App\Support\Regional\Regional;
 use Illuminate\Auth\Events\Login;
+use Illuminate\Contracts\Auth\Access\Gate as GateContract;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Events\DiagnosingHealth;
@@ -16,6 +18,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Spatie\Permission\PermissionRegistrar;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,6 +26,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(ModuleRegistry::class);
         $this->app->singleton(Regional::class);
+        $this->app->singleton(Modules::class);
     }
 
     public function boot(): void
@@ -50,7 +54,12 @@ class AppServiceProvider extends ServiceProvider
         DB::prohibitDestructiveCommands($this->app->isProduction());
 
         // Admin passes every permission check.
+        // A disabled module's permissions are denied to everyone, Super Admin included.
+        Gate::before(fn ($user, string $ability) => app(Modules::class)->allowsPermission($ability) ? null : false);
         Gate::before(fn ($user) => $user instanceof User && $user->hasRole(SyncPermissions::ADMIN) ? true : null);
+        // Spatie's permission check (its own registration is switched off in config/permission.php).
+        app(PermissionRegistrar::class)->registerPermissions(app(GateContract::class));
+        Blade::if('module', fn (string $key) => app(Modules::class)->enabled($key));
 
         Event::listen(Login::class, function (Login $event) {
             if ($event->user instanceof User) {

@@ -118,7 +118,9 @@ return [
      * Set this to false if you want to implement custom logic for checking permissions.
      */
 
-    'register_permission_check_method' => true,
+    // Off: AppServiceProvider registers the same check after the module rule, so a
+    // disabled module's permissions are denied first (see App\Support\Modules\Modules).
+    'register_permission_check_method' => false,
 
     /*
      * When set to true, Laravel\Octane\Events\OperationTerminated event listener will be registered

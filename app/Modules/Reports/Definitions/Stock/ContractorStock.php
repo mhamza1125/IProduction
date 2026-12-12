@@ -9,6 +9,11 @@ use Illuminate\Support\Facades\DB;
 
 class ContractorStock extends Report
 {
+    public function modules(): array
+    {
+        return ['production'];
+    }
+
     public function key(): string
     {
         return 'contractor-stock';

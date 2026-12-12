@@ -54,8 +54,8 @@ class CatalogServiceProvider extends ModuleServiceProvider
         return [
             new PermissionSet('items', 'Items and variants', [...PermissionSet::MASTER, 'print'], 'Catalog'),
             new PermissionSet('attributes', 'Attributes', ['view', 'create', 'edit', 'delete'], 'Catalog'),
-            new PermissionSet('routes', 'Routes', PermissionSet::MASTER, 'Catalog'),
-            new PermissionSet('boms', 'BOMs', ['view', 'create', 'edit', 'delete', 'approve', 'print', 'export'], 'Catalog'),
+            new PermissionSet('routes', 'Routes', PermissionSet::MASTER, 'Catalog', 'production'),
+            new PermissionSet('boms', 'BOMs', ['view', 'create', 'edit', 'delete', 'approve', 'print', 'export'], 'Catalog', 'production'),
         ];
     }
 
@@ -72,8 +72,8 @@ class CatalogServiceProvider extends ModuleServiceProvider
             new NavItem('Items', 'catalog.items.index', 'cube', 'items.view', 'Catalog', 500, 'catalog.items.*'),
             new NavItem('Variants', 'catalog.variants.index', 'tag', 'items.view', 'Catalog', 510),
             new NavItem('Attributes', 'catalog.attributes.index', 'list', 'attributes.view', 'Catalog', 520),
-            new NavItem('Routes', 'catalog.routes.index', 'arrows', 'routes.view', 'Catalog', 530, 'catalog.routes.*'),
-            new NavItem('BOMs', 'catalog.boms.index', 'clipboard', 'boms.view', 'Catalog', 540, 'catalog.boms.*'),
+            new NavItem('Routes', 'catalog.routes.index', 'arrows', 'routes.view', 'Catalog', 530, 'catalog.routes.*', 'production'),
+            new NavItem('BOMs', 'catalog.boms.index', 'clipboard', 'boms.view', 'Catalog', 540, 'catalog.boms.*', 'production'),
         ];
     }
 }

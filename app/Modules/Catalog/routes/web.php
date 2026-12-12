@@ -16,10 +16,13 @@ Route::middleware('auth')->prefix('catalog')->name('catalog.')->group(function (
     Route::get('variants', Variants\Index::class)->middleware('can:items.view')->name('variants.index');
     Route::get('attributes', Attributes\Index::class)->middleware('can:attributes.view')->name('attributes.index');
 
-    Route::get('routes', Routes\Index::class)->middleware('can:routes.view')->name('routes.index');
-    Route::get('routes/create', Routes\Form::class)->middleware('can:routes.create')->name('routes.create');
-    Route::get('routes/{productionRoute}', Routes\Form::class)->middleware('can:routes.view')->name('routes.edit');
+    // Routes and BOMs belong to production.
+    Route::middleware('module:production')->group(function () {
+        Route::get('routes', Routes\Index::class)->middleware('can:routes.view')->name('routes.index');
+        Route::get('routes/create', Routes\Form::class)->middleware('can:routes.create')->name('routes.create');
+        Route::get('routes/{productionRoute}', Routes\Form::class)->middleware('can:routes.view')->name('routes.edit');
 
-    Route::get('boms', Boms\Index::class)->middleware('can:boms.view')->name('boms.index');
-    Route::get('boms/{bom}', Boms\Edit::class)->middleware('can:boms.view')->name('boms.edit');
+        Route::get('boms', Boms\Index::class)->middleware('can:boms.view')->name('boms.index');
+        Route::get('boms/{bom}', Boms\Edit::class)->middleware('can:boms.view')->name('boms.edit');
+    });
 });

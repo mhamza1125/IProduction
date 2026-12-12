@@ -95,9 +95,13 @@ class ModuleRegistry
     public function navigationFor(?User $user): array
     {
         $items = [];
+        $enabled = app(Modules::class);
 
         foreach ($this->modules as $module) {
             foreach ($module->navigation() as $item) {
+                if (! $enabled->enabled($item->module ?? $module->key())) {
+                    continue;
+                }
                 if ($item->permission !== null && ($user === null || ! $user->can($item->permission))) {
                     continue;
                 }

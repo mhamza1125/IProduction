@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Modules\Modules;
 use App\Support\Regional\Regional;
 
 if (! function_exists('regional')) {
@@ -15,5 +16,13 @@ if (! function_exists('base_currency')) {
     function base_currency(): string
     {
         return app(Regional::class)->baseCurrency();
+    }
+}
+
+if (! function_exists('modules')) {
+    /** Which modules this installation runs. */
+    function modules(): Modules
+    {
+        return app(Modules::class);
     }
 }

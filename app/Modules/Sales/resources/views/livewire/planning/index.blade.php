@@ -48,16 +48,18 @@
                         <h3 class="text-sm font-semibold">2. Split the rest ({{ \App\Support\Format::qty(\App\Support\Decimal::sub($picture['required'], $picture['reserved'], 4)) }} not covered by stock)</h3>
                         <div class="mt-2 grid gap-3 sm:grid-cols-4">
                             <x-input label="Buy" type="number" step="any" min="0" wire:model="buy" />
+                            @module('production')
                             <x-input label="Make in-house" type="number" step="any" min="0" wire:model="make" />
                             <x-input label="Contractor" type="number" step="any" min="0" wire:model="contractor" />
                             <x-select label="Route (make)" wire:model="route_id" :options="$routes" placeholder="—" />
+                            @endmodule
                         </div>
                         <div class="mt-2 flex flex-wrap gap-2">
                             @can('planning.create') <x-button type="submit" size="sm" variant="secondary">Save plan</x-button> @endcan
-                            @if ((float) $line->plan_make > 0 && \Illuminate\Support\Facades\Route::has('production.ptcs.create'))
+                            @if ((float) $line->plan_make > 0 && modules()->enabled('production'))
                                 @can('ptcs.create') <x-button size="sm" :href="route('production.ptcs.create', ['line' => $line->id])">Create PTC for {{ \App\Support\Format::qty($line->plan_make) }}</x-button> @endcan
                             @endif
-                            @if ((float) $line->plan_contractor > 0 && \Illuminate\Support\Facades\Route::has('production.jobs.create'))
+                            @if ((float) $line->plan_contractor > 0 && modules()->enabled('production'))
                                 @can('contractor_jobs.create') <x-button size="sm" variant="ghost" :href="route('production.jobs.create')">New contractor job</x-button> @endcan
                             @endif
                         </div>

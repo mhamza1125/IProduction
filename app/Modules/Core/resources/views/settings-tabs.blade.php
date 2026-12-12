@@ -4,8 +4,11 @@
         'core.settings.company' => 'Company',
         'core.settings.approvals' => 'Approvals',
         'core.settings.period-lock' => 'Period lock',
-        'core.settings.payroll' => 'Payroll',
+        'core.settings.modules' => 'Modules',
     ];
+    if (modules()->enabled('payroll')) {
+        $tabs['core.settings.payroll'] = 'Payroll';
+    }
     foreach (app(\App\Support\Modules\ModuleRegistry::class)->all() as $module) {
         if (method_exists($module, 'settingsTabs')) {
             $tabs += $module->settingsTabs();

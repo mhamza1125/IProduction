@@ -18,6 +18,11 @@ use Illuminate\Support\Facades\DB;
  */
 class CustomerProfitability extends Report
 {
+    public function modules(): array
+    {
+        return ['sales'];
+    }
+
     public function key(): string
     {
         return 'customer-profitability';

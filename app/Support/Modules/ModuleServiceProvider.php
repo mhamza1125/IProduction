@@ -66,6 +66,28 @@ abstract class ModuleServiceProvider extends ServiceProvider
         return Str::kebab($this->name());
     }
 
+    /** Module key used by editions, the `modules.enabled` setting and the "module:" route middleware. */
+    public function key(): string
+    {
+        return $this->slug();
+    }
+
+    /**
+     * Modules that must be enabled for this one to work (keys).
+     *
+     * @return list<string>
+     */
+    public function dependencies(): array
+    {
+        return [];
+    }
+
+    /** Required modules are always on; optional ones can be switched off per installation. */
+    public function required(): bool
+    {
+        return true;
+    }
+
     public function register(): void
     {
         if (! $this->app->bound(ModuleRegistry::class)) {
@@ -89,7 +111,8 @@ abstract class ModuleServiceProvider extends ServiceProvider
         }
 
         if (is_file($path.'/routes/web.php') && ! $this->app->routesAreCached()) {
-            Route::middleware('web')->group($path.'/routes/web.php');
+            // A disabled optional module's pages answer 404.
+            Route::middleware($this->required() ? ['web'] : ['web', 'module:'.$this->key()])->group($path.'/routes/web.php');
         }
 
         // Lets views use <livewire:{slug}::users.index /> for nested components.

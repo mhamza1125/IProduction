@@ -12,6 +12,11 @@ use Illuminate\Support\Facades\DB;
 
 class OrderCosts extends Report
 {
+    public function modules(): array
+    {
+        return ['sales'];
+    }
+
     public function key(): string
     {
         return 'order-costs';

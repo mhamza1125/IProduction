@@ -27,6 +27,11 @@ class SalesServiceProvider extends ModuleServiceProvider
         return 'Sales';
     }
 
+    public function required(): bool
+    {
+        return false;
+    }
+
     public function register(): void
     {
         parent::register();

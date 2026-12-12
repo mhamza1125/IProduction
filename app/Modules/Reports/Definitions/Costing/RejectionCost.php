@@ -8,6 +8,11 @@ use Illuminate\Support\Facades\DB;
 
 class RejectionCost extends Report
 {
+    public function modules(): array
+    {
+        return ['production'];
+    }
+
     public function key(): string
     {
         return 'rejection-cost';

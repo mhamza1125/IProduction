@@ -8,6 +8,11 @@ use Illuminate\Support\Facades\DB;
 
 class StageStock extends Report
 {
+    public function modules(): array
+    {
+        return ['production'];
+    }
+
     public function key(): string
     {
         return 'stage-stock';

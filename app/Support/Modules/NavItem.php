@@ -16,6 +16,8 @@ final readonly class NavItem
         public int $order = 100,
         /** Route name pattern used to highlight the link, e.g. "core.users.*". Defaults to $route. */
         public ?string $activePattern = null,
+        /** Module the link belongs to when not the declaring module (e.g. Catalog's BOMs belong to production). */
+        public ?string $module = null,
     ) {}
 
     public function isActive(): bool

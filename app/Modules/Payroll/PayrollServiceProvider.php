@@ -26,6 +26,11 @@ class PayrollServiceProvider extends ModuleServiceProvider
         return 'Payroll';
     }
 
+    public function required(): bool
+    {
+        return false;
+    }
+
     public function register(): void
     {
         parent::register();

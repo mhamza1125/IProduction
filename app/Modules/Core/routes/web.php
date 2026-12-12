@@ -31,9 +31,10 @@ Route::middleware('auth')->name('core.')->group(function () {
         Route::get('company', Settings\Company::class)->middleware('can:settings.view')->name('settings.company');
         Route::get('approvals', Settings\Approvals::class)->middleware('can:settings.view')->name('settings.approvals');
         Route::get('period-lock', Settings\PeriodLock::class)->middleware('can:settings.view')->name('settings.period-lock');
-        Route::get('payroll', Settings\Payroll::class)->middleware('can:settings.view')->name('settings.payroll');
+        Route::get('payroll', Settings\Payroll::class)->middleware(['module:payroll', 'can:settings.view'])->name('settings.payroll');
+        Route::get('modules', Settings\Modules::class)->middleware('can:settings.view')->name('settings.modules');
         Route::get('units', Units\Index::class)->middleware('can:units.view')->name('units.index');
-        Route::get('stages', Stages\Index::class)->middleware('can:stages.view')->name('stages.index');
+        Route::get('stages', Stages\Index::class)->middleware(['module:production', 'can:stages.view'])->name('stages.index');
         Route::get('lookups', Lookups\Index::class)->middleware('can:lookups.view')->name('lookups.index');
         Route::get('numbering', Settings\Numbering::class)->middleware('can:settings.view')->name('numbering');
 

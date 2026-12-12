@@ -25,6 +25,25 @@ abstract class Report
     }
 
     /**
+     * Optional modules this report needs; it is hidden when one is disabled.
+     * Defaults to the report's area (the folder under Definitions).
+     *
+     * @return list<string>
+     */
+    public function modules(): array
+    {
+        $area = basename(dirname(str_replace('\\', '/', static::class)));
+
+        return match ($area) {
+            'Production' => ['production'],
+            'Purchasing' => ['purchasing'],
+            'Sales' => ['sales'],
+            'Hr' => ['payroll'],
+            default => [],
+        };
+    }
+
+    /**
      * Permissions needed besides reports.view (e.g. cost.view).
      *
      * @return list<string>

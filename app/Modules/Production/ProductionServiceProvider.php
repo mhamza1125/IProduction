@@ -42,6 +42,11 @@ class ProductionServiceProvider extends ModuleServiceProvider
         return 'Production';
     }
 
+    public function required(): bool
+    {
+        return false;
+    }
+
     public function register(): void
     {
         parent::register();

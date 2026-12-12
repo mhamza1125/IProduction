@@ -28,7 +28,7 @@
                         <p class="text-sm text-subtle">All returned pieces have been inspected.</p>
                     @endif
                     @if ($rejections->isNotEmpty())
-                        <ul class="mt-4 space-y-1 text-sm">@foreach ($rejections as $rj)<li>Rejection <a href="{{ route('production.rejections.show', $rj) }}" wire:navigate class="font-mono text-link hover:underline">{{ $rj->number }}</a> · @qty($rj->quantity) <x-status :status="$rj->status" /></li>@endforeach</ul>
+                        <ul class="mt-4 space-y-1 text-sm">@foreach ($rejections as $rj)<li>Rejection @module('production')<a href="{{ route('production.rejections.show', $rj) }}" wire:navigate class="font-mono text-link hover:underline">{{ $rj->number }}</a>@else<span class="font-mono">{{ $rj->number }}</span>@endmodule · @qty($rj->quantity) <x-status :status="$rj->status" /></li>@endforeach</ul>
                     @endif
                 </x-card>
             @endif

@@ -27,6 +27,16 @@ class DeliveryServiceProvider extends ModuleServiceProvider
         return 'Delivery';
     }
 
+    public function required(): bool
+    {
+        return false;
+    }
+
+    public function dependencies(): array
+    {
+        return ['sales'];
+    }
+
     public function register(): void
     {
         parent::register();

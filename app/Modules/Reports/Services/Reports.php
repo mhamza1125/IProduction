@@ -20,9 +20,23 @@ class Reports
         self::$reports[app($class)->key()] = $class;
     }
 
+    /** The report, or null when unknown or when it needs a disabled module (its pages then answer 404). */
     public function find(string $key): ?Report
     {
-        return isset(self::$reports[$key]) ? app(self::$reports[$key]) : null;
+        $report = isset(self::$reports[$key]) ? app(self::$reports[$key]) : null;
+
+        return $report instanceof Report && $this->moduleEnabled($report) ? $report : null;
+    }
+
+    private function moduleEnabled(Report $report): bool
+    {
+        foreach ($report->modules() as $module) {
+            if (! modules()->enabled($module)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public function allowed(Report $report, ?User $user): bool
@@ -45,7 +59,7 @@ class Reports
         $allowed = [];
         foreach (self::$reports as $class) {
             $report = app($class);
-            if ($report instanceof Report && $this->allowed($report, $user)) {
+            if ($report instanceof Report && $this->moduleEnabled($report) && $this->allowed($report, $user)) {
                 $allowed[] = $report;
             }
         }
