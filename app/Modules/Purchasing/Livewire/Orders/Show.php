@@ -11,6 +11,7 @@ use App\Modules\Purchasing\Services\PurchaseRequisitions;
 use App\Support\Documents\ApprovalLimits;
 use App\Support\Documents\DocumentException;
 use App\Support\Documents\DocumentWorkflow;
+use App\Support\Documents\WorkflowWarnings;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -39,6 +40,9 @@ class Show extends Component
         $this->reason = '';
         $this->order->refresh();
         $this->dispatch('toast', message: $message);
+        foreach (WorkflowWarnings::pull() as $warning) {
+            $this->dispatch('toast', type: 'warning', message: $warning);
+        }
     }
 
     public function approve(DocumentWorkflow $workflow): void

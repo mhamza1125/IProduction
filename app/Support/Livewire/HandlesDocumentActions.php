@@ -7,6 +7,7 @@ use App\Support\Documents\Document;
 use App\Support\Documents\DocumentException;
 use App\Support\Documents\DocumentWorkflow;
 use App\Support\Documents\PeriodLock;
+use App\Support\Documents\WorkflowWarnings;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -78,6 +79,9 @@ trait HandlesDocumentActions
 
         $this->actionReason = '';
         $this->dispatch('toast', message: $message);
+        foreach (WorkflowWarnings::pull() as $warning) {
+            $this->dispatch('toast', type: 'warning', message: $warning);
+        }
         $this->dispatch('document-updated');
     }
 }

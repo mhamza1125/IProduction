@@ -4,6 +4,8 @@ namespace App\Modules\Purchasing;
 
 use App\Modules\Catalog\Models\Item;
 use App\Modules\Catalog\Models\ItemVariant;
+use App\Modules\Core\Services\Settings;
+use App\Modules\Finance\Services\BudgetControl;
 use App\Modules\Finance\Services\Payables;
 use App\Modules\People\Models\Vendor;
 use App\Modules\Purchasing\Models\LandedCost;
@@ -46,6 +48,8 @@ class PurchasingServiceProvider extends ModuleServiceProvider
     {
         parent::boot();
 
+        // Budgets (X6): purchase orders are checked against the purchases budget account, when one is set.
+        BudgetControl::source(PurchaseOrder::class, fn ($po) => [app(Settings::class)->get('finance.budget_purchase_account'), (string) $po->getAttribute('total')]);
         Vendor::whenUsed('purchasing.orders', fn (Vendor $v) => PurchaseOrder::query()->where('vendor_id', $v->id)->exists());
         ItemVariant::whenUsed('purchasing.lines', fn (ItemVariant $v) => PurchaseOrderLine::query()->where('item_variant_id', $v->id)->exists());
         Item::whenUsed('purchasing.lines', fn (Item $i) => PurchaseOrderLine::query()->whereIn('item_variant_id', $i->variants()->withTrashed()->select('id'))->exists());

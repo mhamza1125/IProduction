@@ -245,3 +245,11 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **The rejected quantity creates a purchase return, not a purchase return plus a debit note**: in this system a posted purchase return already debits the vendor (Dr Accounts Payable). A second debit note for the same goods would credit the vendor twice. A debit note remains available, linked to the return, for extra claims.
 - **Categories needing inspection are a setting** (a list of category ids) rather than a new column on the shared lookups table.
 - **Accepted + rejected must equal the quantity received**: one inspection per receipt line keeps the stock moves and the rejection rate simple. Partial inspection is deferred.
+
+## X6 – Budgets
+- **Twelve month columns on a budget line** instead of one row per month: a budget is entered and imported as a year grid, and budget vs actual reads one row per account. Indexed by budget and account; at most a few thousand lines per version, so it is fast without a generic table.
+- **Versions are separate budgets with one active per fiscal year**: comparing or switching versions needs no extra history table, and copying makes a revision.
+- **Actuals are read from journal lines in base currency** (the same as the financial statements). Foreign-currency journals that were never converted are not budget actuals.
+- **The check is year to date, not per month or per year**: spending early in the year against later months' budget is usual. A per-month check would block it, and an annual check would catch overruns too late.
+- **Purchase orders count against one chosen account**: stock purchases are not expense heads until consumed, so the company picks the account that holds its purchases budget. Without it, purchase orders are not checked.
+- **"Require approval" uses a permission (`budgets.override`) on approve or post**, through the existing workflow hooks, instead of a separate approval queue: the X3 levels and the inbox still apply.

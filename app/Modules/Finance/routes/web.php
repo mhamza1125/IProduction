@@ -6,6 +6,7 @@ use App\Modules\Finance\Http\VoucherPrintController;
 use App\Modules\Finance\Livewire\Accounts;
 use App\Modules\Finance\Livewire\Assets;
 use App\Modules\Finance\Livewire\BankReconciliation;
+use App\Modules\Finance\Livewire\Budgets;
 use App\Modules\Finance\Livewire\ChartOfAccounts;
 use App\Modules\Finance\Livewire\Cheques;
 use App\Modules\Finance\Livewire\Conversions;
@@ -25,6 +26,8 @@ Route::middleware('auth')->prefix('finance')->name('finance.')->group(function (
     Route::get('chart-of-accounts', ChartOfAccounts\Index::class)->middleware('can:chart_of_accounts.view')->name('chart-of-accounts');
     Route::get('taxes', Taxes\Index::class)->middleware('can:tax_codes.view')->name('taxes');
     Route::get('bank-reconciliation', BankReconciliation\Index::class)->middleware('can:bank_reconciliations.view')->name('bank-reconciliation');
+    Route::get('budgets', Budgets\Index::class)->middleware('can:budgets.view')->name('budgets.index');
+    Route::get('budgets/{budget}', Budgets\Edit::class)->middleware('can:budgets.view')->name('budgets.edit');
     Route::get('dimensions', Dimensions\Index::class)->middleware('can:dimensions.view')->name('dimensions');
     Route::get('exchange-rates', ExchangeRates\Index::class)->middleware('can:exchange_rates.view')->name('exchange-rates');
     Route::get('accounts', Accounts\Index::class)->middleware('can:accounts.view')->name('accounts.index');

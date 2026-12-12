@@ -24,6 +24,8 @@ use App\Modules\People\Models\Employee;
 use App\Modules\People\Models\Vendor;
 use App\Support\Decimal;
 use App\Support\Documents\ApprovalLimits;
+use App\Support\Documents\DocumentWorkflow;
+use App\Support\Imports\MasterImports;
 use App\Support\Modules\DocumentType;
 use App\Support\Modules\ModuleServiceProvider;
 use App\Support\Modules\NavItem;
@@ -49,6 +51,7 @@ class FinanceServiceProvider extends ModuleServiceProvider
         $this->app->singleton(JournalPoster::class);
         $this->app->singleton(Ledgers::class);
         $this->app->singleton(MoneyAccounts::class);
+        $this->app->singleton(Services\BudgetControl::class);
         $this->app->singleton(Payables::class);
         $this->app->singleton(Receivables::class);
         $this->app->singleton(Receipts::class);
@@ -65,6 +68,13 @@ class FinanceServiceProvider extends ModuleServiceProvider
 
             return $rate === null ? null : Decimal::mul($amount, $rate);
         });
+
+        MasterImports::register(Imports\BudgetLinesImport::class);
+        // Budgets (X6): expenses and expense payments are checked against the active budget.
+        Services\BudgetControl::source(Expense::class, fn ($e) => [$e->getAttribute('expense_account_id'), (string) $e->getAttribute('amount')]);
+        Services\BudgetControl::source(Models\Payment::class, fn ($p) => [$p->getAttribute('expense_account_id'), (string) $p->getAttribute('amount')]);
+        DocumentWorkflow::beforeApprove('finance.budget', fn ($doc) => app(Services\BudgetControl::class)->onApprove($doc));
+        DocumentWorkflow::beforePost('finance.budget', fn ($doc) => app(Services\BudgetControl::class)->onPost($doc));
 
         // Cheques coming due (P25): in the app, or by email if the user chose so.
         NotificationPreferences::register('cheques_due', 'Cheques coming due (received to deposit, issued to be presented)', Notifications\ChequesDue::class);
@@ -120,6 +130,7 @@ class FinanceServiceProvider extends ModuleServiceProvider
             // post: finalize; override: unreconcile a finalized reconciliation (with a reason).
             new PermissionSet('bank_reconciliations', 'Bank reconciliation', ['view', 'create', 'edit', 'post', 'override'], 'Finance'),
             new PermissionSet('dimensions', 'Dimensions (cost centers)', ['view', 'create', 'edit', 'delete'], 'Finance'),
+            new PermissionSet('budgets', 'Budgets (override = let an over-budget document through)', ['view', 'create', 'edit', 'delete', 'export', 'override'], 'Finance'),
             new PermissionSet('tax_codes', 'Tax codes, groups and rules', ['view', 'create', 'edit', 'delete', 'override'], 'Finance'),
             new PermissionSet('accounts', 'Cash and bank accounts', [...PermissionSet::MASTER, 'print'], 'Finance'),
             new PermissionSet('ledgers', 'Ledgers', ['view', 'print', 'export'], 'Finance'),
@@ -168,6 +179,7 @@ class FinanceServiceProvider extends ModuleServiceProvider
             new NavItem('Taxes', 'finance.taxes', 'scale', 'tax_codes.view', 'Finance', 592),
             new NavItem('Bank Reconciliation', 'finance.bank-reconciliation', 'scale', 'bank_reconciliations.view', 'Finance', 582),
             new NavItem('Dimensions', 'finance.dimensions', 'squares', 'dimensions.view', 'Finance', 594),
+            new NavItem('Budgets', 'finance.budgets.index', 'chart', 'budgets.view', 'Finance', 596, 'finance.budgets.*'),
             new NavItem('Exchange Rates', 'finance.exchange-rates', 'currency', 'exchange_rates.view', 'Finance', 593),
         ];
     }

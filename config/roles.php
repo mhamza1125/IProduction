@@ -83,6 +83,7 @@ return [
                 'tax_codes.view', 'tax_codes.create', 'tax_codes.edit',
                 'exchange_rates.view', 'exchange_rates.create', 'exchange_rates.edit', 'exchange_rates.post',
                 'dimensions.view', 'dimensions.create', 'dimensions.edit',
+                'budgets.view', 'budgets.create', 'budgets.edit', 'budgets.export',
                 'bank_reconciliations.view', 'bank_reconciliations.create', 'bank_reconciliations.edit', 'bank_reconciliations.post',
                 'customers.view', 'vendors.view', 'contractors.view', 'employees.view',
             ],

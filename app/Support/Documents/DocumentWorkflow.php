@@ -36,6 +36,20 @@ class DocumentWorkflow
         self::$beforeApprove[$key] = $check;
     }
 
+    /** @var array<string, Closure(Model&Document): void> checks run inside post() before the effects, keyed */
+    private static array $beforePost = [];
+
+    /**
+     * Registers a check run inside post() before the document's effects (e.g. the
+     * budget check, X6). It throws DocumentException to refuse.
+     *
+     * @param  Closure(Model&Document): void  $check
+     */
+    public static function beforePost(string $key, Closure $check): void
+    {
+        self::$beforePost[$key] = $check;
+    }
+
     public function __construct(
         private readonly Approvals $approvals,
         private readonly PeriodLock $periodLock,
@@ -155,6 +169,9 @@ class DocumentWorkflow
 
             $this->expectStatus($doc, $allowed, 'posted');
             $this->periodLock->assertOpen($doc->documentDate(), $overrideReason, $doc);
+            foreach (self::$beforePost as $check) {
+                $check($doc);
+            }
 
             $effects($doc);
 
