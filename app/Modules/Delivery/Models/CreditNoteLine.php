@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * @property int $id
+ * @property int|null $tax_group_id
  * @property int $credit_note_id
  * @property string $description
  * @property string $amount

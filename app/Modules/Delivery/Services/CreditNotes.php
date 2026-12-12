@@ -6,8 +6,11 @@ use App\Modules\Core\Services\DocumentNumber;
 use App\Modules\Delivery\Models\CreditNote;
 use App\Modules\Delivery\Models\DeliveryReturn;
 use App\Modules\Delivery\Models\Invoice;
+use App\Modules\Finance\Models\GlAccount;
+use App\Modules\Finance\Models\TaxGroup;
 use App\Modules\Finance\Services\JournalEntry;
 use App\Modules\Finance\Services\JournalPoster;
+use App\Modules\Finance\Services\TaxEngine;
 use App\Modules\People\Models\Customer;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
@@ -30,11 +33,14 @@ class CreditNotes
         private readonly DocumentWorkflow $workflow,
         private readonly JournalPoster $journals,
         private readonly Invoices $invoices,
+        private readonly TaxEngine $taxes,
     ) {}
 
     /**
      * @param  array<string, mixed>  $header  customer_id, invoice_id, delivery_return_id, credit_date, reason, notes
-     * @param  list<array{description: string, amount: string, tax_rate?: string|null}>  $lines
+     *                                        Tax per line: `tax_group_id` (tax engine, same codes as the invoice so the same accounts are
+     *                                        reversed) or the older flat `tax_rate`. `prices_include_tax` in the header: amounts include tax.
+     * @param  list<array{description: string, amount: string, tax_rate?: string|null, tax_group_id?: int|string|null}>  $lines
      */
     public function save(?CreditNote $note, array $header, array $lines): CreditNote
     {
@@ -63,16 +69,38 @@ class CreditNotes
             $note->fill([
                 'customer_id' => $customer->id, 'currency_code' => $invoice->currency_code ?? $customer->currency_code,
                 'invoice_id' => $invoice?->id, 'delivery_return_id' => $return?->id, 'credit_date' => $header['credit_date'],
-                'reason' => $header['reason'], 'notes' => $header['notes'] ?? null ?: null,
+                'reason' => $header['reason'], 'notes' => $header['notes'] ?? null ?: null, 'prices_include_tax' => (bool) ($header['prices_include_tax'] ?? false),
             ])->save();
+            foreach ($note->lines()->get() as $old) {
+                $this->taxes->record($old, []);
+            }
             $note->lines()->delete();
+            $date = Carbon::parse($header['credit_date']);
+            $groups = array_map(function ($l) {
+                $g = $l['tax_group_id'] ?? null;
+                if ($g !== null && $g !== '' && ! TaxGroup::query()->whereKey((int) $g)->exists()) {
+                    throw new DocumentException('Choose an existing tax group.');
+                }
+
+                return $g === null || $g === '' ? null : (int) $g;
+            }, $lines);
+            $engine = array_filter($groups, fn ($g) => $g !== null);
+            $results = $this->taxes->calculate(array_map(fn ($k) => ['amount' => Decimal::round((string) $lines[$k]['amount']), 'codes' => $this->taxes->codes($groups[$k], $date)], array_keys($engine)), $note->prices_include_tax);
+            $byLine = array_combine(array_keys($engine), $results ?: []) ?: [];
             $sub = '0';
             $tax = '0';
             foreach ($lines as $i => $l) {
-                $rate = ($l['tax_rate'] ?? '') === '' || $l['tax_rate'] === null ? null : Decimal::round((string) $l['tax_rate']);
                 $amount = Decimal::round((string) $l['amount']);
-                $t = $rate === null ? '0.00' : (string) Decimal::of($amount)->multipliedBy($rate)->dividedBy('100', 2, RoundingMode::HalfUp);
-                $note->lines()->create(['description' => $l['description'], 'amount' => $amount, 'tax_rate' => $rate, 'tax_amount' => $t, 'sort_order' => $i]);
+                $rate = ($l['tax_rate'] ?? '') === '' || $l['tax_rate'] === null ? null : Decimal::round((string) $l['tax_rate']);
+                if (isset($byLine[$i])) {
+                    $amount = $byLine[$i]['net'];
+                    $t = $byLine[$i]['tax'];
+                    $rate = Decimal::round(Decimal::sum(array_map(fn ($x) => $x['rate'], $byLine[$i]['taxes'])));
+                } else {
+                    $t = $rate === null ? '0.00' : (string) Decimal::of($amount)->multipliedBy($rate)->dividedBy('100', 2, RoundingMode::HalfUp);
+                }
+                $line = $note->lines()->create(['description' => $l['description'], 'amount' => $amount, 'tax_group_id' => $groups[$i], 'tax_rate' => $rate, 'tax_amount' => $t, 'sort_order' => $i]);
+                $this->taxes->record($line, $byLine[$i]['taxes'] ?? []);
                 $sub = Decimal::add($sub, $amount);
                 $tax = Decimal::add($tax, $t);
             }
@@ -87,8 +115,16 @@ class CreditNotes
         $note = $this->workflow->post($note, function (CreditNote $n) {
             $entry = (new JournalEntry($n->credit_date, $n->currency_code, "{$n->number} credit to {$n->customer->name}: {$n->reason}", $n))
                 ->debit('sales', $n->subtotal);
-            if (Decimal::compare($n->tax_total, '0') > 0) {
-                $entry->debit('taxes_payable', $n->tax_total);
+            // Reverse the tax on the accounts it was charged to.
+            $lines = $n->lines()->get();
+            $flat = Decimal::sum($lines->whereNull('tax_group_id')->pluck('tax_amount'));
+            if (Decimal::compare($flat, '0') > 0) {
+                $entry->debit('taxes_payable', $flat);
+            }
+            foreach ($this->taxes->byAccount($lines->whereNotNull('tax_group_id')) as $accountId => $amount) {
+                if (! Decimal::isZero($amount)) {
+                    $entry->debit(GlAccount::query()->findOrFail($accountId), $amount);
+                }
             }
             $entry->credit('accounts_receivable', $n->total, $n->customer);
             $this->journals->post($entry);

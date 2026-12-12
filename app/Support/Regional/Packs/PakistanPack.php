@@ -50,7 +50,8 @@ final class PakistanPack implements CountryPack
 
     public function taxCodes(): array
     {
-        return [];
+        // Data, not code: edit Packs/data/PK-taxes.json.
+        return (array) json_decode((string) file_get_contents(__DIR__.'/data/PK-taxes.json'), true);
     }
 
     public function chartTemplate(): string

@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $country
  * @property string|null $billing_address
  * @property string|null $shipping_address
+ * @property string|null $tax_status registered | unregistered | exempt (P7)
  * @property array<string, string>|null $tax_ids tax and identity numbers, keyed by the country pack's fields
  * @property string|null $payment_terms
  * @property string|null $notes
@@ -37,7 +38,7 @@ class Customer extends Model implements Attachable
 
     protected $fillable = [
         'party_id', 'code', 'name', 'company', 'currency_code', 'email', 'phone', 'country',
-        'billing_address', 'shipping_address', 'tax_ids', 'payment_terms', 'default_incoterm', 'default_incoterm_place', 'default_port_of_discharge', 'notes', 'is_active',
+        'billing_address', 'shipping_address', 'tax_ids', 'tax_status', 'payment_terms', 'default_incoterm', 'default_incoterm_place', 'default_port_of_discharge', 'notes', 'is_active',
     ];
 
     protected function casts(): array

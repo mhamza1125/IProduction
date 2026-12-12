@@ -2,6 +2,7 @@
 
 namespace App\Modules\Core\Services;
 
+use App\Modules\Finance\Models\TaxCode;
 use App\Support\Modules\Modules;
 use Throwable;
 
@@ -19,7 +20,7 @@ class SetupWizard
         'regional' => ['Regional settings', 'Country pack, base currency, timezone and date format.', 'core.settings.company'],
         'modules' => ['Modules and edition', 'Which parts of the system this company uses.', 'core.settings.modules'],
         'chart' => ['Chart of accounts', 'Start from a template; codes and names can be edited before anything is posted.', 'finance.chart-of-accounts'],
-        'tax_codes' => ['Tax codes', 'Sales tax rates used on invoices (country pack defaults).', null],
+        'tax_codes' => ['Tax codes', 'Sales, purchase and withholding taxes, and the rules that pick them (load the country pack defaults, then review).', 'finance.taxes'],
         'numbering' => ['Document numbering', 'Prefixes and how numbers restart each year.', 'core.numbering'],
         'approvals' => ['Approvals', 'Which documents need a second person to approve.', 'core.settings.approvals'],
         'period_lock' => ['Period lock', 'Dates before which nothing can be posted.', 'core.settings.period-lock'],
@@ -80,6 +81,7 @@ class SetupWizard
                 'regional' => $this->settings->get('regional.country_pack') !== null,
                 'modules' => $this->settings->get('modules.enabled') !== null || app(Modules::class)->licensed(),
                 'chart' => $this->settings->get('finance.coa_template') !== null,
+                'tax_codes' => TaxCode::query()->exists(),
                 'opening' => $this->readOnly(),
                 default => false,
             };

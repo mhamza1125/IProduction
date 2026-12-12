@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $phone
  * @property string|null $email
  * @property string|null $address
+ * @property string|null $tax_status registered | unregistered | exempt (P7)
  * @property array<string, string>|null $tax_ids tax and identity numbers, keyed by the country pack's fields
  * @property string|null $payment_terms
  * @property string|null $over_receipt_percent
@@ -29,7 +30,7 @@ class Vendor extends Model implements Attachable
     use HasFactory, IsPartyProfile;
 
     protected $fillable = [
-        'party_id', 'code', 'name', 'contact_person', 'phone', 'email', 'address', 'tax_ids',
+        'party_id', 'code', 'name', 'contact_person', 'phone', 'email', 'address', 'tax_ids', 'tax_status',
         'payment_terms', 'over_receipt_percent', 'notes', 'is_active',
     ];
 

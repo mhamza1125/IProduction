@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $id
  * @property int $receipt_id
  * @property int $gl_account_id
+ * @property int|null $tax_code_id
  * @property string $amount
  * @property string|null $memo
  * @property-read GlAccount $account

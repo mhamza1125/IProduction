@@ -4,9 +4,11 @@ namespace App\Modules\Finance\Actions;
 
 use App\Modules\Finance\Models\Payment;
 use App\Modules\Finance\Models\PaymentAllocation;
+use App\Modules\Finance\Models\TaxCode;
 use App\Modules\Finance\Services\JournalEntry;
 use App\Modules\Finance\Services\JournalPoster;
 use App\Modules\Finance\Services\MoneyAccounts;
+use App\Modules\Finance\Services\TaxEngine;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
 use App\Support\Documents\DocumentWorkflow;
@@ -20,6 +22,8 @@ use Illuminate\Database\Eloquent\Relations\Relation;
  * Contractors use Contractor Payable / Contractor Advances; employees Wages and
  * Salaries Payable / Employee Advances; an expense head is debited directly.
  * The payment cannot exceed the account balance unless overdraft is allowed.
+ * Withholding tax (P7): the amount settles the payable in full; the account
+ * pays amount − withholding and Cr the withholding code's account (tax line kept).
  *
  * Allocations are passed as [['allocatable' => Payable model, 'amount' => '...'], ...].
  */
@@ -36,6 +40,7 @@ class PostPayment
         private readonly DocumentWorkflow $workflow,
         private readonly JournalPoster $journals,
         private readonly MoneyAccounts $accounts,
+        private readonly TaxEngine $taxes,
     ) {}
 
     /**
@@ -53,7 +58,12 @@ class PostPayment
                 throw new DocumentException('The amount must be above zero.');
             }
 
-            $this->accounts->assertCanPay($money, $doc->amount);
+            $withheld = $doc->withholding_tax_code_id !== null ? Decimal::round($doc->withholding_amount) : '0.00';
+            if (Decimal::compare($withheld, $doc->amount) >= 0) {
+                throw new DocumentException('The withholding tax must be less than the amount.');
+            }
+            $cash = Decimal::sub($doc->amount, $withheld);
+            $this->accounts->assertCanPay($money, $cash);
 
             if ($allocations === []) {
                 $allocations = $this->planned($doc);
@@ -84,7 +94,12 @@ class PostPayment
                 }
             }
 
-            $entry->credit($money, $doc->amount);
+            $entry->credit($money, $cash);
+            if (! Decimal::isZero($withheld)) {
+                $code = TaxCode::query()->findOrFail($doc->withholding_tax_code_id);
+                $entry->credit($code->account(), $withheld, $doc->payee()->first(), "{$code->code} withheld");
+                $this->taxes->record($doc, [['code' => $code, 'rate' => (string) $code->rate, 'base' => Decimal::round($doc->amount), 'amount' => $withheld]]);
+            }
             $this->journals->post($entry);
         }, $overrideReason);
     }

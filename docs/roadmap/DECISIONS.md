@@ -66,3 +66,14 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **The untranslated-text check is a heuristic** (text runs with letters outside Blade/PHP constructs, plus static UI attributes); mixed text with `{`, `$`, `&` is not flagged.
 - **Language order:** user's choice, then company default, then `APP_LOCALE`. Dates and numbers keep following the regional settings (P1), not the language.
 - **RTL:** layouts use logical utilities; printouts keep their left-to-right CSS for now (dompdf has limited RTL support).
+
+## P7 Tax engine
+
+- **Tax codes, groups and rules live in Finance; documents reference a tax group per line.** Alternative: codes directly on lines. Reason: a line needs several taxes (sales + further tax) and groups are what users pick.
+- **Rule matching:** direction + party tax status + item tax category, NULL = any, the most specific rule wins (status counts more than category). No rule = no tax.
+- **Old flat `tax_rate` kept** on invoice/credit note lines for existing data and callers; when a line has a tax group, the group wins and the line's `tax_rate` holds the combined rate for display.
+- **Changing the default tax on a line needs `tax_codes.override`** (checked in the services and the bill form).
+- **Per-document rounding** puts the difference for each code on the line with the largest tax, so lines still add up to the document totals; with inclusive prices the net is entered amount − rounded taxes, so net + tax always equals what was entered.
+- **Withholding is applied at payment (we withhold) and at receipt (customer withholds), not at invoice time.** Reason: that is when it legally happens in most countries, including Pakistan; invoice-time withholding is deferred.
+- **Used tax codes keep their rate and type**: a new rate = end-date the old code and add a new one (posted tax lines refer to the code).
+- **Pakistan default codes are a data file** (`Packs/data/PK-taxes.json`) with rates that must be reviewed by the company's tax adviser (18% sales tax, 4% further tax, sample withholding rates). They are not loaded automatically; an administrator loads them from Finance › Taxes or the setup wizard.

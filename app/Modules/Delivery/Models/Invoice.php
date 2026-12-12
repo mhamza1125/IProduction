@@ -21,6 +21,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * Makes the customer owe money, in the customer's currency, when posted.
  *
  * @property int $id
+ * @property bool $prices_include_tax
  * @property int $customer_id
  * @property string $currency_code
  * @property Carbon $invoice_date
@@ -64,11 +65,11 @@ class Invoice extends Model implements Attachable, Document, Receivable
 
     use HasAttachmentsAndNotes, HasDocumentWorkflow, LogsActivity;
 
-    protected $fillable = ['number', 'customer_id', 'currency_code', 'invoice_date', 'due_date', 'payment_terms', 'notes', 'created_by', ...self::SHIPPING_FIELDS];
+    protected $fillable = ['number', 'customer_id', 'currency_code', 'invoice_date', 'due_date', 'payment_terms', 'notes', 'created_by', 'prices_include_tax', ...self::SHIPPING_FIELDS];
 
     protected function casts(): array
     {
-        return ['invoice_date' => 'date', 'due_date' => 'date', 'bl_awb_date' => 'date', 'export_fields' => 'array', 'subtotal' => 'decimal:2', 'discount_total' => 'decimal:2', 'tax_total' => 'decimal:2', 'total' => 'decimal:2', 'approved_at' => 'datetime', 'posted_at' => 'datetime', 'cancelled_at' => 'datetime'];
+        return ['prices_include_tax' => 'boolean', 'invoice_date' => 'date', 'due_date' => 'date', 'bl_awb_date' => 'date', 'export_fields' => 'array', 'subtotal' => 'decimal:2', 'discount_total' => 'decimal:2', 'tax_total' => 'decimal:2', 'total' => 'decimal:2', 'approved_at' => 'datetime', 'posted_at' => 'datetime', 'cancelled_at' => 'datetime'];
     }
 
     /** @return list<string> */

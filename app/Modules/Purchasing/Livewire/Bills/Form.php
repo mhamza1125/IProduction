@@ -3,6 +3,8 @@
 namespace App\Modules\Purchasing\Livewire\Bills;
 
 use App\Modules\Core\Services\DocumentNumber;
+use App\Modules\Finance\Models\TaxGroup;
+use App\Modules\Finance\Services\TaxEngine;
 use App\Modules\People\Models\Vendor;
 use App\Modules\Purchasing\Models\GoodsReceipt;
 use App\Modules\Purchasing\Models\GoodsReceiptLine;
@@ -37,6 +39,9 @@ class Form extends Component
 
     public string $tax_amount = '0';
 
+    /** Input tax group (P7): when chosen, the tax is calculated from the goods amount. */
+    public int|string|null $tax_group_id = null;
+
     public string $charges_amount = '0';
 
     public string $deductions_amount = '0';
@@ -53,6 +58,7 @@ class Form extends Component
             $this->bill = $bill;
             $this->fill(array_map(fn ($v) => $v ?? '', $bill->only(['vendor_invoice_number', 'tax_amount', 'charges_amount', 'deductions_amount', 'notes'])));
             $this->vendor_id = $bill->vendor_id;
+            $this->tax_group_id = $bill->tax_group_id;
             $this->bill_date = $bill->bill_date->format('Y-m-d');
             $this->due_date = $bill->due_date?->format('Y-m-d');
             $this->quantities = $bill->lines->mapWithKeys(fn ($l) => [$l->goods_receipt_line_id => Decimal::round($l->quantity, 4)])->all();
@@ -77,6 +83,8 @@ class Form extends Component
     public function updatedVendorId(): void
     {
         $this->quantities = [];
+        $vendor = Vendor::query()->find($this->vendor_id);
+        $this->tax_group_id = $vendor ? app(TaxEngine::class)->defaultGroup('purchases', $vendor->tax_status, null) : null;
     }
 
     public function save(): void
@@ -92,6 +100,7 @@ class Form extends Component
             'charges_amount' => ['required', 'numeric', 'min:0', 'decimal:0,2'],
             'deductions_amount' => ['required', 'numeric', 'min:0', 'decimal:0,2'],
             'notes' => ['nullable', 'string', 'max:2000'],
+            'tax_group_id' => ['nullable', Rule::exists('tax_groups', 'id')->where('is_active', true)],
             'quantities.*' => ['nullable', 'numeric', 'min:0', 'decimal:0,4'],
         ], [], ['vendor_invoice_number' => 'vendor invoice number']);
 
@@ -121,18 +130,36 @@ class Form extends Component
             return;
         }
 
+        // Tax engine: the input tax group calculates the tax from the goods amount.
+        $taxes = app(TaxEngine::class);
+        $groupId = $data['tax_group_id'] ? (int) $data['tax_group_id'] : null;
+        $vendor = Vendor::query()->findOrFail($data['vendor_id']);
+        $default = $taxes->defaultGroup('purchases', $vendor->tax_status, null);
+        if ($groupId !== $default && $groupId !== $this->bill?->tax_group_id && ! auth()->user()?->can('tax_codes.override')) {
+            $this->addError('tax_group_id', __('Changing the default tax needs permission.'));
+
+            return;
+        }
+        $taxDetail = [];
+        if ($groupId !== null) {
+            $result = $taxes->calculate([['amount' => $goods, 'codes' => $taxes->codes($groupId, Carbon::parse($data['bill_date']))]], false)[0];
+            $data['tax_amount'] = $result['tax'];
+            $taxDetail = $result['taxes'];
+        }
+
         $total = Decimal::sub(Decimal::add(Decimal::add($goods, $data['tax_amount']), $data['charges_amount']), $data['deductions_amount']);
 
-        $bill = DB::transaction(function () use ($data, $lines, $goods, $total) {
+        $bill = DB::transaction(function () use ($data, $lines, $goods, $total, $groupId, $taxDetail, $taxes) {
             $bill = $this->bill ?? new VendorBill(['number' => app(DocumentNumber::class)->next('vendor_bill', Carbon::parse($data['bill_date'])), 'created_by' => auth()->id()]);
             $bill->fill([
                 'vendor_id' => $data['vendor_id'], 'vendor_invoice_number' => $data['vendor_invoice_number'],
                 'bill_date' => $data['bill_date'], 'due_date' => $data['due_date'] ?: null,
-                'goods_amount' => $goods, 'tax_amount' => $data['tax_amount'], 'charges_amount' => $data['charges_amount'],
+                'goods_amount' => $goods, 'tax_group_id' => $groupId, 'tax_amount' => $data['tax_amount'], 'charges_amount' => $data['charges_amount'],
                 'deductions_amount' => $data['deductions_amount'], 'total' => $total, 'notes' => $data['notes'] ?: null,
             ])->save();
             $bill->lines()->delete();
             $bill->lines()->createMany($lines);
+            $taxes->record($bill, $taxDetail);
 
             return $bill;
         });
@@ -150,6 +177,7 @@ class Form extends Component
         return view('purchasing::livewire.bills.form', [
             'vendors' => Vendor::query()->orderBy('name')->get()->mapWithKeys(fn ($v) => [$v->id => $v->label()]),
             'openLines' => $open,
+            'taxGroups' => TaxGroup::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id'),
         ])->title($this->bill ? 'Edit '.$this->bill->number : 'New vendor bill');
     }
 }

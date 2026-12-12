@@ -7,7 +7,9 @@ use App\Modules\Core\Services\DocumentNumber;
 use App\Modules\Finance\Models\GlAccount;
 use App\Modules\Finance\Models\MoneyAccount;
 use App\Modules\Finance\Models\Payment;
+use App\Modules\Finance\Models\TaxCode;
 use App\Modules\Finance\Services\Payables;
+use App\Modules\Finance\Services\TaxEngine;
 use App\Modules\People\Models\Contractor;
 use App\Modules\People\Models\Employee;
 use App\Modules\People\Models\Vendor;
@@ -50,6 +52,9 @@ class Form extends Component
 
     public string $amount = '';
 
+    /** Withholding tax deducted from a vendor or contractor (P7). */
+    public ?int $withholding_tax_code_id = null;
+
     public string $notes = '';
 
     /** @var array<string, string> "type:id" => amount */
@@ -68,6 +73,7 @@ class Form extends Component
             $this->payment_date = $payment->payment_date->format('Y-m-d');
             $this->reference = (string) $payment->reference;
             $this->amount = (string) $payment->amount;
+            $this->withholding_tax_code_id = $payment->withholding_tax_code_id;
             $this->notes = (string) $payment->notes;
             foreach ($payment->planned_allocations ?? [] as $a) {
                 $this->allocations[$a['type'].':'.$a['id']] = (string) $a['amount'];
@@ -126,6 +132,7 @@ class Form extends Component
             'amount' => ['required', 'numeric', 'gt:0', 'decimal:0,2'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'allocations.*' => ['nullable', 'numeric', 'min:0', 'decimal:0,2'],
+            'withholding_tax_code_id' => ['nullable', Rule::exists('tax_codes', 'id')->where('type', 'wht_purchases')->where('is_active', true)],
         ], ['money_account_id.exists' => 'Choose an active '.base_currency().' cash or bank account.'], ['payee_id' => 'payee', 'money_account_id' => 'account']);
 
         $payee = $isExpense ? null : $this->payee();
@@ -154,7 +161,13 @@ class Form extends Component
             return;
         }
 
-        $payment = DB::transaction(function () use ($data, $payee, $planned) {
+        $withholding = '0';
+        $whtCode = $data['withholding_tax_code_id'] && in_array($data['payee_kind'], ['vendor', 'contractor'], true) ? TaxCode::query()->find($data['withholding_tax_code_id']) : null;
+        if ($whtCode) {
+            $withholding = app(TaxEngine::class)->withholding($whtCode, (string) $data['amount']);
+        }
+
+        $payment = DB::transaction(function () use ($data, $payee, $planned, $whtCode, $withholding) {
             $payment = $this->payment ?? new Payment(['number' => app(DocumentNumber::class)->next('payment', Carbon::parse($data['payment_date'])), 'created_by' => auth()->id()]);
             $payment->fill([
                 'payment_date' => $data['payment_date'],
@@ -166,6 +179,8 @@ class Form extends Component
                 'payment_method_id' => $data['payment_method_id'] ?: null,
                 'reference' => $data['reference'] ?: null,
                 'amount' => $data['amount'],
+                'withholding_tax_code_id' => $whtCode?->id,
+                'withholding_amount' => $withholding,
                 'notes' => $data['notes'] ?: null,
                 'planned_allocations' => $planned,
             ])->save();
@@ -188,6 +203,7 @@ class Form extends Component
             'expenseAccounts' => GlAccount::query()->active()->where('type', 'expense')->orderBy('code')->get()->mapWithKeys(fn ($a) => [$a->id => "{$a->code} {$a->name}"]),
             'accounts' => MoneyAccount::query()->active()->where('currency_code', base_currency())->orderBy('name')->pluck('name', 'id'),
             'methods' => Lookup::options('payment_method', $this->payment_method_id),
+            'withholdingCodes' => TaxCode::query()->where('type', 'wht_purchases')->where('is_active', true)->orderBy('code')->get()->mapWithKeys(fn ($c) => [$c->id => $c->code.' '.$c->name.' ('.Decimal::round($c->rate, 2).'%)']),
             'open' => $payee ? $payables->openFor($payee) : collect(),
         ])->title($this->payment ? 'Edit '.$this->payment->number : 'New payment');
     }

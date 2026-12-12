@@ -4,6 +4,7 @@ namespace App\Modules\People\Livewire\Customers;
 
 use App\Modules\Core\Models\Currency;
 use App\Modules\Delivery\Models\Invoice;
+use App\Modules\Finance\Models\TaxRule;
 use App\Modules\People\Models\Customer;
 use App\Support\Regional\Regional;
 use Illuminate\Contracts\View\View;
@@ -37,6 +38,9 @@ class Form extends Component
     /** @var array<string, string> the country pack's tax and identity numbers */
     public array $tax_ids = [];
 
+    /** registered | unregistered | exempt: decides the default tax group (P7). */
+    public string $tax_status = '';
+
     public string $payment_terms = '';
 
     public string $default_incoterm = '';
@@ -54,6 +58,7 @@ class Form extends Component
         if ($customer?->exists) {
             $this->customer = $customer;
             $this->tax_ids = array_map('strval', $customer->tax_ids ?? []);
+            $this->tax_status = (string) $customer->tax_status;
             $this->fill(array_map(fn ($v) => $v ?? '', $customer->only([
                 'code', 'name', 'company', 'currency_code', 'email', 'phone', 'country', 'billing_address',
                 'shipping_address', 'payment_terms', 'default_incoterm', 'default_incoterm_place', 'default_port_of_discharge', 'notes', 'is_active',
@@ -74,6 +79,7 @@ class Form extends Component
         $this->validate($taxRules, $taxMessages, $taxAttributes);
 
         $data = $this->validate([
+            'tax_status' => ['nullable', Rule::in(array_keys(TaxRule::PARTY_STATUSES))],
             'code' => ['nullable', 'string', 'max:30', Rule::unique('customers', 'code')->ignore($this->customer?->id)],
             'name' => ['required', 'string', 'max:150'],
             'company' => ['nullable', 'string', 'max:150'],

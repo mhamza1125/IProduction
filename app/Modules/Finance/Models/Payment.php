@@ -31,6 +31,8 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property int|null $payment_method_id
  * @property string|null $reference
  * @property string $amount
+ * @property int|null $withholding_tax_code_id
+ * @property string $withholding_amount
  * @property string $allocated_amount
  * @property string|null $notes
  * @property list<array{type: string, id: int, amount: string}>|null $planned_allocations
@@ -41,11 +43,11 @@ class Payment extends Model implements Attachable, Document
 
     public const KINDS = ['vendor' => 'Vendor', 'contractor' => 'Contractor', 'employee' => 'Employee', 'expense' => 'Expense head'];
 
-    protected $fillable = ['number', 'payment_date', 'payee_kind', 'payee_type', 'payee_id', 'expense_account_id', 'money_account_id', 'payment_method_id', 'reference', 'amount', 'notes', 'planned_allocations', 'created_by'];
+    protected $fillable = ['number', 'payment_date', 'payee_kind', 'payee_type', 'payee_id', 'expense_account_id', 'money_account_id', 'payment_method_id', 'reference', 'amount', 'withholding_tax_code_id', 'withholding_amount', 'notes', 'planned_allocations', 'created_by'];
 
     protected function casts(): array
     {
-        return ['planned_allocations' => 'array', 'payment_date' => 'date', 'amount' => 'decimal:2', 'allocated_amount' => 'decimal:2', 'approved_at' => 'datetime', 'posted_at' => 'datetime', 'cancelled_at' => 'datetime'];
+        return ['planned_allocations' => 'array', 'payment_date' => 'date', 'amount' => 'decimal:2', 'withholding_amount' => 'decimal:2', 'allocated_amount' => 'decimal:2', 'approved_at' => 'datetime', 'posted_at' => 'datetime', 'cancelled_at' => 'datetime'];
     }
 
     /** @return list<string> */

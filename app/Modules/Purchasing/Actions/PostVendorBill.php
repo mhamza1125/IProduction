@@ -2,8 +2,10 @@
 
 namespace App\Modules\Purchasing\Actions;
 
+use App\Modules\Finance\Models\GlAccount;
 use App\Modules\Finance\Services\JournalEntry;
 use App\Modules\Finance\Services\JournalPoster;
+use App\Modules\Finance\Services\TaxEngine;
 use App\Modules\Purchasing\Models\GoodsReceiptLine;
 use App\Modules\Purchasing\Models\PurchaseOrderLine;
 use App\Modules\Purchasing\Models\VendorBill;
@@ -54,7 +56,14 @@ class PostVendorBill
             $entry = new JournalEntry($doc->bill_date, base_currency(), "{$doc->number} vendor bill {$doc->vendor_invoice_number}", $doc);
             $netExtra = Decimal::sub(Decimal::add($doc->tax_amount, $doc->charges_amount), $doc->deductions_amount);
 
-            if (! Decimal::isZero($doc->tax_amount)) {
+            if ($doc->tax_group_id !== null) {
+                // Input tax per code account (P7 tax engine).
+                foreach (app(TaxEngine::class)->byAccount([$doc]) as $accountId => $amount) {
+                    if (! Decimal::isZero($amount)) {
+                        $entry->debit(GlAccount::query()->findOrFail($accountId), $amount, memo: 'Input tax on vendor bill');
+                    }
+                }
+            } elseif (! Decimal::isZero($doc->tax_amount)) {
                 $entry->debit('taxes_payable', $doc->tax_amount, memo: 'Tax on vendor bill');
             }
             if (! Decimal::isZero($doc->charges_amount)) {

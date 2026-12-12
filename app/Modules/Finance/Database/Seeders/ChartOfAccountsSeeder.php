@@ -25,6 +25,7 @@ class ChartOfAccountsSeeder extends Seeder
         'employee_loans' => ['1520', 'Employee Loans', 'asset'],
         'vendor_advances' => ['1530', 'Vendor Advances', 'asset'],
         'contractor_advances' => ['1540', 'Contractor Advances', 'asset'],
+        'withholding_receivable' => ['1550', 'Tax Withheld by Customers', 'asset'],
         'fixed_assets' => ['1600', 'Fixed Assets', 'asset', 'non_current'],
         'accumulated_depreciation' => ['1690', 'Accumulated Depreciation', 'asset', 'non_current'],
         // Liabilities
@@ -33,6 +34,7 @@ class ChartOfAccountsSeeder extends Seeder
         'wages_payable' => ['2300', 'Wages and Salaries Payable', 'liability'],
         'customer_advances' => ['2400', 'Customer Advances', 'liability'],
         'taxes_payable' => ['2500', 'Taxes Payable', 'liability'],
+        'withholding_payable' => ['2510', 'Withholding Tax Payable', 'liability'],
         // Equity
         'owner_capital' => ['3100', 'Owner Capital', 'equity'],
         'retained_earnings' => ['3200', 'Retained Earnings', 'equity'],

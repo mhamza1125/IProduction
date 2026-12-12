@@ -14,6 +14,9 @@
                 <x-select :label="__('Method')" wire:model="payment_method_id" :options="$methods" placeholder="—" />
                 <x-date-input :label="__('Date')" wire:model="payment_date" required />
                 <x-input :label="'Amount ('.base_currency().')'" type="number" step="0.01" min="0" wire:model="amount" required />
+                @if (in_array($payee_kind, ['vendor', 'contractor'], true) && $withholdingCodes->isNotEmpty())
+                    <x-select :label="__('Withholding tax')" wire:model="withholding_tax_code_id" :options="$withholdingCodes" :placeholder="__('None')" :help="__('Deducted from the amount: the bill is settled in full, the account pays the rest.')" />
+                @endif
                 <x-input :label="__('Cheque / reference')" wire:model="reference" />
                 <x-input :label="__('Notes')" wire:model="notes" />
             </div>

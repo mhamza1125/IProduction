@@ -15,10 +15,11 @@
         </x-card>
         <x-card :title="__('Deductions (tax, bank charges, commission…)')" :padding="false">
             <x-table :empty="__('No deductions.')">
-                <x-slot:head><x-table.th>{{ __('Head') }}</x-table.th><x-table.th align="right">{{ __('Amount') }}</x-table.th><x-table.th>{{ __('Memo') }}</x-table.th><x-table.th></x-table.th></x-slot:head>
+                <x-slot:head><x-table.th>{{ __('Head') }}</x-table.th>@if ($withholdingCodes->isNotEmpty())<x-table.th>{{ __('Withholding tax') }}</x-table.th>@endif<x-table.th align="right">{{ __('Amount') }}</x-table.th><x-table.th>{{ __('Memo') }}</x-table.th><x-table.th></x-table.th></x-slot:head>
                 @foreach ($deductions as $i => $d)
                     <tr wire:key="dd-{{ $i }}">
                         <x-table.td><x-select wire:model="deductions.{{ $i }}.gl_account_id" :options="$heads" :placeholder="__('Choose…')" aria-label="{{ __('Head') }}" /></x-table.td>
+                        @if ($withholdingCodes->isNotEmpty())<x-table.td><x-select wire:model="deductions.{{ $i }}.tax_code_id" :options="$withholdingCodes" :placeholder="__('Not a tax')" aria-label="{{ __('Withholding tax') }}" /></x-table.td>@endif
                         <x-table.td><x-input type="number" step="any" min="0" wire:model.blur="deductions.{{ $i }}.amount" aria-label="{{ __('Amount') }}" /></x-table.td>
                         <x-table.td><x-input wire:model="deductions.{{ $i }}.memo" aria-label="{{ __('Memo') }}" /></x-table.td>
                         <x-table.td><x-button size="sm" variant="ghost" icon="trash" wire:click="removeDeduction({{ $i }})" aria-label="{{ __('Remove') }}" /></x-table.td>

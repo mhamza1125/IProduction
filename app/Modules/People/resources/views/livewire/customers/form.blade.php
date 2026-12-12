@@ -14,6 +14,7 @@
                 <x-input :label="__('Phone')" wire:model="phone" />
                 <x-input :label="__('Country')" wire:model="country" />
                 @foreach (regional()->pack()->taxIdFields('customer') as $field)<x-input :label="$field->label" wire:model="tax_ids.{{ $field->key }}" :help="$field->help" wire:key="tax-{{ $field->key }}" />@endforeach
+                <x-select :label="__('Tax status')" wire:model="tax_status" :options="\App\Modules\Finance\Models\TaxRule::PARTY_STATUSES" :placeholder="__('Not set')" :help="__('Decides the default tax on documents.')" />
                 <x-input :label="__('Payment terms')" wire:model="payment_terms" :placeholder="__('e.g. 30% advance, balance before shipment')" class="sm:col-span-2" />
                 <x-select :label="__('Usual Incoterm')" wire:model="default_incoterm" :options="\App\Modules\Delivery\Models\Invoice::INCOTERMS" :placeholder="__('None')" :help="__('Copied onto new invoices and proformas.')" />
                 <x-input :label="__('Named place')" wire:model="default_incoterm_place" :placeholder="__('e.g. Karachi')" />

@@ -6,6 +6,7 @@ use App\Modules\Delivery\Models\CreditNote;
 use App\Modules\Delivery\Models\DeliveryReturn;
 use App\Modules\Delivery\Models\Invoice;
 use App\Modules\Delivery\Services\CreditNotes;
+use App\Modules\Finance\Models\TaxGroup;
 use App\Modules\People\Models\Customer;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
@@ -33,7 +34,9 @@ class Form extends Component
 
     public string $notes = '';
 
-    /** @var list<array{description: string, amount: string, tax_rate: string}> */
+    public bool $prices_include_tax = false;
+
+    /** @var list<array{description: string, amount: string, tax_rate: string, tax_group_id?: string}> */
     public array $lines = [];
 
     public function mount(?CreditNote $note = null): void
@@ -44,7 +47,8 @@ class Form extends Component
             $this->fill($note->only(['customer_id', 'invoice_id', 'delivery_return_id', 'reason']));
             $this->credit_date = $note->credit_date->format('Y-m-d');
             $this->notes = (string) $note->notes;
-            $this->lines = $note->lines->map(fn ($l) => ['description' => $l->description, 'amount' => (string) $l->amount, 'tax_rate' => (string) $l->tax_rate])->all();
+            $this->prices_include_tax = (bool) $note->prices_include_tax;
+            $this->lines = $note->lines->map(fn ($l) => ['description' => $l->description, 'amount' => (string) $l->amount, 'tax_rate' => $l->tax_group_id ? '' : (string) $l->tax_rate, 'tax_group_id' => (string) $l->tax_group_id])->all();
 
             return;
         }
@@ -57,7 +61,10 @@ class Form extends Component
             $this->invoice_id ??= $ret->invoiceLine?->invoice_id;
             $this->reason = "Return {$ret->number}: {$ret->reason}";
             $price = $ret->invoiceLine->unit_price ?? null;
-            $this->lines[] = ['description' => "{$ret->deliveryLine->variant->sku} returned × ".Decimal::round($ret->quantity, 4), 'amount' => $price ? Decimal::mul($ret->quantity, $price) : '', 'tax_rate' => (string) ($ret->invoiceLine->tax_rate ?? '')];
+            // Same tax as the invoice line, so the same accounts are reversed.
+            $group = $ret->invoiceLine->tax_group_id ?? null;
+            $this->lines[] = ['description' => "{$ret->deliveryLine->variant->sku} returned × ".Decimal::round($ret->quantity, 4), 'amount' => $price ? Decimal::mul($ret->quantity, $price) : '',
+                'tax_rate' => $group ? '' : (string) ($ret->invoiceLine->tax_rate ?? ''), 'tax_group_id' => (string) $group];
         }
         if ($this->lines === []) {
             $this->addLine();
@@ -66,7 +73,7 @@ class Form extends Component
 
     public function addLine(): void
     {
-        $this->lines[] = ['description' => '', 'amount' => '', 'tax_rate' => ''];
+        $this->lines[] = ['description' => '', 'amount' => '', 'tax_rate' => '', 'tax_group_id' => ''];
     }
 
     public function removeLine(int $i): void
@@ -87,10 +94,12 @@ class Form extends Component
             'lines.*.description' => ['required', 'string', 'max:255'],
             'lines.*.amount' => ['required', 'numeric', 'gt:0'],
             'lines.*.tax_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'lines.*.tax_group_id' => ['nullable', 'integer', 'exists:tax_groups,id'],
+            'prices_include_tax' => ['boolean'],
         ]);
         try {
             $note = $notes->save($this->note, ['customer_id' => $this->customer_id, 'invoice_id' => $this->invoice_id, 'delivery_return_id' => $this->delivery_return_id,
-                'credit_date' => $this->credit_date, 'reason' => $this->reason, 'notes' => $this->notes], $this->lines);
+                'credit_date' => $this->credit_date, 'reason' => $this->reason, 'notes' => $this->notes, 'prices_include_tax' => $this->prices_include_tax], $this->lines);
         } catch (DocumentException $e) {
             $this->addError('reason', $e->getMessage());
 
@@ -106,6 +115,7 @@ class Form extends Component
             'customers' => Customer::query()->orderBy('name')->get()->mapWithKeys(fn ($c) => [$c->id => $c->label().' ('.$c->currency_code.')']),
             'invoices' => $this->customer_id ? Invoice::query()->where('customer_id', $this->customer_id)->whereNotNull('posted_at')->latest('invoice_date')->limit(100)->get()
                 ->mapWithKeys(fn ($i) => [$i->id => $i->number.' · balance '.$i->balance().' '.$i->currency_code]) : collect(),
+            'taxGroups' => TaxGroup::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id'),
         ])->title($this->note ? 'Edit '.$this->note->number : 'New credit note');
     }
 }

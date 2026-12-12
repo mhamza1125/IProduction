@@ -20,6 +20,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * Reduces what the customer owes, in the customer's currency.
  *
  * @property int $id
+ * @property bool $prices_include_tax
  * @property int $customer_id
  * @property string $currency_code
  * @property int|null $invoice_id
@@ -37,11 +38,11 @@ class CreditNote extends Model implements Attachable, Document
 {
     use HasAttachmentsAndNotes, HasDocumentWorkflow, LogsActivity;
 
-    protected $fillable = ['number', 'customer_id', 'currency_code', 'invoice_id', 'delivery_return_id', 'credit_date', 'reason', 'notes', 'created_by'];
+    protected $fillable = ['number', 'customer_id', 'currency_code', 'invoice_id', 'delivery_return_id', 'credit_date', 'reason', 'notes', 'created_by', 'prices_include_tax'];
 
     protected function casts(): array
     {
-        return ['credit_date' => 'date', 'subtotal' => 'decimal:2', 'tax_total' => 'decimal:2', 'total' => 'decimal:2', 'approved_at' => 'datetime', 'posted_at' => 'datetime', 'cancelled_at' => 'datetime'];
+        return ['prices_include_tax' => 'boolean', 'credit_date' => 'date', 'subtotal' => 'decimal:2', 'tax_total' => 'decimal:2', 'total' => 'decimal:2', 'approved_at' => 'datetime', 'posted_at' => 'datetime', 'cancelled_at' => 'datetime'];
     }
 
     /** @return list<string> */

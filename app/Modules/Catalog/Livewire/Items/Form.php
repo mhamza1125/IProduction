@@ -6,6 +6,7 @@ use App\Modules\Catalog\Models\Item;
 use App\Modules\Core\Models\Lookup;
 use App\Modules\Core\Models\Unit;
 use App\Modules\Core\Services\DocumentNumber;
+use App\Modules\Finance\Models\TaxRule;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -55,6 +56,9 @@ class Form extends Component
 
     public string $tax_notes = '';
 
+    /** standard | reduced | zero | exempt: with the party's tax status it decides the default tax group (P7). */
+    public string $tax_category = '';
+
     public string $over_receipt_percent = '';
 
     public bool $can_buy = true;
@@ -74,7 +78,7 @@ class Form extends Component
         if ($item?->exists) {
             $this->item = $item;
             $this->fill(array_map(fn ($v) => $v ?? '', $item->only([
-                'code', 'name', 'hs_code', 'origin_country', 'type', 'description', 'default_selling_price', 'min_stock', 'tax_rate', 'tax_notes',
+                'code', 'name', 'hs_code', 'origin_country', 'type', 'description', 'default_selling_price', 'min_stock', 'tax_rate', 'tax_category', 'tax_notes',
                 'over_receipt_percent', 'can_buy', 'can_make', 'can_sell', 'track_by_lot', 'is_active',
             ])));
             $this->category_id = $item->category_id;
@@ -120,6 +124,7 @@ class Form extends Component
             'min_stock' => ['nullable', 'numeric', 'min:0', 'decimal:0,4'],
             'tax_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'tax_notes' => ['nullable', 'string', 'max:255'],
+            'tax_category' => ['nullable', Rule::in(array_keys(TaxRule::ITEM_CATEGORIES))],
             'over_receipt_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'can_buy' => ['boolean'],
             'can_make' => ['boolean'],

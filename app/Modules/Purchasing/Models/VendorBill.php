@@ -28,6 +28,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property Carbon|null $due_date
  * @property string $goods_amount
  * @property string $tax_amount
+ * @property int|null $tax_group_id
  * @property string $charges_amount
  * @property string $deductions_amount
  * @property string $total
@@ -38,7 +39,7 @@ class VendorBill extends Model implements Attachable, Document, Payable
 {
     use HasAttachmentsAndNotes, HasDocumentWorkflow, LogsActivity;
 
-    protected $fillable = ['number', 'vendor_id', 'vendor_invoice_number', 'bill_date', 'due_date', 'goods_amount', 'tax_amount', 'charges_amount', 'deductions_amount', 'total', 'notes', 'created_by'];
+    protected $fillable = ['number', 'vendor_id', 'vendor_invoice_number', 'bill_date', 'due_date', 'goods_amount', 'tax_group_id', 'tax_amount', 'charges_amount', 'deductions_amount', 'total', 'notes', 'created_by'];
 
     protected function casts(): array
     {

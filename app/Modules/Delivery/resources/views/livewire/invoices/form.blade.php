@@ -9,12 +9,13 @@
                 <x-date-input :label="__('Due date')" wire:model="due_date" />
                 <x-input :label="__('Payment terms')" wire:model="payment_terms" />
                 <x-textarea :label="__('Notes')" wire:model="notes" rows="2" class="lg:col-span-3" />
+                <x-checkbox wire:model="prices_include_tax" :label="__('Prices include tax')" :help="__('The tax is worked back out of the line amounts.')" />
             </div>
         </x-card>
         @if ($customer_id)
             <x-card :title="__('Dispatched, not yet invoiced')" :padding="false">
                 <x-table :empty="__('Nothing dispatched is waiting to be invoiced.')">
-                    <x-slot:head><x-table.th>{{ __('Invoice') }}</x-table.th><x-table.th>{{ __('Delivery · order') }}</x-table.th><x-table.th>{{ __('Item') }}</x-table.th><x-table.th align="right">{{ __('Qty') }}</x-table.th><x-table.th align="right">{{ __('Unit price') }}</x-table.th><x-table.th align="right">{{ __('Discount') }}</x-table.th><x-table.th align="right">{{ __('Tax') }} %</x-table.th></x-slot:head>
+                    <x-slot:head><x-table.th>{{ __('Invoice') }}</x-table.th><x-table.th>{{ __('Delivery · order') }}</x-table.th><x-table.th>{{ __('Item') }}</x-table.th><x-table.th align="right">{{ __('Qty') }}</x-table.th><x-table.th align="right">{{ __('Unit price') }}</x-table.th><x-table.th align="right">{{ __('Discount') }}</x-table.th>@if ($taxGroups->isNotEmpty())<x-table.th>{{ __('Tax group') }}</x-table.th>@endif<x-table.th align="right">{{ __('Tax') }} %</x-table.th></x-slot:head>
                     @foreach ($available as $dl)
                         <tr wire:key="il-{{ $dl->id }}">
                             <x-table.td><input type="checkbox" wire:model="lines.{{ $dl->id }}.selected" aria-label="{{ __('Invoice this line') }}" class="size-4 rounded border-line-strong text-link"></x-table.td>
@@ -23,7 +24,11 @@
                             <x-table.td align="right">@qty(\App\Support\Decimal::sub($dl->quantity, $dl->returned_qty, 4))</x-table.td>
                             <x-table.td align="right"><input type="number" step="any" min="0" wire:model="lines.{{ $dl->id }}.unit_price" @disabled(! $canChangePrice) aria-label="{{ __('Unit price') }}" class="w-28 rounded-md border-0 py-1.5 text-end text-sm ring-1 ring-line-strong disabled:bg-hover bg-surface"></x-table.td>
                             <x-table.td align="right"><input type="number" step="any" min="0" wire:model="lines.{{ $dl->id }}.discount" aria-label="{{ __('Discount') }}" class="w-24 rounded-md border-0 py-1.5 text-end text-sm ring-1 ring-line-strong bg-surface"></x-table.td>
-                            <x-table.td align="right"><input type="number" step="any" min="0" max="100" wire:model="lines.{{ $dl->id }}.tax_rate" placeholder="{{ __('none') }}" aria-label="{{ __('Tax rate') }}" class="w-20 rounded-md border-0 py-1.5 text-end text-sm ring-1 ring-line-strong bg-surface"></x-table.td>
+                            @if ($taxGroups->isNotEmpty())
+                                <x-table.td><select wire:model.live="lines.{{ $dl->id }}.tax_group_id" @disabled(! $canChangeTax) aria-label="{{ __('Tax group') }}" class="rounded-md border-0 bg-surface py-1.5 text-sm ring-1 ring-line-strong disabled:bg-hover"><option value="">{{ __('No tax / flat rate') }}</option>@foreach ($taxGroups as $gid => $gname)<option value="{{ $gid }}">{{ $gname }}</option>@endforeach</select></x-table.td>
+                            @endif
+                            @php($hasGroup = ($lines[$dl->id]['tax_group_id'] ?? '') !== '')
+                            <x-table.td align="right"><input type="number" step="any" min="0" max="100" wire:model="lines.{{ $dl->id }}.tax_rate" @disabled($hasGroup) placeholder="{{ __('none') }}" aria-label="{{ __('Tax rate') }}" class="w-20 rounded-md border-0 py-1.5 text-end text-sm ring-1 ring-line-strong bg-surface"></x-table.td>
                         </tr>
                     @endforeach
                 </x-table>

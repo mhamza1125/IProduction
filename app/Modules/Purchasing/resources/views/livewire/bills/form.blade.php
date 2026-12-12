@@ -8,7 +8,8 @@
                 <x-input :label="__('Vendor invoice no.')" wire:model="vendor_invoice_number" required />
                 <x-date-input :label="__('Bill date')" wire:model="bill_date" required />
                 <x-date-input :label="__('Due date')" wire:model="due_date" />
-                <x-input :label="__('Tax')" type="number" step="0.01" min="0" wire:model="tax_amount" />
+                <x-select :label="__('Input tax')" wire:model.live="tax_group_id" :options="$taxGroups" :placeholder="__('Enter the amount')" />
+                @if (! $tax_group_id)<x-input :label="__('Tax')" type="number" step="0.01" min="0" wire:model="tax_amount" />@endif
                 <x-input :label="__('Charges')" type="number" step="0.01" min="0" wire:model="charges_amount" />
                 <x-input :label="__('Deductions')" type="number" step="0.01" min="0" wire:model="deductions_amount" />
                 <x-input :label="__('Notes')" wire:model="notes" class="sm:col-span-4" />

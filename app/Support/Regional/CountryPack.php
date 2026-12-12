@@ -37,9 +37,10 @@ interface CountryPack
     public function exportFields(): array;
 
     /**
-     * Default tax codes for the tax engine (P7): key => attributes.
+     * Default tax data for the tax engine (P7), loaded by TaxSetup: ['codes' => [...],
+     * 'groups' => [...], 'rules' => [...]] (see Packs/data/PK-taxes.json); [] = none.
      *
-     * @return array<string, array<string, mixed>>
+     * @return array<string, mixed>
      */
     public function taxCodes(): array;
 

@@ -67,6 +67,13 @@
             "system_key": "contractor_advances"
         },
         {
+            "code": "1550",
+            "name": "Tax Withheld by Customers",
+            "type": "asset",
+            "term": "current",
+            "system_key": "withholding_receivable"
+        },
+        {
             "code": "1600",
             "name": "Fixed Assets",
             "type": "asset",
@@ -114,6 +121,13 @@
             "type": "liability",
             "term": "current",
             "system_key": "taxes_payable"
+        },
+        {
+            "code": "2510",
+            "name": "Withholding Tax Payable",
+            "type": "liability",
+            "term": "current",
+            "system_key": "withholding_payable"
         },
         {
             "code": "3100",

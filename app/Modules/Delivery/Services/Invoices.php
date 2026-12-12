@@ -8,8 +8,11 @@ use App\Modules\Delivery\Models\DeliveryLine;
 use App\Modules\Delivery\Models\Invoice;
 use App\Modules\Delivery\Models\InvoiceAllocation;
 use App\Modules\Delivery\Models\InvoiceLine;
+use App\Modules\Finance\Models\GlAccount;
+use App\Modules\Finance\Models\TaxGroup;
 use App\Modules\Finance\Services\JournalEntry;
 use App\Modules\Finance\Services\JournalPoster;
+use App\Modules\Finance\Services\TaxEngine;
 use App\Modules\People\Models\Customer;
 use App\Modules\Sales\Services\OrderProgress;
 use App\Support\Decimal;
@@ -38,7 +41,32 @@ class Invoices
         private readonly DocumentWorkflow $workflow,
         private readonly JournalPoster $journals,
         private readonly OrderProgress $progress,
+        private readonly TaxEngine $taxes,
     ) {}
+
+    /**
+     * The line's tax group: as chosen, else the default from the tax rules.
+     * Choosing something other than the default needs tax_codes.override.
+     *
+     * @param  array<string, mixed>  $line
+     */
+    private function taxGroupFor(array $line, Customer $customer, DeliveryLine $dl, int $i): ?int
+    {
+        $default = $this->taxes->defaultGroup('sales', $customer->tax_status, $dl->variant->item->tax_category ?? null);
+        if (! array_key_exists('tax_group_id', $line)) {
+            // Older callers that give a flat rate keep it; otherwise the default applies.
+            return ($line['tax_rate'] ?? null) !== null && $line['tax_rate'] !== '' ? null : $default;
+        }
+        $chosen = $line['tax_group_id'] === null || $line['tax_group_id'] === '' ? null : (int) $line['tax_group_id'];
+        if ($chosen !== null && ! TaxGroup::query()->whereKey($chosen)->where('is_active', true)->exists()) {
+            throw new DocumentException('Line '.($i + 1).': choose an active tax group.');
+        }
+        if ($chosen !== $default && ! auth()->user()?->can('tax_codes.override')) {
+            throw new DocumentException('Line '.($i + 1).': changing the default tax needs permission.');
+        }
+
+        return $chosen;
+    }
 
     /**
      * Dispatched delivery lines of a customer not yet on a live invoice.
@@ -47,7 +75,7 @@ class Invoices
      */
     public function uninvoiced(Customer $customer, ?int $exceptInvoice = null): Collection
     {
-        return DeliveryLine::query()->with(['delivery', 'orderLine.order', 'variant'])
+        return DeliveryLine::query()->with(['delivery', 'orderLine.order', 'variant.item'])
             ->whereHas('delivery', fn ($q) => $q->where('customer_id', $customer->id)->where('status', 'dispatched'))
             ->whereDoesntHave('invoiceLines', fn ($q) => $q->whereHas('invoice', fn ($i) => $i->where('status', '!=', 'cancelled')->when($exceptInvoice, fn ($i) => $i->whereKeyNot($exceptInvoice))))
             ->orderBy('delivery_id')->orderBy('sort_order')->get();
@@ -55,7 +83,10 @@ class Invoices
 
     /**
      * @param  array<string, mixed>  $header  customer_id, invoice_date, due_date, payment_terms, notes
-     * @param  list<array{delivery_line_id: int, unit_price?: string|null, discount?: string|null, tax_rate?: string|null, description?: string|null}>  $lines
+     *                                        Tax: a line's `tax_group_id` (P7 tax engine; missing = the default from the tax rules,
+     *                                        NULL = no tax; changing the default needs tax_codes.override), or the older flat `tax_rate`.
+     *                                        `prices_include_tax` in the header means prices already contain the taxes.
+     * @param  list<array{delivery_line_id: int, unit_price?: string|null, discount?: string|null, tax_rate?: string|null, tax_group_id?: int|string|null, description?: string|null}>  $lines
      */
     public function save(?Invoice $invoice, array $header, array $lines): Invoice
     {
@@ -97,37 +128,59 @@ class Invoices
                     throw new DocumentException('Tax rates are between 0 and 100%.');
                 }
                 $amount = Decimal::sub($gross, $discount ?? '0');
+                $groupId = $this->taxGroupFor($l, $customer, $dl, $i);
+                if ($groupId !== null) {
+                    $rate = null;
+                }
                 $tax = $rate === null ? '0.00' : (string) Decimal::of($amount)->multipliedBy($rate)->dividedBy('100', 2, RoundingMode::HalfUp);
 
                 $rows[] = [
                     'delivery_line_id' => $dl->id, 'sales_order_line_id' => $dl->sales_order_line_id, 'item_variant_id' => $dl->item_variant_id,
                     'description' => $l['description'] ?? null ?: null, 'quantity' => $qty, 'unit_price' => $price, 'order_price' => $orderPrice,
                     'discount' => $discount, 'tax_rate' => $rate, 'tax_amount' => $tax, 'amount' => $amount, 'sort_order' => $i,
-                    'gross' => $gross,
+                    'gross' => $gross, 'tax_group_id' => $groupId,
                 ];
+            }
+
+            // Tax engine lines, calculated together (per-document rounding needs all of them).
+            $inclusive = (bool) ($header['prices_include_tax'] ?? false);
+            $date = Carbon::parse($header['invoice_date']);
+            $engineRows = array_filter($rows, fn ($r) => $r['tax_group_id'] !== null);
+            $results = $this->taxes->calculate(array_values(array_map(fn ($r) => ['amount' => $r['amount'], 'codes' => $this->taxes->codes($r['tax_group_id'], $date)], $engineRows)), $inclusive);
+            $taxDetail = [];
+            foreach (array_keys($engineRows) as $n => $k) {
+                $rows[$k]['amount'] = $results[$n]['net'];
+                $rows[$k]['tax_amount'] = $results[$n]['tax'];
+                $rows[$k]['tax_rate'] = Decimal::round(Decimal::sum(array_map(fn ($t) => $t['rate'], $results[$n]['taxes'])));
+                $taxDetail[$k] = $results[$n]['taxes'];
             }
 
             $invoice ??= new Invoice(['number' => $this->numbers->next('invoice', Carbon::parse($header['invoice_date'])), 'created_by' => auth()->id()]);
             $invoice->fill([
                 'customer_id' => $customer->id, 'currency_code' => $currency, 'invoice_date' => $header['invoice_date'],
                 'due_date' => $header['due_date'] ?? null ?: null, 'payment_terms' => $header['payment_terms'] ?? null ?: $customer->payment_terms,
-                'notes' => $header['notes'] ?? null ?: null,
+                'notes' => $header['notes'] ?? null ?: null, 'prices_include_tax' => $inclusive,
             ]);
             if (! $invoice->exists) {
                 // The customer's usual delivery terms; changed later under Shipping details.
                 $invoice->fill(['incoterm' => $customer->default_incoterm, 'incoterm_place' => $customer->default_incoterm_place, 'port_of_discharge' => $customer->default_port_of_discharge]);
             }
             $invoice->save();
+            foreach ($invoice->lines()->get() as $old) {
+                $this->taxes->record($old, []);
+            }
             $invoice->lines()->delete();
-            foreach ($rows as $r) {
+            foreach ($rows as $k => $r) {
                 unset($r['gross']);
-                $invoice->lines()->create($r);
+                $line = $invoice->lines()->create($r);
+                $this->taxes->record($line, $taxDetail[$k] ?? []);
             }
             $subtotal = Decimal::sum(array_column($rows, 'gross'));
             $discounts = Decimal::sum(array_map(fn ($r) => $r['discount'] ?? '0', $rows));
             $tax = Decimal::sum(array_column($rows, 'tax_amount'));
+            // Total = net amounts + tax (with inclusive prices this equals the entered amounts).
             $invoice->forceFill(['subtotal' => $subtotal, 'discount_total' => $discounts, 'tax_total' => $tax,
-                'total' => Decimal::add(Decimal::sub($subtotal, $discounts), $tax)])->save();
+                'total' => Decimal::add(Decimal::sum(array_column($rows, 'amount')), $tax)])->save();
 
             return $invoice;
         });
@@ -178,8 +231,15 @@ class Invoices
             foreach ($lines->groupBy(fn ($l) => $l->orderLine->order->sells_rejected_stock ? 'sales_rejected' : 'sales') as $account => $group) {
                 $entry->credit($account, Decimal::sum($group->pluck('amount')));
             }
-            if (Decimal::compare($inv->tax_total, '0') > 0) {
-                $entry->credit('taxes_payable', $inv->tax_total);
+            // Older flat-rate lines go to Taxes Payable; tax-engine lines to each code's account.
+            $flat = Decimal::sum($lines->whereNull('tax_group_id')->pluck('tax_amount'));
+            if (Decimal::compare($flat, '0') > 0) {
+                $entry->credit('taxes_payable', $flat);
+            }
+            foreach ($this->taxes->byAccount($lines->whereNotNull('tax_group_id')) as $accountId => $amount) {
+                if (! Decimal::isZero($amount)) {
+                    $entry->credit(GlAccount::query()->findOrFail($accountId), $amount);
+                }
             }
             $this->journals->post($entry);
 

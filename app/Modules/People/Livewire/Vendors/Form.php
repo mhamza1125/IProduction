@@ -2,6 +2,7 @@
 
 namespace App\Modules\People\Livewire\Vendors;
 
+use App\Modules\Finance\Models\TaxRule;
 use App\Modules\People\Models\Contractor;
 use App\Modules\People\Models\Vendor;
 use App\Support\Regional\Regional;
@@ -30,6 +31,9 @@ class Form extends Component
     /** @var array<string, string> the country pack's tax and identity numbers */
     public array $tax_ids = [];
 
+    /** registered | unregistered | exempt: decides the default tax group (P7). */
+    public string $tax_status = '';
+
     public string $payment_terms = '';
 
     public string $over_receipt_percent = '';
@@ -46,6 +50,7 @@ class Form extends Component
         if ($vendor?->exists) {
             $this->vendor = $vendor;
             $this->tax_ids = array_map('strval', $vendor->tax_ids ?? []);
+            $this->tax_status = (string) $vendor->tax_status;
             $this->fill(array_map(fn ($v) => $v ?? '', $vendor->only([
                 'code', 'name', 'contact_person', 'phone', 'email', 'address', 'payment_terms', 'notes', 'is_active',
             ])));
@@ -62,6 +67,7 @@ class Form extends Component
         $this->validate($taxRules, $taxMessages, $taxAttributes);
 
         $data = $this->validate([
+            'tax_status' => ['nullable', Rule::in(array_keys(TaxRule::PARTY_STATUSES))],
             'code' => ['nullable', 'string', 'max:30', Rule::unique('vendors', 'code')->ignore($this->vendor?->id)],
             'name' => ['required', 'string', 'max:150'],
             'contact_person' => ['nullable', 'string', 'max:150'],

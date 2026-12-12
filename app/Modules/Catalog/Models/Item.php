@@ -67,7 +67,7 @@ class Item extends Model implements Attachable
 
     protected $fillable = [
         'code', 'name', 'hs_code', 'origin_country', 'category_id', 'type', 'description', 'stock_unit_id', 'purchase_unit_id', 'sales_unit_id',
-        'default_selling_price', 'default_purchase_cost', 'min_stock', 'tax_rate', 'tax_notes', 'image_path',
+        'default_selling_price', 'default_purchase_cost', 'min_stock', 'tax_rate', 'tax_category', 'tax_notes', 'image_path',
         'can_buy', 'can_make', 'can_sell', 'track_by_lot', 'over_receipt_percent', 'is_active',
     ];
 

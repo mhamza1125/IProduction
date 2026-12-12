@@ -12,12 +12,14 @@ use App\Modules\Finance\Livewire\Journals;
 use App\Modules\Finance\Livewire\Ledgers;
 use App\Modules\Finance\Livewire\Payments;
 use App\Modules\Finance\Livewire\Receipts;
+use App\Modules\Finance\Livewire\Taxes;
 use App\Modules\Finance\Livewire\Transfers;
 use App\Modules\Finance\Livewire\Vouchers;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->prefix('finance')->name('finance.')->group(function () {
     Route::get('chart-of-accounts', ChartOfAccounts\Index::class)->middleware('can:chart_of_accounts.view')->name('chart-of-accounts');
+    Route::get('taxes', Taxes\Index::class)->middleware('can:tax_codes.view')->name('taxes');
     Route::get('accounts', Accounts\Index::class)->middleware('can:accounts.view')->name('accounts.index');
     Route::get('ledgers', Ledgers\Index::class)->middleware('can:ledgers.view')->name('ledgers');
     Route::get('ledgers/print', LedgerPrintController::class)->middleware('can:ledgers.print')->name('ledgers.print');

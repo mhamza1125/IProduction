@@ -1,0 +1,24 @@
+{
+    "note": "Pakistan starting point. Rates change by finance act and by product: review every code with the company's tax adviser before posting.",
+    "codes": [
+        {"code": "GST", "name": "Sales tax (standard)", "type": "output", "rate": "18", "compound": false},
+        {"code": "FT", "name": "Further tax (unregistered buyers)", "type": "extra", "rate": "4", "compound": false},
+        {"code": "GST-IN", "name": "Input sales tax", "type": "input", "rate": "18", "compound": false},
+        {"code": "WHT-SUP", "name": "Income tax withheld on supplies (paid to vendors)", "type": "wht_purchases", "rate": "5.5", "compound": false},
+        {"code": "WHT-SRV", "name": "Income tax withheld on services (paid to vendors)", "type": "wht_purchases", "rate": "11", "compound": false},
+        {"code": "WHT-CUS", "name": "Income tax withheld by customers", "type": "wht_sales", "rate": "5.5", "compound": false}
+    ],
+    "groups": [
+        {"code": "GST18", "name": "Sales tax 18%", "codes": ["GST"]},
+        {"code": "GST18-FT", "name": "Sales tax 18% + further tax 4%", "codes": ["GST", "FT"]},
+        {"code": "GST-IN18", "name": "Input sales tax 18%", "codes": ["GST-IN"]}
+    ],
+    "rules": [
+        {"direction": "sales", "party_status": "registered", "item_category": null, "group": "GST18"},
+        {"direction": "sales", "party_status": "unregistered", "item_category": null, "group": "GST18-FT"},
+        {"direction": "sales", "party_status": "exempt", "item_category": null, "group": null},
+        {"direction": "sales", "party_status": null, "item_category": "exempt", "group": null},
+        {"direction": "sales", "party_status": null, "item_category": "zero", "group": null},
+        {"direction": "purchases", "party_status": "registered", "item_category": null, "group": "GST-IN18"}
+    ]
+}

@@ -7,6 +7,7 @@ use App\Modules\Finance\Models\GlAccount;
 use App\Modules\Finance\Models\MoneyAccount;
 use App\Modules\Finance\Models\Receipt;
 use App\Modules\Finance\Models\ReceiptAllocation;
+use App\Modules\Finance\Models\TaxCode;
 use App\Modules\People\Models\Customer;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
@@ -40,7 +41,8 @@ class Receipts
 
     /**
      * @param  array<string, mixed>  $header  receipt_date, customer_id, amount, money_account_id, reference, notes
-     * @param  list<array{gl_account_id: int, amount: string, memo?: string|null}>  $deductions
+     *                                        A deduction can name a withholding tax code (`tax_code_id`, type wht_sales): its account is the code's.
+     * @param  list<array{gl_account_id: int|null, amount: string, memo?: string|null, tax_code_id?: int|null}>  $deductions
      * @param  list<array{type: string, id: int, amount: string}>  $allocations
      */
     public function save(?Receipt $receipt, array $header, array $deductions, array $allocations): Receipt
@@ -66,7 +68,11 @@ class Receipts
         if (Decimal::isNegative($net)) {
             throw new DocumentException('Deductions are more than the amount cleared.');
         }
-        foreach ($deductions as $d) {
+        foreach ($deductions as $k => $d) {
+            if (! empty($d['tax_code_id'])) {
+                $code = TaxCode::query()->whereKey($d['tax_code_id'])->where('type', 'wht_sales')->first() ?? throw new DocumentException('Choose a withholding tax code for tax deducted by the customer.');
+                $deductions[$k]['gl_account_id'] = $d['gl_account_id'] = $code->account()->id;
+            }
             $head = GlAccount::query()->findOrFail($d['gl_account_id']);
             if (! in_array($head->type, ['expense', 'cost', 'asset'], true)) {
                 throw new DocumentException("{$head->name} cannot be a deduction head.");
@@ -87,7 +93,7 @@ class Receipts
             ])->save();
             $receipt->deductions()->delete();
             foreach ($deductions as $d) {
-                $receipt->deductions()->create(['gl_account_id' => $d['gl_account_id'], 'amount' => Decimal::round((string) $d['amount']), 'memo' => $d['memo'] ?? null ?: null]);
+                $receipt->deductions()->create(['gl_account_id' => $d['gl_account_id'], 'tax_code_id' => ($d['tax_code_id'] ?? null) ?: null, 'amount' => Decimal::round((string) $d['amount']), 'memo' => $d['memo'] ?? null ?: null]);
             }
 
             return $receipt;

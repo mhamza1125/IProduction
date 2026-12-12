@@ -9,15 +9,17 @@
                 <x-date-input :label="__('Date')" wire:model="credit_date" required />
                 <x-input :label="__('Reason')" wire:model="reason" required class="lg:col-span-2" />
                 <x-textarea :label="__('Notes')" wire:model="notes" rows="2" class="lg:col-span-2" />
+                <x-checkbox wire:model="prices_include_tax" :label="__('Amounts include tax')" />
             </div>
         </x-card>
         <x-card :title="__('Lines')" :padding="false">
             <x-table>
-                <x-slot:head><x-table.th>{{ __('Description') }}</x-table.th><x-table.th align="right">{{ __('Amount') }}</x-table.th><x-table.th align="right">{{ __('Tax') }} %</x-table.th><x-table.th></x-table.th></x-slot:head>
+                <x-slot:head><x-table.th>{{ __('Description') }}</x-table.th><x-table.th align="right">{{ __('Amount') }}</x-table.th>@if ($taxGroups->isNotEmpty())<x-table.th>{{ __('Tax group') }}</x-table.th>@endif<x-table.th align="right">{{ __('Tax') }} %</x-table.th><x-table.th></x-table.th></x-slot:head>
                 @foreach ($lines as $i => $l)
                     <tr wire:key="cl-{{ $i }}">
                         <x-table.td><x-input wire:model="lines.{{ $i }}.description" aria-label="{{ __('Description') }}" /></x-table.td>
                         <x-table.td><x-input type="number" step="any" min="0" wire:model="lines.{{ $i }}.amount" aria-label="{{ __('Amount') }}" /></x-table.td>
+                        @if ($taxGroups->isNotEmpty())<x-table.td><x-select wire:model="lines.{{ $i }}.tax_group_id" :options="$taxGroups" :placeholder="__('No tax / flat rate')" aria-label="{{ __('Tax group') }}" /></x-table.td>@endif
                         <x-table.td><x-input type="number" step="any" min="0" max="100" wire:model="lines.{{ $i }}.tax_rate" :placeholder="__('none')" aria-label="{{ __('Tax rate') }}" /></x-table.td>
                         <x-table.td><x-button size="sm" variant="ghost" icon="trash" wire:click="removeLine({{ $i }})" aria-label="{{ __('Remove line') }}" /></x-table.td>
                     </tr>

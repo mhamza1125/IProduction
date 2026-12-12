@@ -5,11 +5,13 @@ namespace App\Modules\Finance\Livewire\Receipts;
 use App\Modules\Finance\Models\GlAccount;
 use App\Modules\Finance\Models\MoneyAccount;
 use App\Modules\Finance\Models\Receipt;
+use App\Modules\Finance\Models\TaxCode;
 use App\Modules\Finance\Services\Receipts;
 use App\Modules\People\Models\Customer;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
 use Illuminate\Contracts\View\View;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -48,7 +50,7 @@ class Form extends Component
             $this->amount = (string) $receipt->amount;
             $this->reference = (string) $receipt->reference;
             $this->notes = (string) $receipt->notes;
-            $this->deductions = $receipt->deductions->map(fn ($d) => ['gl_account_id' => $d->gl_account_id, 'amount' => (string) $d->amount, 'memo' => (string) $d->memo])->all();
+            $this->deductions = $receipt->deductions->map(fn ($d) => ['gl_account_id' => $d->gl_account_id, 'tax_code_id' => $d->tax_code_id, 'amount' => (string) $d->amount, 'memo' => (string) $d->memo])->all();
             foreach ($receipt->planned_allocations ?? [] as $a) {
                 $this->allocations[$a['type'].':'.$a['id']] = (string) $a['amount'];
             }
@@ -60,7 +62,7 @@ class Form extends Component
 
     public function addDeduction(): void
     {
-        $this->deductions[] = ['gl_account_id' => null, 'amount' => '', 'memo' => ''];
+        $this->deductions[] = ['gl_account_id' => null, 'tax_code_id' => null, 'amount' => '', 'memo' => ''];
     }
 
     public function removeDeduction(int $i): void
@@ -83,7 +85,8 @@ class Form extends Component
             'receipt_date' => ['required', 'date'],
             'amount' => ['required', 'numeric', 'gt:0'],
             'money_account_id' => ['required', 'exists:money_accounts,id'],
-            'deductions.*.gl_account_id' => ['required', 'exists:gl_accounts,id'],
+            'deductions.*.gl_account_id' => ['required_without:deductions.*.tax_code_id', 'nullable', 'exists:gl_accounts,id'],
+            'deductions.*.tax_code_id' => ['nullable', Rule::exists('tax_codes', 'id')->where('type', 'wht_sales')],
             'deductions.*.amount' => ['required', 'numeric', 'gt:0'],
             'allocations.*' => ['nullable', 'numeric', 'min:0'],
         ]);
@@ -115,6 +118,7 @@ class Form extends Component
             'customers' => Customer::query()->active()->orderBy('name')->get()->mapWithKeys(fn ($c) => [$c->id => $c->label().' ('.$c->currency_code.')']),
             'customer' => $customer,
             'accounts' => MoneyAccount::query()->active()->where('currency_code', $customer->currency_code ?? 'none')->pluck('name', 'id'),
+            'withholdingCodes' => TaxCode::query()->where('type', 'wht_sales')->where('is_active', true)->orderBy('code')->pluck('name', 'id'),
             'heads' => GlAccount::query()->active()->whereIn('type', ['expense', 'cost'])->orderBy('code')->get()->mapWithKeys(fn ($a) => [$a->id => $a->code.' '.$a->name]),
             'invoices' => $customer ? $receipts->openFor($customer)->filter(fn ($i) => $i->receivableCurrency() === $customer->currency_code) : collect(),
             'net' => is_numeric($this->amount) ? Decimal::sub((string) $this->amount, $deducted) : null,
