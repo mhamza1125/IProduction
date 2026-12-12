@@ -25,7 +25,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 | P16 | Security hardening | done (core; some deferred) | 32b7415 |
 | P17 | Data retention and pruning | done | e4b7067 |
 | P18 | Monitoring and self-diagnostics | done (core; some deferred) | de59c73 |
-| P19 | Performance at scale | todo | |
+| P19 | Performance at scale | done (core; some deferred) | 5958382 |
 
 ## Details per feature
 
@@ -122,3 +122,8 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 - Built: `system_heartbeats` (scheduler every minute, queue job every 5 min, backup, weekly restore check now scheduled), `SystemHealth` (PHP, DB, Redis when used, disk, scheduler, queue, failed jobs, backup age, restore check, DB size, last-24h log errors, version, licence), Settings › System health with thresholds and Check now, `system:monitor` every 10 min with keyed admin alerts (email too when P15 is on), scheduler-stopped detection from web requests, `/up` checks Redis/scheduler/queue, redacted support bundle (`system.view`, `system.export`).
 - Deferred: automatic upload of the bundle (no outside service); Horizon queue metrics on the screen.
 - Tests: 445 passed + 1 failure (DemoDataTest read `status()`, which file downloads lack; now `getStatusCode()`, same assertion) fixed and re-run green; form harness passed; Larastan 0; Pint passed.
+
+### P19 Performance at scale: done (core; some deferred)
+- Built: `perf:seed` (VolumeSeeder: 20k variants, 50k orders, 50k invoices, ~198k journal lines, 500k stock movements, 300 employees × 60 payroll months; only on `*_perf` databases) and `perf:measure` (median time + queries per screen); planning paged with batch loading, dashboard shortage count in SQL, indexed movement search, settled rows filtered in SQL in receivables/order progress, index `stock_movements(lot_id, movement_date)`; query-count regression tests. Before/after table in plans/P19.md: planning 34.8 s → 0.2 s, dashboard 20.7 s → 0.5 s, movement search 3.7 s → 0.1 s, receivables 4.6 s → 0.4 s; every measured page within target.
+- Deferred: queued exports/reports with a downloads area; constant-time stock summary.
+- Tests: 448 passed + 1 failure (hard-coded PKR in the volume seeder, caught by NoHardcodedRegionTest; now the base currency) fixed and re-run green; form harness passed; Larastan 0; Pint passed.
