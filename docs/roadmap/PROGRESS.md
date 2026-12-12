@@ -17,7 +17,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 | P8 | Exchange rates and FX revaluation | done (core; some deferred) | ee7c4ab |
 | P9 | Bank reconciliation and statement import | done | 85125c9 |
 | P10 | Vendor debit notes, customer credit limits and credit hold | done | d575f23 |
-| P11 | Cost centers / analytic dimensions | todo | |
+| P11 | Cost centers / analytic dimensions | done (core; some deferred) | 1422c2e |
 | P12 | Sales quotations converting to orders | todo | |
 | P13 | General master-data import | todo | |
 | P14 | Barcode and label printing | todo | |
@@ -80,3 +80,8 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 ### P10 Vendor debit notes, customer credit limits and credit hold: done
 - Built: debit notes (model, `DebitNotes` service: save with tax groups, post, apply, refund; screens; `debit_notes.*`; prefix DBN; system account `purchase_returns`); customer `credit_limit`/`payment_days` (invoice due date default); `CreditControl` with modes and overrides; `DocumentWorkflow::beforeApprove()` hook; check on delivery allocation; credit status on customer and order screens; Settings › Credit control.
 - Tests: suite 383 passed + 3 guard-test failures fixed (Blade slot syntax, duplicate prefix) and re-run green (numbering, demo screens, form harness); Larastan 0; Pint passed.
+
+### P11 Cost centers / analytic dimensions: done (core; some deferred)
+- Built: `dimensions`, `dimension_values`, line columns, required-account flags, party/item defaults; `Dimensions` resolver in `JournalPoster` (reversals keep values); invoice per-item split, payroll per employee; Finance › Dimensions; form fields; reports Profit and loss by dimension, Dimension comparison.
+- Deferred: PTC/production-order defaults; dimension fields on expense/payment screens and the employee form.
+- Tests: 390 passed (3227 assertions), parallel, 762 s; Larastan 0; Pint passed.
