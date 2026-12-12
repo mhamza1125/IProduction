@@ -16,7 +16,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 | P7 | Tax engine | done (core; some deferred) | 503c87f |
 | P8 | Exchange rates and FX revaluation | done (core; some deferred) | ee7c4ab |
 | P9 | Bank reconciliation and statement import | done | 85125c9 |
-| P10 | Vendor debit notes, customer credit limits and credit hold | todo | |
+| P10 | Vendor debit notes, customer credit limits and credit hold | done | d575f23 |
 | P11 | Cost centers / analytic dimensions | todo | |
 | P12 | Sales quotations converting to orders | todo | |
 | P13 | General master-data import | todo | |
@@ -76,3 +76,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 ### P9 Bank reconciliation and statement import: done
 - Built: `bank_column_maps`, `bank_statements`, `bank_statement_lines`, `bank_matches`, `bank_reconciliations`, `journal_lines.bank_reconciliation_id`; `BankReconciliations` service (mapping, import with duplicate-file check and strict dates, suggestions, auto-match, manual match, unmatch, create entry, statement figures, finalize, unreconcile); reversal lock in `JournalPoster`; Finance › Bank Reconciliation screen; shared `App\Support\Imports\RowsImport`.
 - Tests: 378 passed (3120 assertions), parallel, 709 s; Larastan 0; Pint passed.
+
+### P10 Vendor debit notes, customer credit limits and credit hold: done
+- Built: debit notes (model, `DebitNotes` service: save with tax groups, post, apply, refund; screens; `debit_notes.*`; prefix DBN; system account `purchase_returns`); customer `credit_limit`/`payment_days` (invoice due date default); `CreditControl` with modes and overrides; `DocumentWorkflow::beforeApprove()` hook; check on delivery allocation; credit status on customer and order screens; Settings › Credit control.
+- Tests: suite 383 passed + 3 guard-test failures fixed (Blade slot syntax, duplicate prefix) and re-run green (numbering, demo screens, form harness); Larastan 0; Pint passed.
