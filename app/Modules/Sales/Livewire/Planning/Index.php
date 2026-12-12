@@ -14,6 +14,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 /**
  * Every open order line with what blocks it and the next action; selecting a
@@ -22,6 +23,8 @@ use Livewire\Component;
 #[Title('Planning')]
 class Index extends Component
 {
+    use WithPagination;
+
     #[Url(except: '')]
     public string $customer = '';
 
@@ -42,6 +45,16 @@ class Index extends Component
 
     /** @var array<int, array{order: bool, quantity: string, vendor_id: int|string|null, rate: string}> variant id => purchase row */
     public array $purchase = [];
+
+    public function updatedCustomer(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatedOrderId(): void
+    {
+        $this->resetPage();
+    }
 
     public function select(int $id): void
     {
@@ -124,8 +137,8 @@ class Index extends Component
 
     public function render(Planning $planning): View
     {
-        $rows = $planning->openLines($this->customer !== '' ? (int) $this->customer : null)
-            ->when($this->orderId, fn ($c) => $c->filter(fn ($r) => $r['line']->sales_order_id === $this->orderId))->values();
+        // One page at a time: a large factory has thousands of open lines (P19).
+        $rows = $planning->openLinesPage($this->customer !== '' ? (int) $this->customer : null, $this->orderId);
 
         $line = $this->line();
         $picture = $line ? $planning->picture($line) : null;

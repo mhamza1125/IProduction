@@ -55,6 +55,8 @@ class OrderProgress extends Report
             ->join('item_variants as v', 'v.id', '=', 'l.item_variant_id')
             ->whereIn('o.status', ['approved', 'in_planning', 'in_progress', 'partly_delivered'])
             ->when($filters['customer'] ?? null, fn ($q, $c) => $q->where('o.customer_id', $c))
+            // Only lines with something left to deliver (P19).
+            ->whereRaw('l.quantity - COALESCE(l.delivered_qty, 0) - COALESCE(l.closed_qty, 0) > 0')
             ->orderByRaw('COALESCE(l.due_date, o.due_date)')->orderBy('o.number')
             ->get(['o.id', 'o.number', 'c.name', 'v.sku', DB::raw('COALESCE(l.due_date, o.due_date) as due'), 'l.quantity', 'l.delivered_qty', 'l.invoiced_qty', 'l.returned_qty', 'l.closed_qty'])
             ->map(function ($r) {

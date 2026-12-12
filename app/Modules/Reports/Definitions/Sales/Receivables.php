@@ -56,6 +56,8 @@ class Receivables extends Report
 
         return DB::table('invoices as i')->join('customers as c', 'c.id', '=', 'i.customer_id')->leftJoinSub($paid, 'p', 'p.invoice_id', '=', 'i.id')
             ->whereNotNull('i.posted_at')->when($filters['customer'] ?? null, fn ($q, $c) => $q->where('i.customer_id', $c))
+            // Only invoices with something left to pay: paid ones are never loaded (P19).
+            ->whereRaw('i.total - COALESCE(p.paid, 0) > 0')
             ->orderBy('i.due_date')->get(['i.id', 'i.number', 'c.name', 'i.invoice_date', 'i.due_date', 'i.total', 'i.currency_code', DB::raw('COALESCE(p.paid, 0) as paid')])
             ->map(function ($r) {
                 $days = $r->due_date ? max(0, (int) Carbon::parse($r->due_date)->diffInDays(now(), false)) : 0;

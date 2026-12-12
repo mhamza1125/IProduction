@@ -9,6 +9,8 @@ use App\Modules\Core\Console\LangCatalog;
 use App\Modules\Core\Console\LicenseInstall;
 use App\Modules\Core\Console\LicenseShow;
 use App\Modules\Core\Console\MonitorSystem;
+use App\Modules\Core\Console\PerfMeasure;
+use App\Modules\Core\Console\PerfSeed;
 use App\Modules\Core\Console\RunHousekeeping;
 use App\Modules\Core\Console\SendDigests;
 use App\Modules\Core\Console\SyncPermissions;
@@ -63,7 +65,7 @@ class CoreServiceProvider extends ModuleServiceProvider
 
         if ($this->app->runningInConsole()) {
             $this->commands([SyncPermissions::class, BackupDatabase::class, VerifyBackup::class,
-                CheckRequirements::class, Install::class, LicenseInstall::class, LicenseShow::class, Update::class, LangCatalog::class, SendDigests::class, RunHousekeeping::class, MonitorSystem::class]);
+                CheckRequirements::class, Install::class, LicenseInstall::class, LicenseShow::class, Update::class, LangCatalog::class, SendDigests::class, RunHousekeeping::class, MonitorSystem::class, PerfSeed::class, PerfMeasure::class]);
         }
 
         // A queued job that gives up (after its retries) raises an alert in the bell.

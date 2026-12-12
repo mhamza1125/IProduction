@@ -2,7 +2,10 @@
 
 namespace App\Modules\Inventory\Livewire\Movements;
 
+use App\Modules\Catalog\Models\Item;
+use App\Modules\Catalog\Models\ItemVariant;
 use App\Modules\Inventory\Models\Location;
+use App\Modules\Inventory\Models\Lot;
 use App\Modules\Inventory\Models\StockMovement;
 use App\Modules\Inventory\Models\StockStatus;
 use App\Support\Documents\Reference;
@@ -41,8 +44,20 @@ class Index extends Component
         $term = trim($this->search);
         if ($term !== '') {
             $like = '%'.addcslashes($term, '%_\\').'%';
-            $query->where(fn ($q) => $q->whereHas('lot', fn ($l) => $l->where('lot_number', 'like', $like))
-                ->orWhereHas('variant', fn ($v) => $v->where('sku', 'like', $like)->orWhereHas('item', fn ($i) => $i->where('name', 'like', $like))));
+            // Find the matching lots and variants first (small tables), then filter the
+            // ledger by their ids so MySQL can use the lot and variant indexes, instead of
+            // checking every movement against the search (P19).
+            $lots = Lot::query()->where('lot_number', 'like', $like)->limit(5001)->pluck('id');
+            $variants = ItemVariant::query()->where('sku', 'like', $like)
+                ->orWhereIn('item_id', Item::query()->where('name', 'like', $like)->select('id'))->limit(5001)->pluck('id');
+            if ($lots->count() > 5000 || $variants->count() > 5000) {
+                // A very broad search: let the database match it.
+                $query->where(fn ($q) => $q->whereIn('lot_id', Lot::query()->where('lot_number', 'like', $like)->select('id'))
+                    ->orWhereIn('item_variant_id', ItemVariant::query()->where('sku', 'like', $like)
+                        ->orWhereIn('item_id', Item::query()->where('name', 'like', $like)->select('id'))->select('id')));
+            } else {
+                $query->where(fn ($q) => $q->whereIn('lot_id', $lots->all())->orWhereIn('item_variant_id', $variants->all()));
+            }
         }
 
         return $this->applyDateRange($query, 'movement_date');

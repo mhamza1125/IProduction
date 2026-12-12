@@ -165,3 +165,12 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **The support bundle redacts by value** (every secret-looking environment and config value, the SMTP password) **and by pattern** (password=, Bearer, base64 keys, emails). Email addresses count as personal data. It holds no business data.
 - New permissions `system.view` and `system.export`; Admin has them automatically.
 - **DemoDataTest reads the status with `getStatusCode()`**, which works for file downloads (BinaryFileResponse) too; the assertion is unchanged. The support-bundle route is the first GET route that returns a file.
+
+## P19 – Performance
+- **Volume data is bulk-inserted**, not posted through the services. Posting 50,000 invoices and 500,000 movements through `DocumentWorkflow`/`StockLedger` would take hours. The seeder keeps the data consistent instead (journals balance and the check is enforced, stock balances are rebuilt from the ledger, invoices older than 30 days are paid and allocated). It runs only on `*_perf` databases.
+- **Measured through the HTTP kernel in-process** (`perf:measure`), not with a browser: repeatable, counts queries, needs no server. Browser rendering time is not included.
+- **Targets: screens < 1 s, standard reports < 5 s** (the roadmap's examples), on the development container.
+- **The dashboard's shortage count runs in SQL**, duplicating `Planning::picture()`'s shortfall rule; a test keeps the two in agreement. Alternative: cache the count (stale numbers on the dashboard).
+- **Planning shows 50 open lines per page**, due first. Thousands of rows in one page are unusable anyway.
+- **Performance tests count queries, not milliseconds.** Timings vary by machine and would make CI flaky; query counts that do not grow with data catch the N+1 regressions that caused the slow pages.
+- The old `stock_movements(lot_id)` index is **replaced** by `(lot_id, movement_date)`, not kept alongside it: same left prefix, one less index to maintain on the largest table.

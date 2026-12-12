@@ -31,6 +31,7 @@
                 </tr>
             @endforeach
         </x-table>
+        @if ($rows->hasPages())<div class="border-t border-line px-4 py-3">{{ $rows->links() }}</div>@endif
     </x-card>
 
     @if ($line && $picture)

@@ -34,7 +34,7 @@ class DashboardData
             $cards[] = ['title' => 'Late orders', 'value' => (string) $late, 'detail' => 'Past due date and not delivered', 'url' => route('sales.orders.index', ['late' => 1]), 'alert' => $late > 0];
         }
         if ($user->can('planning.view')) {
-            $short = app(Planning::class)->openLines()->filter(fn ($r) => Decimal::compare($r['shortfall'], '0') > 0)->count();
+            $short = app(Planning::class)->shortLinesCount();
             $cards[] = ['title' => 'Stock shortages', 'value' => (string) $short, 'detail' => 'Open order lines not covered by stock or supply', 'url' => route('sales.planning'), 'alert' => $short > 0];
         }
         if ($user->can('ptcs.view')) {

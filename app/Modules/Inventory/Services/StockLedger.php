@@ -368,6 +368,30 @@ class StockLedger
     }
 
     /**
+     * Free quantity (no stage, no lot) of many variants in two queries (P19),
+     * the same as freeQuantity($id) for each.
+     *
+     * @param  list<int>  $variantIds
+     * @return array<int, string> variant id => free quantity
+     */
+    public function freeQuantities(array $variantIds): array
+    {
+        $free = [];
+        foreach (array_chunk(array_values(array_unique($variantIds)), 1000) as $ids) {
+            $onHand = StockBalance::query()->whereIn('item_variant_id', $ids)->where('status', StockStatus::AVAILABLE)->whereNull('stage_id')
+                ->groupBy('item_variant_id')->selectRaw('item_variant_id, sum(quantity) as on_hand')->pluck('on_hand', 'item_variant_id');
+            $reserved = Reservation::query()->whereIn('item_variant_id', $ids)->where('status', Reservation::ACTIVE)->whereNull('stage_id')
+                ->get()->groupBy('item_variant_id');
+            foreach ($ids as $id) {
+                $open = Decimal::sum(($reserved[$id] ?? collect())->map(fn (Reservation $r) => $r->open()), Decimal::QUANTITY);
+                $free[$id] = Decimal::sub(Decimal::round((string) ($onHand[$id] ?? '0'), Decimal::QUANTITY), $open, Decimal::QUANTITY);
+            }
+        }
+
+        return $free;
+    }
+
+    /**
      * Locks every balance row of a variant until the transaction ends.
      */
     public function lockVariant(int $variantId): void

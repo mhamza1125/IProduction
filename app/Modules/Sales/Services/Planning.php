@@ -15,6 +15,8 @@ use App\Modules\Sales\Models\SupplyAllocation;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
 use Brick\Math\BigDecimal;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -44,30 +46,92 @@ class Planning
      */
     public function openLines(?int $customerId = null): Collection
     {
-        $lines = SalesOrderLine::query()
-            ->with(['order.customer', 'variant.item'])
-            ->whereHas('order', fn ($q) => $q->whereIn('status', SalesOrder::OPEN)->where('sells_rejected_stock', false)
-                ->when($customerId, fn ($q) => $q->where('customer_id', $customerId)))
-            ->get()
-            ->filter(fn (SalesOrderLine $l) => Decimal::compare($l->remaining(), '0') > 0)
-            ->sortBy(fn (SalesOrderLine $l) => ($l->due_date ?? $l->order->due_date ?? $l->order->order_date)->format('Y-m-d').'-'.$l->id)
-            ->values();
+        return $this->pictures($this->openLinesQuery($customerId, null)->get());
+    }
 
-        return $lines->map(fn (SalesOrderLine $l) => $this->picture($l));
+    /**
+     * One page of open order lines with their supply picture (P19: a large
+     * factory has thousands of open lines; only the page shown is computed).
+     *
+     * @return LengthAwarePaginator<int, array{line: SalesOrderLine, required: string, reserved: string, free: string, on_order: string, in_production: string, shortfall: string, blocker: string, next: string}>
+     */
+    public function openLinesPage(?int $customerId, ?int $orderId, int $perPage = 50): LengthAwarePaginator
+    {
+        $page = $this->openLinesQuery($customerId, $orderId)->paginate($perPage);
+
+        return $page->setCollection($this->pictures($page->getCollection()));
+    }
+
+    /**
+     * How many open order lines are short of supply (dashboard), counted in one
+     * query: remaining > active reservations + open allocations of the line's
+     * variant. This is picture()'s shortfall rule; PlanningTest checks both agree.
+     */
+    public function shortLinesCount(): int
+    {
+        $remaining = 'sales_order_lines.quantity - coalesce(sales_order_lines.delivered_qty, 0) - coalesce(sales_order_lines.closed_qty, 0)';
+
+        return (clone $this->openLinesQuery(null, null))->setEagerLoads([])->reorder()
+            ->whereRaw("{$remaining} > coalesce((select sum(r.quantity - r.consumed_quantity) from reservations r
+                    where r.demand_type = ? and r.demand_id = sales_order_lines.id and r.status = ?), 0)
+                + coalesce((select sum(greatest(a.quantity - a.fulfilled_quantity, 0)) from supply_allocations a
+                    where a.sales_order_line_id = sales_order_lines.id and a.status = 'open' and a.item_variant_id = sales_order_lines.item_variant_id), 0)",
+                [(new SalesOrderLine)->getMorphClass(), Reservation::ACTIVE])
+            ->count();
+    }
+
+    /**
+     * Open lines (something left to deliver) of open orders, due first, with
+     * everything picture() needs loaded in a fixed number of queries.
+     *
+     * @return Builder<SalesOrderLine>
+     */
+    private function openLinesQuery(?int $customerId, ?int $orderId): Builder
+    {
+        return SalesOrderLine::query()
+            ->select('sales_order_lines.*')
+            ->join('sales_orders as open_orders', 'open_orders.id', '=', 'sales_order_lines.sales_order_id')
+            ->whereIn('open_orders.status', SalesOrder::OPEN)
+            ->where('open_orders.sells_rejected_stock', false)
+            ->when($customerId, fn ($q) => $q->where('open_orders.customer_id', $customerId))
+            ->when($orderId, fn ($q) => $q->where('sales_order_lines.sales_order_id', $orderId))
+            ->whereRaw('sales_order_lines.quantity - coalesce(sales_order_lines.delivered_qty, 0) - coalesce(sales_order_lines.closed_qty, 0) > 0')
+            ->with(['order.customer', 'variant.item',
+                'reservations' => fn ($q) => $q->where('status', Reservation::ACTIVE),
+                'allocations' => fn ($q) => $q->where('status', 'open')])
+            ->orderByRaw('coalesce(sales_order_lines.due_date, open_orders.due_date, open_orders.order_date)')
+            ->orderBy('sales_order_lines.id');
+    }
+
+    /**
+     * @param  Collection<int, SalesOrderLine>  $lines  with reservations and allocations loaded
+     * @return Collection<int, array{line: SalesOrderLine, required: string, reserved: string, free: string, on_order: string, in_production: string, shortfall: string, blocker: string, next: string}>
+     */
+    private function pictures(Collection $lines): Collection
+    {
+        $free = $this->stock->freeQuantities($lines->pluck('item_variant_id')->unique()->map(fn ($id) => (int) $id)->values()->all());
+
+        return $lines->map(fn (SalesOrderLine $l) => $this->picture($l, $free[$l->item_variant_id] ?? '0.0000'))->values();
     }
 
     /**
      * @return array{line: SalesOrderLine, required: string, reserved: string, free: string, on_order: string, in_production: string, shortfall: string, blocker: string, next: string}
      */
-    public function picture(SalesOrderLine $line): array
+    public function picture(SalesOrderLine $line, ?string $free = null): array
     {
         $required = $line->remaining();
-        $reserved = Decimal::sum($line->reservations()->where('status', Reservation::ACTIVE)->get()->map(fn (Reservation $r) => $r->open()), 4);
+        // Lists pass lines with these relations already loaded (constrained to active / open) and the free quantity.
+        $reservations = $line->relationLoaded('reservations')
+            ? $line->reservations->where('status', Reservation::ACTIVE)
+            : $line->reservations()->where('status', Reservation::ACTIVE)->get();
+        $reserved = Decimal::sum($reservations->map(fn (Reservation $r) => $r->open()), 4);
         $poType = (new PurchaseOrderLine)->getMorphClass();
-        $allocations = $line->allocations()->where('status', 'open')->where('item_variant_id', $line->item_variant_id)->get();
+        $allocations = ($line->relationLoaded('allocations')
+            ? $line->allocations->where('status', 'open')
+            : $line->allocations()->where('status', 'open')->get())->where('item_variant_id', $line->item_variant_id);
         $onOrder = Decimal::sum($allocations->where('supply_type', $poType)->map(fn ($a) => $a->open()), 4);
         $inProduction = Decimal::sum($allocations->where('supply_type', '!=', $poType)->map(fn ($a) => $a->open()), 4);
-        $free = $this->stock->freeQuantity($line->item_variant_id);
+        $free ??= $this->stock->freeQuantity($line->item_variant_id);
 
         $covered = Decimal::add(Decimal::add($reserved, $onOrder, 4), $inProduction, 4);
         $shortfall = Decimal::sub($required, $covered, 4);
