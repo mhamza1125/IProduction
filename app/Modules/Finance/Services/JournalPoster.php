@@ -126,6 +126,10 @@ class JournalPoster
             throw new DocumentException("{$journal->number} is itself a reversal.");
         }
 
+        if ($journal->lines()->whereNotNull('bank_reconciliation_id')->exists()) {
+            throw new DocumentException("{$journal->number} is part of a finalized bank reconciliation; unreconcile it first.");
+        }
+
         $entry = (new JournalEntry($date, $journal->currency_code, "Reversal of {$journal->number}: {$reason}", $source ?? $journal->source))
             ->withRate($journal->exchange_rate === null ? null : (string) $journal->exchange_rate);
 

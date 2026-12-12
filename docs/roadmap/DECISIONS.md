@@ -86,3 +86,11 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **Rates are "base units per 1 foreign unit"** and the latest rate on or before the document date applies.
 - **Filling base amounts on earlier journals updates only the derived base columns**; amounts, accounts and dates of posted journals are never changed.
 - **Revaluation covers money accounts, receivables and customer advances** (payables are base currency only in this system). It reverses on the 1st of the next month.
+
+## P9 Bank reconciliation
+
+- **Statement and book lines are matched through a link table** (`bank_matches`, grouped), allowing one-to-many and many-to-one matches without changing journals.
+- **Sign convention:** statement amount + = money in, − = money out, the same sign as debit − credit on the bank's book lines, so matching compares equal numbers.
+- **Auto-match only when the choice is clear**: one candidate with the same amount within the date window (setting `bank.match_days`, default 7), or a single candidate whose journal text contains the statement reference. Everything else is left for manual matching.
+- **Finalizing needs a zero difference and no statement lines missing from the books**; it stamps the cleared journal and statement lines. Reversing a journal with a reconciled line is refused until the reconciliation is reopened (permission `bank_reconciliations.override`, reason logged). Only the latest reconciliation can be reopened.
+- **The file reader moved to `App\Support\Imports\RowsImport`** (Opening keeps a subclass) so other imports reuse it.

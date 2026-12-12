@@ -25,6 +25,7 @@ use LogicException;
  * @property int|null $ledgerable_id
  * @property int|null $party_id
  * @property int|null $money_account_id
+ * @property int|null $bank_reconciliation_id finalized reconciliation that cleared this line
  * @property string|null $memo
  */
 class JournalLine extends Model

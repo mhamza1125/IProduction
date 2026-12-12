@@ -101,6 +101,8 @@ class FinanceServiceProvider extends ModuleServiceProvider
             // override: choose a tax other than the default from the tax rules on a document line.
             // post: run the month-end revaluation; override: choose a rate other than the table's on a document.
             new PermissionSet('exchange_rates', 'Exchange rates', ['view', 'create', 'edit', 'delete', 'post', 'override'], 'Finance'),
+            // post: finalize; override: unreconcile a finalized reconciliation (with a reason).
+            new PermissionSet('bank_reconciliations', 'Bank reconciliation', ['view', 'create', 'edit', 'post', 'override'], 'Finance'),
             new PermissionSet('tax_codes', 'Tax codes, groups and rules', ['view', 'create', 'edit', 'delete', 'override'], 'Finance'),
             new PermissionSet('accounts', 'Cash and bank accounts', [...PermissionSet::MASTER, 'print'], 'Finance'),
             new PermissionSet('ledgers', 'Ledgers', ['view', 'print', 'export'], 'Finance'),
@@ -144,6 +146,7 @@ class FinanceServiceProvider extends ModuleServiceProvider
             new NavItem('Journals', 'finance.journals.index', 'list', 'journals.view', 'Finance', 585, 'finance.journals.*'),
             new NavItem('Chart of Accounts', 'finance.chart-of-accounts', 'list', 'chart_of_accounts.view', 'Finance', 590),
             new NavItem('Taxes', 'finance.taxes', 'scale', 'tax_codes.view', 'Finance', 592),
+            new NavItem('Bank Reconciliation', 'finance.bank-reconciliation', 'scale', 'bank_reconciliations.view', 'Finance', 582),
             new NavItem('Exchange Rates', 'finance.exchange-rates', 'currency', 'exchange_rates.view', 'Finance', 593),
         ];
     }
