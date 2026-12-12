@@ -179,6 +179,20 @@
             "system_key": "damage_recoveries"
         },
         {
+            "code": "4500",
+            "name": "Exchange Gain or Loss",
+            "type": "income",
+            "term": null,
+            "system_key": "fx_gain_loss"
+        },
+        {
+            "code": "4510",
+            "name": "Unrealized Exchange Gain or Loss",
+            "type": "income",
+            "term": null,
+            "system_key": "fx_unrealized"
+        },
+        {
             "code": "5100",
             "name": "Cost of Goods Sold",
             "type": "cost",

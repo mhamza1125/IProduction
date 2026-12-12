@@ -90,6 +90,7 @@ class Receipts
                 'amount' => $amount, 'money_account_id' => $header['money_account_id'], 'net_received' => $net,
                 'reference' => $header['reference'] ?? null ?: null, 'notes' => $header['notes'] ?? null ?: null,
                 'planned_allocations' => $allocations ?: null,
+                'exchange_rate' => $this->chosenRate($header, $customer->currency_code, Carbon::parse($header['receipt_date'])),
             ])->save();
             $receipt->deductions()->delete();
             foreach ($deductions as $d) {
@@ -113,6 +114,10 @@ class Receipts
             }
 
             $allocated = '0';
+            $allocatedBase = '0';
+            $fx = app(ExchangeRates::class)->enabled();
+            $receiptRate = $fx ? ((string) ($r->exchange_rate ?? '') ?: app(ExchangeRates::class)->requireRate($r->currency_code, $r->receipt_date)) : null;
+            $entry->withRate($receiptRate);
             foreach ($r->planned_allocations ?? [] as $row) {
                 $target = $this->receivable($row['type'], (int) $row['id']);
                 $this->assertAllocatable($target, $customer, $r->currency_code, (string) $row['amount']);
@@ -121,10 +126,15 @@ class Receipts
                 ReceiptAllocation::query()->create(['receipt_id' => $r->id, 'receivable_type' => $target->getMorphClass(), 'receivable_id' => $target->getKey(),
                     'allocation_date' => $r->receipt_date, 'amount' => $amount, 'created_by' => auth()->id()]);
                 $allocated = Decimal::add($allocated, $amount);
+                if ($fx) {
+                    // The receivable is relieved at the rate it was booked at; the difference is realized.
+                    $allocatedBase = Decimal::add($allocatedBase, Decimal::mul($amount, $this->bookedRate($target, (string) $receiptRate), 8));
+                }
             }
             $advance = Decimal::sub($r->amount, $allocated);
             if (Decimal::compare($allocated, '0') > 0) {
-                $entry->credit('accounts_receivable', $allocated, $customer);
+                $entry->credit('accounts_receivable', $allocated, $customer, null, $fx ? Decimal::round($allocatedBase) : null);
+                $entry->realizeTo('fx_gain_loss');
             }
             if (Decimal::compare($advance, '0') > 0) {
                 $entry->credit('customer_advances', $advance, $customer, 'Advance');
@@ -150,14 +160,55 @@ class Receipts
             $target = $this->receivable($target->getMorphClass(), (int) $target->getKey());
             $this->assertAllocatable($target, $customer, $r->currency_code, $amount);
 
-            $journal = $this->journals->post((new JournalEntry($date, $r->currency_code, "{$r->number} advance applied to {$target->receivableLabel()}", $r))
-                ->debit('customer_advances', $amount, $customer)->credit('accounts_receivable', $amount, $customer));
+            $entry = (new JournalEntry($date, $r->currency_code, "{$r->number} advance applied to {$target->receivableLabel()}", $r))
+                ->debit('customer_advances', $amount, $customer)->credit('accounts_receivable', $amount, $customer);
+            if (app(ExchangeRates::class)->enabled()) {
+                // The advance leaves at the receipt's rate, the receivable at the invoice's: the difference is realized.
+                $receiptRate = (string) (DB::table('journals')->where('source_type', $r->getMorphClass())->where('source_id', $r->id)->whereNull('reverses_journal_id')->orderBy('id')->value('exchange_rate')
+                    ?? app(ExchangeRates::class)->requireRate($r->currency_code, $date));
+                $entry = (new JournalEntry($date, $r->currency_code, "{$r->number} advance applied to {$target->receivableLabel()}", $r))->withRate($receiptRate)
+                    ->debit('customer_advances', $amount, $customer)
+                    ->credit('accounts_receivable', $amount, $customer, null, Decimal::round(Decimal::mul($amount, $this->bookedRate($target, $receiptRate), 8)))
+                    ->realizeTo('fx_gain_loss');
+            }
+            $journal = $this->journals->post($entry);
             $target->applyReceipt($r, $amount, $date);
             $r->forceFill(['allocated_amount' => Decimal::add($r->allocated_amount, $amount)])->save();
 
             return ReceiptAllocation::query()->create(['receipt_id' => $r->id, 'receivable_type' => $target->getMorphClass(), 'receivable_id' => $target->getKey(),
                 'allocation_date' => $date->format('Y-m-d'), 'amount' => $amount, 'from_advance' => true, 'journal_id' => $journal->id, 'created_by' => auth()->id()]);
         });
+    }
+
+    /**
+     * A chosen exchange rate (P8): foreign currency only; a rate other than the table's needs exchange_rates.override.
+     *
+     * @param  array<string, mixed>  $header
+     */
+    private function chosenRate(array $header, string $currency, Carbon $date): ?string
+    {
+        $rate = $header['exchange_rate'] ?? null;
+        if ($rate === null || $rate === '' || $currency === base_currency()) {
+            return null;
+        }
+        if (! is_numeric($rate) || Decimal::compare((string) $rate, '0') <= 0) {
+            throw new DocumentException('The exchange rate must be above zero.');
+        }
+        $table = app(ExchangeRates::class)->rateOn($currency, $date);
+        if (($table === null || Decimal::compare((string) $rate, $table) !== 0) && ! auth()->user()?->can('exchange_rates.override')) {
+            throw new DocumentException('Choosing an exchange rate needs permission.');
+        }
+
+        return Decimal::round((string) $rate, 8);
+    }
+
+    /** The rate a receivable was booked at (its posting journal), else the given rate. */
+    private function bookedRate(Model $target, string $fallback): string
+    {
+        $rate = DB::table('journals')->where('source_type', $target->getMorphClass())->where('source_id', $target->getKey())
+            ->whereNull('reverses_journal_id')->whereNotNull('exchange_rate')->orderBy('id')->value('exchange_rate');
+
+        return $rate === null ? $fallback : (string) $rate;
     }
 
     /** @return Model&Receivable */

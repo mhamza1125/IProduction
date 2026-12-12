@@ -77,6 +77,7 @@ return [
                 ...$on(['accounts', 'payments', 'receipts', 'transfers', 'currency_conversions', 'expenses', 'journal_vouchers', 'chart_of_accounts', 'invoices', 'vendor_bills', 'credit_notes', 'assets', 'landed_costs'], $documentWork),
                 'ledgers.*', 'reports.*', 'bank_balance.view', 'cost.view', 'profit.view',
                 'tax_codes.view', 'tax_codes.create', 'tax_codes.edit',
+                'exchange_rates.view', 'exchange_rates.create', 'exchange_rates.edit', 'exchange_rates.post',
                 'customers.view', 'vendors.view', 'contractors.view', 'employees.view',
             ],
             'except' => ['*.approve', '*.override'],

@@ -22,6 +22,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
  *
  * @property int $id
  * @property bool $prices_include_tax
+ * @property string|null $exchange_rate chosen rate (P8); NULL = the table's rate
  * @property int $customer_id
  * @property string $currency_code
  * @property Carbon $invoice_date
@@ -65,7 +66,7 @@ class Invoice extends Model implements Attachable, Document, Receivable
 
     use HasAttachmentsAndNotes, HasDocumentWorkflow, LogsActivity;
 
-    protected $fillable = ['number', 'customer_id', 'currency_code', 'invoice_date', 'due_date', 'payment_terms', 'notes', 'created_by', 'prices_include_tax', ...self::SHIPPING_FIELDS];
+    protected $fillable = ['number', 'customer_id', 'currency_code', 'invoice_date', 'due_date', 'payment_terms', 'notes', 'created_by', 'prices_include_tax', 'exchange_rate', ...self::SHIPPING_FIELDS];
 
     protected function casts(): array
     {

@@ -19,6 +19,8 @@ use LogicException;
  * @property string $currency_code
  * @property string $debit
  * @property string $credit
+ * @property string|null $base_debit base-currency amount (FX accounting)
+ * @property string|null $base_credit
  * @property string|null $ledgerable_type
  * @property int|null $ledgerable_id
  * @property int|null $party_id
@@ -33,7 +35,7 @@ class JournalLine extends Model
 
     protected function casts(): array
     {
-        return ['line_date' => 'date', 'debit' => 'decimal:2', 'credit' => 'decimal:2'];
+        return ['line_date' => 'date', 'debit' => 'decimal:2', 'credit' => 'decimal:2', 'base_debit' => 'decimal:2', 'base_credit' => 'decimal:2'];
     }
 
     protected static function booted(): void

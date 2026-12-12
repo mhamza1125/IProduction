@@ -16,6 +16,7 @@ use LogicException;
  * @property string $number
  * @property Carbon $journal_date
  * @property string $currency_code
+ * @property string|null $exchange_rate base-currency units per 1 unit (FX accounting)
  * @property string $description
  * @property string|null $source_type
  * @property int|null $source_id
@@ -29,7 +30,7 @@ class Journal extends Model
 
     protected function casts(): array
     {
-        return ['journal_date' => 'date'];
+        return ['exchange_rate' => 'decimal:8', 'journal_date' => 'date'];
     }
 
     protected static function booted(): void

@@ -44,6 +44,8 @@ class ChartOfAccountsSeeder extends Seeder
         'sales_rejected' => ['4200', 'Sales of Rejected Goods', 'income'],
         'foreign_receipts_realized' => ['4300', 'Foreign Receipts Realized', 'income'],
         'damage_recoveries' => ['4400', 'Damage Recoveries', 'income'],
+        'fx_gain_loss' => ['4500', 'Exchange Gain or Loss', 'income'],
+        'fx_unrealized' => ['4510', 'Unrealized Exchange Gain or Loss', 'income'],
         // Cost
         'cogs' => ['5100', 'Cost of Goods Sold', 'cost'],
         'production_loss' => ['5200', 'Production Loss', 'cost'],

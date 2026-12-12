@@ -7,6 +7,7 @@ use App\Modules\Finance\Livewire\Accounts;
 use App\Modules\Finance\Livewire\Assets;
 use App\Modules\Finance\Livewire\ChartOfAccounts;
 use App\Modules\Finance\Livewire\Conversions;
+use App\Modules\Finance\Livewire\ExchangeRates;
 use App\Modules\Finance\Livewire\Expenses;
 use App\Modules\Finance\Livewire\Journals;
 use App\Modules\Finance\Livewire\Ledgers;
@@ -20,6 +21,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth')->prefix('finance')->name('finance.')->group(function () {
     Route::get('chart-of-accounts', ChartOfAccounts\Index::class)->middleware('can:chart_of_accounts.view')->name('chart-of-accounts');
     Route::get('taxes', Taxes\Index::class)->middleware('can:tax_codes.view')->name('taxes');
+    Route::get('exchange-rates', ExchangeRates\Index::class)->middleware('can:exchange_rates.view')->name('exchange-rates');
     Route::get('accounts', Accounts\Index::class)->middleware('can:accounts.view')->name('accounts.index');
     Route::get('ledgers', Ledgers\Index::class)->middleware('can:ledgers.view')->name('ledgers');
     Route::get('ledgers/print', LedgerPrintController::class)->middleware('can:ledgers.print')->name('ledgers.print');

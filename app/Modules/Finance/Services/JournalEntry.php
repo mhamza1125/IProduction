@@ -17,11 +17,48 @@ use Illuminate\Database\Eloquent\Model;
  *
  * Accounts are given as system keys ("inventory"), GlAccount models, or a
  * MoneyAccount (its own GL account; the line is tagged with the money account).
+ *
+ * FX accounting (P8, when switched on): every line also gets a base-currency
+ * amount = amount × the journal's rate (the rate on its date, or withRate()).
+ * A line may carry its own base amount (`base:`), e.g. receivables relieved at
+ * the invoice's rate; the difference then goes to realizeTo() (exchange gain or
+ * loss). baseOnly() lines move base-currency value without a currency amount
+ * (revaluation).
  */
 final class JournalEntry
 {
-    /** @var list<array{account: string|GlAccount|MoneyAccount, debit: string, credit: string, ledgerable: Model|null, memo: string|null}> */
+    /** @var list<array{account: string|GlAccount|MoneyAccount, debit: string, credit: string, ledgerable: Model|null, memo: string|null, base?: string|null, base_only?: bool}> */
     public array $lines = [];
+
+    /** Base-currency units per 1 unit of the journal currency; NULL = the rate on the date. */
+    public ?string $rate = null;
+
+    /** Account (system key) that takes any base-currency difference: realized exchange gain or loss. */
+    public ?string $fxAccount = null;
+
+    public function withRate(?string $rate): self
+    {
+        $this->rate = $rate === null || $rate === '' ? null : $rate;
+
+        return $this;
+    }
+
+    public function realizeTo(string $systemKey): self
+    {
+        $this->fxAccount = $systemKey;
+
+        return $this;
+    }
+
+    /**
+     * A line with a base-currency amount only (positive = debit, negative = credit).
+     */
+    public function baseOnly(string|GlAccount|MoneyAccount $account, string $baseAmount, ?Model $ledgerable = null, ?string $memo = null): self
+    {
+        $this->lines[] = ['account' => $account, 'debit' => '0', 'credit' => '0', 'ledgerable' => $ledgerable, 'memo' => $memo, 'base' => $baseAmount, 'base_only' => true];
+
+        return $this;
+    }
 
     public function __construct(
         public readonly CarbonInterface $date,
@@ -30,16 +67,16 @@ final class JournalEntry
         public readonly ?Model $source = null,
     ) {}
 
-    public function debit(string|GlAccount|MoneyAccount $account, string $amount, ?Model $ledgerable = null, ?string $memo = null): self
+    public function debit(string|GlAccount|MoneyAccount $account, string $amount, ?Model $ledgerable = null, ?string $memo = null, ?string $base = null): self
     {
-        $this->lines[] = ['account' => $account, 'debit' => $amount, 'credit' => '0', 'ledgerable' => $ledgerable, 'memo' => $memo];
+        $this->lines[] = ['account' => $account, 'debit' => $amount, 'credit' => '0', 'ledgerable' => $ledgerable, 'memo' => $memo, 'base' => $base];
 
         return $this;
     }
 
-    public function credit(string|GlAccount|MoneyAccount $account, string $amount, ?Model $ledgerable = null, ?string $memo = null): self
+    public function credit(string|GlAccount|MoneyAccount $account, string $amount, ?Model $ledgerable = null, ?string $memo = null, ?string $base = null): self
     {
-        $this->lines[] = ['account' => $account, 'debit' => '0', 'credit' => $amount, 'ledgerable' => $ledgerable, 'memo' => $memo];
+        $this->lines[] = ['account' => $account, 'debit' => '0', 'credit' => $amount, 'ledgerable' => $ledgerable, 'memo' => $memo, 'base' => $base];
 
         return $this;
     }

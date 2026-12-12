@@ -23,6 +23,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property Carbon $receipt_date
  * @property int $customer_id
  * @property string $currency_code
+ * @property string|null $exchange_rate chosen rate (P8); NULL = the table's rate
  * @property string $amount
  * @property int $money_account_id
  * @property string $net_received
@@ -37,7 +38,7 @@ class Receipt extends Model implements Attachable, Document
 {
     use HasAttachmentsAndNotes, HasDocumentWorkflow, LogsActivity;
 
-    protected $fillable = ['number', 'receipt_date', 'customer_id', 'currency_code', 'amount', 'money_account_id', 'net_received', 'reference', 'notes', 'planned_allocations', 'created_by'];
+    protected $fillable = ['number', 'receipt_date', 'customer_id', 'currency_code', 'exchange_rate', 'amount', 'money_account_id', 'net_received', 'reference', 'notes', 'planned_allocations', 'created_by'];
 
     protected function casts(): array
     {

@@ -10,6 +10,7 @@ use App\Modules\Delivery\Models\InvoiceAllocation;
 use App\Modules\Delivery\Models\InvoiceLine;
 use App\Modules\Finance\Models\GlAccount;
 use App\Modules\Finance\Models\TaxGroup;
+use App\Modules\Finance\Services\ExchangeRates;
 use App\Modules\Finance\Services\JournalEntry;
 use App\Modules\Finance\Services\JournalPoster;
 use App\Modules\Finance\Services\TaxEngine;
@@ -43,6 +44,29 @@ class Invoices
         private readonly OrderProgress $progress,
         private readonly TaxEngine $taxes,
     ) {}
+
+    /**
+     * A chosen exchange rate (P8): only for foreign-currency invoices, and a rate other than
+     * the table's needs exchange_rates.override. NULL = the table's rate on the date.
+     *
+     * @param  array<string, mixed>  $header
+     */
+    private function chosenRate(array $header, string $currency, Carbon $date): ?string
+    {
+        $rate = $header['exchange_rate'] ?? null;
+        if ($rate === null || $rate === '' || $currency === base_currency()) {
+            return null;
+        }
+        if (! is_numeric($rate) || Decimal::compare((string) $rate, '0') <= 0) {
+            throw new DocumentException('The exchange rate must be above zero.');
+        }
+        $table = app(ExchangeRates::class)->rateOn($currency, $date);
+        if (($table === null || Decimal::compare((string) $rate, $table) !== 0) && ! auth()->user()?->can('exchange_rates.override')) {
+            throw new DocumentException('Choosing an exchange rate needs permission.');
+        }
+
+        return Decimal::round((string) $rate, 8);
+    }
 
     /**
      * The line's tax group: as chosen, else the default from the tax rules.
@@ -160,6 +184,7 @@ class Invoices
                 'customer_id' => $customer->id, 'currency_code' => $currency, 'invoice_date' => $header['invoice_date'],
                 'due_date' => $header['due_date'] ?? null ?: null, 'payment_terms' => $header['payment_terms'] ?? null ?: $customer->payment_terms,
                 'notes' => $header['notes'] ?? null ?: null, 'prices_include_tax' => $inclusive,
+                'exchange_rate' => $this->chosenRate($header, (string) $currency, Carbon::parse($header['invoice_date'])),
             ]);
             if (! $invoice->exists) {
                 // The customer's usual delivery terms; changed later under Shipping details.
@@ -227,6 +252,7 @@ class Invoices
             }
 
             $entry = (new JournalEntry($inv->invoice_date, $inv->currency_code, "{$inv->number} {$inv->customer->name}", $inv))
+                ->withRate($inv->exchange_rate === null ? null : (string) $inv->exchange_rate)
                 ->debit('accounts_receivable', $inv->total, $inv->customer);
             foreach ($lines->groupBy(fn ($l) => $l->orderLine->order->sells_rejected_stock ? 'sales_rejected' : 'sales') as $account => $group) {
                 $entry->credit($account, Decimal::sum($group->pluck('amount')));

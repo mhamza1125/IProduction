@@ -14,6 +14,13 @@ Schedule::command('db:backup')
 
 Schedule::command('horizon:snapshot')->everyFiveMinutes();
 
+// Last month's exchange revaluation on the 1st, only when FX accounting is on (Finance › Exchange Rates).
+Schedule::command('fx:revalue --scheduled')
+    ->monthlyOn(1, '06:20')
+    ->onOneServer()
+    ->withoutOverlapping()
+    ->onFailure(fn () => app(Alerts::class)->toAdmins('Exchange revaluation failed', 'Last month\'s exchange revaluation was not posted (a month-end rate may be missing). Run "php artisan fx:revalue" on the server to see why.', key: 'fx-revaluation'));
+
 // Last month's depreciation on the 1st, only when switched on in Settings › Company.
 Schedule::command('assets:depreciate --scheduled')
     ->monthlyOn(1, '06:10')

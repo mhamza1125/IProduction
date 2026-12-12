@@ -77,3 +77,12 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **Withholding is applied at payment (we withhold) and at receipt (customer withholds), not at invoice time.** Reason: that is when it legally happens in most countries, including Pakistan; invoice-time withholding is deferred.
 - **Used tax codes keep their rate and type**: a new rate = end-date the old code and add a new one (posted tax lines refer to the code).
 - **Pakistan default codes are a data file** (`Packs/data/PK-taxes.json`) with rates that must be reviewed by the company's tax adviser (18% sales tax, 4% further tax, sample withholding rates). They are not loaded automatically; an administrator loads them from Finance › Taxes or the setup wizard.
+
+## P8 Exchange rates and FX revaluation
+
+- **FX accounting is a setting, off by default** (`finance.fx_accounting`, Finance › Exchange Rates). Reason: the project's data rule keeps foreign books without rates and recognizes base value on conversion; P8 adds proper FX accounting without changing anyone's books until they switch it on. Switching on revalues nothing silently: it fills base amounts for earlier journals at the rate on their date and refuses while a rate is missing.
+- **Base amounts are a second set of columns on journal lines** (not separate journals). Transaction-currency books, party ledgers and existing reports are untouched; base-currency views sum the new columns.
+- **With FX accounting on, conversions no longer credit Foreign Receipts Realized** (sales are already valued in base currency at the invoice rate); the clearing account takes the base received and the gain/loss is realized. Off, conversions work exactly as before.
+- **Rates are "base units per 1 foreign unit"** and the latest rate on or before the document date applies.
+- **Filling base amounts on earlier journals updates only the derived base columns**; amounts, accounts and dates of posted journals are never changed.
+- **Revaluation covers money accounts, receivables and customer advances** (payables are base currency only in this system). It reverses on the 1st of the next month.

@@ -79,16 +79,20 @@ class MoneyMovements
         return $this->workflow->post($doc, function (CurrencyConversion $c) {
             $from = $c->fromAccount()->firstOrFail();
             $this->accounts->assertCanPay($from, $c->from_amount);
-            $this->journals->post((new JournalEntry($c->conversion_date, $from->currency_code, "{$c->number} {$from->currency_code} {$c->from_amount} converted", $c))
-                ->debit('currency_exchange_clearing', $c->from_amount)->credit($from, $c->from_amount));
-
             $realized = Decimal::add($c->pkr_received, $c->deductions ?? '0');
+            $fx = app(ExchangeRates::class)->enabled();
+            // FX accounting: the clearing account carries the base currency realized, the foreign
+            // money leaves at the day's rate and the difference is a realized exchange gain or loss.
+            $this->journals->post((new JournalEntry($c->conversion_date, $from->currency_code, "{$c->number} {$from->currency_code} {$c->from_amount} converted", $c))
+                ->debit('currency_exchange_clearing', $c->from_amount, null, null, $fx ? $realized : null)->credit($from, $c->from_amount)->realizeTo('fx_gain_loss'));
+
             $entry = (new JournalEntry($c->conversion_date, base_currency(), "{$c->number} ".base_currency()." realized from {$from->currency_code} {$c->from_amount}", $c))
                 ->debit($c->toAccount()->firstOrFail(), $c->pkr_received);
             if (Decimal::compare($c->deductions ?? '0', '0') > 0) {
                 $entry->debit($c->deductionAccount()->firstOrFail(), (string) $c->deductions, null, 'Conversion charges');
             }
-            $this->journals->post($entry->credit('foreign_receipts_realized', $realized));
+            // Without FX accounting the base value of foreign sales is recognized here, when converted.
+            $this->journals->post($entry->credit($fx ? 'currency_exchange_clearing' : 'foreign_receipts_realized', $realized));
         }, $overrideReason);
     }
 
