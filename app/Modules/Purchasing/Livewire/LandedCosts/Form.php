@@ -113,9 +113,9 @@ class Form extends Component
             ->latest('receipt_date')->limit(100)->get();
 
         return view('purchasing::livewire.landed-costs.form', [
-            'accounts' => MoneyAccount::query()->active()->where('currency_code', 'PKR')->pluck('name', 'id'),
+            'accounts' => MoneyAccount::query()->active()->where('currency_code', base_currency())->pluck('name', 'id'),
             'vendors' => Vendor::query()->active()->orderBy('name')->get()->mapWithKeys(fn ($v) => [$v->id => $v->label()]),
-            'receipts' => $receipts->map(fn (GoodsReceipt $r) => ['id' => $r->id, 'label' => $r->number.' · '.Format::date($r->receipt_date).' · '.$r->order->vendor->name.' · '.Format::money($r->total_value, 'PKR')]),
+            'receipts' => $receipts->map(fn (GoodsReceipt $r) => ['id' => $r->id, 'label' => $r->number.' · '.Format::date($r->receipt_date).' · '.$r->order->vendor->name.' · '.Format::money($r->total_value, base_currency())]),
             'types' => LandedCost::CHARGE_TYPES,
         ])->title($this->landedCost ? 'Edit '.$this->landedCost->number : 'New landed cost');
     }

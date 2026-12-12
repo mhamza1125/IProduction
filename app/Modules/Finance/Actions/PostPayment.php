@@ -46,8 +46,8 @@ class PostPayment
         return $this->workflow->post($payment, function (Payment $doc) use ($allocations) {
             $money = $doc->moneyAccount()->firstOrFail();
 
-            if ($money->currency_code !== 'PKR') {
-                throw new DocumentException('Payments are made from PKR accounts. Convert foreign currency first.');
+            if ($money->currency_code !== base_currency()) {
+                throw new DocumentException('Payments are made from '.base_currency().' accounts. Convert foreign currency first.');
             }
             if (Decimal::compare($doc->amount, '0') <= 0) {
                 throw new DocumentException('The amount must be above zero.');
@@ -59,7 +59,7 @@ class PostPayment
                 $allocations = $this->planned($doc);
             }
 
-            $entry = new JournalEntry($doc->payment_date, 'PKR', "{$doc->number} payment".($doc->reference ? " ({$doc->reference})" : ''), $doc);
+            $entry = new JournalEntry($doc->payment_date, base_currency(), "{$doc->number} payment".($doc->reference ? " ({$doc->reference})" : ''), $doc);
 
             if ($doc->payee_kind === 'expense') {
                 if ($allocations !== []) {

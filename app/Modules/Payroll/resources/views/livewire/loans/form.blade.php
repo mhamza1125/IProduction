@@ -6,7 +6,7 @@
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <x-select label="Employee" wire:model="employee_id" :options="$employees" placeholder="Choose…" required />
                 <x-date-input label="Loan date" wire:model="loan_date" required />
-                <x-input label="Amount (PKR)" type="number" step="any" min="0" wire:model="amount" required />
+                <x-input :label="'Amount ('.base_currency().')'" type="number" step="any" min="0" wire:model="amount" required />
                 <x-select label="Paid from" wire:model="money_account_id" :options="$accounts" required />
                 <x-input label="Monthly installment" type="number" step="any" min="0" wire:model="installment" required />
                 <x-input label="Start month" type="month" wire:model="start_month" required />

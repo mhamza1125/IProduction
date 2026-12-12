@@ -23,7 +23,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * Additional purchase charges (freight, delivery, customs duty, clearing,
  * insurance...) added to the cost of the goods received on chosen receipts,
  * instead of being expensed. Paid now from cash or bank, or payable to a vendor
- * (the transporter or agent, who need not be the goods' vendor). PKR only.
+ * (the transporter or agent, who need not be the goods' vendor). base currency only.
  *
  * @property int $id
  * @property Carbon $cost_date

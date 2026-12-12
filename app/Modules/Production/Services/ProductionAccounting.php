@@ -12,7 +12,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Production journals from the posting map. All in PKR.
+ * Production journals from the posting map. All in base currency.
  *   Wage work approved          Dr Inventory        Cr Wages and Salaries Payable
  *   Contractor receipt accepted Dr Inventory        Cr Contractor Payable
  *   Wastage or scrap            Dr Production Loss  Cr Inventory
@@ -29,7 +29,7 @@ class ProductionAccounting
         }
         $payable = $worker instanceof Employee ? 'wages_payable' : 'contractor_payable';
 
-        return $this->poster->post((new JournalEntry($date, 'PKR', $description, $source))
+        return $this->poster->post((new JournalEntry($date, base_currency(), $description, $source))
             ->debit('inventory', $amount)
             ->credit($payable, $amount, $worker));
     }
@@ -40,7 +40,7 @@ class ProductionAccounting
             return null;
         }
 
-        return $this->poster->post((new JournalEntry($date, 'PKR', $description, $source))
+        return $this->poster->post((new JournalEntry($date, base_currency(), $description, $source))
             ->debit('production_loss', $amount)
             ->credit('inventory', $amount));
     }
@@ -49,7 +49,7 @@ class ProductionAccounting
     {
         $payable = $party instanceof Employee ? 'wages_payable' : 'contractor_payable';
 
-        return $this->poster->post((new JournalEntry($date, 'PKR', $description, $source))
+        return $this->poster->post((new JournalEntry($date, base_currency(), $description, $source))
             ->debit($payable, $amount, $party)
             ->credit('damage_recoveries', $amount));
     }

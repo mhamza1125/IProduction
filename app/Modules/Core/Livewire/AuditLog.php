@@ -3,6 +3,7 @@
 namespace App\Modules\Core\Livewire;
 
 use App\Models\User;
+use App\Support\Format;
 use App\Support\Livewire\WithDataTable;
 use App\Support\Livewire\WithExport;
 use Illuminate\Contracts\Database\Eloquent\Builder;
@@ -68,7 +69,7 @@ class AuditLog extends Component
     protected function exportColumns(): array
     {
         return [
-            'Date' => fn (Activity $a) => $a->created_at?->format('d-m-Y H:i'),
+            'Date' => fn (Activity $a) => Format::datetime($a->created_at),
             'User' => fn (Activity $a) => $a->causer?->getAttribute('name'),
             'Event' => fn (Activity $a) => $a->event,
             'Description' => fn (Activity $a) => $a->description,

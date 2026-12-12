@@ -13,7 +13,7 @@
         </x-card>
         <x-card title="Output" :padding="false">
             <x-table>
-                <x-slot:head><x-table.th>Item</x-table.th><x-table.th>Stage</x-table.th><x-table.th align="right">Agreed qty</x-table.th><x-table.th align="right">Rate (PKR)</x-table.th><x-table.th></x-table.th></x-slot:head>
+                <x-slot:head><x-table.th>Item</x-table.th><x-table.th>Stage</x-table.th><x-table.th align="right">Agreed qty</x-table.th><x-table.th align="right">Rate ({{ base_currency() }})</x-table.th><x-table.th></x-table.th></x-slot:head>
                 @foreach ($lines as $i => $l)
                     <tr wire:key="jl-{{ $i }}">
                         <x-table.td><x-select wire:model="lines.{{ $i }}.item_variant_id" :options="$variants" placeholder="Choose…" aria-label="Item" /></x-table.td>

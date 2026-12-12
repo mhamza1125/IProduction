@@ -11,11 +11,11 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * An external business or person that takes jobs and is paid for agreed work.
- * Contractor ledgers are in PKR. Stock held by a contractor still belongs to the company.
+ * Contractor ledgers are in base currency. Stock held by a contractor still belongs to the company.
  *
  * @property int $id
  * @property string|null $contact_person
- * @property string|null $cnic_ntn
+ * @property array<string, string>|null $tax_ids tax and identity numbers, keyed by the country pack's fields
  * @property string|null $phone
  * @property string|null $address
  * @property list<string>|null $work_types
@@ -28,12 +28,12 @@ class Contractor extends Model implements Attachable
     use HasFactory, IsPartyProfile;
 
     protected $fillable = [
-        'party_id', 'code', 'name', 'contact_person', 'cnic_ntn', 'phone', 'address', 'work_types', 'notes', 'is_active',
+        'party_id', 'code', 'name', 'contact_person', 'tax_ids', 'phone', 'address', 'work_types', 'notes', 'is_active',
     ];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean', 'work_types' => 'array'];
+        return ['tax_ids' => 'array', 'is_active' => 'boolean', 'work_types' => 'array'];
     }
 
     public static function codeType(): string

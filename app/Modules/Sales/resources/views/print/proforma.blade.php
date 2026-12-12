@@ -2,7 +2,7 @@
 <x-print.layout :title="$title" heading="Proforma Invoice" :for-pdf="$forPdf">
     <x-slot:meta>
         <table class="meta"><tr>
-            <td style="width:55%"><strong>Buyer</strong><br>{{ $c->name }}@if ($c->company)<br>{{ $c->company }}@endif<br>{!! nl2br(e((string) ($order->shipping_address ?? $c->billing_address))) !!}<br>{{ $c->country }}@if ($c->ntn)<br>NTN / Tax ID: {{ $c->ntn }}@endif</td>
+            <td style="width:55%"><strong>Buyer</strong><br>{{ $c->name }}@if ($c->company)<br>{{ $c->company }}@endif<br>{!! nl2br(e((string) ($order->shipping_address ?? $c->billing_address))) !!}<br>{{ $c->country }}@php($ids = \App\Support\Regional\Regional::summary(regional()->pack()->taxIdFields('customer'), $c->tax_ids, printedOnly: true))@if ($ids !== '')<br>{{ $ids }}@endif</td>
             <td><strong>Proforma No:</strong> {{ $order->number }}<br><strong>Date:</strong> {{ \App\Support\Format::date(now()) }}<br><strong>Customer PO:</strong> {{ $order->customer_po_number }}<br><strong>Payment terms:</strong> {{ $order->payment_terms ?: $c->payment_terms }}<br><strong>Currency:</strong> {{ $order->currency_code }}
                 @if ($c->default_incoterm)<br><strong>Incoterm:</strong> {{ trim($c->default_incoterm.' '.$c->default_incoterm_place) }}@endif
                 @if ($c->default_port_of_discharge)<br><strong>Port of discharge:</strong> {{ $c->default_port_of_discharge }}@endif

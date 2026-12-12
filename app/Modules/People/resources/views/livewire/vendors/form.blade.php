@@ -10,7 +10,7 @@
                 <x-input label="Contact person" wire:model="contact_person" />
                 <x-input label="Phone" wire:model="phone" />
                 <x-input label="Email" type="email" wire:model="email" />
-                <x-input label="NTN" wire:model="ntn" />
+                @foreach (regional()->pack()->taxIdFields('vendor') as $field)<x-input :label="$field->label" wire:model="tax_ids.{{ $field->key }}" :help="$field->help" wire:key="tax-{{ $field->key }}" />@endforeach
                 <x-textarea label="Address" wire:model="address" rows="2" class="sm:col-span-2" />
                 <x-input label="Payment terms" wire:model="payment_terms" placeholder="e.g. 15 days" />
                 <x-input label="Over-receipt tolerance (%)" type="number" step="0.01" min="0" max="100" wire:model="over_receipt_percent"

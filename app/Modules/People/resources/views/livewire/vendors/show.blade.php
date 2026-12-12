@@ -6,7 +6,7 @@
             <x-people::detail label="Contact person" :value="$vendor->contact_person" />
             <x-people::detail label="Phone" :value="$vendor->phone" />
             <x-people::detail label="Email" :value="$vendor->email" />
-            <x-people::detail label="NTN" :value="$vendor->ntn" />
+            @foreach (regional()->pack()->taxIdFields('vendor') as $field)<x-people::detail :label="$field->label" :value="$vendor->tax_ids[$field->key] ?? null" />@endforeach
             <x-people::detail label="Payment terms" :value="$vendor->payment_terms" />
             <x-people::detail label="Over-receipt tolerance" :value="$vendor->over_receipt_percent !== null ? $vendor->over_receipt_percent.'%' : 'Company default'" />
             <x-people::detail label="Address" :value="$vendor->address" class="sm:col-span-2" />

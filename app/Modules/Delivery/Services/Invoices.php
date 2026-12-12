@@ -15,6 +15,7 @@ use App\Modules\Sales\Services\OrderProgress;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
 use App\Support\Documents\DocumentWorkflow;
+use App\Support\Regional\Regional;
 use Brick\Math\RoundingMode;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
@@ -149,6 +150,8 @@ class Invoices
             $value = $details[$field] ?? null;
             $data[$field] = is_string($value) ? (trim($value) === '' ? null : trim($value)) : $value;
         }
+        // Country pack export fields (e.g. Pakistan's FI and GD numbers): only the pack's keys are kept.
+        $data['export_fields'] = Regional::cleanFields(app(Regional::class)->pack()->exportFields(), (array) ($details['export_fields'] ?? []));
         if ($data['incoterm'] !== null && ! isset(Invoice::INCOTERMS[$data['incoterm']])) {
             throw new DocumentException('Choose an Incoterm from the list.');
         }

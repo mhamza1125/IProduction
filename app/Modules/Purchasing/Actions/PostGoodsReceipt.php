@@ -77,7 +77,7 @@ class PostGoodsReceipt
 
             if (! Decimal::isZero($total)) {
                 $this->journals->post(
-                    (new JournalEntry($grn->receipt_date, 'PKR', "{$grn->number} goods received ({$order->number})", $grn))
+                    (new JournalEntry($grn->receipt_date, base_currency(), "{$grn->number} goods received ({$order->number})", $grn))
                         ->debit('inventory', $total)
                         ->credit('accounts_payable', $total, $order->vendor),
                 );

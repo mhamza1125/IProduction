@@ -10,14 +10,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * A supplier. Vendor ledgers are in PKR.
+ * A supplier. Vendor ledgers are in base currency.
  *
  * @property int $id
  * @property string|null $contact_person
  * @property string|null $phone
  * @property string|null $email
  * @property string|null $address
- * @property string|null $ntn
+ * @property array<string, string>|null $tax_ids tax and identity numbers, keyed by the country pack's fields
  * @property string|null $payment_terms
  * @property string|null $over_receipt_percent
  * @property string|null $notes
@@ -29,13 +29,13 @@ class Vendor extends Model implements Attachable
     use HasFactory, IsPartyProfile;
 
     protected $fillable = [
-        'party_id', 'code', 'name', 'contact_person', 'phone', 'email', 'address', 'ntn',
+        'party_id', 'code', 'name', 'contact_person', 'phone', 'email', 'address', 'tax_ids',
         'payment_terms', 'over_receipt_percent', 'notes', 'is_active',
     ];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean', 'over_receipt_percent' => 'decimal:2'];
+        return ['tax_ids' => 'array', 'is_active' => 'boolean', 'over_receipt_percent' => 'decimal:2'];
     }
 
     public static function codeType(): string

@@ -11,8 +11,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Margin by customer for orders in a period. Revenue is what was delivered,
- * in the customer's currency; cost is the order's actual direct cost (PKR).
- * Foreign revenue is valued at the realized rate: PKR received ÷ foreign amount
+ * in the customer's currency; cost is the order's actual direct cost (base currency).
+ * Foreign revenue is valued at the realized rate: base currency received ÷ foreign amount
  * over all posted currency conversions of that currency up to the period end.
  * A currency never converted shows no margin rather than a guessed one.
  */
@@ -52,8 +52,8 @@ class CustomerProfitability extends Report
     {
         return [
             new Column('customer', 'Customer'), new Column('orders', 'Orders', 'number'), new Column('revenue', 'Revenue', 'money', 'currency'), new Column('currency', 'Currency'),
-            new Column('rate', 'Realized rate', 'number'), new Column('revenue_pkr', 'Revenue (PKR)', 'money', total: true), new Column('cost', 'Cost (PKR)', 'money', total: true),
-            new Column('margin', 'Margin (PKR)', 'money', total: true), new Column('margin_pct', 'Margin %', 'number'),
+            new Column('rate', 'Realized rate', 'number'), new Column('revenue_pkr', 'Revenue ('.base_currency().')', 'money', total: true), new Column('cost', 'Cost ('.base_currency().')', 'money', total: true),
+            new Column('margin', 'Margin ('.base_currency().')', 'money', total: true), new Column('margin_pct', 'Margin %', 'number'),
         ];
     }
 
@@ -81,12 +81,12 @@ class CustomerProfitability extends Report
         }
 
         return collect($byCustomer)->map(function (array $r) use ($rates) {
-            $rate = $r['currency'] === 'PKR' ? '1' : ($rates[$r['currency']] ?? null);
+            $rate = $r['currency'] === base_currency() ? '1' : ($rates[$r['currency']] ?? null);
             $pkr = $rate === null ? null : Decimal::round(Decimal::mul($r['revenue'], $rate), 2);
             $margin = $pkr === null ? null : Decimal::sub($pkr, $r['cost']);
 
             return $r + [
-                'rate' => $r['currency'] === 'PKR' ? null : $rate,
+                'rate' => $r['currency'] === base_currency() ? null : $rate,
                 'revenue_pkr' => $pkr,
                 'margin' => $margin,
                 'margin_pct' => $margin !== null && Decimal::compare((string) $pkr, '0') > 0 ? Decimal::div(Decimal::mul($margin, '100'), (string) $pkr, 1) : null,

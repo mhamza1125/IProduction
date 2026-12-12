@@ -18,7 +18,7 @@ use Illuminate\Support\Carbon;
  *
  * @property int $id
  * @property string|null $father_name
- * @property string|null $cnic
+ * @property array<string, string>|null $tax_ids tax and identity numbers, keyed by the country pack's fields
  * @property string|null $phone
  * @property string|null $address
  * @property int|null $department_id
@@ -46,14 +46,14 @@ class Employee extends Model implements Attachable
     public const TYPES = [self::TYPE_SALARY => 'Salary', self::TYPE_WAGE => 'Wage'];
 
     protected $fillable = [
-        'party_id', 'code', 'name', 'father_name', 'cnic', 'phone', 'address', 'department_id',
+        'party_id', 'code', 'name', 'father_name', 'tax_ids', 'phone', 'address', 'department_id',
         'designation_id', 'employee_type', 'join_date', 'exit_date', 'monthly_salary',
         'payment_method_id', 'bank_name', 'bank_account_title', 'bank_account_number', 'iban', 'is_active',
     ];
 
     protected function casts(): array
     {
-        return [
+        return ['tax_ids' => 'array',
             'is_active' => 'boolean',
             'join_date' => 'date',
             'exit_date' => 'date',

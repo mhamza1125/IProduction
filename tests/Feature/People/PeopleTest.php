@@ -87,7 +87,7 @@ it('creates salary and wage employees and validates the salary rule', function (
 
     Livewire::test(Employees\Form::class)
         ->set('name', 'Imran Ali')->set('employee_type', 'salary')->set('join_date', '2026-01-10')
-        ->set('monthly_salary', '50000')->set('cnic', '35202-1234567-1')->set('department_id', $dept->id)
+        ->set('monthly_salary', '50000')->set('tax_ids.cnic', '35202-1234567-1')->set('department_id', $dept->id)
         ->call('save')->assertHasNoErrors();
 
     Livewire::test(Employees\Form::class)
@@ -98,8 +98,8 @@ it('creates salary and wage employees and validates the salary rule', function (
         ->and(Employee::where('name', 'Bilal')->first())->employee_type->toBe('wage')->monthly_salary->toBeNull();
 
     Livewire::test(Employees\Form::class)
-        ->set('name', 'Dup')->set('join_date', '2026-01-01')->set('monthly_salary', '1')->set('cnic', '35202-1234567-1')
-        ->call('save')->assertHasErrors(['cnic' => 'unique']);
+        ->set('name', 'Dup')->set('join_date', '2026-01-01')->set('monthly_salary', '1')->set('tax_ids.cnic', '35202-1234567-1')
+        ->call('save')->assertHasErrors(['tax_ids.cnic' => 'unique']);
 });
 
 it('hides and protects salaries from users without salary.view', function () {

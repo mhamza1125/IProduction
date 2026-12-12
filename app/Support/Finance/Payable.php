@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 interface Payable
 {
-    /** Amount still unpaid (PKR). */
+    /** Amount still unpaid (base currency). */
     public function payableBalance(): string;
 
     /** Records a paid amount; called inside the payment's transaction on a locked row. */

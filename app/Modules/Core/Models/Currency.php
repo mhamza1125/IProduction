@@ -11,10 +11,10 @@ use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 /**
- * A currency the company deals in. PKR is the base currency.
+ * A currency the company deals in. base currency is the base currency.
  *
  * Exchange rates are not stored here: each foreign-currency document records
- * the rate the user entered for that transaction, plus the PKR equivalent.
+ * the rate the user entered for that transaction, plus the base currency equivalent.
  *
  * @property int $id
  * @property string $code
@@ -57,5 +57,12 @@ class Currency extends Model
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()->logFillable()->logOnlyDirty();
+    }
+
+    /** Makes $code the one base currency (the flag follows the base_currency setting). */
+    public static function markBase(string $code): void
+    {
+        static::query()->where('is_base', true)->where('code', '!=', $code)->get()->each(fn (self $c) => $c->forceFill(['is_base' => false])->save());
+        static::query()->where('code', $code)->get()->each(fn (self $c) => $c->forceFill(['is_base' => true, 'is_active' => true])->save());
     }
 }

@@ -62,7 +62,7 @@ class PostStockAdjustment
     }
 
     /**
-     * @return string signed stock value change (PKR)
+     * @return string signed stock value change (base currency)
      */
     private function postLine(StockAdjustment $doc, StockAdjustmentLine $line): string
     {

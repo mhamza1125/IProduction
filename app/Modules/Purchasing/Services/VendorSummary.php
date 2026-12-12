@@ -10,7 +10,7 @@ use App\Support\Decimal;
 
 /**
  * Purchasing totals for a vendor page: ordered, received, accepted, rejected,
- * returned, billed (PKR value), paid and balance.
+ * returned, billed (base-currency value), paid and balance.
  */
 class VendorSummary
 {

@@ -29,7 +29,7 @@ class PrintController
         return $printer->respond($request, 'sales::print.proforma', [
             'order' => $order->load(['customer', 'lines.variant.item.stockUnit']),
             'validUntil' => now()->addDays(max(1, (int) $settings->get('sales.proforma_validity_days'))),
-            'country' => (string) $settings->get('company.country'),
+            'country' => regional()->country(),
         ], 'Proforma '.$order->number);
     }
 }

@@ -40,9 +40,9 @@ class Show extends DocumentShow
         $d = $this->landedCost;
 
         return [
-            'Date' => Format::date($d->cost_date), 'Total' => Format::money($d->total, 'PKR'), 'Spread' => LandedCost::METHODS[$d->method] ?? $d->method,
+            'Date' => Format::date($d->cost_date), 'Total' => Format::money($d->total, base_currency()), 'Spread' => LandedCost::METHODS[$d->method] ?? $d->method,
             'Paid from' => $d->moneyAccount?->name, 'Payable to' => $d->vendor?->name,
-            'Paid so far' => $d->isPayable() && $d->isPosted() ? Format::money($d->paid_amount, 'PKR') : null,
+            'Paid so far' => $d->isPayable() && $d->isPosted() ? Format::money($d->paid_amount, base_currency()) : null,
             'Reference' => $d->reference, 'Notes' => $d->notes,
         ];
     }

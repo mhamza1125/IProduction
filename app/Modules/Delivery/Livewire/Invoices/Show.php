@@ -8,6 +8,7 @@ use App\Modules\Delivery\Services\Invoices;
 use App\Support\Documents\Document;
 use App\Support\Documents\DocumentException;
 use App\Support\Livewire\HandlesDocumentActions;
+use App\Support\Regional\Regional;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\Locked;
@@ -27,7 +28,7 @@ class Show extends Component
 
     public bool $showShipping = false;
 
-    /** @var array<string, string|null> */
+    /** @var array<string, string|array<string, string>|null> */
     public array $shipping = [];
 
     public function mount(Invoice $invoice): void
@@ -42,8 +43,16 @@ class Show extends Component
     {
         $this->shipping = [];
         foreach (Invoice::SHIPPING_FIELDS as $field) {
+            if ($field === 'export_fields') {
+                continue;
+            }
             $value = $this->invoice->getAttribute($field);
             $this->shipping[$field] = $value instanceof \DateTimeInterface ? $value->format('Y-m-d') : ($value === null ? '' : (string) $value);
+        }
+        // Every key the country pack defines exists from the start (date inputs bind to them on load).
+        $this->shipping['export_fields'] = [];
+        foreach (app(Regional::class)->pack()->exportFields() as $field) {
+            $this->shipping['export_fields'][$field->key] = (string) ($this->invoice->export_fields[$field->key] ?? '');
         }
     }
 
@@ -84,15 +93,15 @@ class Show extends Component
     public function saveShipping(Invoices $invoices): void
     {
         $this->authorize('invoices.edit');
-        $this->validate([
+        [$packRules, $packMessages, $packAttributes] = Regional::fieldValidation(app(Regional::class)->pack()->exportFields(), 'shipping.export_fields');
+        $this->validate($packRules + [
             'shipping.incoterm' => ['nullable', 'in:'.implode(',', array_keys(Invoice::INCOTERMS))],
             'shipping.incoterm_place' => ['nullable', 'string', 'max:100'], 'shipping.port_of_loading' => ['nullable', 'string', 'max:100'],
             'shipping.port_of_discharge' => ['nullable', 'string', 'max:100'], 'shipping.final_destination' => ['nullable', 'string', 'max:100'],
             'shipping.vessel_flight' => ['nullable', 'string', 'max:100'], 'shipping.container_no' => ['nullable', 'string', 'max:100'],
             'shipping.bl_awb_no' => ['nullable', 'string', 'max:60'], 'shipping.bl_awb_date' => ['nullable', 'date'],
-            'shipping.fi_number' => ['nullable', 'string', 'max:60'], 'shipping.gd_number' => ['nullable', 'string', 'max:60'], 'shipping.gd_date' => ['nullable', 'date'],
             'shipping.consignee' => ['nullable', 'string', 'max:1000'], 'shipping.notify_party' => ['nullable', 'string', 'max:1000'], 'shipping.shipping_marks' => ['nullable', 'string', 'max:1000'],
-        ]);
+        ], $packMessages, $packAttributes);
         try {
             $invoices->updateShipping($this->invoice, $this->shipping);
         } catch (DocumentException $e) {

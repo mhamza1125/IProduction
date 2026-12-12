@@ -20,7 +20,7 @@
                     <tr><x-table.td colspan="4">Tax</x-table.td><x-table.td align="right">@money($bill->tax_amount)</x-table.td></tr>
                     <tr><x-table.td colspan="4">Charges</x-table.td><x-table.td align="right">@money($bill->charges_amount)</x-table.td></tr>
                     <tr><x-table.td colspan="4">Deductions</x-table.td><x-table.td align="right">−@money($bill->deductions_amount)</x-table.td></tr>
-                    <tr class="font-semibold"><x-table.td colspan="4">Total PKR</x-table.td><x-table.td align="right">@money($bill->total)</x-table.td></tr>
+                    <tr class="font-semibold"><x-table.td colspan="4">Total {{ base_currency() }}</x-table.td><x-table.td align="right">@money($bill->total)</x-table.td></tr>
                     <tr><x-table.td colspan="4">Paid</x-table.td><x-table.td align="right">@money($bill->paid_amount)</x-table.td></tr>
                     <tr class="font-semibold"><x-table.td colspan="4">Balance</x-table.td><x-table.td align="right">@money($bill->balance())</x-table.td></tr>
                 </x-table>

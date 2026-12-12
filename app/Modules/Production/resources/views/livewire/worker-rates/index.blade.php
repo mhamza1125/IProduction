@@ -58,7 +58,7 @@
             <x-select label="Stage" wire:model="stage_id" :options="$stages" placeholder="Choose…" required />
             <x-select label="Item" wire:model="item_id" :options="$items" placeholder="All items" help="Leave as All items unless this worker is paid differently for one product." />
             <div class="grid gap-4 sm:grid-cols-2">
-                <x-input label="Rate per piece (PKR)" wire:model="rate" inputmode="decimal" required />
+                <x-input :label="'Rate per piece ('.base_currency().')'" wire:model="rate" inputmode="decimal" required />
                 <x-date-input label="Effective from" wire:model="effective_from" required />
             </div>
             <x-input label="Notes" wire:model="notes" />

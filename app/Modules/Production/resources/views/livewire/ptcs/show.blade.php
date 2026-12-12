@@ -184,7 +184,7 @@
 
             @can('cost.view')
                 @if ($costs !== null && ! $ptc->isDraft())
-                    <x-card title="Cost so far (PKR)">
+                    <x-card :title="'Cost so far ('.base_currency().')'">
                         <dl class="grid gap-1 text-sm">
                             @foreach ($costs as $cat => $amount)<div class="flex justify-between"><dt>{{ $costCategories[$cat] ?? $cat }}</dt><dd class="tabular">@money($amount)</dd></div>@endforeach
                             <div class="flex justify-between border-t border-line pt-1 font-semibold"><dt>Total charged</dt><dd class="tabular">@money($total)</dd></div>

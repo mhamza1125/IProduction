@@ -24,23 +24,20 @@ class Settings
         'company.address' => null,
         'company.phone' => null,
         'company.email' => null,
-        'company.ntn' => null,
-        'company.strn' => null,
+        // Tax and identity numbers of the company, keyed by the country pack's fields.
+        'company.tax_ids' => null,
         'company.logo_path' => null,
-        'company.cnic' => null,
         'company.invoice_terms' => null,
         'company.print_header' => null,
         'company.print_footer' => null,
-        // Export documents (commercial and proforma invoices).
-        'company.country' => 'Pakistan',
+        // Export documents (commercial and proforma invoices). Country, base currency,
+        // fiscal year start and other regional values default from the country pack (Regional).
         'company.rex_number' => null,
         'company.origin_statement' => null,
         'company.bank_details' => null,
         'sales.proforma_validity_days' => 30,
         // Post last month's depreciation automatically on the 1st (assets:depreciate --scheduled).
         'finance.auto_depreciation' => false,
-        'base_currency' => 'PKR',
-        'fiscal_year.start_month' => 7,
         'period_lock.date' => null,
         'period_lock.reason' => null,
         // Over-receipt tolerance in percent (Purchasing, contractor jobs, PTC over-output).

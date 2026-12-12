@@ -29,7 +29,7 @@ class ActivityHistory extends Component
     }
 
     /**
-     * A logged value as people read it: dates as dd-mm-yyyy in the company's
+     * A logged value as people read it: dates in the regional format and the company's
      * timezone (they are logged in UTC), empty as "—", true/false as Yes/No.
      */
     public static function display(mixed $value): string

@@ -35,7 +35,7 @@ use Illuminate\Support\Facades\DB;
  *  - stock is reserved to the order line at allocation and leaves at dispatch;
  *  - only Available stock is dispatched, except orders marked for rejected stock;
  *  - packing must be complete before dispatch;
- *  - dispatch posts Dr Cost of Goods Sold, Cr Inventory at lot cost (PKR).
+ *  - dispatch posts Dr Cost of Goods Sold, Cr Inventory at lot cost (base currency).
  */
 class Deliveries
 {
@@ -262,7 +262,7 @@ class Deliveries
 
             $amount = (string) $cost->toScale(2, RoundingMode::HalfUp);
             if (Decimal::compare($amount, '0') > 0) {
-                $this->journals->post((new JournalEntry($d->delivery_date, 'PKR', "{$d->number} dispatched to {$d->customer->name}", $d))
+                $this->journals->post((new JournalEntry($d->delivery_date, base_currency(), "{$d->number} dispatched to {$d->customer->name}", $d))
                     ->debit('cogs', $amount)->credit('inventory', $amount));
             }
         }, $overrideReason, 'dispatched', ['packed']);

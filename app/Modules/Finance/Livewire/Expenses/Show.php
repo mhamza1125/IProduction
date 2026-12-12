@@ -40,9 +40,9 @@ class Show extends DocumentShow
         $e = $this->expense;
 
         return [
-            'Date' => Format::date($e->expense_date), 'Expense head' => $e->expenseAccount->name, 'Amount' => Format::money($e->amount, 'PKR'),
+            'Date' => Format::date($e->expense_date), 'Expense head' => $e->expenseAccount->name, 'Amount' => Format::money($e->amount, base_currency()),
             'Paid from' => $e->moneyAccount?->name, 'Payable to' => $e->vendor?->name,
-            'Paid so far' => $e->isPayable() && $e->isPosted() ? Format::money($e->paid_amount, 'PKR') : null,
+            'Paid so far' => $e->isPayable() && $e->isPosted() ? Format::money($e->paid_amount, base_currency()) : null,
             'Reference' => $e->reference, 'Notes' => $e->notes,
         ];
     }

@@ -62,6 +62,7 @@ use App\Modules\Sales\Services\SalesOrders;
 use App\Support\Decimal;
 use App\Support\Documents\Document;
 use App\Support\Documents\DocumentWorkflow;
+use App\Support\Regional\PackField;
 use Carbon\Carbon;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
@@ -216,8 +217,8 @@ class DemoDataSeeder extends Seeder
                 'company.address' => 'Plot 12, Small Industrial Estate, Sialkot',
                 'company.phone' => '+92 52 0000000',
                 'company.email' => 'info@demo.test',
-                'company.ntn' => '0000000-0',
-                'company.country' => 'Pakistan',
+                // Pack-aware: sample values for whatever identifiers the active country pack defines.
+                'company.tax_ids' => self::samples(regional()->pack()->taxIdFields('company'), ['ntn' => '0000000-0']),
                 'company.rex_number' => 'PKREXPK0000000000',
                 'company.bank_details' => "Meezan Bank, Sialkot Branch\nAccount title: Demo Sports Industries (Pvt) Ltd\nIBAN: PK00 MEZN 0000 0000 0000 0000\nSWIFT: MEZNPKKA",
                 'company.origin_statement' => 'The exporter of the products covered by this document (REX No {rex}) declares that, except where otherwise clearly indicated, these products are of {country} preferential origin according to the rules of origin of the Generalised System of Preferences of the European Union.',
@@ -246,7 +247,7 @@ class DemoDataSeeder extends Seeder
             'rheinland' => ['Rheinland Sportartikel GmbH', 'EUR', 'Germany', 'einkauf@rheinland.demo.test', 'Net 45', 'CIF', 'Hamburg', 'Hamburg'],
             'albion' => ['Albion Fight Gear Ltd', 'GBP', 'United Kingdom', 'buying@albion.demo.test', 'Net 30', 'FOB', 'Karachi', 'Felixstowe'],
             'gulf' => ['Gulf Athletics Trading LLC', 'AED', 'United Arab Emirates', 'sales@gulf.demo.test', 'Advance', 'CFR', 'Jebel Ali', 'Jebel Ali'],
-            'lahore' => ['Lahore Sports Mart', 'PKR', 'Pakistan', 'lahore@sportsmart.demo.test', 'Net 15', null, null, null],
+            'lahore' => ['Lahore Sports Mart', base_currency(), 'Pakistan', 'lahore@sportsmart.demo.test', 'Net 15', null, null, null],
         ] as $key => [$name, $currency, $country, $email, $terms, $incoterm, $place, $port]) {
             $this->customers[$key] = Customer::query()->create(['name' => $name, 'currency_code' => $currency, 'country' => $country, 'email' => $email, 'payment_terms' => $terms,
                 'default_incoterm' => $incoterm, 'default_incoterm_place' => $place, 'default_port_of_discharge' => $port, 'is_active' => true]);
@@ -362,7 +363,7 @@ class DemoDataSeeder extends Seeder
     {
         $accounts = app(MoneyAccounts::class);
         $this->money['cash'] = MoneyAccount::cashBook();
-        $this->money['pkr'] = $accounts->create(['name' => 'Meezan Bank PKR', 'type' => MoneyAccount::BANK, 'currency_code' => 'PKR', 'bank_name' => 'Meezan Bank', 'account_number' => '0000-0000001']);
+        $this->money['pkr'] = $accounts->create(['name' => 'Meezan Bank '.base_currency(), 'type' => MoneyAccount::BANK, 'currency_code' => base_currency(), 'bank_name' => 'Meezan Bank', 'account_number' => '0000-0000001']);
         $this->money['usd'] = $accounts->create(['name' => 'Meezan Bank USD', 'type' => MoneyAccount::BANK, 'currency_code' => 'USD', 'bank_name' => 'Meezan Bank', 'account_number' => '0000-0000002']);
         $this->money['eur'] = $accounts->create(['name' => 'Meezan Bank EUR', 'type' => MoneyAccount::BANK, 'currency_code' => 'EUR', 'bank_name' => 'Meezan Bank', 'account_number' => '0000-0000003']);
 
@@ -608,7 +609,8 @@ class DemoDataSeeder extends Seeder
         $invoices = app(Invoices::class);
         $invoices->updateShipping($invoice, ['incoterm' => 'FOB', 'incoterm_place' => 'Karachi', 'port_of_loading' => 'Karachi', 'port_of_discharge' => 'New York',
             'final_destination' => 'New York, USA', 'vessel_flight' => 'MSC AURORA V.0427E', 'container_no' => 'MSCU 1234565', 'bl_awb_no' => 'MEDUKH000427',
-            'bl_awb_date' => '2026-10-05', 'fi_number' => 'MEZN-EXP-2026-00118', 'gd_number' => 'KEXP-HC-0099812', 'gd_date' => '2026-10-03',
+            'bl_awb_date' => '2026-10-05',
+            'export_fields' => self::samples(regional()->pack()->exportFields(), ['fi_number' => 'MEZN-EXP-2026-00118', 'gd_number' => 'KEXP-HC-0099812', 'gd_date' => '2026-10-03']),
             'shipping_marks' => "NORTHFIELD / NF-PO-8812\nNEW YORK\nC/NO. 1-2"]);
         $receipts->post($this->approve($receipts->save(null, ['receipt_date' => '2026-10-15', 'customer_id' => $this->customers['northfield']->id, 'amount' => (string) $invoice->total, 'money_account_id' => $this->money['usd']->id],
             [['gl_account_id' => GlAccount::system('bank_charges')->id, 'amount' => '50']],
@@ -730,5 +732,28 @@ class DemoDataSeeder extends Seeder
         app(WageWorks::class)->recordManual($this->employees['stitcher2'], Carbon::parse('2026-11-06'), 'Repair of returned gloves', '20', '30');
         app(Attendance::class)->saveMonth($november, [$this->employees['cutter']->id => ['working_days' => '26', 'late_hours' => '2']]);
         $payrolls->create($november, null, null);
+    }
+
+    /**
+     * Demo values for a country pack's fields: the given sample where the pack
+     * has that field, else a recognisable placeholder (fields with format rules
+     * are left empty rather than given an invalid value).
+     *
+     * @param  list<PackField>  $fields
+     * @param  array<string, string>  $preferred
+     * @return array<string, string>|null
+     */
+    private static function samples(array $fields, array $preferred): ?array
+    {
+        $out = [];
+        foreach ($fields as $field) {
+            if (isset($preferred[$field->key])) {
+                $out[$field->key] = $preferred[$field->key];
+            } elseif ($field->rules === []) {
+                $out[$field->key] = $field->type === 'date' ? '2026-10-03' : 'DEMO-'.strtoupper($field->key).'-001';
+            }
+        }
+
+        return $out === [] ? null : $out;
     }
 }

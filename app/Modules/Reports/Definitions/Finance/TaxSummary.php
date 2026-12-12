@@ -81,7 +81,7 @@ class TaxSummary extends Report
         $bills = DB::table('vendor_bills')->whereNotNull('posted_at')->whereNull('cancelled_at')->whereBetween('bill_date', $range)
             ->first([DB::raw('COUNT(*) as documents'), DB::raw('SUM(goods_amount) as goods'), DB::raw('SUM(tax_amount) as tax')]);
         if ($bills !== null && (int) $bills->documents > 0) {
-            $rows[] = ['section' => 'Input tax on vendor bills', 'rate' => '—', 'documents' => (int) $bills->documents, 'taxable' => (string) $bills->goods, 'tax' => (string) $bills->tax, 'currency' => 'PKR'];
+            $rows[] = ['section' => 'Input tax on vendor bills', 'rate' => '—', 'documents' => (int) $bills->documents, 'taxable' => (string) $bills->goods, 'tax' => (string) $bills->tax, 'currency' => base_currency()];
         }
 
         return $rows;

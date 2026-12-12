@@ -7,7 +7,7 @@
 @php
     $settings = app(\App\Modules\Core\Services\Settings::class);
     $statement = $originStatement ? (string) $settings->get('company.origin_statement') : '';
-    $statement = strtr($statement, ['{rex}' => (string) $settings->get('company.rex_number'), '{country}' => (string) $settings->get('company.country')]);
+    $statement = strtr($statement, ['{rex}' => (string) $settings->get('company.rex_number'), '{country}' => regional()->country()]);
 @endphp
 @if ($validUntil)<p><strong>Valid until:</strong> {{ \App\Support\Format::date($validUntil) }}</p>@endif
 @if ($marks)<p><strong>Shipping marks:</strong><br>{!! nl2br(e($marks)) !!}</p>@endif

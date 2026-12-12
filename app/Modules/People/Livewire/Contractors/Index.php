@@ -27,7 +27,7 @@ class Index extends Component
     /** @return Builder<Contractor> */
     private function query(): Builder
     {
-        return $this->applyDateRange($this->applySearch(Contractor::query(), ['code', 'name', 'contact_person', 'phone', 'cnic_ntn', 'work_types'])
+        return $this->applyDateRange($this->applySearch(Contractor::query(), ['code', 'name', 'contact_person', 'phone', 'tax_ids', 'work_types'])
             ->when($this->status !== '', fn ($q) => $q->where('is_active', $this->status === 'active')), 'created_at');
     }
 
@@ -43,12 +43,18 @@ class Index extends Component
 
     protected function exportColumns(): array
     {
-        return [
-            'Code' => 'code', 'Name' => 'name', 'Contact person' => 'contact_person', 'CNIC/NTN' => 'cnic_ntn',
+        $columns = [
+            'Code' => 'code', 'Name' => 'name', 'Contact person' => 'contact_person',
             'Phone' => 'phone', 'Address' => 'address',
             'Work types' => fn (Contractor $c) => implode(', ', $c->work_types ?? []),
             'Active' => fn (Contractor $c) => $c->is_active ? 'Yes' : 'No',
         ];
+        // One column per tax or identity number of the country pack.
+        foreach (regional()->pack()->taxIdFields('contractor') as $field) {
+            $columns[$field->label] = fn (Contractor $c) => $c->tax_ids[$field->key] ?? null;
+        }
+
+        return $columns;
     }
 
     public function render(): View

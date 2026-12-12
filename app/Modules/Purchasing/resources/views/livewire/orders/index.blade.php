@@ -16,7 +16,7 @@
                 <x-table.th sortable="number" :sort-field="$sortField" :sort-direction="$sortDirection">Number</x-table.th>
                 <x-table.th sortable="order_date" :sort-field="$sortField" :sort-direction="$sortDirection">Date</x-table.th>
                 <x-table.th>Vendor</x-table.th><x-table.th>Expected</x-table.th>
-                <x-table.th sortable="total" :sort-field="$sortField" :sort-direction="$sortDirection" align="right">Total (PKR)</x-table.th>
+                <x-table.th sortable="total" :sort-field="$sortField" :sort-direction="$sortDirection" align="right">Total ({{ base_currency() }})</x-table.th>
                 <x-table.th>Status</x-table.th>
             </x-slot:head>
             @foreach ($orders as $o)

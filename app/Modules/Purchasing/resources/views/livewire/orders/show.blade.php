@@ -57,7 +57,7 @@
                             <x-table.td align="right" class="font-semibold">@qty($l->outstanding()) @if ((float) $l->closed_short_qty)<div class="text-xs font-normal text-subtle">closed @qty($l->closed_short_qty)</div>@endif</x-table.td>
                         </tr>
                     @endforeach
-                    <tr class="font-semibold"><x-table.td colspan="3">Total PKR</x-table.td><x-table.td align="right">@money($order->total)</x-table.td><x-table.td colspan="6"></x-table.td></tr>
+                    <tr class="font-semibold"><x-table.td colspan="3">Total {{ base_currency() }}</x-table.td><x-table.td align="right">@money($order->total)</x-table.td><x-table.td colspan="6"></x-table.td></tr>
                 </x-table>
             </x-card>
             <x-card title="Attachments"><livewire:core::shared.attachments :model="$order" :key="'a-'.$order->id" /></x-card>

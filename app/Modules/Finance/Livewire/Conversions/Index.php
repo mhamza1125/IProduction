@@ -41,7 +41,7 @@ class Index extends DocumentList
 
     protected function description(): string
     {
-        return 'Foreign money converted into PKR. The PKR received is typed in; no exchange rate is needed.';
+        return 'Foreign money converted into '.base_currency().'. The '.base_currency().' received is typed in; no exchange rate is needed.';
     }
 
     protected function showRoute(): string
@@ -66,13 +66,13 @@ class Index extends DocumentList
             'From' => fn (CurrencyConversion $c) => $c->fromAccount->name,
             'Amount' => fn (CurrencyConversion $c) => Format::money($c->from_amount, $c->fromAccount->currency_code),
             'To' => fn (CurrencyConversion $c) => $c->toAccount->name,
-            'PKR received' => fn (CurrencyConversion $c) => Format::money($c->pkr_received, 'PKR'),
+            base_currency().' received' => fn (CurrencyConversion $c) => Format::money($c->pkr_received, base_currency()),
             'Effective rate' => fn (CurrencyConversion $c) => (string) $c->effectiveRate(),
         ];
     }
 
     protected function rightAligned(): array
     {
-        return ['Amount', 'PKR received', 'Effective rate'];
+        return ['Amount', base_currency().' received', 'Effective rate'];
     }
 }

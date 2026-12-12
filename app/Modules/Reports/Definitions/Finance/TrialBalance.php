@@ -38,7 +38,7 @@ class TrialBalance extends Report
 
     public function filters(): array
     {
-        return [new Filter('to', 'As of', 'date', default: now()->toDateString()), new Filter('currency', 'Currency', options: DB::table('currencies')->where('is_active', true)->pluck('code', 'code')->all(), default: 'PKR')];
+        return [new Filter('to', 'As of', 'date', default: now()->toDateString()), new Filter('currency', 'Currency', options: DB::table('currencies')->where('is_active', true)->pluck('code', 'code')->all(), default: base_currency())];
     }
 
     public function columns(): array
@@ -51,7 +51,7 @@ class TrialBalance extends Report
     protected function build(array $filters): iterable
     {
         return DB::table('journal_lines as l')->join('gl_accounts as a', 'a.id', '=', 'l.gl_account_id')
-            ->where('l.currency_code', $filters['currency'] ?: 'PKR')->where('l.line_date', '<=', $this->to($filters)?->toDateString() ?? now()->toDateString())
+            ->where('l.currency_code', $filters['currency'] ?: base_currency())->where('l.line_date', '<=', $this->to($filters)?->toDateString() ?? now()->toDateString())
             ->groupBy('a.code', 'a.name', 'a.type')->orderBy('a.code')
             ->get(['a.code', 'a.name', 'a.type', DB::raw('SUM(l.debit) - SUM(l.credit) as net')])
             ->filter(fn ($r) => ! Decimal::isZero((string) $r->net))
@@ -62,6 +62,6 @@ class TrialBalance extends Report
 
     public function note(): ?string
     {
-        return 'Each currency is a separate trial balance: foreign documents stay in their currency and only conversions create PKR.';
+        return 'Each currency is a separate trial balance: foreign documents stay in their currency and only conversions create '.base_currency().'.';
     }
 }

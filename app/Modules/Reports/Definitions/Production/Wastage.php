@@ -42,7 +42,7 @@ class Wastage extends Report
     {
         return [
             new Column('date', 'Date', 'date'), new Column('document', 'Document'), new Column('sku', 'Material'), new Column('quantity', 'Quantity', 'qty'),
-            new Column('amount', 'Cost (PKR)', 'money', total: true), new Column('reason', 'Reason'),
+            new Column('amount', 'Cost ('.base_currency().')', 'money', total: true), new Column('reason', 'Reason'),
         ];
     }
 

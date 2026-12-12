@@ -4,7 +4,7 @@ namespace App\Modules\Opening\Types;
 
 use App\Modules\People\Models\Contractor;
 
-/** Contractor balances in PKR: credit = we owe, debit = advance given. */
+/** Contractor balances in base currency: credit = we owe, debit = advance given. */
 class ContractorBalances extends PartyBalances
 {
     public function key(): string

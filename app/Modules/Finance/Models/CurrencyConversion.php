@@ -15,7 +15,7 @@ use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 /**
- * Foreign money converted into PKR. The PKR received is typed in; no exchange rate is fetched or required.
+ * Foreign money converted into base currency. The base currency received is typed in; no exchange rate is fetched or required.
  *
  * @property int $id
  * @property Carbon $conversion_date
@@ -85,7 +85,7 @@ class CurrencyConversion extends Model implements Attachable, Document
         return $this->belongsTo(GlAccount::class, 'deduction_account_id');
     }
 
-    /** Information only: PKR (received + deductions) per foreign unit. */
+    /** Information only: base currency (received + deductions) per foreign unit. */
     public function effectiveRate(): ?string
     {
         if (Decimal::compare($this->from_amount, '0') <= 0) {

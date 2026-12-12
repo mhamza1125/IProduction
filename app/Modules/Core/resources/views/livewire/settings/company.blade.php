@@ -10,9 +10,22 @@
                 <x-textarea label="Address" wire:model="address" rows="3" class="sm:col-span-2" />
                 <x-input label="Phone" wire:model="phone" />
                 <x-input label="Email" type="email" wire:model="email" />
-                <x-input label="NTN" wire:model="ntn" help="National Tax Number" />
-                <x-input label="STRN" wire:model="strn" help="Sales Tax Registration Number" />
-                <x-input label="CNIC" wire:model="cnic" help="Owner CNIC, if printed on documents" />
+                @foreach ($taxFields as $field)
+                    <x-input :label="$field->label" wire:model="tax_ids.{{ $field->key }}" :help="$field->help" wire:key="tax-{{ $field->key }}" />
+                @endforeach
+            </div>
+        </x-card>
+
+        <x-card title="Regional" description="How money, dates and numbers are shown, and which country's tax numbers and export fields are used. Storage does not change.">
+            <div class="grid gap-4 sm:grid-cols-2">
+                <x-select label="Country pack" wire:model.live="country_pack" :options="$packs" help="Tax numbers, export document fields and defaults for a country. Choosing one fills in its defaults below." />
+                <x-select label="Base currency" wire:model="base_currency" :options="$currencies" :disabled="$baseLocked"
+                          :help="$baseLocked ? 'Locked: transactions are already posted in it.' : 'Accounts, stock and costs are kept in it. Locked after the first posting.'" />
+                <x-select label="Timezone" wire:model="timezone" :options="$timezones" />
+                <x-select label="Date format" wire:model="date_format" :options="\App\Support\Regional\Regional::DATE_FORMATS" />
+                <x-select label="Thousands separator" wire:model="thousands_separator" :options="\App\Support\Regional\Regional::THOUSANDS_SEPARATORS" />
+                <x-select label="Decimal mark" wire:model="decimal_mark" :options="\App\Support\Regional\Regional::DECIMAL_MARKS" />
+                <x-select label="Week starts on" wire:model="week_start" :options="$weekdays" />
             </div>
         </x-card>
 
@@ -57,9 +70,8 @@
 
         <x-card title="Accounting and tolerances">
             <div class="grid gap-4 sm:grid-cols-2">
-            <x-select label="Fiscal year starts in" wire:model="fiscal_year_start_month" class="sm:w-64"
-                      :options="collect(range(1, 12))->mapWithKeys(fn ($m) => [$m => \Carbon\Carbon::create(2000, $m, 1)->format('F')])->all()"
-                      help="Pakistan: July. Used for fiscal-year reports." />
+            <x-select label="Fiscal year starts in" wire:model="fiscal_year_start_month" class="sm:w-64" :options="$months"
+                      help="Used for fiscal-year reports. The country pack suggests its usual start." />
             <x-input label="Over-receipt tolerance (%)" type="number" step="0.01" min="0" max="100" wire:model="over_receipt_percent"
                      help="Extra quantity a vendor or contractor may deliver without an authorised decision. Default 0." />
             <x-checkbox wire:model="auto_depreciation" label="Post last month's depreciation automatically on the 1st" help="Otherwise run it from Finance › Assets." class="sm:col-span-2" />

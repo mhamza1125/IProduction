@@ -73,7 +73,7 @@ class Form extends Component
     {
         return view('payroll::livewire.loans.form', [
             'employees' => Employee::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id'),
-            'accounts' => MoneyAccount::query()->active()->where('currency_code', 'PKR')->pluck('name', 'id'),
+            'accounts' => MoneyAccount::query()->active()->where('currency_code', base_currency())->pluck('name', 'id'),
         ])->title($this->loan ? 'Edit '.$this->loan->number : 'New employee loan');
     }
 }

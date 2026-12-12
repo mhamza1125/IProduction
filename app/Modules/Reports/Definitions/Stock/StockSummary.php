@@ -50,7 +50,7 @@ class StockSummary extends Report
             new Column('in_production', 'In production', 'qty', total: true), new Column('rejected', 'Rejected', 'qty', total: true), new Column('returned', 'Returned', 'qty', total: true),
             new Column('reserved', 'Reserved', 'qty', total: true), new Column('free', 'Free', 'qty', total: true)];
         if (auth()->user()?->can('cost.view')) {
-            $cols[] = new Column('value', 'Value (PKR)', 'money', total: true);
+            $cols[] = new Column('value', 'Value ('.base_currency().')', 'money', total: true);
         }
 
         return $cols;

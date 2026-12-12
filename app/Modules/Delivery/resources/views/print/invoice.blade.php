@@ -1,5 +1,5 @@
 @php
-    $country = (string) app(\App\Modules\Core\Services\Settings::class)->get('company.country');
+    $country = regional()->country();
     $export = $invoice->incoterm || $invoice->lines->contains(fn ($l) => $l->variant->item->hs_code);
     $hasTax = $invoice->lines->contains(fn ($l) => $l->tax_rate !== null);
     $shipping = array_filter([
@@ -7,14 +7,18 @@
         'Port of loading' => $invoice->port_of_loading, 'Port of discharge' => $invoice->port_of_discharge, 'Final destination' => $invoice->final_destination,
         'Vessel / flight' => $invoice->vessel_flight, 'Container no.' => $invoice->container_no,
         'BL / AWB' => $invoice->bl_awb_no ? $invoice->bl_awb_no.($invoice->bl_awb_date ? ' · '.\App\Support\Format::date($invoice->bl_awb_date) : '') : null,
-        'FI number' => $invoice->fi_number,
-        'GD number' => $invoice->gd_number ? $invoice->gd_number.($invoice->gd_date ? ' · '.\App\Support\Format::date($invoice->gd_date) : '') : null,
     ]);
+    // Country pack export fields (Pakistan: FI number, GD number and date).
+    foreach (regional()->pack()->exportFields() as $field) {
+        $packValue = $invoice->export_fields[$field->key] ?? null;
+        $shipping[$field->label] = $packValue !== null && $field->type === 'date' ? \App\Support\Format::date($packValue) : $packValue;
+    }
+    $shipping = array_filter($shipping);
 @endphp
 <x-print.layout :title="$title" heading="Commercial Invoice" :for-pdf="$forPdf">
     <x-slot:meta>
         <table class="meta"><tr>
-            <td style="width:55%"><strong>Buyer</strong><br>{{ $invoice->customer->name }}@if ($invoice->customer->company)<br>{{ $invoice->customer->company }}@endif<br>{!! nl2br(e((string) $invoice->customer->billing_address)) !!}<br>{{ $invoice->customer->country }}@if ($invoice->customer->ntn)<br>NTN / Tax ID: {{ $invoice->customer->ntn }}@endif
+            <td style="width:55%"><strong>Buyer</strong><br>{{ $invoice->customer->name }}@if ($invoice->customer->company)<br>{{ $invoice->customer->company }}@endif<br>{!! nl2br(e((string) $invoice->customer->billing_address)) !!}<br>{{ $invoice->customer->country }}@php($ids = \App\Support\Regional\Regional::summary(regional()->pack()->taxIdFields('customer'), $invoice->customer->tax_ids, printedOnly: true))@if ($ids !== '')<br>{{ $ids }}@endif
                 @if ($invoice->consignee)<br><br><strong>Consignee</strong><br>{!! nl2br(e($invoice->consignee)) !!}@endif
                 @if ($invoice->notify_party)<br><br><strong>Notify party</strong><br>{!! nl2br(e($invoice->notify_party)) !!}@endif</td>
             <td><strong>Invoice No:</strong> {{ $invoice->number }}<br><strong>Date:</strong> {{ \App\Support\Format::date($invoice->invoice_date) }}<br><strong>Due:</strong> {{ \App\Support\Format::date($invoice->due_date) }}<br><strong>Terms:</strong> {{ $invoice->payment_terms }}<br><strong>Currency:</strong> {{ $invoice->currency_code }}@if ($invoice->incoterm)<br><strong>Incoterm:</strong> {{ trim($invoice->incoterm.' '.$invoice->incoterm_place) }}@endif</td>

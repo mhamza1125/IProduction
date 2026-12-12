@@ -17,6 +17,7 @@ use App\Modules\Production\Services\WageWorks;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
 use App\Support\Documents\DocumentWorkflow;
+use App\Support\Format;
 use Brick\Math\RoundingMode;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
@@ -33,7 +34,7 @@ use Illuminate\Support\Facades\DB;
  *   daily rate = salary ÷ salary day basis; hourly rate = daily rate ÷ daily hours.
  * A negative net carries to the next month. Nothing permanent happens before posting.
  *
- * Posting (PKR):  salary + overtime + allowances − attendance: Dr Salaries, Cr Wages and Salaries Payable
+ * Posting (base currency):  salary + overtime + allowances − attendance: Dr Salaries, Cr Wages and Salaries Payable
  *                 loan installment: Dr Wages Payable, Cr Employee Loans
  *                 advance deducted: Dr Wages Payable, Cr Employee Advances
  *                 wage work was already posted when approved; it is marked paid by this line.
@@ -143,7 +144,7 @@ class Payrolls
         if ($isWage) {
             foreach ($this->wageWorks->unpaidFor($employee, $end) as $w) {
                 $label = trim(($w->ptc->number ?? '').' '.($w->stage->name ?? '').' '.($w->description ?? ''));
-                $items[] = ['kind' => 'wage_work', 'description' => "{$w->work_date->format('d-m-Y')} {$label}: ".Decimal::round($w->quantity, 4)." × {$w->rate}", 'amount' => $w->amount, 'source' => $w];
+                $items[] = ['kind' => 'wage_work', 'description' => Format::date($w->work_date)." {$label}: ".Decimal::round($w->quantity, 4)." × {$w->rate}", 'amount' => $w->amount, 'source' => $w];
                 $earnings = Decimal::add($earnings, $w->amount);
             }
         } else {
@@ -217,7 +218,7 @@ class Payrolls
                 break;
             }
             $take = Decimal::compare($a->balance(), $room) < 0 ? $a->balance() : $room;
-            $items[] = ['kind' => 'advance', 'description' => "{$a->number} advance of {$a->advance_date->format('d-m-Y')}", 'amount' => '-'.$take, 'source' => $a];
+            $items[] = ['kind' => 'advance', 'description' => "{$a->number} advance of ".Format::date($a->advance_date), 'amount' => '-'.$take, 'source' => $a];
             $advance = Decimal::add($advance, $take);
         }
 
@@ -265,7 +266,7 @@ class Payrolls
                         $this->money->deductFines($fineIds, $line->id, $employee, $date, $r);
                     }
 
-                    $entry = new JournalEntry($date, 'PKR', "{$r->number} payroll ".$month->format('M Y')." {$employee->name}", $r);
+                    $entry = new JournalEntry($date, base_currency(), "{$r->number} payroll ".$month->format('M Y')." {$employee->name}", $r);
                     $salaryExpense = Decimal::sub(Decimal::add(Decimal::add($line->employee_type === Employee::TYPE_WAGE ? '0' : $line->earnings, $line->overtime), $line->allowances), $line->attendance_deduction);
                     if (Decimal::compare($salaryExpense, '0') > 0) {
                         $entry->debit('salaries', $salaryExpense)->credit('wages_payable', $salaryExpense, $employee);

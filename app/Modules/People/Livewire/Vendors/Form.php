@@ -4,6 +4,7 @@ namespace App\Modules\People\Livewire\Vendors;
 
 use App\Modules\People\Models\Contractor;
 use App\Modules\People\Models\Vendor;
+use App\Support\Regional\Regional;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
@@ -26,7 +27,8 @@ class Form extends Component
 
     public string $address = '';
 
-    public string $ntn = '';
+    /** @var array<string, string> the country pack's tax and identity numbers */
+    public array $tax_ids = [];
 
     public string $payment_terms = '';
 
@@ -43,8 +45,9 @@ class Form extends Component
     {
         if ($vendor?->exists) {
             $this->vendor = $vendor;
+            $this->tax_ids = array_map('strval', $vendor->tax_ids ?? []);
             $this->fill(array_map(fn ($v) => $v ?? '', $vendor->only([
-                'code', 'name', 'contact_person', 'phone', 'email', 'address', 'ntn', 'payment_terms', 'notes', 'is_active',
+                'code', 'name', 'contact_person', 'phone', 'email', 'address', 'payment_terms', 'notes', 'is_active',
             ])));
             $this->over_receipt_percent = (string) $vendor->over_receipt_percent;
             $this->linked_contractor_id = Contractor::query()->where('party_id', $vendor->party_id)->value('id');
@@ -54,6 +57,9 @@ class Form extends Component
     public function save(): void
     {
         $this->authorize($this->vendor ? 'vendors.edit' : 'vendors.create');
+        $taxFields = regional()->pack()->taxIdFields('vendor');
+        [$taxRules, $taxMessages, $taxAttributes] = Regional::fieldValidation($taxFields, 'tax_ids', null);
+        $this->validate($taxRules, $taxMessages, $taxAttributes);
 
         $data = $this->validate([
             'code' => ['nullable', 'string', 'max:30', Rule::unique('vendors', 'code')->ignore($this->vendor?->id)],
@@ -62,7 +68,6 @@ class Form extends Component
             'phone' => ['nullable', 'string', 'max:50'],
             'email' => ['nullable', 'email', 'max:150'],
             'address' => ['nullable', 'string', 'max:1000'],
-            'ntn' => ['nullable', 'string', 'max:30'],
             'payment_terms' => ['nullable', 'string', 'max:150'],
             'over_receipt_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'notes' => ['nullable', 'string', 'max:2000'],
@@ -80,7 +85,7 @@ class Form extends Component
             $data['party_id'] = Contractor::query()->findOrFail($link)->party_id;
         }
 
-        $vendor->fill($data)->save();
+        $vendor->fill($data + ['tax_ids' => Regional::cleanFields($taxFields, $this->tax_ids)])->save();
 
         session()->flash('toast', $this->vendor ? 'Vendor updated.' : "Vendor {$vendor->code} created.");
         $this->redirectRoute('people.vendors.show', $vendor, navigate: true);

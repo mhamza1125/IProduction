@@ -10,7 +10,7 @@
                     <x-people::detail label="Source document" :value="\App\Support\Documents\Reference::label($lot->source) ?: null" />
                     <x-people::detail label="Vendor" :value="$lot->vendor?->name" />
                     <x-people::detail label="Contractor" :value="$lot->contractor?->name" />
-                    @can('cost.view') <x-people::detail label="Unit cost" :value="\App\Support\Format::money($lot->unit_cost, 'PKR', 4)" /> @endcan
+                    @can('cost.view') <x-people::detail label="Unit cost" :value="\App\Support\Format::money($lot->unit_cost, base_currency(), 4)" /> @endcan
                     <x-people::detail label="Notes" :value="$lot->notes" class="sm:col-span-3" />
                 </dl>
             </x-card>

@@ -13,7 +13,7 @@ class MoneyAccounts
     public function __construct(private readonly Ledgers $ledgers) {}
 
     /**
-     * Creates a bank account with its own GL account under Banks (PKR) or
+     * Creates a bank account with its own GL account under Banks (base currency) or
      * Foreign Currency Accounts (other currencies).
      *
      * @param  array<string, mixed>  $attributes
@@ -21,7 +21,7 @@ class MoneyAccounts
     public function create(array $attributes): MoneyAccount
     {
         return DB::transaction(function () use ($attributes) {
-            $parent = GlAccount::system(($attributes['currency_code'] ?? 'PKR') === 'PKR' ? ($attributes['type'] === MoneyAccount::CASH ? 'cash' : 'banks') : 'foreign_currency_accounts');
+            $parent = GlAccount::system(($attributes['currency_code'] ?? base_currency()) === base_currency() ? ($attributes['type'] === MoneyAccount::CASH ? 'cash' : 'banks') : 'foreign_currency_accounts');
 
             $gl = GlAccount::query()->create([
                 'code' => $this->nextChildCode($parent),

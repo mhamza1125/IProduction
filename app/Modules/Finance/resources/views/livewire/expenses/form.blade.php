@@ -13,7 +13,7 @@
                 @else
                     <x-select label="Payable to" wire:model="vendor_id" :options="$vendors" placeholder="Choose…" required class="lg:col-span-2" />
                 @endif
-                <x-input label="Amount (PKR)" type="number" step="any" min="0" wire:model="amount" required />
+                <x-input :label="'Amount ('.base_currency().')'" type="number" step="any" min="0" wire:model="amount" required />
                 <x-input label="Reference" wire:model="reference" />
                 <x-textarea label="Notes" wire:model="notes" rows="2" class="lg:col-span-3" />
             </div>

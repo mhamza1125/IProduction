@@ -66,7 +66,7 @@ class PostPurchaseReturn
             $doc->forceFill(['total' => $total])->save();
 
             $this->journals->post(
-                (new JournalEntry($doc->return_date, 'PKR', "{$doc->number} purchase return", $doc))
+                (new JournalEntry($doc->return_date, base_currency(), "{$doc->number} purchase return", $doc))
                     ->debit('accounts_payable', $total, $doc->vendor)
                     ->credit('inventory', $total),
             );

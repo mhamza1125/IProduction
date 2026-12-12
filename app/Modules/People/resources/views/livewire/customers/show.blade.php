@@ -8,7 +8,7 @@
             <x-people::detail label="Email" :value="$customer->email" />
             <x-people::detail label="Phone" :value="$customer->phone" />
             <x-people::detail label="Country" :value="$customer->country" />
-            <x-people::detail label="NTN" :value="$customer->ntn" />
+            @foreach (regional()->pack()->taxIdFields('customer') as $field)<x-people::detail :label="$field->label" :value="$customer->tax_ids[$field->key] ?? null" />@endforeach
             <x-people::detail label="Payment terms" :value="$customer->payment_terms" class="sm:col-span-2" />
             <x-people::detail label="Billing address" :value="$customer->billing_address" />
             <x-people::detail label="Shipping address" :value="$customer->shipping_address" />

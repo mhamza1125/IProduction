@@ -19,7 +19,7 @@
                     <thead class="bg-sunken text-xs uppercase text-subtle">
                         <tr>
                             <th class="px-3 py-2 text-left">Item</th><th class="px-3 py-2 text-left">Stage (part-made)</th>
-                            <th class="px-3 py-2 text-right">Qty</th><th class="px-3 py-2 text-left">Unit</th><th class="px-3 py-2 text-right">Rate (PKR)</th>
+                            <th class="px-3 py-2 text-right">Qty</th><th class="px-3 py-2 text-left">Unit</th><th class="px-3 py-2 text-right">Rate ({{ base_currency() }})</th>
                             <th class="px-3 py-2 text-right">Amount</th><th class="px-3 py-2 text-left">Expected</th><th class="px-3 py-2"></th>
                         </tr>
                     </thead>
@@ -49,7 +49,7 @@
             @error('lines') <p class="px-4 py-2 text-sm text-danger">{{ $message }}</p> @enderror
             <x-slot:footer>
                 <x-button variant="secondary" size="sm" wire:click="addLine" icon="plus" class="mr-auto">Add line</x-button>
-                <span class="text-sm font-semibold">Total PKR {{ \App\Support\Format::money($total) }}</span>
+                <span class="text-sm font-semibold">Total {{ base_currency() }} {{ \App\Support\Format::money($total) }}</span>
                 <x-button variant="secondary" :href="$order ? route('purchasing.orders.show', $order) : route('purchasing.orders.index')">Cancel</x-button>
                 <x-button type="submit" wire:loading.attr="disabled">Save draft</x-button>
             </x-slot:footer>

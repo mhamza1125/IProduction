@@ -3,6 +3,7 @@
 namespace App\Modules\Core\Livewire\Users;
 
 use App\Models\User;
+use App\Support\Format;
 use App\Support\Livewire\WithDataTable;
 use App\Support\Livewire\WithExport;
 use Illuminate\Contracts\View\View;
@@ -84,7 +85,7 @@ class Index extends Component
             'Username' => fn (User $u) => $u->username,
             'Roles' => fn (User $u) => $u->roles->pluck('name')->implode(', '),
             'Active' => fn (User $u) => $u->is_active ? 'Yes' : 'No',
-            'Last sign-in' => fn (User $u) => $u->last_login_at?->format('d-m-Y H:i'),
+            'Last sign-in' => fn (User $u) => Format::datetime($u->last_login_at),
         ];
     }
 

@@ -67,7 +67,7 @@
                         {{ collect([$settings->get('company.phone'), $settings->get('company.email')])->filter()->implode(' · ') }}
                     </div>
                     <div class="muted">
-                        {{ collect(['NTN' => $settings->get('company.ntn'), 'STRN' => $settings->get('company.strn')])->filter()->map(fn ($v, $k) => "$k: $v")->implode(' · ') }}
+                        {{ \App\Support\Regional\Regional::summary(regional()->pack()->taxIdFields('company'), (array) $settings->get('company.tax_ids'), printedOnly: true) }}
                     </div>
                     @if ($settings->get('company.print_header'))
                         <div class="muted">{{ $settings->get('company.print_header') }}</div>

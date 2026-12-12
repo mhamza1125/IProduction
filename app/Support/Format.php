@@ -2,26 +2,24 @@
 
 namespace App\Support;
 
+use App\Support\Regional\Regional;
 use DateTimeInterface;
 use Illuminate\Support\Carbon;
 
 /**
- * Display formatting used across screens and printouts.
- * Dates are dd-mm-yyyy (specification). Blade: @date($d) @datetime($d) @money($amount, 'USD') @qty($q)
+ * Display formatting used across screens and printouts, following the regional
+ * settings (date format, thousands separator, decimal mark). Storage is always
+ * ISO (yyyy-mm-dd, plain decimal strings). Blade: @date($d) @datetime($d) @money($amount, 'USD') @qty($q)
  */
 final class Format
 {
-    public const DATE = 'd-m-Y';
-
-    public const DATETIME = 'd-m-Y H:i';
-
     public static function date(DateTimeInterface|string|null $value): string
     {
         if ($value === null || $value === '') {
             return '';
         }
 
-        return ($value instanceof DateTimeInterface ? Carbon::instance($value) : Carbon::parse($value))->format(self::DATE);
+        return ($value instanceof DateTimeInterface ? Carbon::instance($value) : Carbon::parse($value))->format(self::dateFormat());
     }
 
     public static function datetime(DateTimeInterface|string|null $value): string
@@ -32,7 +30,17 @@ final class Format
 
         return ($value instanceof DateTimeInterface ? Carbon::instance($value) : Carbon::parse($value))
             ->timezone(config('app.timezone'))
-            ->format(self::DATETIME);
+            ->format(self::dateFormat().' H:i');
+    }
+
+    /** PHP date format chosen in Settings › Company (default from the country pack). */
+    public static function dateFormat(): string
+    {
+        try {
+            return app(Regional::class)->dateFormat();
+        } catch (\Throwable) {
+            return 'd-m-Y';
+        }
     }
 
     /**
@@ -74,9 +82,23 @@ final class Format
         [$int, $frac] = array_pad(explode('.', $value, 2), 2, '');
 
         $int = ltrim($int, '0') === '' ? '0' : ltrim($int, '0');
-        $int = strrev(implode(',', str_split(strrev($int), 3)));
+        [$thousands, $mark] = self::separators();
+        $int = strrev(implode(strrev($thousands), str_split(strrev($int), 3)));
         $frac = substr(str_pad($frac, $decimals, '0'), 0, $decimals);
+        $isZero = trim(str_replace($thousands, '', $int).$frac, '0') === '';
 
-        return ($negative && trim($int.$frac, '0,') !== '' ? '-' : '').$int.($decimals > 0 ? '.'.$frac : '');
+        return ($negative && ! $isZero ? '-' : '').$int.($decimals > 0 ? $mark.$frac : '');
+    }
+
+    /** @return array{0: string, 1: string} thousands separator, decimal mark */
+    private static function separators(): array
+    {
+        try {
+            $regional = app(Regional::class);
+
+            return [$regional->thousandsSeparator(), $regional->decimalMark()];
+        } catch (\Throwable) {
+            return [',', '.'];
+        }
     }
 }

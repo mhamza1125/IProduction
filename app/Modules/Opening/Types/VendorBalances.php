@@ -4,7 +4,7 @@ namespace App\Modules\Opening\Types;
 
 use App\Modules\People\Models\Vendor;
 
-/** Vendor balances in PKR: credit = we owe (AP), debit = vendor advance. */
+/** Vendor balances in base currency: credit = we owe (AP), debit = vendor advance. */
 class VendorBalances extends PartyBalances
 {
     public function key(): string

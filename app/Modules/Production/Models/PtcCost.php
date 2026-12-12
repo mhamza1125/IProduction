@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 use LogicException;
 
 /**
- * Signed PKR cost entry on a PTC. Positive: cost added (material, wage,
+ * Signed base currency cost entry on a PTC. Positive: cost added (material, wage,
  * contractor, rework, moved in). Negative: cost moved out (released to
  * stock, split or merged to another PTC).
  *

@@ -25,7 +25,7 @@ class VendorPurchases extends Report
 
     public function description(): string
     {
-        return 'Goods received by vendor, at the PKR value posted.';
+        return 'Goods received by vendor, at the '.base_currency().' value posted.';
     }
 
     public function permissions(): array
@@ -41,7 +41,7 @@ class VendorPurchases extends Report
     public function columns(): array
     {
         return [
-            new Column('vendor', 'Vendor'), new Column('receipts', 'Receipts', 'number'), new Column('value', 'Value (PKR)', 'money', total: true),
+            new Column('vendor', 'Vendor'), new Column('receipts', 'Receipts', 'number'), new Column('value', 'Value ('.base_currency().')', 'money', total: true),
         ];
     }
 

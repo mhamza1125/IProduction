@@ -43,14 +43,14 @@ class MoneyMovements
         $this->assertDraft($doc);
         $from = MoneyAccount::query()->findOrFail($data['from_account_id']);
         $to = MoneyAccount::query()->findOrFail($data['to_account_id']);
-        if ($from->currency_code === 'PKR') {
+        if ($from->currency_code === base_currency()) {
             throw new DocumentException('Convert from a foreign-currency account.');
         }
-        if ($to->currency_code !== 'PKR') {
-            throw new DocumentException('Convert into a PKR account.');
+        if ($to->currency_code !== base_currency()) {
+            throw new DocumentException('Convert into a '.base_currency().' account.');
         }
         $this->assertPositive((string) $data['from_amount'], 'The amount converted');
-        $this->assertPositive((string) $data['pkr_received'], 'The PKR received');
+        $this->assertPositive((string) $data['pkr_received'], 'The '.base_currency().' received');
         $deductions = ($data['deductions'] ?? '') === '' || $data['deductions'] === null ? null : Decimal::round((string) $data['deductions']);
         if ($deductions !== null && Decimal::isNegative($deductions)) {
             throw new DocumentException('Deductions cannot be negative.');
@@ -71,7 +71,7 @@ class MoneyMovements
 
     /**
      * Foreign side: Dr Currency Exchange Clearing, Cr foreign account (foreign currency).
-     * PKR side: Dr PKR account (received), Dr deduction head, Cr Foreign Receipts Realized.
+     * base currency side: Dr base currency account (received), Dr deduction head, Cr Foreign Receipts Realized.
      * The customer ledger is not touched.
      */
     public function postConversion(CurrencyConversion $doc, ?string $overrideReason = null): CurrencyConversion
@@ -83,7 +83,7 @@ class MoneyMovements
                 ->debit('currency_exchange_clearing', $c->from_amount)->credit($from, $c->from_amount));
 
             $realized = Decimal::add($c->pkr_received, $c->deductions ?? '0');
-            $entry = (new JournalEntry($c->conversion_date, 'PKR', "{$c->number} PKR realized from {$from->currency_code} {$c->from_amount}", $c))
+            $entry = (new JournalEntry($c->conversion_date, base_currency(), "{$c->number} ".base_currency()." realized from {$from->currency_code} {$c->from_amount}", $c))
                 ->debit($c->toAccount()->firstOrFail(), $c->pkr_received);
             if (Decimal::compare($c->deductions ?? '0', '0') > 0) {
                 $entry->debit($c->deductionAccount()->firstOrFail(), (string) $c->deductions, null, 'Conversion charges');
@@ -143,8 +143,8 @@ class MoneyMovements
         if ($paidFrom === null && $vendor === null) {
             throw new DocumentException('Choose the account it is paid from, or the vendor it is payable to.');
         }
-        if ($paidFrom !== null && MoneyAccount::query()->whereKey($paidFrom)->value('currency_code') !== 'PKR') {
-            throw new DocumentException('Expenses are paid from PKR accounts.');
+        if ($paidFrom !== null && MoneyAccount::query()->whereKey($paidFrom)->value('currency_code') !== base_currency()) {
+            throw new DocumentException('Expenses are paid from '.base_currency().' accounts.');
         }
         $this->assertPositive((string) $data['amount'], 'The amount');
 
@@ -161,7 +161,7 @@ class MoneyMovements
     public function postExpense(Expense $doc, ?string $overrideReason = null): Expense
     {
         return $this->workflow->post($doc, function (Expense $e) {
-            $entry = (new JournalEntry($e->expense_date, 'PKR', "{$e->number} {$e->expenseAccount()->firstOrFail()->name}".($e->reference ? " ({$e->reference})" : ''), $e))
+            $entry = (new JournalEntry($e->expense_date, base_currency(), "{$e->number} {$e->expenseAccount()->firstOrFail()->name}".($e->reference ? " ({$e->reference})" : ''), $e))
                 ->debit($e->expenseAccount()->firstOrFail(), $e->amount);
             if ($e->money_account_id) {
                 $money = $e->moneyAccount()->firstOrFail();
@@ -227,7 +227,7 @@ class MoneyMovements
         if (Decimal::compare($debits, $credits) !== 0) {
             throw new DocumentException("The voucher does not balance: debits {$debits}, credits {$credits}.");
         }
-        $currency = $header['currency_code'] ?? 'PKR';
+        $currency = $header['currency_code'] ?? base_currency();
         foreach (array_filter(array_column($rows, 'money_account_id')) as $mid) {
             if (MoneyAccount::query()->whereKey($mid)->value('currency_code') !== $currency) {
                 throw new DocumentException("Every cash/bank account on the voucher must be in {$currency}.");
@@ -292,7 +292,7 @@ class MoneyMovements
                 throw new DocumentException('A fine on this payroll was already deducted.');
             }
             if ($l->account !== null && $l->account->system_key !== 'wages_payable') {
-                $this->journals->post((new JournalEntry($date, 'PKR', 'Fine deducted from payroll', $source))
+                $this->journals->post((new JournalEntry($date, base_currency(), 'Fine deducted from payroll', $source))
                     ->debit('wages_payable', $l->debit, $employee)->credit($l->account, $l->debit, $employee));
             }
         }

@@ -1,5 +1,5 @@
 {{--
-    Date field shown as dd-mm-yyyy, stored as yyyy-mm-dd in the Livewire property.
+    Date field shown in the regional date format (Settings › Company), stored as yyyy-mm-dd in the Livewire property.
     <x-date-input label="Order date" wire:model="order_date" required />
     Add :live="true" to send changes immediately (filters).
 --}}
@@ -11,23 +11,38 @@
     $hasError = $model && $errors->has($model);
 @endphp
 
+@php
+    // Display format from the regional settings, e.g. d-m-Y → order [d, m, Y], separator "-".
+    $fmt = \App\Support\Format::dateFormat();
+    $sep = preg_replace('/[dmY]/', '', $fmt)[0] ?? '-';
+    $order = explode($sep, $fmt);
+    $mask = implode($sep, array_map(fn ($p) => $p === 'Y' ? '9999' : '99', $order));
+    $placeholder = implode($sep, array_map(fn ($p) => ['d' => 'dd', 'm' => 'mm', 'Y' => 'yyyy'][$p], $order));
+@endphp
 <x-field :label="$label" :for="$id" :error="$model" :help="$help" :required="$required" :class="$attributes->get('class')">
     <div
         x-data="{
             value: {{ $live ? "\$wire.entangle('$model').live" : "\$wire.entangle('$model')" }},
             text: '',
+            order: @js($order),
+            sep: @js($sep),
             init() {
                 this.text = this.toDisplay(this.value);
                 this.$watch('value', (v) => { if (this.toIso(this.text) !== v) this.text = this.toDisplay(v) });
             },
             toDisplay(v) {
                 if (! v || ! /^\d{4}-\d{2}-\d{2}/.test(v)) return v ?? '';
-                const [y, m, d] = v.substring(0, 10).split('-');
-                return `${d}-${m}-${y}`;
+                const [Y, m, d] = v.substring(0, 10).split('-');
+                const parts = { Y, m, d };
+                return this.order.map((p) => parts[p]).join(this.sep);
             },
             toIso(t) {
-                const m = (t ?? '').trim().match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/);
-                return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : null;
+                const bits = (t ?? '').trim().split(/[-\/.]/);
+                if (bits.length !== 3) return null;
+                const parts = {};
+                this.order.forEach((p, i) => parts[p] = bits[i]);
+                if (! /^\d{4}$/.test(parts.Y ?? '') || ! /^\d{1,2}$/.test(parts.m ?? '') || ! /^\d{1,2}$/.test(parts.d ?? '')) return null;
+                return `${parts.Y}-${parts.m.padStart(2, '0')}-${parts.d.padStart(2, '0')}`;
             },
             commit() {
                 const iso = this.toIso(this.text);
@@ -35,7 +50,7 @@
             },
             today() {
                 const d = new Date();
-                this.text = `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
+                this.text = this.toDisplay(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
                 this.commit();
             },
         }"
@@ -48,8 +63,8 @@
             x-on:blur="commit()"
             x-on:keydown.enter="commit()"
             x-on:keydown.t.prevent="today()"
-            x-mask="99-99-9999"
-            placeholder="dd-mm-yyyy"
+            x-mask="{{ $mask }}"
+            placeholder="{{ $placeholder }}"
             inputmode="numeric"
             autocomplete="off"
             @if ($required) required @endif

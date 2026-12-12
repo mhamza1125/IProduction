@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Core\Console\SyncPermissions;
 use App\Support\Livewire\FriendlyErrors;
 use App\Support\Modules\ModuleRegistry;
+use App\Support\Regional\Regional;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
@@ -21,12 +22,16 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(ModuleRegistry::class);
+        $this->app->singleton(Regional::class);
     }
 
     public function boot(): void
     {
         // An action that fails on a business rule or a database check shows a message, not an error page.
         FriendlyErrors::register();
+
+        // The company timezone (Settings › Company, else the country pack's) for dates and timestamps.
+        app(Regional::class)->applyTimezone();
 
         // /up (load balancers, uptime monitors) also checks the database and that storage is writable;
         // an exception here makes it answer 500.

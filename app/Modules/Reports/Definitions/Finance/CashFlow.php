@@ -62,7 +62,7 @@ class CashFlow extends Report
 
     public function filters(): array
     {
-        return [...$this->dateRange(), new Filter('currency', 'Currency', options: DB::table('currencies')->orderBy('code')->pluck('code', 'code')->all(), default: 'PKR')];
+        return [...$this->dateRange(), new Filter('currency', 'Currency', options: DB::table('currencies')->orderBy('code')->pluck('code', 'code')->all(), default: base_currency())];
     }
 
     public function columns(): array
@@ -72,7 +72,7 @@ class CashFlow extends Report
 
     protected function build(array $filters): iterable
     {
-        $currency = ($filters['currency'] ?? '') ?: 'PKR';
+        $currency = ($filters['currency'] ?? '') ?: base_currency();
         $from = $this->from($filters)?->toDateString();
         $to = $this->to($filters)?->toDateString();
 

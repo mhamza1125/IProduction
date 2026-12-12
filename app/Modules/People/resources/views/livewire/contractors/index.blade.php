@@ -1,5 +1,5 @@
 <div>
-    <x-page-header title="Contractors" description="External businesses or people who take jobs. Contractor ledgers are in PKR.">
+    <x-page-header title="Contractors" :description="'External businesses or people who take jobs. Contractor ledgers are in '.base_currency().'.'">
         @can('contractors.create')
             <x-button :href="route('people.contractors.create')" icon="plus">New contractor</x-button>
         @endcan

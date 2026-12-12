@@ -93,7 +93,7 @@
                     <form wire:submit="createPurchaseOrders">
 <x-form-errors :for="['purchase']" />
                         <x-table>
-                            <x-slot:head><x-table.th>Order</x-table.th><x-table.th>Item</x-table.th><x-table.th align="right">Quantity</x-table.th><x-table.th>Vendor</x-table.th><x-table.th align="right">Rate (PKR)</x-table.th></x-slot:head>
+                            <x-slot:head><x-table.th>Order</x-table.th><x-table.th>Item</x-table.th><x-table.th align="right">Quantity</x-table.th><x-table.th>Vendor</x-table.th><x-table.th align="right">Rate ({{ base_currency() }})</x-table.th></x-slot:head>
                             @foreach ($purchaseLabels as $variantId => $label)
                                 <tr wire:key="pp-{{ $variantId }}">
                                     <x-table.td><input type="checkbox" wire:model="purchase.{{ $variantId }}.order" aria-label="Order {{ $label }}" class="size-4 rounded border-line-strong bg-surface text-brand-600"></x-table.td>

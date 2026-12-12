@@ -21,7 +21,7 @@ class LedgerPrintController
 
         $from = $request->filled('from') ? Carbon::parse((string) $request->query('from')) : null;
         $to = $request->filled('to') ? Carbon::parse((string) $request->query('to')) : null;
-        $currency = (string) $request->query('currency', 'PKR');
+        $currency = (string) $request->query('currency', base_currency());
 
         return $printer->respond($request, 'finance::print.ledger', [
             'subject' => $subject,

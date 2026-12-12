@@ -40,8 +40,16 @@ class Index extends Component
     #[Url(as: 'to', except: '')]
     public string $dateTo = '';
 
-    #[Url(except: 'PKR')]
-    public string $currency = 'PKR';
+    #[Url(except: '')]
+    public string $currency = ''; // the base currency until chosen (see boot)
+
+    /** Starts on the base currency (a property default cannot read settings). */
+    public function boot(): void
+    {
+        if ($this->currency === '') {
+            $this->currency = base_currency();
+        }
+    }
 
     public function updatedType(): void
     {

@@ -7,7 +7,7 @@
         $profile instanceof \App\Modules\People\Models\Contractor => 'contractor',
         default => null,
     };
-    $currency = $profile->currency_code ?? 'PKR';
+    $currency = $profile->currency_code ?? base_currency();
 @endphp
 @if ($ledgerType && auth()->user()->can('ledgers.view'))
     @php($balance = app(\App\Modules\Finance\Services\Ledgers::class)->partyBalance($profile))

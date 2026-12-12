@@ -11,7 +11,7 @@ use App\Support\Decimal;
 use App\Support\Documents\DocumentWorkflow;
 use Illuminate\Support\Collection;
 
-/** Open purchase orders with remaining quantities and rates (PKR); rows with the same po_ref form one PO. */
+/** Open purchase orders with remaining quantities and rates (base currency); rows with the same po_ref form one PO. */
 class OpenPurchaseOrders extends BaseType
 {
     /** @var array<string, int> */
@@ -30,7 +30,7 @@ class OpenPurchaseOrders extends BaseType
     public function columns(): array
     {
         return ['po_ref' => 'Old system PO number (rows with the same ref form one PO)', 'vendor_code' => 'Vendor code', 'sku' => 'Variant SKU',
-            'remaining_qty' => 'Quantity still to receive (stock unit)', 'rate' => 'Rate in PKR per stock unit', 'expected_date' => 'Expected date (optional)'];
+            'remaining_qty' => 'Quantity still to receive (stock unit)', 'rate' => 'Rate in '.base_currency().' per stock unit', 'expected_date' => 'Expected date (optional)'];
     }
 
     public function example(): array
@@ -84,7 +84,7 @@ class OpenPurchaseOrders extends BaseType
             app(DocumentWorkflow::class)->approveAsPartOf($po, $batch);
             foreach ($group as $r) {
                 $r->update(['result_type' => $po->getMorphClass(), 'result_id' => $po->id]);
-                $this->add('PKR', Decimal::mul((string) $r->data['remaining_qty'], (string) $r->data['rate']));
+                $this->add(base_currency(), Decimal::mul((string) $r->data['remaining_qty'], (string) $r->data['rate']));
             }
         }
 

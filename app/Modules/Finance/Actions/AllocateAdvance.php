@@ -48,7 +48,7 @@ class AllocateAdvance
 
             [$payableAccount, $advanceAccount] = PostPayment::ACCOUNTS[$locked->payee_kind];
             $journal = $this->journals->post(
-                (new JournalEntry($date, 'PKR', "{$locked->number} advance applied to {$target->payableLabel()}", $locked))
+                (new JournalEntry($date, base_currency(), "{$locked->number} advance applied to {$target->payableLabel()}", $locked))
                     ->debit($payableAccount, $amount, $payee)
                     ->credit($advanceAccount, $amount, $payee),
             );

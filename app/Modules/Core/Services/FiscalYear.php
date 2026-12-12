@@ -2,22 +2,22 @@
 
 namespace App\Modules\Core\Services;
 
+use App\Support\Regional\Regional;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 
 /**
  * Fiscal year helpers. Pakistan's fiscal year runs July to June, so the
- * default start month is 7; change it in company settings if needed.
+ * start month comes from company settings, else the country pack.
  */
 final class FiscalYear
 {
-    public function __construct(private readonly Settings $settings) {}
-
     public function startMonth(): int
     {
-        $month = (int) $this->settings->get('fiscal_year.start_month', 7);
+        // Company setting, else the country pack's usual start (Pakistan: July).
+        $month = app(Regional::class)->fiscalYearStartMonth();
 
-        return $month >= 1 && $month <= 12 ? $month : 7;
+        return $month >= 1 && $month <= 12 ? $month : 1;
     }
 
     public function start(CarbonInterface $date): CarbonImmutable

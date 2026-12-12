@@ -4,6 +4,7 @@ namespace App\Modules\Finance;
 
 use App\Modules\Finance\Models\Expense;
 use App\Modules\Finance\Models\GlAccount;
+use App\Modules\Finance\Models\Journal;
 use App\Modules\Finance\Models\JournalLine;
 use App\Modules\Finance\Models\MoneyAccount;
 use App\Modules\Finance\Services\JournalEntry;
@@ -25,6 +26,7 @@ use App\Support\Modules\DocumentType;
 use App\Support\Modules\ModuleServiceProvider;
 use App\Support\Modules\NavItem;
 use App\Support\Modules\PermissionSet;
+use App\Support\Regional\Regional;
 
 /**
  * Finance: chart of accounts, cash and bank accounts, journals and ledgers.
@@ -54,6 +56,9 @@ class FinanceServiceProvider extends ModuleServiceProvider
     {
         parent::boot();
 
+        // Once anything is posted, the base currency of the books can no longer change.
+        Regional::lockBaseCurrencyWhen('finance.journals', fn () => Journal::query()->exists());
+
         if ($this->app->runningInConsole()) {
             $this->commands([Console\RunDepreciation::class]);
         }
@@ -78,7 +83,7 @@ class FinanceServiceProvider extends ModuleServiceProvider
                 return;
             }
 
-            $entry = new JournalEntry($adjustment->adjustment_date, 'PKR', "{$adjustment->number} stock adjustment", $adjustment);
+            $entry = new JournalEntry($adjustment->adjustment_date, base_currency(), "{$adjustment->number} stock adjustment", $adjustment);
             $amount = Decimal::round(ltrim($net, '-'));
 
             Decimal::isNegative($net)

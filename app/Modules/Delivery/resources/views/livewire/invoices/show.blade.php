@@ -67,8 +67,10 @@
                     <x-people::detail label="Port of loading → discharge" :value="($inv->port_of_loading || $inv->port_of_discharge) ? ($inv->port_of_loading ?: '—').' → '.($inv->port_of_discharge ?: '—') : null" />
                     <x-people::detail label="Vessel / flight · container" :value="collect([$inv->vessel_flight, $inv->container_no])->filter()->implode(' · ') ?: null" />
                     <x-people::detail label="BL / AWB" :value="$inv->bl_awb_no ? $inv->bl_awb_no.($inv->bl_awb_date ? ' · '.\App\Support\Format::date($inv->bl_awb_date) : '') : null" />
-                    <x-people::detail label="FI number" :value="$inv->fi_number" />
-                    <x-people::detail label="GD number" :value="$inv->gd_number ? $inv->gd_number.($inv->gd_date ? ' · '.\App\Support\Format::date($inv->gd_date) : '') : null" />
+                    @foreach (regional()->pack()->exportFields() as $field)
+                        @php($packValue = $inv->export_fields[$field->key] ?? null)
+                        <x-people::detail :label="$field->label" :value="$packValue !== null && $field->type === 'date' ? \App\Support\Format::date($packValue) : $packValue" />
+                    @endforeach
                 </dl>
             </x-card>
             <x-card title="Notes"><livewire:core::shared.notes :model="$inv" :key="'n-'.$inv->id" /></x-card>
@@ -88,9 +90,13 @@
             <x-input label="Container no." wire:model="shipping.container_no" />
             <x-input label="BL / AWB no." wire:model="shipping.bl_awb_no" />
             <x-date-input label="BL / AWB date" wire:model="shipping.bl_awb_date" />
-            <x-input label="FI number" wire:model="shipping.fi_number" help="Financial Instrument number from the bank." />
-            <x-input label="GD number" wire:model="shipping.gd_number" help="Goods Declaration (customs)." />
-            <x-date-input label="GD date" wire:model="shipping.gd_date" />
+            @foreach (regional()->pack()->exportFields() as $field)
+                @if ($field->type === 'date')
+                    <x-date-input :label="$field->label" wire:model="shipping.export_fields.{{ $field->key }}" :help="$field->help" />
+                @else
+                    <x-input :label="$field->label" wire:model="shipping.export_fields.{{ $field->key }}" :help="$field->help" />
+                @endif
+            @endforeach
             <x-textarea label="Consignee" wire:model="shipping.consignee" rows="3" help="Leave empty if it is the buyer." />
             <x-textarea label="Notify party" wire:model="shipping.notify_party" rows="3" />
             <x-textarea label="Shipping marks" wire:model="shipping.shipping_marks" rows="2" class="sm:col-span-2" />

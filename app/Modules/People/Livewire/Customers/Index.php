@@ -47,12 +47,18 @@ class Index extends Component
 
     protected function exportColumns(): array
     {
-        return [
+        $columns = [
             'Code' => 'code', 'Name' => 'name', 'Company' => 'company', 'Currency' => 'currency_code',
-            'Email' => 'email', 'Phone' => 'phone', 'Country' => 'country', 'NTN' => 'ntn',
+            'Email' => 'email', 'Phone' => 'phone', 'Country' => 'country',
             'Payment terms' => 'payment_terms', 'Billing address' => 'billing_address', 'Shipping address' => 'shipping_address',
             'Active' => fn (Customer $c) => $c->is_active ? 'Yes' : 'No',
         ];
+        // One column per tax or identity number of the country pack.
+        foreach (regional()->pack()->taxIdFields('customer') as $field) {
+            $columns[$field->label] = fn (Customer $m) => $m->tax_ids[$field->key] ?? null;
+        }
+
+        return $columns;
     }
 
     public function render(): View

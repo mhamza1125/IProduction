@@ -33,8 +33,8 @@ class RunningPtcs extends BaseType
     public function columns(): array
     {
         return ['ptc_ref' => 'Old system job number', 'sku' => 'Variant SKU being made', 'current_stage' => 'Stage the pieces have reached', 'quantity' => 'Pieces at that stage',
-            'unit_cost' => 'Cost so far per piece (PKR)', 'order_number' => 'Sales order number in this system (optional)',
-            'material_sku' => 'Material already issued (optional)', 'material_qty' => 'Material quantity held', 'material_cost' => 'Material unit cost (PKR)'];
+            'unit_cost' => 'Cost so far per piece ('.base_currency().')', 'order_number' => 'Sales order number in this system (optional)',
+            'material_sku' => 'Material already issued (optional)', 'material_qty' => 'Material quantity held', 'material_cost' => 'Material unit cost ('.base_currency().')'];
     }
 
     public function example(): array
@@ -102,8 +102,8 @@ class RunningPtcs extends BaseType
             }
             $row->update(['result_type' => $ptc->getMorphClass(), 'result_id' => $ptc->id]);
         }
-        $this->journal($batch, [['account' => 'inventory', 'amount' => $value, 'side' => 'debit', 'currency' => 'PKR']]);
-        $this->add('PKR', $value);
+        $this->journal($batch, [['account' => 'inventory', 'amount' => $value, 'side' => 'debit', 'currency' => base_currency()]]);
+        $this->add(base_currency(), $value);
 
         return $this->takeTotals();
     }

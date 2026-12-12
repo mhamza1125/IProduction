@@ -78,7 +78,7 @@ class Form extends Component
     {
         return view('finance::livewire.expenses.form', [
             'heads' => GlAccount::query()->active()->whereIn('type', ['expense', 'cost'])->orderBy('code')->get()->mapWithKeys(fn ($a) => [$a->id => $a->code.' '.$a->name]),
-            'accounts' => MoneyAccount::query()->active()->where('currency_code', 'PKR')->pluck('name', 'id'),
+            'accounts' => MoneyAccount::query()->active()->where('currency_code', base_currency())->pluck('name', 'id'),
             'vendors' => Vendor::query()->active()->orderBy('name')->get()->mapWithKeys(fn ($v) => [$v->id => $v->label()]),
         ])->title($this->expense ? 'Edit '.$this->expense->number : 'New expense');
     }

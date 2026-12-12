@@ -67,7 +67,7 @@
             <x-input label="Barcode" wire:model="barcode" />
             <x-input label="Price override" type="number" step="any" min="0" wire:model="price_override" help="Empty = item default." />
             @if ($canSeeCost)
-                <x-input label="Cost override (PKR)" type="number" step="any" min="0" wire:model="cost_override" help="Empty = item default." />
+                <x-input :label="'Cost override ('.base_currency().')'" type="number" step="any" min="0" wire:model="cost_override" help="Empty = item default." />
             @endif
             <x-input label="Minimum stock" type="number" step="any" min="0" wire:model="min_stock" />
             <x-checkbox wire:model="is_active" label="Active" class="sm:col-span-2" />

@@ -4,7 +4,7 @@ namespace App\Modules\Opening\Types;
 
 use App\Modules\People\Models\Employee;
 
-/** Employee balances in PKR: payable = we owe (wages payable), receivable = owes us (advances). */
+/** Employee balances in base currency: payable = we owe (wages payable), receivable = owes us (advances). */
 class EmployeeBalances extends PartyBalances
 {
     public function key(): string

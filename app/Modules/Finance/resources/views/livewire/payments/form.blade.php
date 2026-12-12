@@ -13,7 +13,7 @@
                 <x-select label="From account" wire:model="money_account_id" :options="$accounts" required />
                 <x-select label="Method" wire:model="payment_method_id" :options="$methods" placeholder="—" />
                 <x-date-input label="Date" wire:model="payment_date" required />
-                <x-input label="Amount (PKR)" type="number" step="0.01" min="0" wire:model="amount" required />
+                <x-input :label="'Amount ('.base_currency().')'" type="number" step="0.01" min="0" wire:model="amount" required />
                 <x-input label="Cheque / reference" wire:model="reference" />
                 <x-input label="Notes" wire:model="notes" />
             </div>

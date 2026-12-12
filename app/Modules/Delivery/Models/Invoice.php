@@ -41,9 +41,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property string|null $container_no
  * @property string|null $bl_awb_no
  * @property Carbon|null $bl_awb_date
- * @property string|null $fi_number
- * @property string|null $gd_number
- * @property Carbon|null $gd_date
+ * @property array<string, string>|null $export_fields country pack export fields (Pakistan: FI number, GD number and date)
  * @property string|null $consignee
  * @property string|null $notify_party
  * @property string|null $shipping_marks
@@ -61,7 +59,7 @@ class Invoice extends Model implements Attachable, Document, Receivable
     /** Shipping and customs details: printed on the commercial invoice, editable after posting (no accounting effect). */
     public const SHIPPING_FIELDS = [
         'incoterm', 'incoterm_place', 'port_of_loading', 'port_of_discharge', 'final_destination', 'vessel_flight', 'container_no',
-        'bl_awb_no', 'bl_awb_date', 'fi_number', 'gd_number', 'gd_date', 'consignee', 'notify_party', 'shipping_marks',
+        'bl_awb_no', 'bl_awb_date', 'export_fields', 'consignee', 'notify_party', 'shipping_marks',
     ];
 
     use HasAttachmentsAndNotes, HasDocumentWorkflow, LogsActivity;
@@ -70,7 +68,7 @@ class Invoice extends Model implements Attachable, Document, Receivable
 
     protected function casts(): array
     {
-        return ['invoice_date' => 'date', 'due_date' => 'date', 'bl_awb_date' => 'date', 'gd_date' => 'date', 'subtotal' => 'decimal:2', 'discount_total' => 'decimal:2', 'tax_total' => 'decimal:2', 'total' => 'decimal:2', 'approved_at' => 'datetime', 'posted_at' => 'datetime', 'cancelled_at' => 'datetime'];
+        return ['invoice_date' => 'date', 'due_date' => 'date', 'bl_awb_date' => 'date', 'export_fields' => 'array', 'subtotal' => 'decimal:2', 'discount_total' => 'decimal:2', 'tax_total' => 'decimal:2', 'total' => 'decimal:2', 'approved_at' => 'datetime', 'posted_at' => 'datetime', 'cancelled_at' => 'datetime'];
     }
 
     /** @return list<string> */

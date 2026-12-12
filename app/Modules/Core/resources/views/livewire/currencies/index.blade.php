@@ -1,5 +1,5 @@
 <div>
-    <x-page-header title="Currencies" description="PKR is the base currency. For foreign-currency documents the exchange rate is entered on each transaction.">
+    <x-page-header title="Currencies" :description="base_currency().' is the base currency. For foreign-currency documents the exchange rate is entered on each transaction.'">
         @can('currencies.create')
             <x-button wire:click="create" icon="plus">New currency</x-button>
         @endcan

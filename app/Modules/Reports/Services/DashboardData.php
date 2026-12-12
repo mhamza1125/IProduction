@@ -56,9 +56,9 @@ class DashboardData
         if ($user->can('bank_balance.view') && $user->can('accounts.view')) {
             $balances = DB::table('journal_lines as l')->join('money_accounts as m', 'm.id', '=', 'l.money_account_id')->groupBy('m.currency_code')
                 ->get(['m.currency_code', DB::raw('SUM(l.debit) - SUM(l.credit) as b')]);
-            $pkr = (string) ($balances->firstWhere('currency_code', 'PKR')->b ?? '0');
-            $cards[] = ['title' => 'Cash and bank (PKR)', 'value' => Format::money($pkr, 'PKR'), 'detail' => null, 'url' => route('reports.show', 'money-balances')];
-            $foreign = $balances->where('currency_code', '!=', 'PKR');
+            $pkr = (string) ($balances->firstWhere('currency_code', base_currency())->b ?? '0');
+            $cards[] = ['title' => 'Cash and bank ('.base_currency().')', 'value' => Format::money($pkr, base_currency()), 'detail' => null, 'url' => route('reports.show', 'money-balances')];
+            $foreign = $balances->where('currency_code', '!=', base_currency());
             if ($foreign->isNotEmpty()) {
                 $cards[] = ['title' => 'Foreign balances', 'value' => (string) $foreign->count().' currencies', 'detail' => null, 'url' => route('reports.show', 'money-balances'),
                     'rows' => $foreign->map(fn ($r) => [$r->currency_code, Format::money((string) $r->b)])->values()->all()];
@@ -70,8 +70,8 @@ class DashboardData
             $cards[] = ['title' => 'Receivables', 'value' => $ar->isEmpty() ? '0' : $ar->count().' '.str('currency')->plural($ar->count()), 'detail' => 'Owed by customers, per currency', 'url' => route('reports.show', 'receivables'),
                 'rows' => $ar->map(fn ($r) => [$r->currency_code, Format::money((string) $r->b)])->values()->all()];
             $ap = DB::table('journal_lines as l')->join('gl_accounts as a', 'a.id', '=', 'l.gl_account_id')->whereIn('a.system_key', ['accounts_payable', 'contractor_payable', 'wages_payable'])
-                ->where('l.currency_code', 'PKR')->groupBy('a.name')->get(['a.name', DB::raw('SUM(l.credit) - SUM(l.debit) as b')]);
-            $cards[] = ['title' => 'Payables (PKR)', 'value' => Format::money(Decimal::sum($ap->pluck('b')->map(fn ($v) => (string) $v)), 'PKR'), 'detail' => null, 'url' => route('reports.show', 'party-balances'),
+                ->where('l.currency_code', base_currency())->groupBy('a.name')->get(['a.name', DB::raw('SUM(l.credit) - SUM(l.debit) as b')]);
+            $cards[] = ['title' => 'Payables ('.base_currency().')', 'value' => Format::money(Decimal::sum($ap->pluck('b')->map(fn ($v) => (string) $v)), base_currency()), 'detail' => null, 'url' => route('reports.show', 'party-balances'),
                 'rows' => $ap->map(fn ($r) => [$r->name, Format::money((string) $r->b)])->all()];
         }
         if ($user->can('deliveries.view')) {

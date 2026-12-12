@@ -31,16 +31,23 @@ class CoreSeeder extends Seeder
 
     private function seedCurrencies(): void
     {
+        // Common trading currencies; the base currency comes from Settings › Company
+        // (the country pack's default until set) and is added if it is not listed.
         $currencies = [
-            ['code' => 'PKR', 'name' => 'Pakistani Rupee', 'symbol' => 'Rs', 'base' => true],
-            ['code' => 'USD', 'name' => 'US Dollar', 'symbol' => '$', 'base' => false],
-            ['code' => 'EUR', 'name' => 'Euro', 'symbol' => '€', 'base' => false],
-            ['code' => 'GBP', 'name' => 'British Pound', 'symbol' => '£', 'base' => false],
-            ['code' => 'AED', 'name' => 'UAE Dirham', 'symbol' => 'AED', 'base' => false],
-            ['code' => 'CNY', 'name' => 'Chinese Yuan', 'symbol' => '¥', 'base' => false],
+            ['code' => base_currency(), 'name' => 'Pakistani Rupee', 'symbol' => 'Rs'],
+            ['code' => 'USD', 'name' => 'US Dollar', 'symbol' => '$'],
+            ['code' => 'EUR', 'name' => 'Euro', 'symbol' => '€'],
+            ['code' => 'GBP', 'name' => 'British Pound', 'symbol' => '£'],
+            ['code' => 'AED', 'name' => 'UAE Dirham', 'symbol' => 'AED'],
+            ['code' => 'CNY', 'name' => 'Chinese Yuan', 'symbol' => '¥'],
         ];
+        $base = base_currency();
+        if (! in_array($base, array_column($currencies, 'code'), true)) {
+            $currencies[] = ['code' => $base, 'name' => $base, 'symbol' => $base];
+        }
 
         foreach ($currencies as $data) {
+            $data['base'] = $data['code'] === $base;
             $currency = Currency::query()->firstOrNew(['code' => $data['code']]);
 
             if (! $currency->exists) {

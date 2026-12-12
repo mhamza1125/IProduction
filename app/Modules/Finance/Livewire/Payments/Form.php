@@ -119,14 +119,14 @@ class Form extends Component
             'payee_kind' => ['required', Rule::in(array_keys(Payment::KINDS))],
             'payee_id' => [Rule::requiredIf(! $isExpense), 'nullable', 'integer'],
             'expense_account_id' => [Rule::requiredIf($isExpense), 'nullable', Rule::exists('gl_accounts', 'id')->where('type', 'expense')->where('is_active', true)],
-            'money_account_id' => ['required', Rule::exists('money_accounts', 'id')->where('is_active', true)->where('currency_code', 'PKR')],
+            'money_account_id' => ['required', Rule::exists('money_accounts', 'id')->where('is_active', true)->where('currency_code', base_currency())],
             'payment_method_id' => ['nullable', Rule::exists('lookups', 'id')->where('type', 'payment_method')],
             'payment_date' => ['required', 'date_format:Y-m-d'],
             'reference' => ['nullable', 'string', 'max:100'],
             'amount' => ['required', 'numeric', 'gt:0', 'decimal:0,2'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'allocations.*' => ['nullable', 'numeric', 'min:0', 'decimal:0,2'],
-        ], ['money_account_id.exists' => 'Choose an active PKR cash or bank account.'], ['payee_id' => 'payee', 'money_account_id' => 'account']);
+        ], ['money_account_id.exists' => 'Choose an active '.base_currency().' cash or bank account.'], ['payee_id' => 'payee', 'money_account_id' => 'account']);
 
         $payee = $isExpense ? null : $this->payee();
         if (! $isExpense && (! $payee || ! $payee->getAttribute('is_active'))) {
@@ -186,7 +186,7 @@ class Form extends Component
             'kinds' => Payment::KINDS,
             'payees' => $class ? $class::query()->active()->orderBy('name')->get()->mapWithKeys(fn ($p) => [$p->id => $p->label()]) : collect(),
             'expenseAccounts' => GlAccount::query()->active()->where('type', 'expense')->orderBy('code')->get()->mapWithKeys(fn ($a) => [$a->id => "{$a->code} {$a->name}"]),
-            'accounts' => MoneyAccount::query()->active()->where('currency_code', 'PKR')->orderBy('name')->pluck('name', 'id'),
+            'accounts' => MoneyAccount::query()->active()->where('currency_code', base_currency())->orderBy('name')->pluck('name', 'id'),
             'methods' => Lookup::options('payment_method', $this->payment_method_id),
             'open' => $payee ? $payables->openFor($payee) : collect(),
         ])->title($this->payment ? 'Edit '.$this->payment->number : 'New payment');

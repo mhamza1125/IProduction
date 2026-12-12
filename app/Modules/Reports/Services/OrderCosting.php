@@ -26,7 +26,7 @@ use App\Support\Documents\DocumentException;
 use Illuminate\Support\Collection;
 
 /**
- * Order cost (specification, Module 12). Direct cost only, in PKR: overhead
+ * Order cost (specification, Module 12). Direct cost only, in base currency: overhead
  * (non-production salaries, rent, utilities) is not allocated.
  *
  * Actual direct cost = goods delivered at lot cost − returns at the same cost

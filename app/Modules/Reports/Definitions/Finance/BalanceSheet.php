@@ -37,7 +37,7 @@ class BalanceSheet extends Report
 
     public function filters(): array
     {
-        return [new Filter('to', 'As of', 'date', default: now()->toDateString()), new Filter('currency', 'Currency', options: DB::table('currencies')->where('is_active', true)->pluck('code', 'code')->all(), default: 'PKR')];
+        return [new Filter('to', 'As of', 'date', default: now()->toDateString()), new Filter('currency', 'Currency', options: DB::table('currencies')->where('is_active', true)->pluck('code', 'code')->all(), default: base_currency())];
     }
 
     public function columns(): array
@@ -50,7 +50,7 @@ class BalanceSheet extends Report
     protected function build(array $filters): iterable
     {
         $lines = DB::table('journal_lines as l')->join('gl_accounts as a', 'a.id', '=', 'l.gl_account_id')
-            ->where('l.currency_code', $filters['currency'] ?: 'PKR')->where('l.line_date', '<=', $this->to($filters)?->toDateString() ?? now()->toDateString())
+            ->where('l.currency_code', $filters['currency'] ?: base_currency())->where('l.line_date', '<=', $this->to($filters)?->toDateString() ?? now()->toDateString())
             ->groupBy('a.code', 'a.name', 'a.type', 'a.term')->orderBy('a.code')
             ->get(['a.code', 'a.name', 'a.type', 'a.term', DB::raw('SUM(l.debit) - SUM(l.credit) as net')]);
         $total = fn ($rows, $sign) => Decimal::mul(Decimal::sum($rows->pluck('net')->map(fn ($v) => (string) $v)), $sign);

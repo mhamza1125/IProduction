@@ -8,7 +8,7 @@
                 <x-input label="Code" wire:model="code" :help="$contractor ? null : 'Leave empty to number automatically.'" />
                 <x-input label="Name" wire:model="name" required autofocus />
                 <x-input label="Contact person" wire:model="contact_person" />
-                <x-input label="CNIC or NTN" wire:model="cnic_ntn" />
+                @foreach (regional()->pack()->taxIdFields('contractor') as $field)<x-input :label="$field->label" wire:model="tax_ids.{{ $field->key }}" :help="$field->help" wire:key="tax-{{ $field->key }}" />@endforeach
                 <x-input label="Phone" wire:model="phone" />
                 <x-textarea label="Address" wire:model="address" rows="2" class="sm:col-span-2" />
                 <div class="sm:col-span-2">

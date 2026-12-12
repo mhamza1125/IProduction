@@ -271,7 +271,7 @@ class PtcTransactions
 
     /**
      * Go-live: pieces of a running PTC carried over from the old system, waiting
-     * (Available) at a stage, at a PKR unit cost. The caller posts the
+     * (Available) at a stage, at a base currency unit cost. The caller posts the
      * Inventory / Opening Balance journal.
      */
     public function openingPieces(Ptc $ptc, PtcStage $stage, string $quantity, string $unitCost, CarbonInterface $date, ?Model $source = null): void

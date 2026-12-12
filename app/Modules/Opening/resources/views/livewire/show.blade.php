@@ -33,7 +33,7 @@
                 <form wire:submit="saveControls" class="grid gap-2">
 <x-form-errors />
                     @foreach ($controls as $cur => $amount)<x-input :label="$cur" type="number" step="any" wire:model="controls.{{ $cur }}" />@endforeach
-                    <x-input label="Add currency (e.g. PKR, USD)" wire:model="newCurrency" maxlength="3" />
+                    <x-input :label="'Add currency (e.g. '.base_currency().', USD)'" wire:model="newCurrency" maxlength="3" />
                     @error('controls') <p class="text-sm text-danger">{{ $message }}</p> @enderror
                     @can('opening.create') <x-button type="submit" size="sm" variant="secondary">Save control totals</x-button> @endcan
                 </form>

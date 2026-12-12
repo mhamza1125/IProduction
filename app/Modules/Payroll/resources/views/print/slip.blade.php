@@ -6,7 +6,7 @@
         </tr></table>
     </x-slot:meta>
     <table class="lines">
-        <tr><th>Line</th><th class="num">PKR</th></tr>
+        <tr><th>Line</th><th class="num">{{ base_currency() }}</th></tr>
         @foreach ($line->items as $item)
             <tr><td>{{ \App\Modules\Payroll\Models\PayrollLineItem::KINDS[$item->kind] ?? $item->kind }}: {{ $item->description }}</td><td class="num">{{ \App\Support\Format::money($item->amount) }}</td></tr>
         @endforeach

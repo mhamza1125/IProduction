@@ -27,7 +27,7 @@ class Index extends Component
     /** @return Builder<Vendor> */
     private function query(): Builder
     {
-        return $this->applyDateRange($this->applySearch(Vendor::query(), ['code', 'name', 'contact_person', 'phone', 'email', 'ntn'])
+        return $this->applyDateRange($this->applySearch(Vendor::query(), ['code', 'name', 'contact_person', 'phone', 'email', 'tax_ids'])
             ->when($this->status !== '', fn ($q) => $q->where('is_active', $this->status === 'active')), 'created_at');
     }
 
@@ -43,11 +43,17 @@ class Index extends Component
 
     protected function exportColumns(): array
     {
-        return [
+        $columns = [
             'Code' => 'code', 'Name' => 'name', 'Contact person' => 'contact_person', 'Phone' => 'phone',
-            'Email' => 'email', 'Address' => 'address', 'NTN' => 'ntn', 'Payment terms' => 'payment_terms',
+            'Email' => 'email', 'Address' => 'address', 'Payment terms' => 'payment_terms',
             'Over-receipt %' => 'over_receipt_percent', 'Active' => fn (Vendor $v) => $v->is_active ? 'Yes' : 'No',
         ];
+        // One column per tax or identity number of the country pack.
+        foreach (regional()->pack()->taxIdFields('vendor') as $field) {
+            $columns[$field->label] = fn (Vendor $m) => $m->tax_ids[$field->key] ?? null;
+        }
+
+        return $columns;
     }
 
     public function render(): View

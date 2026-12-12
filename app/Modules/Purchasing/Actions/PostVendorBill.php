@@ -51,7 +51,7 @@ class PostVendorBill
             }
 
             $vendor = $doc->vendor;
-            $entry = new JournalEntry($doc->bill_date, 'PKR', "{$doc->number} vendor bill {$doc->vendor_invoice_number}", $doc);
+            $entry = new JournalEntry($doc->bill_date, base_currency(), "{$doc->number} vendor bill {$doc->vendor_invoice_number}", $doc);
             $netExtra = Decimal::sub(Decimal::add($doc->tax_amount, $doc->charges_amount), $doc->deductions_amount);
 
             if (! Decimal::isZero($doc->tax_amount)) {

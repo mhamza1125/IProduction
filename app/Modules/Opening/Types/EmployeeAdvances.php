@@ -27,7 +27,7 @@ class EmployeeAdvances extends BaseType
 
     public function columns(): array
     {
-        return ['employee_code' => 'Employee code', 'remaining' => 'Amount not yet recovered (PKR)', 'salary_month' => 'Salary month to deduct from (yyyy-mm)'];
+        return ['employee_code' => 'Employee code', 'remaining' => 'Amount not yet recovered ('.base_currency().')', 'salary_month' => 'Salary month to deduct from (yyyy-mm)'];
     }
 
     public function example(): array
@@ -62,7 +62,7 @@ class EmployeeAdvances extends BaseType
             ]);
             app(LoansAndAdvances::class)->postOpening($advance->refresh(), 'opening advance balance', $batch);
             $row->update(['result_type' => $advance->getMorphClass(), 'result_id' => $advance->id]);
-            $this->add('PKR', (string) $d['remaining']);
+            $this->add(base_currency(), (string) $d['remaining']);
         }
 
         return $this->takeTotals();

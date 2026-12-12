@@ -24,12 +24,20 @@ class Form extends Component
 
     public string $voucher_date = '';
 
-    public string $currency_code = 'PKR';
+    public string $currency_code = ''; // the base currency until chosen (see boot)
 
     public string $description = '';
 
     /** @var list<array{account: string, party: string, debit: string, credit: string, memo: string, deduct_from_payroll: bool}> */
     public array $lines = [];
+
+    /** Starts on the base currency (a property default cannot read settings). */
+    public function boot(): void
+    {
+        if ($this->currency_code === '') {
+            $this->currency_code = base_currency();
+        }
+    }
 
     public function mount(?JournalVoucher $voucher = null): void
     {

@@ -9,14 +9,14 @@
                     <x-input label="Name" wire:model="name" required class="lg:col-span-2" />
                     <x-input label="Category" wire:model="category" placeholder="Vehicle, AC, computer, land…" />
                     <x-date-input label="Purchase date" wire:model="purchase_date" />
-                    <x-input label="Value (PKR)" type="number" step="any" min="0" wire:model="value" />
+                    <x-input :label="'Value ('.base_currency().')'" type="number" step="any" min="0" wire:model="value" />
                     <x-input label="Location" wire:model="location" />
                     <x-select label="Assigned to" wire:model="assigned_employee_id" :options="$employees" placeholder="—" />
                     <x-input label="Serial number" wire:model="serial_number" />
                     <x-select label="Status" wire:model="status" :options="\App\Modules\Finance\Models\Asset::STATUSES" />
                     <x-textarea label="Notes" wire:model="notes" rows="2" class="lg:col-span-3" />
                     <x-input label="Useful life (months)" type="number" min="1" wire:model="useful_life_months" help="Leave empty for assets that are not depreciated (e.g. land)." />
-                    <x-input label="Salvage value (PKR)" wire:model="salvage_value" inputmode="decimal" help="Expected value at the end of its life." />
+                    <x-input :label="'Salvage value ('.base_currency().')'" wire:model="salvage_value" inputmode="decimal" help="Expected value at the end of its life." />
                     <x-date-input label="Depreciation starts" wire:model="depreciation_start" help="Usually the month it was put to use." />
                 </div>
                 <div class="mt-6 flex justify-end gap-2">

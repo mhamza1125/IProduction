@@ -5,6 +5,7 @@ namespace App\Modules\People\Livewire\Contractors;
 use App\Modules\Core\Models\Stage;
 use App\Modules\People\Models\Contractor;
 use App\Modules\People\Models\Vendor;
+use App\Support\Regional\Regional;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
@@ -21,7 +22,8 @@ class Form extends Component
 
     public string $contact_person = '';
 
-    public string $cnic_ntn = '';
+    /** @var array<string, string> the country pack's tax and identity numbers */
+    public array $tax_ids = [];
 
     public string $phone = '';
 
@@ -41,8 +43,9 @@ class Form extends Component
     {
         if ($contractor?->exists) {
             $this->contractor = $contractor;
+            $this->tax_ids = array_map('strval', $contractor->tax_ids ?? []);
             $this->fill(array_map(fn ($v) => $v ?? '', $contractor->only([
-                'code', 'name', 'contact_person', 'cnic_ntn', 'phone', 'address', 'notes', 'is_active',
+                'code', 'name', 'contact_person', 'phone', 'address', 'notes', 'is_active',
             ])));
             $this->work_types = $contractor->work_types ?? [];
             $this->linked_vendor_id = Vendor::query()->where('party_id', $contractor->party_id)->value('id');
@@ -52,12 +55,14 @@ class Form extends Component
     public function save(): void
     {
         $this->authorize($this->contractor ? 'contractors.edit' : 'contractors.create');
+        $taxFields = regional()->pack()->taxIdFields('contractor');
+        [$taxRules, $taxMessages, $taxAttributes] = Regional::fieldValidation($taxFields, 'tax_ids', null);
+        $this->validate($taxRules, $taxMessages, $taxAttributes);
 
         $data = $this->validate([
             'code' => ['nullable', 'string', 'max:30', Rule::unique('contractors', 'code')->ignore($this->contractor?->id)],
             'name' => ['required', 'string', 'max:150'],
             'contact_person' => ['nullable', 'string', 'max:150'],
-            'cnic_ntn' => ['nullable', 'string', 'max:30'],
             'phone' => ['nullable', 'string', 'max:50'],
             'address' => ['nullable', 'string', 'max:1000'],
             'work_types' => ['array'],
@@ -78,7 +83,7 @@ class Form extends Component
             $data['party_id'] = Vendor::query()->findOrFail($link)->party_id;
         }
 
-        $contractor->fill($data)->save();
+        $contractor->fill($data + ['tax_ids' => Regional::cleanFields($taxFields, $this->tax_ids)])->save();
 
         session()->flash('toast', $this->contractor ? 'Contractor updated.' : "Contractor {$contractor->code} created.");
         $this->redirectRoute('people.contractors.show', $contractor, navigate: true);

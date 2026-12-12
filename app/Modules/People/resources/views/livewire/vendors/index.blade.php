@@ -1,12 +1,12 @@
 <div>
-    <x-page-header title="Vendors" description="Suppliers of materials and goods. Vendor ledgers are in PKR.">
+    <x-page-header title="Vendors" :description="'Suppliers of materials and goods. Vendor ledgers are in '.base_currency().'.'">
         @can('vendors.create')
             <x-button :href="route('people.vendors.create')" icon="plus">New vendor</x-button>
         @endcan
     </x-page-header>
 
     <x-card :padding="false">
-        <x-table.toolbar placeholder="Search code, name, contact, NTN…" dates :export="auth()->user()->can('vendors.export')">
+        <x-table.toolbar placeholder="Search code, name, contact, tax ID…" dates :export="auth()->user()->can('vendors.export')">
             <select wire:model.live="status" aria-label="Status" class="rounded-md border-0 bg-surface py-2 pl-3 pr-8 text-sm ring-1 ring-inset ring-line-strong">
                 <option value="active">Active</option>
                 <option value="inactive">Inactive</option>
@@ -19,7 +19,7 @@
                 <x-table.th sortable="code" :sort-field="$sortField" :sort-direction="$sortDirection">Code</x-table.th>
                 <x-table.th sortable="name" :sort-field="$sortField" :sort-direction="$sortDirection">Name</x-table.th>
                 <x-table.th>Contact</x-table.th>
-                <x-table.th>NTN</x-table.th>
+                <x-table.th>Tax ID</x-table.th>
                 <x-table.th>Status</x-table.th>
             </x-slot:head>
             @foreach ($vendors as $v)
@@ -27,7 +27,7 @@
                     <x-table.td class="font-mono"><a href="{{ route('people.vendors.show', $v) }}" wire:navigate class="text-link hover:underline">{{ $v->code }}</a></x-table.td>
                     <x-table.td class="font-medium">{{ $v->name }}</x-table.td>
                     <x-table.td class="text-subtle">{{ collect([$v->contact_person, $v->phone])->filter()->implode(' · ') }}</x-table.td>
-                    <x-table.td>{{ $v->ntn }}</x-table.td>
+                    <x-table.td>{{ \App\Support\Regional\Regional::summary(regional()->pack()->taxIdFields('vendor'), $v->tax_ids) }}</x-table.td>
                     <x-table.td><x-status :status="$v->is_active ? 'active' : 'inactive'" /></x-table.td>
                 </tr>
             @endforeach

@@ -85,8 +85,8 @@ class LandedCosts
         if (($header['vendor_id'] ?? null) === null && ($header['money_account_id'] ?? null) === null) {
             throw new DocumentException('Choose the account it was paid from, or the vendor it is payable to.');
         }
-        if (($header['money_account_id'] ?? null) !== null && MoneyAccount::query()->whereKey($header['money_account_id'])->value('currency_code') !== 'PKR') {
-            throw new DocumentException('Landed costs are in PKR: pay them from a PKR account.');
+        if (($header['money_account_id'] ?? null) !== null && MoneyAccount::query()->whereKey($header['money_account_id'])->value('currency_code') !== base_currency()) {
+            throw new DocumentException('Landed costs are in '.base_currency().': pay them from a '.base_currency().' account.');
         }
         $receiptIds = array_values(array_unique(array_map('intval', $receiptIds)));
         if ($receiptIds === []) {
@@ -158,7 +158,7 @@ class LandedCosts
                 $toCogs = Decimal::add($toCogs, Decimal::sub($share, $stockPart));
             }
 
-            $entry = (new JournalEntry($d->cost_date, 'PKR', "{$d->number} landed cost".($d->reference ? " ({$d->reference})" : ''), $d));
+            $entry = (new JournalEntry($d->cost_date, base_currency(), "{$d->number} landed cost".($d->reference ? " ({$d->reference})" : ''), $d));
             if (! Decimal::isZero($toStock)) {
                 $entry->debit('inventory', $toStock, memo: 'Added to stock cost');
             }

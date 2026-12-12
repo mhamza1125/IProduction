@@ -24,7 +24,7 @@
                         <x-people::detail label="Use" :value="collect(['Bought' => $item->can_buy, 'Made' => $item->can_make, 'Sold' => $item->can_sell])->filter()->keys()->implode(', ')" />
                         <x-people::detail label="Selling price" :value="\App\Support\Format::money($item->default_selling_price, null, 4)" />
                         @if ($canSeeCost)
-                            <x-people::detail label="Purchase cost" :value="\App\Support\Format::money($item->default_purchase_cost, 'PKR', 4)" />
+                            <x-people::detail label="Purchase cost" :value="\App\Support\Format::money($item->default_purchase_cost, base_currency(), 4)" />
                         @endif
                         <x-people::detail label="Minimum stock" :value="\App\Support\Format::qty($item->min_stock)" />
                         <x-people::detail label="Tax" :value="collect([$item->tax_rate !== null ? $item->tax_rate.'%' : null, $item->tax_notes])->filter()->implode(' · ')" />

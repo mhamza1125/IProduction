@@ -1,5 +1,5 @@
 <div>
-    <x-page-header :title="'Payment '.$payment->number" :description="($payment->payee?->name ?? $payment->expenseAccount?->name).' · '.\App\Support\Format::date($payment->payment_date).' · PKR '.\App\Support\Format::money($payment->amount)">
+    <x-page-header :title="'Payment '.$payment->number" :description="($payment->payee?->name ?? $payment->expenseAccount?->name).' · '.\App\Support\Format::date($payment->payment_date).' · '.base_currency().' '.\App\Support\Format::money($payment->amount)">
         @if ($payment->isDraft())
             @can('payments.delete') <x-button variant="ghost" icon="trash" wire:click="delete" wire:confirm="Delete draft?">Delete</x-button> @endcan
         @endif
@@ -13,7 +13,7 @@
                     <x-people::detail label="From account" :value="$payment->moneyAccount->name" />
                     <x-people::detail label="Method" :value="$payment->method?->name" />
                     <x-people::detail label="Reference" :value="$payment->reference" />
-                    <x-people::detail label="Amount" :value="'PKR '.\App\Support\Format::money($payment->amount)" />
+                    <x-people::detail label="Amount" :value="base_currency().' '.\App\Support\Format::money($payment->amount)" />
                     @if ($payment->payee_kind !== 'expense')
                         <x-people::detail label="Allocated / advance" :value="\App\Support\Format::money($payment->isPosted() ? $payment->allocated_amount : collect($payment->planned_allocations ?? [])->sum('amount')).' / '.\App\Support\Format::money($payment->isPosted() ? $payment->unallocated() : '')" />
                     @endif

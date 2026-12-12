@@ -28,7 +28,7 @@ class CashAndBanks extends BaseType
 
     public function example(): array
     {
-        return ['account' => 'Cash Book', 'currency' => 'PKR', 'amount' => '150000.00'];
+        return ['account' => 'Cash Book', 'currency' => base_currency(), 'amount' => '150000.00'];
     }
 
     public function validate(array $row, OpeningContext $context): array

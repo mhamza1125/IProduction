@@ -1,6 +1,6 @@
 <x-card title="Charges" :padding="false">
     <x-table>
-        <x-slot:head><x-table.th>Charge</x-table.th><x-table.th>Description</x-table.th><x-table.th align="right">Amount (PKR)</x-table.th></x-slot:head>
+        <x-slot:head><x-table.th>Charge</x-table.th><x-table.th>Description</x-table.th><x-table.th align="right">Amount ({{ base_currency() }})</x-table.th></x-slot:head>
         @foreach ($charges as $c)
             <tr><x-table.td>{{ $types[$c->charge_type] ?? $c->charge_type }}</x-table.td><x-table.td wide>{{ $c->description }}</x-table.td><x-table.td align="right">@money($c->amount)</x-table.td></tr>
         @endforeach
@@ -9,7 +9,7 @@
 
 <x-card title="Goods receipts" :padding="false">
     <x-table>
-        <x-slot:head><x-table.th>Receipt</x-table.th><x-table.th>Date</x-table.th><x-table.th>Vendor</x-table.th><x-table.th align="right">Goods value (PKR)</x-table.th></x-slot:head>
+        <x-slot:head><x-table.th>Receipt</x-table.th><x-table.th>Date</x-table.th><x-table.th>Vendor</x-table.th><x-table.th align="right">Goods value ({{ base_currency() }})</x-table.th></x-slot:head>
         @foreach ($receipts as $r)
             <tr>
                 <x-table.td class="font-mono"><a href="{{ route('purchasing.receipts.show', $r) }}" wire:navigate class="text-link hover:underline">{{ $r->number }}</a></x-table.td>

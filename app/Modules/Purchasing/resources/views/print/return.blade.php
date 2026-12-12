@@ -11,7 +11,7 @@
             <tr><td>{{ $l->variant->fullLabel() }}</td><td>{{ $l->lot->lot_number }}</td><td class="num">{{ \App\Support\Format::qty($l->quantity) }} {{ $l->variant->item->stockUnit->symbol }}</td>
                 <td class="num">{{ \App\Support\Format::money($l->rate, null, 4) }}</td><td class="num">{{ \App\Support\Format::money($l->amount) }}</td></tr>
         @endforeach
-        <tr class="totals"><td colspan="4">Total PKR</td><td class="num">{{ \App\Support\Format::money($return->total) }}</td></tr>
+        <tr class="totals"><td colspan="4">Total {{ base_currency() }}</td><td class="num">{{ \App\Support\Format::money($return->total) }}</td></tr>
     </table>
     <x-slot:signatures>Prepared by|Approved by|Received by vendor</x-slot:signatures>
 </x-print.layout>

@@ -42,8 +42,8 @@ class Show extends DocumentShow
         return [
             'Date' => Format::date($c->conversion_date),
             'From' => $c->fromAccount->name.' · '.Format::money($c->from_amount, $c->fromAccount->currency_code),
-            'To' => $c->toAccount->name.' · '.Format::money($c->pkr_received, 'PKR'),
-            'Deductions' => $c->deductions ? Format::money($c->deductions, 'PKR').' ('.$c->deductionAccount?->name.')' : null,
+            'To' => $c->toAccount->name.' · '.Format::money($c->pkr_received, base_currency()),
+            'Deductions' => $c->deductions ? Format::money($c->deductions, base_currency()).' ('.$c->deductionAccount?->name.')' : null,
             'Effective rate (information)' => $c->effectiveRate(),
             'Reference' => $c->reference,
             'Notes' => $c->notes,

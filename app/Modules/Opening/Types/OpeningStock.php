@@ -13,7 +13,7 @@ use App\Modules\Opening\Services\OpeningContext;
 use App\Support\Decimal;
 use Illuminate\Support\Collection;
 
-/** Opening Stock: Dr Inventory, Cr Opening Balance (PKR). */
+/** Opening Stock: Dr Inventory, Cr Opening Balance (base currency). */
 class OpeningStock extends BaseType
 {
     public function key(): string
@@ -29,7 +29,7 @@ class OpeningStock extends BaseType
     public function columns(): array
     {
         return ['sku' => 'Variant SKU', 'stage' => 'Stage name (empty = finished/raw)', 'status' => 'available, rejected or returned', 'location' => 'Location code (empty = Main Store)',
-            'lot' => 'Lot number from the old system (optional)', 'quantity' => 'Quantity in stock units', 'unit_cost' => 'Unit cost in PKR', 'note' => 'Source note'];
+            'lot' => 'Lot number from the old system (optional)', 'quantity' => 'Quantity in stock units', 'unit_cost' => 'Unit cost in '.base_currency(), 'note' => 'Source note'];
     }
 
     public function example(): array
@@ -82,8 +82,8 @@ class OpeningStock extends BaseType
             $row->update(['result_type' => $lot->getMorphClass(), 'result_id' => $lot->id]);
             $value = Decimal::add($value, Decimal::mul((string) $d['quantity'], (string) $d['unit_cost']));
         }
-        $this->journal($batch, [['account' => 'inventory', 'amount' => $value, 'side' => 'debit', 'currency' => 'PKR']]);
-        $this->add('PKR', $value);
+        $this->journal($batch, [['account' => 'inventory', 'amount' => $value, 'side' => 'debit', 'currency' => base_currency()]]);
+        $this->add(base_currency(), $value);
 
         return $this->takeTotals();
     }

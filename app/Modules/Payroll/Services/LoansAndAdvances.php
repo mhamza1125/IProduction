@@ -67,7 +67,7 @@ class LoansAndAdvances
         return $this->workflow->post($loan, function (EmployeeLoan $l) {
             $money = $l->moneyAccount()->firstOrFail();
             $this->accounts->assertCanPay($money, $l->amount);
-            $this->journals->post((new JournalEntry($l->loan_date, 'PKR', "{$l->number} loan to {$l->employee->name}", $l))
+            $this->journals->post((new JournalEntry($l->loan_date, base_currency(), "{$l->number} loan to {$l->employee->name}", $l))
                 ->debit('employee_loans', $l->amount, $l->employee)->credit($money, $l->amount));
         }, $overrideReason);
     }
@@ -83,7 +83,7 @@ class LoansAndAdvances
         return $this->workflow->post($doc, function (EmployeeLoan|SalaryAdvance $d) use ($description) {
             $account = $d instanceof EmployeeLoan ? 'employee_loans' : 'employee_advances';
             $date = $d instanceof EmployeeLoan ? $d->loan_date : $d->advance_date;
-            $this->journals->post((new JournalEntry($date, 'PKR', "{$d->number} {$description}", $d))
+            $this->journals->post((new JournalEntry($date, base_currency(), "{$d->number} {$description}", $d))
                 ->debit($account, $d->amount, $d->employee)->credit('opening_balance', $d->amount));
         });
     }
@@ -138,7 +138,7 @@ class LoansAndAdvances
         return $this->workflow->post($advance, function (SalaryAdvance $a) {
             $money = $a->moneyAccount()->firstOrFail();
             $this->accounts->assertCanPay($money, $a->amount);
-            $this->journals->post((new JournalEntry($a->advance_date, 'PKR', "{$a->number} salary advance to {$a->employee->name} for ".$a->salary_month->format('M Y'), $a))
+            $this->journals->post((new JournalEntry($a->advance_date, base_currency(), "{$a->number} salary advance to {$a->employee->name} for ".$a->salary_month->format('M Y'), $a))
                 ->debit('employee_advances', $a->amount, $a->employee)->credit($money, $a->amount));
         }, $overrideReason);
     }
@@ -146,8 +146,8 @@ class LoansAndAdvances
     private function assertPkrAccount(int $id): void
     {
         $account = MoneyAccount::query()->findOrFail($id);
-        if ($account->currency_code !== 'PKR' || ! $account->is_active) {
-            throw new DocumentException('Pay from an active PKR cash or bank account.');
+        if ($account->currency_code !== base_currency() || ! $account->is_active) {
+            throw new DocumentException('Pay from an active '.base_currency().' cash or bank account.');
         }
     }
 

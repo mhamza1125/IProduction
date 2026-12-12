@@ -5,6 +5,7 @@ namespace App\Modules\People\Livewire\Customers;
 use App\Modules\Core\Models\Currency;
 use App\Modules\Delivery\Models\Invoice;
 use App\Modules\People\Models\Customer;
+use App\Support\Regional\Regional;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
@@ -33,7 +34,8 @@ class Form extends Component
 
     public string $shipping_address = '';
 
-    public string $ntn = '';
+    /** @var array<string, string> the country pack's tax and identity numbers */
+    public array $tax_ids = [];
 
     public string $payment_terms = '';
 
@@ -51,9 +53,10 @@ class Form extends Component
     {
         if ($customer?->exists) {
             $this->customer = $customer;
+            $this->tax_ids = array_map('strval', $customer->tax_ids ?? []);
             $this->fill(array_map(fn ($v) => $v ?? '', $customer->only([
                 'code', 'name', 'company', 'currency_code', 'email', 'phone', 'country', 'billing_address',
-                'shipping_address', 'ntn', 'payment_terms', 'default_incoterm', 'default_incoterm_place', 'default_port_of_discharge', 'notes', 'is_active',
+                'shipping_address', 'payment_terms', 'default_incoterm', 'default_incoterm_place', 'default_port_of_discharge', 'notes', 'is_active',
             ])));
         }
     }
@@ -66,6 +69,9 @@ class Form extends Component
     public function save(): void
     {
         $this->authorize($this->customer ? 'customers.edit' : 'customers.create');
+        $taxFields = regional()->pack()->taxIdFields('customer');
+        [$taxRules, $taxMessages, $taxAttributes] = Regional::fieldValidation($taxFields, 'tax_ids', null);
+        $this->validate($taxRules, $taxMessages, $taxAttributes);
 
         $data = $this->validate([
             'code' => ['nullable', 'string', 'max:30', Rule::unique('customers', 'code')->ignore($this->customer?->id)],
@@ -77,7 +83,6 @@ class Form extends Component
             'country' => ['nullable', 'string', 'max:80'],
             'billing_address' => ['nullable', 'string', 'max:1000'],
             'shipping_address' => ['nullable', 'string', 'max:1000'],
-            'ntn' => ['nullable', 'string', 'max:30'],
             'payment_terms' => ['nullable', 'string', 'max:150'],
             'default_incoterm' => ['nullable', Rule::in(array_keys(Invoice::INCOTERMS))],
             'default_incoterm_place' => ['nullable', 'string', 'max:100'],
@@ -97,7 +102,7 @@ class Form extends Component
         $data = array_map(fn ($v) => $v === '' ? null : $v, $data);
 
         $customer = $this->customer ?? new Customer;
-        $customer->fill($data)->save();
+        $customer->fill($data + ['tax_ids' => Regional::cleanFields($taxFields, $this->tax_ids)])->save();
 
         session()->flash('toast', $this->customer ? 'Customer updated.' : "Customer {$customer->code} created.");
         $this->redirectRoute('people.customers.show', $customer, navigate: true);

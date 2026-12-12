@@ -46,7 +46,7 @@ class OrderCosts extends Report
     {
         return [
             new Column('order', 'Order', linkKey: 'url'), new Column('customer', 'Customer'), new Column('date', 'Date', 'date'), new Column('status', 'Status'),
-            new Column('delivered', 'Delivered (net)', 'qty'), new Column('planned', 'Planned (PKR)', 'money', total: true), new Column('actual', 'Actual (PKR)', 'money', total: true),
+            new Column('delivered', 'Delivered (net)', 'qty'), new Column('planned', 'Planned ('.base_currency().')', 'money', total: true), new Column('actual', 'Actual ('.base_currency().')', 'money', total: true),
             new Column('variance', 'Variance', 'money', total: true), new Column('unit', 'Actual per unit', 'money'),
         ];
     }

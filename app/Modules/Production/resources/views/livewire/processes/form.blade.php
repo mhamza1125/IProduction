@@ -9,8 +9,8 @@
                 <x-select label="Worker" wire:model.live="worker_type" :options="['employee' => 'Employee', 'contractor' => 'Contractor']" placeholder="In-house, no labor charge" />
                 @if ($worker_type === 'employee') <x-select label="Employee" wire:model="employee_id" :options="$employees" placeholder="Choose…" /> @endif
                 @if ($worker_type === 'contractor') <x-select label="Contractor" wire:model="contractor_id" :options="$contractors" placeholder="Choose…" /> @endif
-                <x-input label="Labor / contractor cost (PKR)" type="number" step="any" min="0" wire:model="labor_cost" />
-                <x-input label="Recoverable value (PKR)" type="number" step="any" min="0" wire:model="recoverable_value" help="Off-cuts or scrap with resale value." />
+                <x-input :label="'Labor / contractor cost ('.base_currency().')'" type="number" step="any" min="0" wire:model="labor_cost" />
+                <x-input :label="'Recoverable value ('.base_currency().')'" type="number" step="any" min="0" wire:model="recoverable_value" help="Off-cuts or scrap with resale value." />
                 <x-textarea label="Notes" wire:model="notes" rows="2" class="sm:col-span-2" />
             </div>
         </x-card>

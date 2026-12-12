@@ -31,8 +31,10 @@ class Ledgers
     }
 
     /** Balance of a GL account in one currency. */
-    public function accountBalance(GlAccount $account, string $currency = 'PKR', ?CarbonInterface $asOf = null): string
+    public function accountBalance(GlAccount $account, ?string $currency = null, ?CarbonInterface $asOf = null): string
     {
+        $currency ??= base_currency();
+
         return $this->sum(JournalLine::query()->where('gl_account_id', $account->id)->where('currency_code', $currency), $asOf);
     }
 

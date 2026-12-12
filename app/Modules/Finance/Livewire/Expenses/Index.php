@@ -65,7 +65,7 @@ class Index extends DocumentList
         return [
             'Head' => fn (Expense $e) => $e->expenseAccount->name,
             'Paid from / payable to' => fn (Expense $e) => $e->moneyAccount->name ?? 'Payable: '.$e->vendor?->name,
-            'Amount' => fn (Expense $e) => Format::money($e->amount, 'PKR'),
+            'Amount' => fn (Expense $e) => Format::money($e->amount, base_currency()),
         ];
     }
 

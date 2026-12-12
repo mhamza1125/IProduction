@@ -45,7 +45,7 @@ class Cutover extends Report
     {
         $rows = [];
         foreach (OpeningBatch::query()->whereNotNull('posted_at')->orderBy('id')->get() as $b) {
-            $currencies = array_unique([...array_keys($b->totals ?? []), ...array_keys($b->control_totals ?? [])]) ?: ['PKR'];
+            $currencies = array_unique([...array_keys($b->totals ?? []), ...array_keys($b->control_totals ?? [])]) ?: [base_currency()];
             foreach ($currencies as $cur) {
                 $imported = $b->totals[$cur] ?? '0';
                 $control = $b->control_totals[$cur] ?? null;

@@ -37,7 +37,7 @@ class ProfitAndLoss extends Report
 
     public function filters(): array
     {
-        return [...$this->dateRange(now()->startOfYear()->toDateString()), new Filter('currency', 'Currency', options: DB::table('currencies')->where('is_active', true)->pluck('code', 'code')->all(), default: 'PKR')];
+        return [...$this->dateRange(now()->startOfYear()->toDateString()), new Filter('currency', 'Currency', options: DB::table('currencies')->where('is_active', true)->pluck('code', 'code')->all(), default: base_currency())];
     }
 
     public function columns(): array
@@ -50,7 +50,7 @@ class ProfitAndLoss extends Report
     protected function build(array $filters): iterable
     {
         $lines = DB::table('journal_lines as l')->join('gl_accounts as a', 'a.id', '=', 'l.gl_account_id')->whereIn('a.type', ['income', 'cost', 'expense'])
-            ->where('l.currency_code', $filters['currency'] ?: 'PKR')
+            ->where('l.currency_code', $filters['currency'] ?: base_currency())
             ->whereBetween('l.line_date', [$this->from($filters)?->toDateString(), $this->to($filters)?->toDateString()])
             ->groupBy('a.code', 'a.name', 'a.type')->orderBy('a.code')
             ->get(['a.code', 'a.name', 'a.type', DB::raw('SUM(l.credit) - SUM(l.debit) as net')]);
@@ -72,6 +72,6 @@ class ProfitAndLoss extends Report
 
     public function note(): ?string
     {
-        return 'PKR profit and loss includes foreign income only when it is converted (Foreign Receipts Realized). Choose a currency to see its own figures.';
+        return base_currency().' profit and loss includes foreign income only when it is converted (Foreign Receipts Realized). Choose a currency to see its own figures.';
     }
 }

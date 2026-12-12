@@ -6,7 +6,7 @@
         </tr></table>
     </x-slot:meta>
     <table class="lines">
-        <tr><th>#</th><th>Output</th><th>Stage</th><th class="num">Agreed</th><th class="num">Rate (PKR)</th><th class="num">Received</th><th class="num">Accepted</th><th class="num">Rejected</th></tr>
+        <tr><th>#</th><th>Output</th><th>Stage</th><th class="num">Agreed</th><th class="num">Rate ({{ base_currency() }})</th><th class="num">Received</th><th class="num">Accepted</th><th class="num">Rejected</th></tr>
         @foreach ($job->lines as $i => $l)
             <tr><td>{{ $i + 1 }}</td><td>{{ $l->variant->fullLabel() }}</td><td>{{ $l->stage?->name ?? 'Finished' }}</td><td class="num">{{ \App\Support\Format::qty($l->quantity) }}</td>
                 <td class="num">{{ \App\Support\Format::money($l->rate, null, 4) }}</td><td class="num">{{ \App\Support\Format::qty($l->received_qty) }}</td><td class="num">{{ \App\Support\Format::qty($l->accepted_qty) }}</td><td class="num">{{ \App\Support\Format::qty($l->rejected_qty) }}</td></tr>

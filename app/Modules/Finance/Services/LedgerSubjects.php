@@ -47,20 +47,23 @@ final class LedgerSubjects
         return $class ? $class::query()->find($id) : null;
     }
 
-    public static function currency(string $type, Model $subject, string $glCurrency = 'PKR'): string
+    public static function currency(string $type, Model $subject, ?string $glCurrency = null): string
     {
+        $glCurrency ??= base_currency();
+
         return match ($type) {
             'customer', 'account' => (string) $subject->getAttribute('currency_code'),
             'gl' => $glCurrency,
-            default => 'PKR',
+            default => base_currency(),
         };
     }
 
     /**
      * @return array{opening: string, rows: Collection<int, array{line: JournalLine, balance: string}>, closing: string, debits: string, credits: string}
      */
-    public static function ledger(string $type, Model $subject, ?CarbonInterface $from, ?CarbonInterface $to, string $glCurrency = 'PKR'): array
+    public static function ledger(string $type, Model $subject, ?CarbonInterface $from, ?CarbonInterface $to, ?string $glCurrency = null): array
     {
+        $glCurrency ??= base_currency();
         $ledgers = app(Ledgers::class);
 
         return match (true) {

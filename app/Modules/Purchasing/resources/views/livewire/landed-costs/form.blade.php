@@ -22,7 +22,7 @@
         <x-card title="Charges" :padding="false">
             <table class="min-w-full text-sm">
                 <thead class="bg-sunken text-left text-xs font-medium uppercase tracking-wide text-subtle">
-                    <tr><th class="px-3 py-2">Charge</th><th class="px-3 py-2">Description</th><th class="px-3 py-2 text-right">Amount (PKR)</th><th class="px-3 py-2"><span class="sr-only">Remove</span></th></tr>
+                    <tr><th class="px-3 py-2">Charge</th><th class="px-3 py-2">Description</th><th class="px-3 py-2 text-right">Amount ({{ base_currency() }})</th><th class="px-3 py-2"><span class="sr-only">Remove</span></th></tr>
                 </thead>
                 <tbody class="divide-y divide-line">
                     @foreach ($charges as $i => $c)

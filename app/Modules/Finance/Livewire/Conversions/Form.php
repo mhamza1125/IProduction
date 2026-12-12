@@ -79,8 +79,8 @@ class Form extends Component
             ? Decimal::div(Decimal::add((string) $this->pkr_received, is_numeric($this->deductions) ? (string) $this->deductions : '0'), (string) $this->from_amount, 4) : null;
 
         return view('finance::livewire.conversions.form', [
-            'foreign' => MoneyAccount::query()->active()->where('currency_code', '!=', 'PKR')->get()->mapWithKeys(fn ($a) => [$a->id => $a->name.' ('.$a->currency_code.')']),
-            'pkr' => MoneyAccount::query()->active()->where('currency_code', 'PKR')->pluck('name', 'id'),
+            'foreign' => MoneyAccount::query()->active()->where('currency_code', '!=', base_currency())->get()->mapWithKeys(fn ($a) => [$a->id => $a->name.' ('.$a->currency_code.')']),
+            'pkr' => MoneyAccount::query()->active()->where('currency_code', base_currency())->pluck('name', 'id'),
             'heads' => GlAccount::query()->active()->where('type', 'expense')->orderBy('code')->get()->mapWithKeys(fn ($a) => [$a->id => $a->code.' '.$a->name]),
             'balance' => $from && auth()->user()->can('bank_balance.view') ? $ledgers->moneyBalance($from) : null,
             'from' => $from,

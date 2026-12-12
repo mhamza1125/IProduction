@@ -4,6 +4,7 @@ namespace App\Modules\People\Livewire\Employees;
 
 use App\Modules\Core\Models\Lookup;
 use App\Modules\People\Models\Employee;
+use App\Support\Regional\Regional;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
@@ -20,7 +21,8 @@ class Form extends Component
 
     public string $father_name = '';
 
-    public string $cnic = '';
+    /** @var array<string, string> the country pack's tax and identity numbers */
+    public array $tax_ids = [];
 
     public string $phone = '';
 
@@ -54,8 +56,9 @@ class Form extends Component
     {
         if ($employee?->exists) {
             $this->employee = $employee;
+            $this->tax_ids = array_map('strval', $employee->tax_ids ?? []);
             $this->fill(array_map(fn ($v) => $v ?? '', $employee->only([
-                'code', 'name', 'father_name', 'cnic', 'phone', 'address', 'employee_type',
+                'code', 'name', 'father_name', 'phone', 'address', 'employee_type',
                 'bank_name', 'bank_account_title', 'bank_account_number', 'iban', 'is_active',
             ])));
             $this->department_id = $employee->department_id;
@@ -74,6 +77,9 @@ class Form extends Component
     public function save(): void
     {
         $this->authorize($this->employee ? 'employees.edit' : 'employees.create');
+        $taxFields = regional()->pack()->taxIdFields('employee');
+        [$taxRules, $taxMessages, $taxAttributes] = Regional::fieldValidation($taxFields, 'tax_ids', fn ($field) => Rule::unique('employees', 'tax_ids->'.$field->key)->ignore($this->employee?->id));
+        $this->validate($taxRules, $taxMessages, $taxAttributes);
 
         $canSeeSalary = auth()->user()?->can('salary.view') ?? false;
 
@@ -81,7 +87,6 @@ class Form extends Component
             'code' => ['nullable', 'string', 'max:30', Rule::unique('employees', 'code')->ignore($this->employee?->id)],
             'name' => ['required', 'string', 'max:150'],
             'father_name' => ['nullable', 'string', 'max:150'],
-            'cnic' => ['nullable', 'regex:/^\d{5}-?\d{7}-?\d$/', Rule::unique('employees', 'cnic')->ignore($this->employee?->id)],
             'phone' => ['nullable', 'string', 'max:50'],
             'address' => ['nullable', 'string', 'max:1000'],
             'department_id' => ['nullable', Rule::exists('lookups', 'id')->where('type', 'department')],
@@ -98,7 +103,7 @@ class Form extends Component
             'bank_account_number' => ['nullable', 'string', 'max:50'],
             'iban' => ['nullable', 'string', 'max:34'],
             'is_active' => ['boolean'],
-        ], ['cnic.regex' => 'CNIC must be 13 digits, e.g. 35202-1234567-1.']);
+        ]);
 
         $data = array_map(fn ($v) => $v === '' ? null : $v, $data);
 
@@ -110,7 +115,7 @@ class Form extends Component
         }
 
         $employee = $this->employee ?? new Employee;
-        $employee->fill($data)->save();
+        $employee->fill($data + ['tax_ids' => Regional::cleanFields($taxFields, $this->tax_ids)])->save();
 
         session()->flash('toast', $this->employee ? 'Employee updated.' : "Employee {$employee->code} created.");
         $this->redirectRoute('people.employees.show', $employee, navigate: true);

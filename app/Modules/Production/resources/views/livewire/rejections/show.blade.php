@@ -34,7 +34,7 @@
                         @if ($decision !== 'recover')
                             <x-input label="Quantity" type="number" step="any" min="0" wire:model="quantity" />
                         @else
-                            <x-input label="Charge (PKR)" type="number" step="any" min="0" wire:model="amount" :help="$rejection->responsible ? 'Charged to '.$rejection->responsible->name : 'No responsible person recorded'" />
+                            <x-input :label="'Charge ('.base_currency().')'" type="number" step="any" min="0" wire:model="amount" :help="$rejection->responsible ? 'Charged to '.$rejection->responsible->name : 'No responsible person recorded'" />
                         @endif
                         @if ($decision === 'rework')
                             <x-select label="Rework in PTC" wire:model.live="target_ptc_id" :options="$targets" placeholder="Choose…" />

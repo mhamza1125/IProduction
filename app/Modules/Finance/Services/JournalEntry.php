@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * A journal being built. Posting rules use it like:
  *
- *   $entry = new JournalEntry($date, 'PKR', 'GRN-26-0001 goods received', $grn);
+ *   $entry = new JournalEntry($date, base_currency(), 'GRN-26-0001 goods received', $grn);
  *   $entry->debit('inventory', '15000.00');
  *   $entry->credit('accounts_payable', '15000.00', ledgerable: $vendor);
  *   app(JournalPoster::class)->post($entry);

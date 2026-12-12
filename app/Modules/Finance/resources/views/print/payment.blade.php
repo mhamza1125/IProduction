@@ -6,7 +6,7 @@
         </tr></table>
     </x-slot:meta>
     <table class="lines">
-        <tr><th>Against</th><th class="num">Amount (PKR)</th></tr>
+        <tr><th>Against</th><th class="num">Amount ({{ base_currency() }})</th></tr>
         @foreach ($payment->allocations as $a)
             <tr><td>{{ $a->allocatable?->payableLabel() }}</td><td class="num">{{ \App\Support\Format::money($a->amount) }}</td></tr>
         @endforeach

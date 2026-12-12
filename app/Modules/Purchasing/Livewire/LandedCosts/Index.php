@@ -66,7 +66,7 @@ class Index extends DocumentList
         return [
             'Receipts' => fn (LandedCost $d) => $d->receipts->pluck('number')->implode(', '),
             'Paid from / payable to' => fn (LandedCost $d) => $d->moneyAccount->name ?? 'Payable: '.$d->vendor?->name,
-            'Amount' => fn (LandedCost $d) => Format::money($d->total, 'PKR'),
+            'Amount' => fn (LandedCost $d) => Format::money($d->total, base_currency()),
         ];
     }
 

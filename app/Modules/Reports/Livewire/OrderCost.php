@@ -11,7 +11,7 @@ use Livewire\Component;
 
 /**
  * Order cost and estimated profit (specification, Module 12). Revenue stays in
- * the customer's currency; profit uses a PKR reference value typed in here,
+ * the customer's currency; profit uses a base currency reference value typed in here,
  * for reporting only (it posts nothing).
  */
 class OrderCost extends Component
@@ -35,9 +35,9 @@ class OrderCost extends Component
         if (is_numeric($this->reference_pkr) && (float) $this->reference_pkr > 0) {
             $reference = Decimal::round((string) $this->reference_pkr);
         } elseif (is_numeric($this->reference_rate) && (float) $this->reference_rate > 0) {
-            $reference = $data['currency'] === 'PKR' ? $data['revenue'] : Decimal::mul($data['revenue'], (string) $this->reference_rate);
+            $reference = $data['currency'] === base_currency() ? $data['revenue'] : Decimal::mul($data['revenue'], (string) $this->reference_rate);
         }
-        if ($data['currency'] === 'PKR') {
+        if ($data['currency'] === base_currency()) {
             $reference = $data['revenue'];
         }
 

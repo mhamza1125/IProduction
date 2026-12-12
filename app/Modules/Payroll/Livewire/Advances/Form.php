@@ -69,7 +69,7 @@ class Form extends Component
     {
         return view('payroll::livewire.advances.form', [
             'employees' => Employee::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id'),
-            'accounts' => MoneyAccount::query()->active()->where('currency_code', 'PKR')->pluck('name', 'id'),
+            'accounts' => MoneyAccount::query()->active()->where('currency_code', base_currency())->pluck('name', 'id'),
         ])->title($this->advance ? 'Edit '.$this->advance->number : 'New salary advance');
     }
 }

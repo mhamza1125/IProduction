@@ -3,6 +3,7 @@
 namespace App\Support\Documents;
 
 use App\Modules\Core\Services\Settings;
+use App\Support\Format;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
@@ -39,7 +40,7 @@ class PeriodLock
         }
 
         $user = auth()->user();
-        $lockDate = $this->lockDate()?->format('d-m-Y');
+        $lockDate = Format::date($this->lockDate());
 
         if ($user === null || ! $user->can('period_lock.override')) {
             throw new DocumentException("The period up to {$lockDate} is locked.");

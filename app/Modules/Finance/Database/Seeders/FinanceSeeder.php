@@ -17,7 +17,7 @@ class FinanceSeeder extends Seeder
             return;
         }
 
-        $cash = app(MoneyAccounts::class)->create(['name' => 'Cash Book', 'type' => MoneyAccount::CASH, 'currency_code' => 'PKR']);
+        $cash = app(MoneyAccounts::class)->create(['name' => 'Cash Book', 'type' => MoneyAccount::CASH, 'currency_code' => base_currency()]);
         $cash->forceFill(['system_key' => 'cash_book'])->save();
     }
 }

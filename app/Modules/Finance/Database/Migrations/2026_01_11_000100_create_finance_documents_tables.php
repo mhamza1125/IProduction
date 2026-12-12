@@ -93,7 +93,7 @@ return new class extends Migration
             $table->id();
             $table->documentWorkflow();
             $table->date('voucher_date')->index();
-            $table->string('currency_code', 3)->default('PKR');
+            $table->string('currency_code', 3);
             $table->foreign('currency_code')->references('code')->on('currencies');
             $table->string('description', 500);
             $table->decimal('total', 18, 2)->default(0);

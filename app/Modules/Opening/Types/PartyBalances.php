@@ -29,7 +29,7 @@ abstract class PartyBalances extends BaseType
     /** @param array<string, mixed> $row */
     protected function currency(Model $party, array $row): string
     {
-        return 'PKR';
+        return base_currency();
     }
 
     public function columns(): array

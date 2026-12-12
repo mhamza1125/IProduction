@@ -14,7 +14,7 @@ use Livewire\Component;
 
 /**
  * Cash and bank accounts. The Cash Book is permanent; banks can be added
- * without limit, in PKR or a foreign currency.
+ * without limit, in base currency or a foreign currency.
  */
 #[Title('Accounts')]
 class Index extends Component
@@ -38,7 +38,7 @@ class Index extends Component
 
     public string $iban = '';
 
-    public string $currency_code = 'PKR';
+    public string $currency_code = ''; // the base currency until chosen (see boot, create)
 
     public bool $allow_overdraft = false;
 
@@ -46,10 +46,19 @@ class Index extends Component
 
     public string $notes = '';
 
+    /** Starts on the base currency (a property default cannot read settings). */
+    public function boot(): void
+    {
+        if ($this->currency_code === '') {
+            $this->currency_code = base_currency();
+        }
+    }
+
     public function create(): void
     {
         $this->resetValidation();
         $this->reset('editingId', 'name', 'type', 'bank_name', 'branch', 'account_title', 'account_number', 'iban', 'currency_code', 'allow_overdraft', 'is_active', 'notes');
+        $this->currency_code = base_currency();
         $this->showForm = true;
     }
 

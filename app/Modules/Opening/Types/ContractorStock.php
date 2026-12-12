@@ -29,7 +29,7 @@ class ContractorStock extends BaseType
 
     public function columns(): array
     {
-        return ['contractor_code' => 'Contractor code', 'sku' => 'Variant SKU', 'stage' => 'Stage (optional)', 'quantity' => 'Quantity held', 'lot' => 'Old lot number (optional)', 'unit_cost' => 'Unit cost (PKR)'];
+        return ['contractor_code' => 'Contractor code', 'sku' => 'Variant SKU', 'stage' => 'Stage (optional)', 'quantity' => 'Quantity held', 'lot' => 'Old lot number (optional)', 'unit_cost' => 'Unit cost ('.base_currency().')'];
     }
 
     public function example(): array
@@ -76,8 +76,8 @@ class ContractorStock extends BaseType
             $row->update(['result_type' => $lot->getMorphClass(), 'result_id' => $lot->id]);
             $value = Decimal::add($value, Decimal::mul((string) $d['quantity'], (string) $d['unit_cost']));
         }
-        $this->journal($batch, [['account' => 'inventory', 'amount' => $value, 'side' => 'debit', 'currency' => 'PKR']]);
-        $this->add('PKR', $value);
+        $this->journal($batch, [['account' => 'inventory', 'amount' => $value, 'side' => 'debit', 'currency' => base_currency()]]);
+        $this->add(base_currency(), $value);
 
         return $this->takeTotals();
     }

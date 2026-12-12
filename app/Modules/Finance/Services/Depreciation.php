@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
  * Straight-line depreciation: (cost − salvage value) ÷ useful life, per month,
  * from the depreciation start month, never beyond cost − salvage (the last
  * month takes what is left). Assets that are in use only. One journal per
- * month for all assets: Dr Depreciation / Cr Accumulated Depreciation (PKR),
+ * month for all assets: Dr Depreciation / Cr Accumulated Depreciation (base currency),
  * dated the last day of the month. A month is never depreciated twice
  * (unique asset + period), and the period lock applies.
  */
@@ -85,7 +85,7 @@ class Depreciation
             }
 
             $total = Decimal::sum($due->pluck('amount')->all());
-            $entry = (new JournalEntry($date, 'PKR', 'Depreciation '.$period->format('F Y').' ('.$due->count().' assets)'))
+            $entry = (new JournalEntry($date, base_currency(), 'Depreciation '.$period->format('F Y').' ('.$due->count().' assets)'))
                 ->debit('depreciation', $total)
                 ->credit('accumulated_depreciation', $total);
             $journal = $this->journals->post($entry);

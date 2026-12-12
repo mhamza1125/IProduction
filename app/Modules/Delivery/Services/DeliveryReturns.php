@@ -90,7 +90,7 @@ class DeliveryReturns
 
             $amount = Decimal::mul($r->quantity, $unit);
             if (Decimal::compare($amount, '0') > 0) {
-                $this->journals->post((new JournalEntry($r->return_date, 'PKR', "{$r->number} returned by {$line->delivery->customer->name}", $r))
+                $this->journals->post((new JournalEntry($r->return_date, base_currency(), "{$r->number} returned by {$line->delivery->customer->name}", $r))
                     ->debit('inventory', $amount)->credit('cogs', $amount));
             }
             $r->forceFill(['unit_cost' => $unit])->save();

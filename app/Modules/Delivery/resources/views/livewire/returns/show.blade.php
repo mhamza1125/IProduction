@@ -42,7 +42,7 @@
                     <x-people::detail label="Lot"><a href="{{ route('inventory.lots.show', $r->lot) }}" wire:navigate class="font-mono text-link hover:underline">{{ $r->lot->lot_number }}</a></x-people::detail>
                     <x-people::detail label="Return date" :value="\App\Support\Format::date($r->return_date)" />
                     <x-people::detail label="Replacement" :value="$r->replacement_required ? 'Required: order line reopened' : 'Not required'" />
-                    @can('cost.view') @if ($r->unit_cost !== null) <x-people::detail label="Unit cost (PKR)" :value="\App\Support\Format::money($r->unit_cost, null, 4)" /> @endif @endcan
+                    @can('cost.view') @if ($r->unit_cost !== null) <x-people::detail :label="'Unit cost ('.base_currency().')'" :value="\App\Support\Format::money($r->unit_cost, null, 4)" /> @endif @endcan
                     <x-people::detail label="Notes" :value="$r->notes" />
                     @foreach ($credits as $c) <x-people::detail label="Credit note"><a href="{{ route('delivery.credit-notes.show', $c) }}" wire:navigate class="font-mono text-link hover:underline">{{ $c->number }}</a></x-people::detail> @endforeach
                 </dl>

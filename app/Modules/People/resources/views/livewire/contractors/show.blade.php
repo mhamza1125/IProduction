@@ -4,7 +4,7 @@
         <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <x-people::detail label="Code" :value="$contractor->code" />
             <x-people::detail label="Contact person" :value="$contractor->contact_person" />
-            <x-people::detail label="CNIC or NTN" :value="$contractor->cnic_ntn" />
+            @foreach (regional()->pack()->taxIdFields('contractor') as $field)<x-people::detail :label="$field->label" :value="$contractor->tax_ids[$field->key] ?? null" />@endforeach
             <x-people::detail label="Phone" :value="$contractor->phone" />
             <x-people::detail label="Work types" :value="implode(', ', $contractor->work_types ?? [])" class="sm:col-span-2" />
             <x-people::detail label="Address" :value="$contractor->address" class="sm:col-span-2" />

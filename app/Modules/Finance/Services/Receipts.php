@@ -51,7 +51,7 @@ class Receipts
         $customer = Customer::query()->findOrFail($header['customer_id']);
         $account = MoneyAccount::query()->findOrFail($header['money_account_id']);
         if ($account->currency_code !== $customer->currency_code) {
-            throw new DocumentException("{$customer->name} pays in {$customer->currency_code}; choose a {$customer->currency_code} account. Convert to PKR with a Currency Conversion.");
+            throw new DocumentException("{$customer->name} pays in {$customer->currency_code}; choose a {$customer->currency_code} account. Convert to ".base_currency().' with a Currency Conversion.');
         }
         if (! $account->is_active) {
             throw new DocumentException("{$account->name} is inactive.");

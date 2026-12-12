@@ -16,7 +16,7 @@
         @if ((float) $bill->tax_amount)<tr><td colspan="5" class="num">Tax</td><td class="num">{{ \App\Support\Format::money($bill->tax_amount) }}</td></tr>@endif
         @if ((float) $bill->charges_amount)<tr><td colspan="5" class="num">Charges</td><td class="num">{{ \App\Support\Format::money($bill->charges_amount) }}</td></tr>@endif
         @if ((float) $bill->deductions_amount)<tr><td colspan="5" class="num">Deductions</td><td class="num">−{{ \App\Support\Format::money($bill->deductions_amount) }}</td></tr>@endif
-        <tr class="totals"><td colspan="5">Total PKR</td><td class="num">{{ \App\Support\Format::money($bill->total) }}</td></tr>
+        <tr class="totals"><td colspan="5">Total {{ base_currency() }}</td><td class="num">{{ \App\Support\Format::money($bill->total) }}</td></tr>
         @if ((float) $bill->paid_amount)<tr><td colspan="5" class="num">Paid</td><td class="num">{{ \App\Support\Format::money($bill->paid_amount) }}</td></tr>
             <tr><td colspan="5" class="num">Balance</td><td class="num">{{ \App\Support\Format::money(\App\Support\Decimal::sub($bill->total, $bill->paid_amount)) }}</td></tr>@endif
     </table>

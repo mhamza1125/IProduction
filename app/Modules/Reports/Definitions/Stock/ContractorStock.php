@@ -38,7 +38,7 @@ class ContractorStock extends Report
     {
         $cols = [new Column('contractor', 'Contractor'), new Column('sku', 'SKU'), new Column('stage', 'Stage'), new Column('status', 'Status'), new Column('lot', 'Lot'), new Column('quantity', 'Quantity', 'qty', total: true)];
         if (auth()->user()?->can('cost.view')) {
-            $cols[] = new Column('value', 'Value (PKR)', 'money', total: true);
+            $cols[] = new Column('value', 'Value ('.base_currency().')', 'money', total: true);
         }
 
         return $cols;

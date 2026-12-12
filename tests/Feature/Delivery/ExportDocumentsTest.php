@@ -42,11 +42,11 @@ it('completes shipping details after posting, but not on cancelled invoices or w
     expect($invoice->isPosted())->toBeTrue();
 
     Livewire::test(InvoiceScreen::class, ['invoice' => $invoice])->call('editShipping')
-        ->set('shipping.bl_awb_no', 'HLCUHAM260001')->set('shipping.gd_number', 'KEXP-HC-0100230')->set('shipping.incoterm', 'XYZ')
+        ->set('shipping.bl_awb_no', 'HLCUHAM260001')->set('shipping.export_fields.gd_number', 'KEXP-HC-0100230')->set('shipping.incoterm', 'XYZ')
         ->call('saveShipping')->assertHasErrors(['shipping.incoterm'])
         ->set('shipping.incoterm', 'CIF')->call('saveShipping')->assertHasNoErrors();
 
-    expect($invoice->fresh())->bl_awb_no->toBe('HLCUHAM260001')->gd_number->toBe('KEXP-HC-0100230')->total->toBe('4184.00');
+    expect($invoice->fresh())->bl_awb_no->toBe('HLCUHAM260001')->export_fields->toBe(['gd_number' => 'KEXP-HC-0100230'])->total->toBe('4184.00');
 
     $invoice->forceFill(['status' => 'cancelled'])->saveQuietly();
     expect(fn () => app(Invoices::class)->updateShipping($invoice->fresh(), ['bl_awb_no' => 'X']))->toThrow(DocumentException::class);

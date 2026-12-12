@@ -71,12 +71,12 @@ class DailyActivity extends Report
         if ($want('receipts')) {
             $rows = $rows->merge(DB::table('goods_receipts as g')->join('vendors as v', 'v.id', '=', 'g.vendor_id')->whereNotNull('g.posted_at')->whereBetween('g.receipt_date', [$from, $to])
                 ->get(['g.receipt_date as date', 'g.id', 'g.number', 'v.name', 'g.total_value'])
-                ->map(fn ($r) => ['date' => $r->date, 'kind' => 'Goods received', 'number' => $r->number, 'url' => route('purchasing.receipts.show', $r->id), 'party' => $r->name, 'qty' => null, 'amount' => $r->total_value, 'currency' => 'PKR']));
+                ->map(fn ($r) => ['date' => $r->date, 'kind' => 'Goods received', 'number' => $r->number, 'url' => route('purchasing.receipts.show', $r->id), 'party' => $r->name, 'qty' => null, 'amount' => $r->total_value, 'currency' => base_currency()]));
         }
         if ($want('purchases')) {
             $rows = $rows->merge(DB::table('purchase_orders as o')->join('vendors as v', 'v.id', '=', 'o.vendor_id')->whereNotNull('o.approved_at')->whereBetween('o.order_date', [$from, $to])
                 ->get(['o.order_date as date', 'o.id', 'o.number', 'v.name', 'o.total'])
-                ->map(fn ($r) => ['date' => $r->date, 'kind' => 'Purchase order', 'number' => $r->number, 'url' => route('purchasing.orders.show', $r->id), 'party' => $r->name, 'qty' => null, 'amount' => $r->total, 'currency' => 'PKR']));
+                ->map(fn ($r) => ['date' => $r->date, 'kind' => 'Purchase order', 'number' => $r->number, 'url' => route('purchasing.orders.show', $r->id), 'party' => $r->name, 'qty' => null, 'amount' => $r->total, 'currency' => base_currency()]));
         }
         if ($want('deliveries')) {
             $quantities = DB::table('delivery_lines')->groupBy('delivery_id')->select('delivery_id', DB::raw('SUM(quantity) as qty'));
@@ -89,7 +89,7 @@ class DailyActivity extends Report
         if ($want('payments')) {
             $rows = $rows->merge(DB::table('payments as p')->whereNotNull('p.posted_at')->whereBetween('p.payment_date', [$from, $to])
                 ->get(['p.payment_date as date', 'p.id', 'p.number', 'p.payee_kind', 'p.amount'])
-                ->map(fn ($r) => ['date' => $r->date, 'kind' => 'Payment', 'number' => $r->number, 'url' => route('finance.payments.show', $r->id), 'party' => ucfirst($r->payee_kind), 'qty' => null, 'amount' => $r->amount, 'currency' => 'PKR']));
+                ->map(fn ($r) => ['date' => $r->date, 'kind' => 'Payment', 'number' => $r->number, 'url' => route('finance.payments.show', $r->id), 'party' => ucfirst($r->payee_kind), 'qty' => null, 'amount' => $r->amount, 'currency' => base_currency()]));
         }
         if ($want('customer_receipts')) {
             $rows = $rows->merge(DB::table('receipts as r')->join('customers as c', 'c.id', '=', 'r.customer_id')->whereNotNull('r.posted_at')->whereBetween('r.receipt_date', [$from, $to])

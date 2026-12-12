@@ -9,7 +9,7 @@
                 <td class="num">{{ \App\Support\Format::money($l->attendance_deduction) }}</td><td class="num">{{ \App\Support\Format::money($l->fines) }}</td><td class="num">{{ \App\Support\Format::money($l->loan_installment) }}</td>
                 <td class="num">{{ \App\Support\Format::money($l->advance_deduction) }}</td><td class="num">{{ \App\Support\Format::money($l->brought_forward) }}</td><td class="num"><strong>{{ \App\Support\Format::money($l->net_payable) }}</strong></td><td style="min-width:90px"></td></tr>
         @endforeach
-        <tr class="totals"><td colspan="8">Total net payable (PKR)</td><td class="num">{{ \App\Support\Format::money($run->total_net) }}</td><td></td></tr>
+        <tr class="totals"><td colspan="8">Total net payable ({{ base_currency() }})</td><td class="num">{{ \App\Support\Format::money($run->total_net) }}</td><td></td></tr>
     </table>
     <x-slot:signatures>Prepared by (HR)|Checked by (Accounts)|Approved by</x-slot:signatures>
 </x-print.layout>
