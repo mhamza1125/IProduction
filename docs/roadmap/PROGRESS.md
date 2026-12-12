@@ -23,7 +23,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 | P14 | Barcode and label printing | done (core; some deferred) | a3cc398 |
 | P15 | Optional email notifications and preferences | done (core; some deferred) | e2d4fdb |
 | P16 | Security hardening | done (core; some deferred) | 32b7415 |
-| P17 | Data retention and pruning | todo | |
+| P17 | Data retention and pruning | done | e4b7067 |
 | P18 | Monitoring and self-diagnostics | todo | |
 | P19 | Performance at scale | todo | |
 
@@ -112,3 +112,8 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 - Also fixed (separate commits 4e55327, 8ed6b43): the profile language select (P6) used `@js` inside a component attribute.
 - Deferred: offline breached-password list; Alpine CSP build (to drop 'unsafe-eval'); per-record ownership rules.
 - Tests: 428 passed + 1 failure (print throttle keyed on path made ledger prints per account share a limit) fixed and the test re-run green; form harness passed; Larastan 0; Pint passed.
+
+### P17 Data retention and pruning: done
+- Built: `App\Models\Activity` (MassPrunable; entries about posted documents always kept), `housekeeping:run` daily (audit log, read notifications, failed jobs, expired sessions, temp upload/export files, own history) with keyed rules and a `housekeeping_runs` history; Settings › Housekeeping (retention values, history, Run now); backups never kept fewer than 7 days; index on `activity_log.created_at`.
+- Deferred: archiving audit entries to a file before deletion.
+- Tests: 437 passed; form harness passed; Larastan 0; Pint passed.
