@@ -24,7 +24,7 @@ class PayrollLineItem extends Model
         'unpaid_days' => 'Unpaid days', 'late_hours' => 'Late hours', 'attendance_adjusted' => 'Attendance deduction (edited)',
         'fine' => 'Fine', 'loan' => 'Loan installment', 'advance' => 'Advance already paid', 'brought_forward' => 'Brought forward',
         'half_days' => 'Half days', 'rounding' => 'Rounding', 'written_off' => 'Written off',
-        'daily_wage' => 'Daily wage', 'arrears' => 'Arrears',
+        'daily_wage' => 'Daily wage', 'arrears' => 'Arrears', 'income_tax' => 'Income tax', 'contribution' => 'Contribution',
     ];
 
     protected $guarded = ['id'];

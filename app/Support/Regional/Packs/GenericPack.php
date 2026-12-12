@@ -43,6 +43,12 @@ final class GenericPack implements CountryPack
         return [];
     }
 
+    public function payrollStatutory(): array
+    {
+        // No country rules: the company enters its own tax table and schemes.
+        return ['tax_year_start_month' => 1, 'income_tax' => null, 'schemes' => []];
+    }
+
     public function chartTemplate(): string
     {
         return 'manufacturing';

@@ -130,6 +130,20 @@
             "system_key": "withholding_payable"
         },
         {
+            "code": "2520",
+            "name": "Salary Tax Payable",
+            "type": "liability",
+            "term": "current",
+            "system_key": "salary_tax_payable"
+        },
+        {
+            "code": "2530",
+            "name": "EOBI and Social Security Payable",
+            "type": "liability",
+            "term": "current",
+            "system_key": "contributions_payable"
+        },
+        {
             "code": "3100",
             "name": "Owner Capital",
             "type": "equity",
@@ -247,6 +261,13 @@
             "type": "expense",
             "term": null,
             "system_key": "salaries"
+        },
+        {
+            "code": "6120",
+            "name": "Employer Contributions (EOBI, Social Security)",
+            "type": "expense",
+            "term": null,
+            "system_key": "employer_contributions"
         },
         {
             "code": "6150",

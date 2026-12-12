@@ -187,3 +187,12 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **"Wage" keeps meaning piece rate** (renamed "Wage (piece rate)" in the list) and daily wage is a third type, so existing data and wage-work rules are unchanged.
 - **A rate with a history cannot be edited on the employee form**: changes go through Pay history so every change has an effective date and reason.
 - New permission **`salary.edit`** (record pay changes), granted to the HR role; `salary.view` still needed to see amounts.
+
+## P24 – Payroll income tax and contributions (Tier 1)
+- **Rates are country-pack data, edited per company**, not code: a Finance Act changes them every year. The 2025-26 Pakistani slabs, EOBI and PESSI values are starting points marked "verify with your tax adviser"; a new tax year is a new table (the latest table on or before the month applies).
+- **Monthly tax by annual projection** (taxable to date + this month + regular pay for the rest of the year; tax not yet withheld spread over the months left). This is the usual employer method and corrects itself after pay changes. Alternative: annual tax ÷ 12 on the current salary (wrong after a mid-year change).
+- **Both switches are off by default** so existing payrolls do not change on upgrade; "Load country defaults" fills the tables.
+- **Contribution schemes are generic** (employee/employer %, fixed or capped-gross base, wage limit, members with registration numbers) instead of EOBI/PESSI code, so SESSI, KPESSI or a company scheme need no code.
+- **Statutory deductions come before loans and advances**: they are owed by law whatever else is recovered.
+- **Separate accounts** (Salary Tax Payable 2520, EOBI and Social Security Payable 2530, Employer Contributions 6120) rather than reusing Withholding Tax Payable, so the monthly returns reconcile to one account each. 6150 was taken by "Staff Welfare" in the templates, so 6120.
+- The P7 tax-engine test created its own account at code 2520, now used by Salary Tax Payable; the fixture moved to 2590 (test data only, same assertions). Existing installs are safe: the chart seeder takes the next free code when a code is taken.

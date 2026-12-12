@@ -6,6 +6,7 @@ use App\Modules\Payroll\Livewire\AttendanceGrid;
 use App\Modules\Payroll\Livewire\Loans;
 use App\Modules\Payroll\Livewire\Policies;
 use App\Modules\Payroll\Livewire\Runs;
+use App\Modules\Payroll\Livewire\Statutory;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->prefix('hr')->name('payroll.')->group(function () {
@@ -16,6 +17,7 @@ Route::middleware('auth')->prefix('hr')->name('payroll.')->group(function () {
     Route::get('payroll/{run}/print', [PrintController::class, 'sheet'])->middleware('can:payroll.print')->name('runs.print');
     Route::get('payroll/{run}/slip/{line}', [PrintController::class, 'slip'])->middleware('can:payroll.print')->name('runs.slip');
 
+    Route::get('statutory', Statutory\Index::class)->middleware('can:payroll_statutory.view')->name('statutory');
     Route::get('payroll-policies', Policies\Index::class)->middleware('can:payroll_policies.view')->name('policies');
 
     Route::get('loans', Loans\Index::class)->middleware('can:loans.view')->name('loans.index');

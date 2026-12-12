@@ -15,7 +15,7 @@
             <x-table :empty="__('No employees in this payroll.')">
                 <x-slot:head>
                     <x-table.th>{{ __('Employee') }}</x-table.th><x-table.th align="right">{{ __('Salary / wages') }}</x-table.th><x-table.th align="right">{{ __('Overtime + allowances') }}</x-table.th>
-                    <x-table.th align="right">{{ __('Attendance') }}</x-table.th><x-table.th align="right">{{ __('Fines') }}</x-table.th><x-table.th align="right">{{ __('Loan') }}</x-table.th><x-table.th align="right">{{ __('Advance') }}</x-table.th>
+                    <x-table.th align="right">{{ __('Attendance') }}</x-table.th><x-table.th align="right">{{ __('Tax + contrib.') }}</x-table.th><x-table.th align="right">{{ __('Fines') }}</x-table.th><x-table.th align="right">{{ __('Loan') }}</x-table.th><x-table.th align="right">{{ __('Advance') }}</x-table.th>
                     <x-table.th align="right">{{ __('Brought fwd') }}</x-table.th><x-table.th align="right">{{ __('Net payable') }}</x-table.th><x-table.th align="right">{{ __('Paid') }}</x-table.th><x-table.th></x-table.th>
                 </x-slot:head>
                 @foreach ($lines as $l)
@@ -24,6 +24,8 @@
                         <x-table.td align="right">@money(\App\Support\Decimal::add($l->earnings, $l->arrears))@if ((float) $l->arrears)<div class="text-xs text-subtle">{{ __('incl. arrears') }} @money($l->arrears)</div>@endif</x-table.td>
                         <x-table.td align="right">@money(\App\Support\Decimal::add($l->overtime, $l->allowances))</x-table.td>
                         <x-table.td align="right">@if ((float) $l->attendance_deduction)−@money($l->attendance_deduction)@endif @if ($l->deduction_override_reason)<div class="text-xs text-warning" title="{{ $l->deduction_override_reason }}">{{ __('edited') }}</div>@endif</x-table.td>
+                        @php($statutoryDeduction = \App\Support\Decimal::add($l->income_tax, $l->employee_contributions))
+                        <x-table.td align="right">@if (! \App\Support\Decimal::isZero($statutoryDeduction))−@money($statutoryDeduction)@endif</x-table.td>
                         <x-table.td align="right">@if ((float) $l->fines)−@money($l->fines)@endif</x-table.td>
                         <x-table.td align="right">@if ((float) $l->loan_installment)−@money($l->loan_installment)@endif</x-table.td>
                         <x-table.td align="right">@if ((float) $l->advance_deduction)−@money($l->advance_deduction)@endif</x-table.td>
@@ -36,7 +38,7 @@
                         </x-table.td>
                     </tr>
                     @if ($editing === $l->id)
-                        <tr wire:key="pe-{{ $l->id }}"><x-table.td colspan="11">
+                        <tr wire:key="pe-{{ $l->id }}"><x-table.td colspan="12">
                             <form wire:submit="saveLine" class="flex flex-wrap items-end gap-3 rounded-md bg-sunken p-3">
 <x-form-errors />
                                 <x-input :label="__('Allowances')" type="number" step="any" min="0" wire:model="allowances" />
@@ -48,7 +50,7 @@
                         </x-table.td></tr>
                     @endif
                 @endforeach
-                <tr class="font-semibold"><x-table.td colspan="8">{{ __('Total') }}</x-table.td><x-table.td align="right">@money($run->total_net)</x-table.td><x-table.td align="right">@if (! $run->isDraft())@money($run->total_paid)@endif</x-table.td><x-table.td></x-table.td></tr>
+                <tr class="font-semibold"><x-table.td colspan="9">{{ __('Total') }}</x-table.td><x-table.td align="right">@money($run->total_net)</x-table.td><x-table.td align="right">@if (! $run->isDraft())@money($run->total_paid)@endif</x-table.td><x-table.td></x-table.td></tr>
             </x-table>
         </x-card>
         @if ($run->isPosted() || in_array($run->status, ['partly_paid', 'paid'], true))

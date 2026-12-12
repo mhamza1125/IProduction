@@ -43,7 +43,7 @@ beforeEach(function () {
     $this->actingAs(admin());
     $this->engine = app(TaxEngine::class);
     $this->ledgers = app(Ledgers::class);
-    $this->furtherAccount = GlAccount::query()->create(['code' => '2520', 'name' => 'Further Tax Payable', 'type' => 'liability', 'term' => 'current']);
+    $this->furtherAccount = GlAccount::query()->create(['code' => '2590', 'name' => 'Further Tax Payable', 'type' => 'liability', 'term' => 'current']);
     $this->gst = TaxCode::query()->create(['code' => 'GST', 'name' => 'Sales tax', 'type' => 'output', 'rate' => '18']);
     $this->ft = TaxCode::query()->create(['code' => 'FT', 'name' => 'Further tax', 'type' => 'extra', 'rate' => '4', 'gl_account_id' => $this->furtherAccount->id]);
     $this->single = TaxGroup::query()->create(['code' => 'GST18', 'name' => 'Sales tax 18%']);

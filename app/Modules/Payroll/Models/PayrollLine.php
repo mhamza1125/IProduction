@@ -25,6 +25,11 @@ use Illuminate\Support\Carbon;
  * @property string|null $days_paid daily-wage days paid (P23)
  * @property string $earnings
  * @property string $arrears back pay for earlier months (P23)
+ * @property string $taxable_income income for tax this month (P24)
+ * @property string $income_tax
+ * @property string $employee_contributions
+ * @property string $employer_contributions
+ * @property array<string, mixed>|null $statutory how tax and contributions were worked out
  * @property string $overtime
  * @property string $allowances
  * @property string $attendance_deduction
@@ -51,10 +56,10 @@ class PayrollLine extends Model implements Payable
 
     protected function casts(): array
     {
-        $money = array_fill_keys(['monthly_salary', 'daily_rate', 'earnings', 'arrears', 'overtime', 'allowances', 'attendance_deduction', 'calculated_attendance_deduction', 'fines',
+        $money = array_fill_keys(['monthly_salary', 'daily_rate', 'earnings', 'arrears', 'taxable_income', 'income_tax', 'employee_contributions', 'employer_contributions', 'overtime', 'allowances', 'attendance_deduction', 'calculated_attendance_deduction', 'fines',
             'loan_installment', 'advance_deduction', 'brought_forward', 'rounding', 'net_payable', 'carried_forward', 'written_off', 'paid_amount'], 'decimal:2');
 
-        return ['month' => 'date', 'policy' => 'array', 'days_paid' => 'decimal:2'] + $money;
+        return ['month' => 'date', 'policy' => 'array', 'statutory' => 'array', 'days_paid' => 'decimal:2'] + $money;
     }
 
     /** @return BelongsTo<Employee, $this> */

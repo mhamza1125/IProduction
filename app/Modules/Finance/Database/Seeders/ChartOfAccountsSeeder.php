@@ -35,6 +35,8 @@ class ChartOfAccountsSeeder extends Seeder
         'customer_advances' => ['2400', 'Customer Advances', 'liability'],
         'taxes_payable' => ['2500', 'Taxes Payable', 'liability'],
         'withholding_payable' => ['2510', 'Withholding Tax Payable', 'liability'],
+        'salary_tax_payable' => ['2520', 'Salary Tax Payable', 'liability'],
+        'contributions_payable' => ['2530', 'EOBI and Social Security Payable', 'liability'],
         // Equity
         'owner_capital' => ['3100', 'Owner Capital', 'equity'],
         'retained_earnings' => ['3200', 'Retained Earnings', 'equity'],
@@ -53,6 +55,7 @@ class ChartOfAccountsSeeder extends Seeder
         'stock_adjustment' => ['5300', 'Stock Adjustment Loss', 'cost'],
         // Expenses
         'salaries' => ['6100', 'Salaries', 'expense'],
+        'employer_contributions' => ['6120', 'Employer Contributions (EOBI, Social Security)', 'expense'],
         'bank_charges' => ['6200', 'Bank Charges', 'expense'],
         'tax_deducted' => ['6300', 'Tax Deducted', 'expense'],
         'rent' => ['6400', 'Rent', 'expense'],

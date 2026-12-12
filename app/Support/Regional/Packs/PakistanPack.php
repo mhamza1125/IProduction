@@ -54,6 +54,12 @@ final class PakistanPack implements CountryPack
         return (array) json_decode((string) file_get_contents(__DIR__.'/data/PK-taxes.json'), true);
     }
 
+    public function payrollStatutory(): array
+    {
+        // Data, not code: edit Packs/data/PK-payroll.json (verify every Finance Act).
+        return (array) json_decode((string) file_get_contents(__DIR__.'/data/PK-payroll.json'), true);
+    }
+
     public function chartTemplate(): string
     {
         return 'manufacturing';

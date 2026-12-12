@@ -45,5 +45,14 @@ interface CountryPack
     public function taxCodes(): array;
 
     /** Chart of accounts template key offered first in setup (P5). */
+    /**
+     * Payroll deductions required by law (P24): tax year start month, salary
+     * income tax slabs and contribution schemes (pension, social security).
+     * Starting values only; companies edit them in Payroll › Statutory.
+     *
+     * @return array{tax_year_start_month?: int, income_tax?: array<string, mixed>|null, schemes?: list<array<string, mixed>>}
+     */
+    public function payrollStatutory(): array;
+
     public function chartTemplate(): string;
 }

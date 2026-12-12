@@ -33,7 +33,7 @@ use Illuminate\Support\Facades\DB;
  * Salary employee:   monthly salary + overtime (hours × hourly rate × multiplier)
  *                    − unpaid days × daily rate − late hours × hourly rate
  * Wage employee:     approved wage work not yet paid (no overtime, no attendance deduction)
- * Both:              + allowances − fines − loan installment − advance − amount brought forward
+ * Both:              + allowances − fines − income tax − employee contributions (P24) − loan installment − advance − amount brought forward
  *   daily rate = salary ÷ day basis (fixed days, or the month's calendar days); hourly rate = daily rate ÷ daily hours.
  * The rules come from the employee's payroll policy (PayrollPolicy), else the company default; each
  * line keeps a snapshot of the rules it used. A negative net is carried forward, written off or blocks
@@ -54,6 +54,7 @@ class Payrolls
         private readonly WageWorks $wageWorks,
         private readonly MoneyMovements $money,
         private readonly SalaryHistory $salaries,
+        private readonly Statutory $statutory,
     ) {}
 
     public function create(CarbonInterface $month, ?int $departmentId = null, ?string $employeeType = null, ?string $notes = null): PayrollRun
@@ -277,7 +278,33 @@ class Payrolls
         }
 
         $gross = Decimal::add(Decimal::add(Decimal::add($earnings, $arrears), $overtime), $allowances);
-        $beforeRecoveries = Decimal::sub(Decimal::sub(Decimal::sub($gross, $attendanceDeduction), $fines), $broughtForward);
+
+        // Deductions required by law (P24): income tax and contributions, before loans and advances.
+        $taxable = Decimal::sub($gross, $attendanceDeduction);
+        $taxable = Decimal::isNegative($taxable) ? '0.00' : $taxable;
+        $statutory = [];
+        $incomeTax = '0.00';
+        $regular = $salaryUsed !== null ? Decimal::round($salaryUsed) : $earnings;
+        if (($tax = $this->statutory->monthlyTax($employee, $month, $taxable, $regular)) !== null) {
+            $incomeTax = $tax['tax'];
+            $statutory['income_tax'] = $tax['detail'];
+            if (Decimal::compare($incomeTax, '0') > 0) {
+                $items[] = ['kind' => 'income_tax', 'description' => 'Income tax (projected annual income '.Format::money($tax['detail']['projected_annual']).', '.$tax['detail']['months_left'].' months left)', 'amount' => '-'.$incomeTax];
+            }
+        }
+        $employeeContributions = '0.00';
+        $employerContributions = '0.00';
+        foreach ($this->statutory->contributions($employee, $taxable) as $c) {
+            $statutory['contributions'][] = ['scheme_id' => $c['scheme']->id, 'code' => $c['scheme']->code, 'registration_no' => $c['registration_no'],
+                'base' => $c['base'], 'employee' => $c['employee'], 'employer' => $c['employer']];
+            if (Decimal::compare($c['employee'], '0') > 0) {
+                $items[] = ['kind' => 'contribution', 'description' => "{$c['scheme']->name}: {$c['scheme']->employee_rate}% of {$c['base']}", 'amount' => '-'.$c['employee'], 'source' => $c['scheme']];
+            }
+            $employeeContributions = Decimal::add($employeeContributions, $c['employee']);
+            $employerContributions = Decimal::add($employerContributions, $c['employer']);
+        }
+
+        $beforeRecoveries = Decimal::sub(Decimal::sub(Decimal::sub(Decimal::sub(Decimal::sub($gross, $attendanceDeduction), $fines), $broughtForward), $incomeTax), $employeeContributions);
         $loans = EmployeeLoan::query()->where('employee_id', $employee->id)->whereNotNull('posted_at')->whereColumn('recovered_amount', '<', 'amount')->orderBy('loan_date')->get();
 
         // Loan installments: in full first (default), or after advances and only from what is left.
@@ -348,6 +375,8 @@ class Payrolls
             'payroll_policy_id' => $policy->id, 'policy' => $policy->toArray(),
             'monthly_salary' => $salaryUsed, 'daily_rate' => $dailyRate, 'days_paid' => $daysPaid,
             'earnings' => $earnings, 'arrears' => $arrears, 'overtime' => $overtime, 'allowances' => $allowances,
+            'taxable_income' => $taxable, 'income_tax' => $incomeTax, 'employee_contributions' => $employeeContributions,
+            'employer_contributions' => $employerContributions, 'statutory' => $statutory === [] ? null : $statutory,
             'attendance_deduction' => $attendanceDeduction, 'calculated_attendance_deduction' => $calculatedAttendance, 'deduction_override_reason' => $overrideReason,
             'fines' => $fines, 'loan_installment' => $loan, 'advance_deduction' => $advance, 'brought_forward' => $broughtForward, 'rounding' => $rounding,
             'net_payable' => $net, 'carried_forward' => $carried, 'written_off' => $writtenOff,
@@ -462,6 +491,16 @@ class Payrolls
                     $salaryExpense = Decimal::add(Decimal::add($salaryExpense, $line->rounding), $line->written_off);
                     if (Decimal::compare($salaryExpense, '0') > 0) {
                         $entry->debit('salaries', $salaryExpense)->credit('wages_payable', $salaryExpense, $employee);
+                    }
+                    // Statutory deductions (P24): withheld from the employee's pay; the employer's share is an expense.
+                    if (Decimal::compare($line->income_tax, '0') > 0) {
+                        $entry->debit('wages_payable', $line->income_tax, $employee, 'Income tax withheld')->credit('salary_tax_payable', $line->income_tax);
+                    }
+                    if (Decimal::compare($line->employee_contributions, '0') > 0) {
+                        $entry->debit('wages_payable', $line->employee_contributions, $employee, 'Employee contributions')->credit('contributions_payable', $line->employee_contributions);
+                    }
+                    if (Decimal::compare($line->employer_contributions, '0') > 0) {
+                        $entry->debit('employer_contributions', $line->employer_contributions)->credit('contributions_payable', $line->employer_contributions);
                     }
                     foreach ($line->items->where('kind', 'loan') as $item) {
                         $loan = EmployeeLoan::query()->lockForUpdate()->findOrFail($item->source_id);
