@@ -7,6 +7,7 @@
         'core.settings.modules' => 'Modules',
         'core.settings.email' => 'Email',
         'core.settings.security' => 'Security',
+        'core.settings.housekeeping' => 'Housekeeping',
         'core.settings.about' => 'About',
     ];
     if (modules()->enabled('payroll')) {

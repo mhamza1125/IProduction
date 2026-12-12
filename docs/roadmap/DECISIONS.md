@@ -149,3 +149,9 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **The Secure cookie follows the request scheme**, not a fixed `true`. Many installs run on plain-HTTP office networks, where a fixed Secure flag would make sign-in impossible. `SESSION_SECURE_COOKIE=true` forces it.
 - **Other sessions are ended by deleting rows from the database session store** (the default driver), plus replacing the remember token for every driver. Laravel's `AuthenticateSession` middleware was not added: it would also sign out an administrator who changes their own password from Settings › Users.
 - Laravel 13.45 → 13.46 (patch-level `composer update laravel/framework --with-dependencies`) clears the published advisories.
+
+## P17 – Data retention
+- **"Financial audit entries" = audit entries whose subject is a posted Document** (anything implementing `Document` with `posted_at`: invoices, receipts, vouchers, bills, GRNs…), kept as long as the documents. Entries about drafts that never posted, master data and settings follow the retention period. Alternative: keep every entry of document types (keeps a lot of draft noise); keep everything (no retention at all).
+- **Retention defaults**: audit log 3 years, read notifications 180 days (unread kept until read), failed jobs 30 days, temp files 24 hours. Minimums stop a typo from wiping recent history.
+- **Own `housekeeping:run` instead of `model:prune` alone.** Laravel's Prunable is used for the models we own (Activity subclass, HousekeepingRun). The non-model data (notifications, failed jobs, sessions, files) needs plain rules, and every rule should be recorded in one history for the Settings report.
+- **Backups get a 7-day floor** rather than a "keep newest N files" rule. Pruning only runs after a successful backup, so the newest backup is always there; the floor stops `--keep=1` or a low `BACKUP_KEEP_DAYS` from shortening history. Existing behaviour and tests are unchanged.

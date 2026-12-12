@@ -17,7 +17,10 @@ use Illuminate\Support\Facades\Process;
  */
 class BackupDatabase extends Command
 {
-    protected $signature = 'db:backup {--keep= : Days of backups to keep (default from config)}';
+    /** Backups are never kept for fewer days than this, whatever the setting. */
+    public const MIN_KEEP = 7;
+
+    protected $signature = 'db:backup {--keep= : Days of backups to keep (default from config, at least 7)}';
 
     protected $description = 'Dump the database to a gzipped SQL file and delete old backups';
 
@@ -85,9 +88,14 @@ class BackupDatabase extends Command
         return self::FAILURE;
     }
 
+    /**
+     * Deletes backups older than the retention. Pruning runs only after a new
+     * backup succeeded, so the newest one is always kept; the retention can
+     * never be set below MIN_KEEP days (P17).
+     */
     private function prune(string $dir, int $keepDays): void
     {
-        $cutoff = now()->subDays(max(1, $keepDays))->getTimestamp();
+        $cutoff = now()->subDays(max(self::MIN_KEEP, $keepDays))->getTimestamp();
 
         foreach (File::glob($dir.'/*.sql.gz') as $old) {
             if (File::lastModified($old) < $cutoff) {

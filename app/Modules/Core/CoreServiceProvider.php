@@ -8,6 +8,7 @@ use App\Modules\Core\Console\Install;
 use App\Modules\Core\Console\LangCatalog;
 use App\Modules\Core\Console\LicenseInstall;
 use App\Modules\Core\Console\LicenseShow;
+use App\Modules\Core\Console\RunHousekeeping;
 use App\Modules\Core\Console\SendDigests;
 use App\Modules\Core\Console\SyncPermissions;
 use App\Modules\Core\Console\Update;
@@ -61,7 +62,7 @@ class CoreServiceProvider extends ModuleServiceProvider
 
         if ($this->app->runningInConsole()) {
             $this->commands([SyncPermissions::class, BackupDatabase::class, VerifyBackup::class,
-                CheckRequirements::class, Install::class, LicenseInstall::class, LicenseShow::class, Update::class, LangCatalog::class, SendDigests::class]);
+                CheckRequirements::class, Install::class, LicenseInstall::class, LicenseShow::class, Update::class, LangCatalog::class, SendDigests::class, RunHousekeeping::class]);
         }
 
         // A queued job that gives up (after its retries) raises an alert in the bell.
@@ -107,6 +108,7 @@ class CoreServiceProvider extends ModuleServiceProvider
             new NavItem('Modules', 'core.settings.modules', 'squares', 'settings.view', 'Settings', 905),
             new NavItem('Email', 'core.settings.email', 'bell', 'settings.view', 'Settings', 906),
             new NavItem('Security', 'core.settings.security', 'shield', 'settings.view', 'Settings', 907),
+            new NavItem('Housekeeping', 'core.settings.housekeeping', 'archive', 'settings.view', 'Settings', 908),
             new NavItem('Setup', 'core.setup', 'clipboard', 'settings.view', 'Settings', 899),
             new NavItem('Lookups', 'core.lookups.index', 'list', 'lookups.view', 'Settings', 960),
             new NavItem('Numbering', 'core.numbering', 'hashtag', 'settings.view', 'Settings', 970),

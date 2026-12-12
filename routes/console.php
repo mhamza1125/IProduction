@@ -14,6 +14,14 @@ Schedule::command('db:backup')
 
 Schedule::command('horizon:snapshot')->everyFiveMinutes();
 
+// Housekeeping: prunes old audit entries (never those of posted documents), read notifications,
+// failed jobs, expired sessions and temporary files (Settings › Housekeeping).
+Schedule::command('housekeeping:run')
+    ->dailyAt('03:40')
+    ->onOneServer()
+    ->withoutOverlapping()
+    ->onFailure(fn () => app(Alerts::class)->toAdmins('Housekeeping failed', 'A housekeeping rule failed. See Settings › Housekeeping for which one and why.', key: 'housekeeping'));
+
 // Daily email summary for users who chose it (does nothing while email is off).
 Schedule::command('notifications:digest')->dailyAt('17:40')->onOneServer()->withoutOverlapping();
 
