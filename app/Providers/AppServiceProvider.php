@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Modules\Core\Console\SyncPermissions;
+use App\Support\Licensing\Licensing;
 use App\Support\Livewire\FriendlyErrors;
 use App\Support\Modules\ModuleRegistry;
 use App\Support\Modules\Modules;
@@ -27,6 +28,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(ModuleRegistry::class);
         $this->app->singleton(Regional::class);
         $this->app->singleton(Modules::class);
+        $this->app->singleton(Licensing::class);
     }
 
     public function boot(): void

@@ -4,6 +4,7 @@ namespace App\Modules\Core\Livewire\Users;
 
 use App\Models\User;
 use App\Modules\Core\Console\SyncPermissions;
+use App\Support\Licensing\Licensing;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -75,6 +76,15 @@ class Form extends Component
 
         if ($editingSelf && $this->user->hasRole(SyncPermissions::ADMIN) && ! in_array(SyncPermissions::ADMIN, $data['roles'], true)) {
             $this->addError('roles', 'You cannot remove the Admin role from yourself.');
+
+            return;
+        }
+
+        // Licence user limit: counts active users (deactivated users do not count).
+        $limit = app(Licensing::class)->current()?->userLimit;
+        $becomesActive = $data['is_active'] && ! ($this->user !== null && $this->user->is_active);
+        if ($limit !== null && $becomesActive && User::query()->where('is_active', true)->count() >= $limit) {
+            $this->addError('is_active', __('The licence allows :n active users. Deactivate a user or extend the licence.', ['n' => $limit]));
 
             return;
         }

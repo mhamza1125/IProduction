@@ -8,6 +8,17 @@
 
 return [
 
+    // Installed version (the VERSION file; update packages replace it).
+    'version' => trim((string) @file_get_contents(base_path('VERSION'))) ?: '0.0.0',
+
+    // Offline licence (see docs/LICENSING.md). The public key verifies licence files
+    // and update packages; the matching private key is kept by the vendor, never here.
+    'license' => [
+        'public_key' => env('LICENSE_PUBLIC_KEY', ''),
+        'path' => env('LICENSE_PATH', storage_path('app/private/license.json')),
+        'installation_id_path' => storage_path('app/private/installation-id'),
+    ],
+
     // First Admin account, created by `php artisan db:seed`.
     // If ADMIN_PASSWORD is empty a random one is generated and printed once.
     'admin' => [

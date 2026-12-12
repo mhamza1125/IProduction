@@ -51,6 +51,7 @@
                 </div>
             @endforeach
         </nav>
+        <div class="border-t border-line px-5 py-2 text-[11px] text-subtle">IProduction {{ config('iproduction.version') }}</div>
     </aside>
 
     <div class="lg:pl-64">

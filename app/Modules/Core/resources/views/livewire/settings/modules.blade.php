@@ -5,6 +5,9 @@
     <form wire:submit="save" data-save-shortcut class="max-w-2xl">
 <x-form-errors />
         <x-card>
+            @if (modules()->licensed())
+                <p class="mb-3 rounded-md bg-sunken p-3 text-sm text-muted">{{ __('The installed licence decides the modules; to change them, install a new licence (Settings › About).') }}</p>
+            @endif
             <p class="text-sm">{{ __('Active edition') }}: <span class="font-semibold" data-edition>{{ $edition }}</span></p>
             @can('settings.edit')
                 <div class="mt-3 flex flex-wrap gap-2">

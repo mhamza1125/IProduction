@@ -5,6 +5,7 @@
         'core.settings.approvals' => 'Approvals',
         'core.settings.period-lock' => 'Period lock',
         'core.settings.modules' => 'Modules',
+        'core.settings.about' => 'About',
     ];
     if (modules()->enabled('payroll')) {
         $tabs['core.settings.payroll'] = 'Payroll';

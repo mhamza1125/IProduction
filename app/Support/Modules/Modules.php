@@ -4,6 +4,7 @@ namespace App\Support\Modules;
 
 use App\Modules\Core\Services\Settings;
 use App\Support\Documents\DocumentException;
+use App\Support\Licensing\Licensing;
 use Throwable;
 
 /**
@@ -87,6 +88,9 @@ class Modules
      */
     public function setEnabled(array $keys): void
     {
+        if ($this->licensed()) {
+            throw new DocumentException(__('The licence decides which modules are enabled.'));
+        }
         $optional = $this->optional();
         $keys = array_values(array_unique(array_intersect($keys, array_keys($optional))));
 
@@ -101,6 +105,12 @@ class Modules
 
         app(Settings::class)->set('modules.enabled', $keys);
         $this->flush();
+    }
+
+    /** True when a valid licence sets the modules (the Modules screen is then read-only). */
+    public function licensed(): bool
+    {
+        return app(Licensing::class)->current() !== null;
     }
 
     /** The module that owns a permission, or null when no module declares it. */
@@ -147,6 +157,12 @@ class Modules
         }
         $this->cacheSource = $setting;
         $chosen = is_array($setting) ? array_map('strval', $setting) : null;
+        // A valid licence decides the modules (P4); the setting applies only without one.
+        $license = app(Licensing::class)->current();
+        if ($license !== null) {
+            $chosen = $license->modules;
+            $setting = ['license', $license->licenseId, $chosen];
+        }
 
         $states = [];
         foreach ($this->registry->all() as $module) {
