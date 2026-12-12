@@ -37,6 +37,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property string|null $default_selling_price
  * @property string|null $default_purchase_cost
  * @property string|null $min_stock
+ * @property bool|null $inspection_required receipts wait for quality inspection (NULL = as the category, X5)
  * @property string|null $tax_rate
  * @property string|null $tax_notes
  * @property string|null $image_path
@@ -70,7 +71,7 @@ class Item extends Model implements Attachable
     protected $fillable = [
         'dimension1_id', 'dimension2_id',
         'code', 'name', 'hs_code', 'origin_country', 'category_id', 'type', 'description', 'stock_unit_id', 'purchase_unit_id', 'sales_unit_id',
-        'default_selling_price', 'default_purchase_cost', 'min_stock', 'tax_rate', 'tax_category', 'tax_notes', 'image_path',
+        'default_selling_price', 'default_purchase_cost', 'min_stock', 'inspection_required', 'tax_rate', 'tax_category', 'tax_notes', 'image_path',
         'can_buy', 'can_make', 'can_sell', 'track_by_lot', 'over_receipt_percent', 'is_active',
     ];
 
@@ -80,6 +81,7 @@ class Item extends Model implements Attachable
             'default_selling_price' => 'decimal:4',
             'default_purchase_cost' => 'decimal:4',
             'min_stock' => 'decimal:4',
+            'inspection_required' => 'boolean',
             'tax_rate' => 'decimal:2',
             'over_receipt_percent' => 'decimal:2',
             'can_buy' => 'boolean',

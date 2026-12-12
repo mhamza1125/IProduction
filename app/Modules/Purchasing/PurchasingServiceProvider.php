@@ -63,6 +63,7 @@ class PurchasingServiceProvider extends ModuleServiceProvider
         return [
             new PermissionSet('purchase_requisitions', 'Purchase requisitions', ['view', 'create', 'edit', 'delete', 'approve', 'cancel', 'export'], 'Purchasing'),
             new PermissionSet('purchase_orders', 'Purchase orders', PermissionSet::DOCUMENT, 'Purchasing'),
+            new PermissionSet('quality_inspections', 'Quality inspections (create = record a result, edit = setup)', ['view', 'create', 'edit', 'export'], 'Purchasing'),
             new PermissionSet('goods_receipts', 'Goods receipts', [...PermissionSet::DOCUMENT, 'override'], 'Purchasing'),
             new PermissionSet('vendor_bills', 'Vendor bills', [...PermissionSet::DOCUMENT, 'override'], 'Purchasing'),
             new PermissionSet('purchase_returns', 'Purchase returns', PermissionSet::DOCUMENT, 'Purchasing'),
@@ -90,6 +91,7 @@ class PurchasingServiceProvider extends ModuleServiceProvider
             new NavItem('Requisitions', 'purchasing.requisitions.index', 'list', 'purchase_requisitions.view', 'Purchasing', 205, 'purchasing.requisitions.*'),
             new NavItem('Purchase Orders', 'purchasing.orders.index', 'clipboard', 'purchase_orders.view', 'Purchasing', 210, 'purchasing.orders.*'),
             new NavItem('Goods Receipts', 'purchasing.receipts.index', 'inbox', 'goods_receipts.view', 'Purchasing', 220, 'purchasing.receipts.*'),
+            new NavItem('Quality Inspections', 'purchasing.inspections.index', 'check', 'quality_inspections.view', 'Purchasing', 225, 'purchasing.inspections.*'),
             new NavItem('Vendor Bills', 'purchasing.bills.index', 'document', 'vendor_bills.view', 'Purchasing', 230, 'purchasing.bills.*'),
             new NavItem('Debit Notes', 'purchasing.debit-notes.index', 'arrow-uturn-left', 'debit_notes.view', 'Purchasing', 235, 'purchasing.debit-notes.*'),
             new NavItem('Purchase Returns', 'purchasing.returns.index', 'arrow-uturn-left', 'purchase_returns.view', 'Purchasing', 240, 'purchasing.returns.*'),

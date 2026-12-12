@@ -50,7 +50,7 @@ return [
         'Purchase' => [
             'allow' => [
                 ...$on(['vendors', 'purchase_orders', 'purchase_returns', 'landed_costs', 'debit_notes', 'purchase_requisitions'], $documentWork),
-                'goods_receipts.view', 'goods_receipts.print', 'items.view', 'stock.view', 'planning.view', 'ledgers.view', 'reports.view',
+                'goods_receipts.view', 'goods_receipts.print', 'quality_inspections.view', 'quality_inspections.export', 'items.view', 'stock.view', 'planning.view', 'ledgers.view', 'reports.view',
             ],
             'except' => ['*.approve', '*.override'],
         ],
@@ -61,6 +61,7 @@ return [
                 'stock_adjustments.view', 'stock_adjustments.create', 'stock_adjustments.edit', 'stock_adjustments.delete', 'stock_adjustments.print',
                 'items.view', 'ptcs.view', 'purchase_orders.view', 'deliveries.view', 'reports.view',
                 'purchase_requisitions.view', 'purchase_requisitions.create', 'purchase_requisitions.edit', 'purchase_requisitions.delete',
+                'quality_inspections.view', 'quality_inspections.create', 'quality_inspections.export',
             ],
             'except' => ['*.approve', '*.override'],
         ],

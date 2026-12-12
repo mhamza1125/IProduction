@@ -52,6 +52,9 @@ class Form extends Component
 
     public string $min_stock = '';
 
+    /** X5: '' = as the category, '1' = inspect every receipt, '0' = never. */
+    public string $inspection_required = '';
+
     public string $tax_rate = '';
 
     public string $tax_notes = '';
@@ -87,6 +90,7 @@ class Form extends Component
                 'over_receipt_percent', 'can_buy', 'can_make', 'can_sell', 'track_by_lot', 'is_active',
             ])));
             $this->category_id = $item->category_id;
+            $this->inspection_required = $item->inspection_required === null ? '' : ($item->inspection_required ? '1' : '0');
             $this->dimension1_id = $item->dimension1_id;
             $this->dimension2_id = $item->dimension2_id;
             $this->stock_unit_id = $item->stock_unit_id;
@@ -129,6 +133,7 @@ class Form extends Component
             'default_selling_price' => ['nullable', 'numeric', 'min:0', 'decimal:0,4'],
             'default_purchase_cost' => $canSeeCost ? ['nullable', 'numeric', 'min:0', 'decimal:0,4'] : ['nullable'],
             'min_stock' => ['nullable', 'numeric', 'min:0', 'decimal:0,4'],
+            'inspection_required' => ['nullable', Rule::in(['', '0', '1'])],
             'tax_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'tax_notes' => ['nullable', 'string', 'max:255'],
             'tax_category' => ['nullable', Rule::in(array_keys(TaxRule::ITEM_CATEGORIES))],
@@ -151,6 +156,7 @@ class Form extends Component
 
         unset($data['image']);
         $data = array_map(fn ($v) => $v === '' ? null : $v, $data);
+        $data['inspection_required'] = $data['inspection_required'] === null ? null : $data['inspection_required'] === '1';
 
         if (! $canSeeCost) {
             unset($data['default_purchase_cost']);

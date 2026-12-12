@@ -3,6 +3,7 @@
 use App\Modules\Purchasing\Http\PrintController;
 use App\Modules\Purchasing\Livewire\Bills;
 use App\Modules\Purchasing\Livewire\DebitNotes;
+use App\Modules\Purchasing\Livewire\Inspections;
 use App\Modules\Purchasing\Livewire\LandedCosts;
 use App\Modules\Purchasing\Livewire\Orders;
 use App\Modules\Purchasing\Livewire\Receipts;
@@ -39,6 +40,9 @@ Route::middleware('auth')->prefix('purchasing')->name('purchasing.')->group(func
     Route::get('bills/create', Bills\Form::class)->middleware('can:vendor_bills.create')->name('bills.create');
     Route::get('bills/{bill}', Bills\Show::class)->middleware('can:vendor_bills.view')->name('bills.show');
     Route::get('bills/{bill}/edit', Bills\Form::class)->middleware('can:vendor_bills.edit')->name('bills.edit');
+
+    Route::get('inspections', Inspections\Index::class)->middleware('can:quality_inspections.view')->name('inspections.index');
+    Route::get('inspections/{inspection}', Inspections\Show::class)->middleware('can:quality_inspections.view')->name('inspections.show');
 
     Route::get('returns', Returns\Index::class)->middleware('can:purchase_returns.view')->name('returns.index');
     Route::get('returns/create', Returns\Form::class)->middleware('can:purchase_returns.create')->name('returns.create');

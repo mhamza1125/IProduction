@@ -13,6 +13,7 @@ use App\Modules\Purchasing\Models\GoodsReceiptLine;
 use App\Modules\Purchasing\Models\PurchaseOrder;
 use App\Modules\Purchasing\Models\PurchaseOrderLine;
 use App\Modules\Purchasing\Services\PurchaseOrders;
+use App\Modules\Purchasing\Services\QualityInspections;
 use App\Modules\Purchasing\Services\Tolerance;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
@@ -23,7 +24,8 @@ use Closure;
 /**
  * Posts a goods receipt (specification, Module 6):
  *  - received = accepted + rejected;
- *  - accepted quantity creates a Purchased lot and adds Available stock;
+ *  - accepted quantity creates a Purchased lot and adds Available stock (Under inspection
+ *    when the item needs quality inspection, X5: the inspection then releases it);
  *  - rejected quantity is returned (never enters stock) or kept in Rejected status;
  *  - above the over-receipt tolerance an authorised user must choose:
  *      accept_pay   – stock and pay everything accepted;
@@ -42,6 +44,7 @@ class PostGoodsReceipt
         private readonly JournalPoster $journals,
         private readonly Tolerance $tolerance,
         private readonly PurchaseOrders $orders,
+        private readonly QualityInspections $inspections,
     ) {}
 
     /**
@@ -148,13 +151,15 @@ class PostGoodsReceipt
             $lot = $this->stock->createLot($line->item_variant_id, 'purchased', $unitCost, $grn->receipt_date, $grn, ['vendor_id' => $order->vendor_id, 'notes' => $order->number]);
             $lotId = $lot->id;
             $source = new StockSource($grn, $grn->receipt_date, $line->id);
-            $bucket = new StockBucket($line->item_variant_id, $line->stage_id, StockStatus::AVAILABLE, $line->location_id, $lot->id);
+            // X5: items that need quality inspection wait as Under inspection stock.
+            $receiving = $this->inspections->receivingBucket($line, $line->variant->item);
+            $bucket = new StockBucket($line->item_variant_id, $line->stage_id, $receiving['status'], $receiving['location_id'], $lot->id);
 
             if (! Decimal::isZero($availableStock)) {
                 $this->stock->receive($bucket, $availableStock, $source);
             }
             if (! Decimal::isZero($rejectedStock)) {
-                $this->stock->receive($bucket->with(status: StockStatus::REJECTED), $rejectedStock, $source);
+                $this->stock->receive(new StockBucket($line->item_variant_id, $line->stage_id, StockStatus::REJECTED, $line->location_id, $lot->id), $rejectedStock, $source);
             }
         }
 
@@ -168,6 +173,9 @@ class PostGoodsReceipt
             'value' => $value,
             'lot_id' => $lotId,
         ])->save();
+        if (isset($receiving) && $receiving['status'] === StockStatus::QUARANTINE && ! Decimal::isZero($availableStock)) {
+            $this->inspections->open($grn, $line, $receiving['location_id'], $availableStock);
+        }
 
         $poLine->update([
             'received_qty' => Decimal::add($poLine->received_qty, $received, Decimal::QUANTITY),

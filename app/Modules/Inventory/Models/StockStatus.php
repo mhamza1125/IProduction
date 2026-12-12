@@ -15,10 +15,14 @@ final class StockStatus
 
     public const RETURNED = 'returned';
 
+    /** Received goods waiting for quality inspection (X5): not usable until accepted. */
+    public const QUARANTINE = 'quarantine';
+
     public const LABELS = [
         self::AVAILABLE => 'Available',
         self::IN_PRODUCTION => 'In Production',
         self::REJECTED => 'Rejected',
         self::RETURNED => 'Returned',
+        self::QUARANTINE => 'Under inspection',
     ];
 }

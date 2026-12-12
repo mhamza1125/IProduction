@@ -238,3 +238,10 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **The approval amount is the estimated total**, entered only by people who may see costs. A requisition raised without rates needs level 1 only. The alternative (valuing at standard cost) would show cost to store staff.
 - **Rejected is a separate status from cancelled**: the creator cancels, an approver rejects. Both keep the reason.
 - **One draft PO per vendor**: grouping only by vendor (not by date or required date) is the usual practice; buyers can split a draft PO afterwards.
+
+## X5 – Quality inspection on receipt
+- **A stock status, not only a location**: waiting goods get the new status *Under inspection*. Every issue and reservation path already accepts Available stock only, so nothing else had to learn about inspection. The inspection location is optional, for physical separation.
+- **The receipt still posts the purchase** (inventory and payable at cost), because the goods are ours once received. Rejection is handled by the existing purchase return. Holding back the payable until inspection would change the vendor ledger and the three-way match for every receipt.
+- **The rejected quantity creates a purchase return, not a purchase return plus a debit note**: in this system a posted purchase return already debits the vendor (Dr Accounts Payable). A second debit note for the same goods would credit the vendor twice. A debit note remains available, linked to the return, for extra claims.
+- **Categories needing inspection are a setting** (a list of category ids) rather than a new column on the shared lookups table.
+- **Accepted + rejected must equal the quantity received**: one inspection per receipt line keeps the stock moves and the rejection rate simple. Partial inspection is deferred.

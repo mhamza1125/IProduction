@@ -7,6 +7,8 @@ use App\Modules\Catalog\Models\ItemVariant;
 use App\Modules\People\Models\Customer;
 use App\Modules\Purchasing\Actions\PostGoodsReceipt;
 use App\Modules\Purchasing\Models\GoodsReceipt;
+use App\Modules\Purchasing\Models\QualityInspection;
+use App\Modules\Purchasing\Services\QualityInspections;
 use App\Modules\Sales\Models\SalesOrder;
 use App\Modules\Sales\Models\SalesOrderLine;
 use App\Modules\Sales\Services\CreditControl;
@@ -70,6 +72,7 @@ class SalesServiceProvider extends ModuleServiceProvider
 
         // Finished goods bought for an order are reserved to it when they arrive.
         PostGoodsReceipt::after('sales.reserve', fn (GoodsReceipt $grn) => app(ReceiptReservations::class)($grn));
+        QualityInspections::afterInspection('sales.reserve', fn (QualityInspection $inspection) => app(ReceiptReservations::class)->afterInspection($inspection));
     }
 
     public function permissions(): array

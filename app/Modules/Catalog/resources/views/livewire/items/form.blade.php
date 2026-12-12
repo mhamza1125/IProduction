@@ -10,6 +10,7 @@
                 <x-input :label="__('Name')" wire:model="name" required autofocus class="sm:col-span-2" />
                 <x-select :label="__('Category')" wire:model="category_id" :options="$categories" placeholder="—" />
                 <x-input :label="__('Minimum stock')" type="number" step="any" min="0" wire:model="min_stock" />
+                <x-select :label="__('Quality inspection on receipt')" wire:model="inspection_required" :options="['' => __('As its category'), '1' => __('Always inspect'), '0' => __('Never inspect')]" />
                 <x-textarea :label="__('Description')" wire:model="description" rows="2" class="sm:col-span-2" />
                 <div class="flex flex-wrap gap-x-6 gap-y-2 sm:col-span-2">
                     <x-checkbox wire:model="can_buy" :label="__('Can be bought')" />
