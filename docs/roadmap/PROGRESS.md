@@ -35,7 +35,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 | X3 | Phase 6: approval limits by amount | done (core; some deferred) | 1b6bcc5 |
 | X4 | Phase 6: purchase requisitions | done (core; some deferred) | a2df892 |
 | X5 | Phase 6: quality inspection on goods receipts | done (core; some deferred) | 037df1e |
-| X6 | Phase 6: budgets and budget vs actual | todo | |
+| X6 | Phase 6: budgets and budget vs actual | done (core; some deferred) | 00ebaac |
 | Y1 | Phase 7: custom fields | todo | after X1–X6 |
 | Y2 | Phase 7: print template designer | todo | |
 | Y3 | Phase 7: mobile approvals and owner dashboard | todo | |
@@ -195,3 +195,9 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 - Built: inspection required per item (as category / always / never) and per category (setting), optional QC location; receipts of those items go to the new *Under inspection* stock status (not issuable or reservable); inspection record with inspector, date, sample, accepted/rejected, several reasons, remarks, attachments; release to Available / move to Rejected through StockLedger; optional draft purchase return for the rejected part; sales reservations wait for acceptance; pending inspections and rejection-rate (vendor / item) reports.
 - Deferred: partial inspections; inspection plans per item; automatic debit note for extra claims.
 - Tests: 510 passed (incl. form harness); Larastan 0; Pint passed.
+
+### X6 Budgets and budget vs actual: done (core; some deferred)
+- Already existed: fiscal year settings, dimensions (P11), master import with dry run (P13), report framework, GL ledgers.
+- Built: budget versions per fiscal year (one active, copy to revise); lines per leaf GL account and optional dimension values with 12 monthly amounts; grid entry with spread; Excel/CSV import (type Budget lines) with dry run; Budget vs actual report (month and YTD budget, actual, difference, %, ledger drill-down, print/Excel); budget check setting off / warn / require approval (`budgets.override`) on expenses, expense payments and purchase orders (purchases account chosen); generic `beforePost` workflow hook and workflow warnings.
+- Deferred: commitments (open POs) in the check; foreign-currency budgets; group subtotals; unbudgeted accounts in the report; charts.
+- Tests: 516 passed (incl. form harness); Larastan 0; Pint passed.
