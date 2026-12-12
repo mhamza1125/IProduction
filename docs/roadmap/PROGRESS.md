@@ -15,7 +15,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 | P6 | Translation readiness (i18n) | done (core; some deferred) | 0cefd1b |
 | P7 | Tax engine | done (core; some deferred) | 503c87f |
 | P8 | Exchange rates and FX revaluation | done (core; some deferred) | ee7c4ab |
-| P9 | Bank reconciliation and statement import | todo | |
+| P9 | Bank reconciliation and statement import | done | 85125c9 |
 | P10 | Vendor debit notes, customer credit limits and credit hold | todo | |
 | P11 | Cost centers / analytic dimensions | todo | |
 | P12 | Sales quotations converting to orders | todo | |
@@ -72,3 +72,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 - Built: `exchange_rates` + `ExchangeRates` (lookup, manual, CSV import, backfill, enable); setting `finance.fx_accounting` (off by default); `JournalPoster` base amounts (`journals.exchange_rate`, `journal_lines.base_debit/base_credit`, explicit line base, realizeTo, baseOnly, reversal mirrors base); realized FX on receipts, advance applications and conversions (`fx_gain_loss`); `FxRevaluation` + `fx:revalue` (scheduled, auto-reversal, `fx_unrealized`); rate override on invoices/receipts (permission); Finance › Exchange Rates screen; Trial balance (base currency) report.
 - Deferred: rate input fields on invoice/receipt screens (services accept them); base columns on other reports; realized difference on credit notes.
 - Tests: 372 passed (3063 assertions), parallel, 661 s; Larastan 0; Pint passed.
+
+### P9 Bank reconciliation and statement import: done
+- Built: `bank_column_maps`, `bank_statements`, `bank_statement_lines`, `bank_matches`, `bank_reconciliations`, `journal_lines.bank_reconciliation_id`; `BankReconciliations` service (mapping, import with duplicate-file check and strict dates, suggestions, auto-match, manual match, unmatch, create entry, statement figures, finalize, unreconcile); reversal lock in `JournalPoster`; Finance › Bank Reconciliation screen; shared `App\Support\Imports\RowsImport`.
+- Tests: 378 passed (3120 assertions), parallel, 709 s; Larastan 0; Pint passed.
