@@ -200,6 +200,13 @@
             "system_key": "cogs"
         },
         {
+            "code": "5150",
+            "name": "Purchase Returns and Allowances",
+            "type": "cost",
+            "term": null,
+            "system_key": "purchase_returns"
+        },
+        {
             "code": "5200",
             "name": "Production Loss",
             "type": "cost",

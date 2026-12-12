@@ -11,7 +11,7 @@
         $tabs['core.settings.payroll'] = 'Payroll';
     }
     foreach (app(\App\Support\Modules\ModuleRegistry::class)->all() as $module) {
-        if (method_exists($module, 'settingsTabs')) {
+        if (method_exists($module, 'settingsTabs') && modules()->enabled($module->key())) {
             $tabs += $module->settingsTabs();
         }
     }

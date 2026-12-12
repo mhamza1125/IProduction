@@ -9,9 +9,11 @@ use App\Modules\Purchasing\Actions\PostGoodsReceipt;
 use App\Modules\Purchasing\Models\GoodsReceipt;
 use App\Modules\Sales\Models\SalesOrder;
 use App\Modules\Sales\Models\SalesOrderLine;
+use App\Modules\Sales\Services\CreditControl;
 use App\Modules\Sales\Services\Planning;
 use App\Modules\Sales\Services\ReceiptReservations;
 use App\Modules\Sales\Services\SalesOrders;
+use App\Support\Documents\DocumentWorkflow;
 use App\Support\Modules\DocumentType;
 use App\Support\Modules\ModuleServiceProvider;
 use App\Support\Modules\NavItem;
@@ -38,6 +40,13 @@ class SalesServiceProvider extends ModuleServiceProvider
 
         $this->app->singleton(SalesOrders::class);
         $this->app->singleton(Planning::class);
+        $this->app->singleton(CreditControl::class);
+    }
+
+    /** @return array<string, string> route => label for the Settings tabs */
+    public function settingsTabs(): array
+    {
+        return ['sales.settings.credit' => 'Credit control'];
     }
 
     public function boot(): void
@@ -48,6 +57,13 @@ class SalesServiceProvider extends ModuleServiceProvider
         ItemVariant::whenUsed('sales.lines', fn (ItemVariant $v) => SalesOrderLine::query()->where('item_variant_id', $v->id)->exists());
         Item::whenUsed('sales.lines', fn (Item $i) => SalesOrderLine::query()->whereIn('item_variant_id', $i->variants()->withTrashed()->select('id'))->exists());
 
+        // Credit check when a sales order is approved (P10).
+        DocumentWorkflow::beforeApprove('sales.credit', function ($doc) {
+            if ($doc instanceof SalesOrder) {
+                app(CreditControl::class)->check($doc->customer()->firstOrFail(), (string) $doc->total, "{$doc->number} approval", $doc->id);
+            }
+        });
+
         // Finished goods bought for an order are reserved to it when they arrive.
         PostGoodsReceipt::after('sales.reserve', fn (GoodsReceipt $grn) => app(ReceiptReservations::class)($grn));
     }
@@ -57,6 +73,8 @@ class SalesServiceProvider extends ModuleServiceProvider
         return [
             new PermissionSet('sales_orders', 'Sales orders', [...PermissionSet::DOCUMENT, 'override'], 'Sales'),
             new PermissionSet('planning', 'Planning', ['view', 'create'], 'Sales'),
+            // Approve orders and deliveries for customers on credit hold (with a reason).
+            new PermissionSet('credit', 'Credit hold', ['override'], 'Sales'),
         ];
     }
 

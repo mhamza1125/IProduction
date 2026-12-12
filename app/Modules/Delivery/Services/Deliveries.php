@@ -18,6 +18,7 @@ use App\Modules\Inventory\Services\StockSource;
 use App\Modules\People\Models\Customer;
 use App\Modules\Sales\Models\SalesOrder;
 use App\Modules\Sales\Models\SalesOrderLine;
+use App\Modules\Sales\Services\CreditControl;
 use App\Modules\Sales\Services\OrderProgress;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
@@ -150,6 +151,8 @@ class Deliveries
             if (! $delivery->isDraft()) {
                 throw new DocumentException("{$delivery->number} is {$delivery->status}.");
             }
+            // Credit check before goods are committed (P10); the open orders already include this one.
+            app(CreditControl::class)->check($delivery->customer()->firstOrFail(), '0', "{$delivery->number} delivery");
 
             foreach ($delivery->lines()->with(['orderLine.order', 'variant.item'])->get() as $line) {
                 $this->stock->lockVariant($line->item_variant_id);

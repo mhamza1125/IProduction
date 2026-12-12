@@ -4,6 +4,23 @@
         @if ($order->sells_rejected_stock) <x-badge color="red">{{ __('Rejected stock sale') }}</x-badge> @endif
     </x-page-header>
 
+    @if ($credit && ($credit['hold'] || $credit['limit'] !== null))
+        <div @class(['mb-4 rounded-md p-3 text-sm', 'bg-sunken' => ! $credit['hold'], 'bg-sunken text-danger' => $credit['hold']]) data-credit-status>
+            <strong>{{ $credit['hold'] ? __('Credit hold') : __('Credit') }}:</strong>
+            {{ __('owes :owed, open orders :open, limit :limit', ['owed' => \App\Support\Format::money($credit['owed']), 'open' => \App\Support\Format::money($credit['open_orders']), 'limit' => $credit['limit'] === null ? __('none') : \App\Support\Format::money($credit['limit'])]) }} {{ $order->currency_code }}.
+            @foreach ($credit['reasons'] as $r) <div>{{ $r }}</div> @endforeach
+            @if ($credit['hold'] && $order->isDraft() && $creditMode === 'override')
+                @can('credit.override')
+                    <div class="mt-2 flex flex-wrap items-center gap-2">
+                        <input wire:model="reason" placeholder="{{ __('Reason for overriding the credit hold') }}" aria-label="{{ __('Reason') }}" class="w-80 rounded-md border-0 bg-surface py-1.5 text-sm text-fg ring-1 ring-line-strong">
+                        <x-button size="sm" variant="secondary" wire:click="approveWithCreditOverride">{{ __('Approve with override') }}</x-button>
+                    </div>
+                    @error('reason')<p class="text-danger">{{ $message }}</p>@enderror
+                @endcan
+            @endif
+        </div>
+    @endif
+
     <div class="mb-6 flex flex-wrap items-center gap-2">
         @if ($order->isDraft())
             @can('sales_orders.edit') <x-button variant="secondary" :href="route('sales.orders.edit', $order)" icon="pencil">{{ __('Edit') }}</x-button> @endcan

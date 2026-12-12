@@ -22,6 +22,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $country
  * @property string|null $billing_address
  * @property string|null $shipping_address
+ * @property string|null $credit_limit credit limit in the customer's currency (NULL = none)
+ * @property int|null $payment_days days to pay from the invoice date
  * @property string|null $tax_status registered | unregistered | exempt (P7)
  * @property array<string, string>|null $tax_ids tax and identity numbers, keyed by the country pack's fields
  * @property string|null $payment_terms
@@ -38,12 +40,12 @@ class Customer extends Model implements Attachable
 
     protected $fillable = [
         'party_id', 'code', 'name', 'company', 'currency_code', 'email', 'phone', 'country',
-        'billing_address', 'shipping_address', 'tax_ids', 'tax_status', 'payment_terms', 'default_incoterm', 'default_incoterm_place', 'default_port_of_discharge', 'notes', 'is_active',
+        'billing_address', 'shipping_address', 'tax_ids', 'tax_status', 'payment_terms', 'credit_limit', 'payment_days', 'default_incoterm', 'default_incoterm_place', 'default_port_of_discharge', 'notes', 'is_active',
     ];
 
     protected function casts(): array
     {
-        return ['tax_ids' => 'array', 'is_active' => 'boolean'];
+        return ['tax_ids' => 'array', 'is_active' => 'boolean', 'credit_limit' => 'decimal:2', 'payment_days' => 'integer'];
     }
 
     public static function codeType(): string

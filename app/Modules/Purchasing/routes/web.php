@@ -2,6 +2,7 @@
 
 use App\Modules\Purchasing\Http\PrintController;
 use App\Modules\Purchasing\Livewire\Bills;
+use App\Modules\Purchasing\Livewire\DebitNotes;
 use App\Modules\Purchasing\Livewire\LandedCosts;
 use App\Modules\Purchasing\Livewire\Orders;
 use App\Modules\Purchasing\Livewire\Receipts;
@@ -21,6 +22,11 @@ Route::middleware('auth')->prefix('purchasing')->name('purchasing.')->group(func
     Route::get('receipts/{receipt}/edit', Receipts\Form::class)->middleware('can:goods_receipts.edit')->name('receipts.edit');
     Route::get('receipts/{receipt}/print', [PrintController::class, 'receipt'])->middleware('can:goods_receipts.print')->name('receipts.print');
     Route::get('bills/{bill}/print', [PrintController::class, 'bill'])->middleware('can:vendor_bills.print')->name('bills.print');
+
+    Route::get('debit-notes', DebitNotes\Index::class)->middleware('can:debit_notes.view')->name('debit-notes.index');
+    Route::get('debit-notes/create', DebitNotes\Form::class)->middleware('can:debit_notes.create')->name('debit-notes.create');
+    Route::get('debit-notes/{note}', DebitNotes\Show::class)->middleware('can:debit_notes.view')->name('debit-notes.show');
+    Route::get('debit-notes/{note}/edit', DebitNotes\Form::class)->middleware('can:debit_notes.edit')->name('debit-notes.edit');
 
     Route::get('bills', Bills\Index::class)->middleware('can:vendor_bills.view')->name('bills.index');
     Route::get('bills/create', Bills\Form::class)->middleware('can:vendor_bills.create')->name('bills.create');

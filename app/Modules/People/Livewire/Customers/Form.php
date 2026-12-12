@@ -43,6 +43,11 @@ class Form extends Component
 
     public string $payment_terms = '';
 
+    /** Credit limit in the customer's currency (empty = none) and days to pay (P10). */
+    public string $credit_limit = '';
+
+    public string $payment_days = '';
+
     public string $default_incoterm = '';
 
     public string $default_incoterm_place = '';
@@ -61,7 +66,7 @@ class Form extends Component
             $this->tax_status = (string) $customer->tax_status;
             $this->fill(array_map(fn ($v) => $v ?? '', $customer->only([
                 'code', 'name', 'company', 'currency_code', 'email', 'phone', 'country', 'billing_address',
-                'shipping_address', 'payment_terms', 'default_incoterm', 'default_incoterm_place', 'default_port_of_discharge', 'notes', 'is_active',
+                'shipping_address', 'payment_terms', 'credit_limit', 'payment_days', 'default_incoterm', 'default_incoterm_place', 'default_port_of_discharge', 'notes', 'is_active',
             ])));
         }
     }
@@ -90,6 +95,8 @@ class Form extends Component
             'billing_address' => ['nullable', 'string', 'max:1000'],
             'shipping_address' => ['nullable', 'string', 'max:1000'],
             'payment_terms' => ['nullable', 'string', 'max:150'],
+            'credit_limit' => ['nullable', 'numeric', 'min:0', 'max:9999999999999', 'decimal:0,2'],
+            'payment_days' => ['nullable', 'integer', 'between:0,365'],
             'default_incoterm' => ['nullable', Rule::in(array_keys(Invoice::INCOTERMS))],
             'default_incoterm_place' => ['nullable', 'string', 'max:100'],
             'default_port_of_discharge' => ['nullable', 'string', 'max:100'],

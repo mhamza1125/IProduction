@@ -19,6 +19,20 @@ use Illuminate\Support\Facades\DB;
  */
 class DocumentWorkflow
 {
+    /** @var array<string, Closure(Model&Document): void> checks run before approval, keyed so repeated boots register once */
+    private static array $beforeApprove = [];
+
+    /**
+     * Registers a check run inside approve() before the status changes (e.g. the
+     * customer credit check on sales orders). It throws DocumentException to refuse.
+     *
+     * @param  Closure(Model&Document): void  $check
+     */
+    public static function beforeApprove(string $key, Closure $check): void
+    {
+        self::$beforeApprove[$key] = $check;
+    }
+
     public function __construct(
         private readonly Approvals $approvals,
         private readonly PeriodLock $periodLock,
@@ -38,6 +52,9 @@ class DocumentWorkflow
             // the creator cannot give it, whatever their role (Super Admin too).
             if ($this->approvals->required($doc->documentType())) {
                 SeparationOfDuties::assertNotCreator($doc->getAttribute('created_by'), (string) $doc->getAttribute('number'));
+            }
+            foreach (self::$beforeApprove as $check) {
+                $check($doc);
             }
 
             $doc->forceFill(['status' => DocumentStatus::APPROVED, 'approved_by' => auth()->id(), 'approved_at' => now()])->save();

@@ -94,3 +94,11 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **Auto-match only when the choice is clear**: one candidate with the same amount within the date window (setting `bank.match_days`, default 7), or a single candidate whose journal text contains the statement reference. Everything else is left for manual matching.
 - **Finalizing needs a zero difference and no statement lines missing from the books**; it stamps the cleared journal and statement lines. Reversing a journal with a reconciled line is refused until the reconciliation is reopened (permission `bank_reconciliations.override`, reason logged). Only the latest reconciliation can be reopened.
 - **The file reader moved to `App\Support\Imports\RowsImport`** (Opening keeps a subclass) so other imports reuse it.
+
+## P10 Debit notes and credit control
+
+- **Debit notes credit a new system account, Purchase Returns and Allowances (5150, cost type)**, not Inventory. Reason: a price difference or claim usually concerns goods already used or sold; stock returns keep using Purchase Returns (which move stock at lot cost).
+- **A debit note against a bill is set off immediately** (up to the bill's balance); the rest is vendor credit, applied to another bill or refunded.
+- **Default credit mode is "warn"**: existing installations keep working; administrators choose block or override in Settings › Credit control. Customers without a credit limit are only checked for overdue invoices.
+- **Exposure uses the customer's ledger balance (net of advances) plus open, uninvoiced order value**, all in the customer's currency.
+- **The check runs on order approval and on delivery allocation**, through a keyed pre-approval hook in `DocumentWorkflow`, so other modules can add checks the same way.

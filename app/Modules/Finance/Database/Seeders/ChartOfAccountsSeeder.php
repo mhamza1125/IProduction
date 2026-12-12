@@ -48,6 +48,7 @@ class ChartOfAccountsSeeder extends Seeder
         'fx_unrealized' => ['4510', 'Unrealized Exchange Gain or Loss', 'income'],
         // Cost
         'cogs' => ['5100', 'Cost of Goods Sold', 'cost'],
+        'purchase_returns' => ['5150', 'Purchase Returns and Allowances', 'cost'],
         'production_loss' => ['5200', 'Production Loss', 'cost'],
         'stock_adjustment' => ['5300', 'Stock Adjustment Loss', 'cost'],
         // Expenses

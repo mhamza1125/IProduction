@@ -182,7 +182,7 @@ class Invoices
             $invoice ??= new Invoice(['number' => $this->numbers->next('invoice', Carbon::parse($header['invoice_date'])), 'created_by' => auth()->id()]);
             $invoice->fill([
                 'customer_id' => $customer->id, 'currency_code' => $currency, 'invoice_date' => $header['invoice_date'],
-                'due_date' => $header['due_date'] ?? null ?: null, 'payment_terms' => $header['payment_terms'] ?? null ?: $customer->payment_terms,
+                'due_date' => ($header['due_date'] ?? null) ?: ($customer->payment_days !== null ? Carbon::parse($header['invoice_date'])->addDays($customer->payment_days)->format('Y-m-d') : null), 'payment_terms' => $header['payment_terms'] ?? null ?: $customer->payment_terms,
                 'notes' => $header['notes'] ?? null ?: null, 'prices_include_tax' => $inclusive,
                 'exchange_rate' => $this->chosenRate($header, (string) $currency, Carbon::parse($header['invoice_date'])),
             ]);

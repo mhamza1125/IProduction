@@ -3,6 +3,7 @@
 namespace App\Modules\People\Livewire\Customers;
 
 use App\Modules\People\Models\Customer;
+use App\Modules\Sales\Services\CreditControl;
 use App\Support\Documents\DocumentException;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
@@ -42,6 +43,9 @@ class Show extends Component
 
     public function render(): View
     {
-        return view('people::livewire.customers.show')->title($this->customer->name);
+        // Credit status comes from Sales (P10) when that module runs.
+        $credit = modules()->enabled('sales') ? app(CreditControl::class)->status($this->customer) : null;
+
+        return view('people::livewire.customers.show', ['credit' => $credit])->title($this->customer->name);
     }
 }

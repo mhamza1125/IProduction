@@ -49,7 +49,7 @@ return [
 
         'Purchase' => [
             'allow' => [
-                ...$on(['vendors', 'purchase_orders', 'purchase_returns', 'landed_costs'], $documentWork),
+                ...$on(['vendors', 'purchase_orders', 'purchase_returns', 'landed_costs', 'debit_notes'], $documentWork),
                 'goods_receipts.view', 'goods_receipts.print', 'items.view', 'stock.view', 'planning.view', 'ledgers.view', 'reports.view',
             ],
             'except' => ['*.approve', '*.override'],
@@ -74,7 +74,7 @@ return [
 
         'Accountant' => [
             'allow' => [
-                ...$on(['accounts', 'payments', 'receipts', 'transfers', 'currency_conversions', 'expenses', 'journal_vouchers', 'chart_of_accounts', 'invoices', 'vendor_bills', 'credit_notes', 'assets', 'landed_costs'], $documentWork),
+                ...$on(['accounts', 'payments', 'receipts', 'transfers', 'currency_conversions', 'expenses', 'journal_vouchers', 'chart_of_accounts', 'invoices', 'vendor_bills', 'credit_notes', 'debit_notes', 'assets', 'landed_costs'], $documentWork),
                 'ledgers.*', 'reports.*', 'bank_balance.view', 'cost.view', 'profit.view',
                 'tax_codes.view', 'tax_codes.create', 'tax_codes.edit',
                 'exchange_rates.view', 'exchange_rates.create', 'exchange_rates.edit', 'exchange_rates.post',

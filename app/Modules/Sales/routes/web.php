@@ -3,9 +3,11 @@
 use App\Modules\Sales\Http\PrintController;
 use App\Modules\Sales\Livewire\Orders;
 use App\Modules\Sales\Livewire\Planning;
+use App\Modules\Sales\Livewire\Settings\Credit;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->prefix('sales')->name('sales.')->group(function () {
+    Route::get('settings/credit', Credit::class)->middleware('can:settings.view')->name('settings.credit');
     Route::get('orders', Orders\Index::class)->middleware('can:sales_orders.view')->name('orders.index');
     Route::get('orders/create', Orders\Form::class)->middleware('can:sales_orders.create')->name('orders.create');
     Route::get('orders/{order}', Orders\Show::class)->middleware('can:sales_orders.view')->name('orders.show');

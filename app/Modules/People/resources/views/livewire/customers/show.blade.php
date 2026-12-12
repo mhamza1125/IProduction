@@ -10,6 +10,11 @@
             <x-people::detail :label="__('Country')" :value="$customer->country" />
             @foreach (regional()->pack()->taxIdFields('customer') as $field)<x-people::detail :label="$field->label" :value="$customer->tax_ids[$field->key] ?? null" />@endforeach
             <x-people::detail :label="__('Payment terms')" :value="$customer->payment_terms" class="sm:col-span-2" />
+            @if ($credit)
+                <x-people::detail :label="__('Credit limit')" :value="$credit['limit'] === null ? __('No limit') : \App\Support\Format::money($credit['limit'], $customer->currency_code)" />
+                <x-people::detail :label="__('Owes + open orders')" :value="\App\Support\Format::money($credit['exposure'], $customer->currency_code).($credit['hold'] ? ' · '.__('Credit hold') : '')" />
+                @foreach ($credit['reasons'] as $reason)<p class="text-sm text-danger sm:col-span-2" data-credit-hold>{{ $reason }}</p>@endforeach
+            @endif
             <x-people::detail :label="__('Billing address')" :value="$customer->billing_address" />
             <x-people::detail :label="__('Shipping address')" :value="$customer->shipping_address" />
             <x-people::detail :label="__('Notes')" :value="$customer->notes" class="sm:col-span-2 lg:col-span-3" />
