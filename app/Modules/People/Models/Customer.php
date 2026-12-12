@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * A customer. Its ledger is kept in the customer's own currency.
  *
  * @property int $id
+ * @property int|null $dimension1_id default analytic dimension values (P11)
+ * @property int|null $dimension2_id
  * @property string $currency_code
  * @property string|null $company
  * @property string|null $email
@@ -39,6 +41,7 @@ class Customer extends Model implements Attachable
     use HasFactory, IsPartyProfile;
 
     protected $fillable = [
+        'dimension1_id', 'dimension2_id',
         'party_id', 'code', 'name', 'company', 'currency_code', 'email', 'phone', 'country',
         'billing_address', 'shipping_address', 'tax_ids', 'tax_status', 'payment_terms', 'credit_limit', 'payment_days', 'default_incoterm', 'default_incoterm_place', 'default_port_of_discharge', 'notes', 'is_active',
     ];

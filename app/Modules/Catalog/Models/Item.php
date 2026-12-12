@@ -24,6 +24,8 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * always use a variant; every item has at least one.
  *
  * @property int $id
+ * @property int|null $dimension1_id default analytic dimension values (P11)
+ * @property int|null $dimension2_id
  * @property string $code
  * @property string $name
  * @property int|null $category_id
@@ -66,6 +68,7 @@ class Item extends Model implements Attachable
     ];
 
     protected $fillable = [
+        'dimension1_id', 'dimension2_id',
         'code', 'name', 'hs_code', 'origin_country', 'category_id', 'type', 'description', 'stock_unit_id', 'purchase_unit_id', 'sales_unit_id',
         'default_selling_price', 'default_purchase_cost', 'min_stock', 'tax_rate', 'tax_category', 'tax_notes', 'image_path',
         'can_buy', 'can_make', 'can_sell', 'track_by_lot', 'over_receipt_percent', 'is_active',

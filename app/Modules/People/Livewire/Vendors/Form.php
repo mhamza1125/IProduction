@@ -34,6 +34,11 @@ class Form extends Component
     /** registered | unregistered | exempt: decides the default tax group (P7). */
     public string $tax_status = '';
 
+    /** Default analytic dimension values (P11). */
+    public int|string|null $dimension1_id = null;
+
+    public int|string|null $dimension2_id = null;
+
     public string $payment_terms = '';
 
     public string $over_receipt_percent = '';
@@ -51,6 +56,8 @@ class Form extends Component
             $this->vendor = $vendor;
             $this->tax_ids = array_map('strval', $vendor->tax_ids ?? []);
             $this->tax_status = (string) $vendor->tax_status;
+            $this->dimension1_id = $vendor->dimension1_id;
+            $this->dimension2_id = $vendor->dimension2_id;
             $this->fill(array_map(fn ($v) => $v ?? '', $vendor->only([
                 'code', 'name', 'contact_person', 'phone', 'email', 'address', 'payment_terms', 'notes', 'is_active',
             ])));
@@ -68,6 +75,8 @@ class Form extends Component
 
         $data = $this->validate([
             'tax_status' => ['nullable', Rule::in(array_keys(TaxRule::PARTY_STATUSES))],
+            'dimension1_id' => ['nullable', Rule::exists('dimension_values', 'id')],
+            'dimension2_id' => ['nullable', Rule::exists('dimension_values', 'id')],
             'code' => ['nullable', 'string', 'max:30', Rule::unique('vendors', 'code')->ignore($this->vendor?->id)],
             'name' => ['required', 'string', 'max:150'],
             'contact_person' => ['nullable', 'string', 'max:150'],

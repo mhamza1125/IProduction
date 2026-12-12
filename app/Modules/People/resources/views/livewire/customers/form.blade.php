@@ -15,6 +15,7 @@
                 <x-input :label="__('Country')" wire:model="country" />
                 @foreach (regional()->pack()->taxIdFields('customer') as $field)<x-input :label="$field->label" wire:model="tax_ids.{{ $field->key }}" :help="$field->help" wire:key="tax-{{ $field->key }}" />@endforeach
                 <x-select :label="__('Tax status')" wire:model="tax_status" :options="\App\Modules\Finance\Models\TaxRule::PARTY_STATUSES" :placeholder="__('Not set')" :help="__('Decides the default tax on documents.')" />
+                @include('finance::partials.dimension-defaults')
                 <x-input :label="__('Payment terms')" wire:model="payment_terms" :placeholder="__('e.g. 30% advance, balance before shipment')" class="sm:col-span-2" />
                 <x-input :label="__('Credit limit')" type="number" step="0.01" min="0" wire:model="credit_limit" :help="__('In the customer\'s currency. Empty = no limit.')" />
                 <x-input :label="__('Days to pay')" type="number" min="0" max="365" wire:model="payment_days" :help="__('Sets the invoice due date.')" />

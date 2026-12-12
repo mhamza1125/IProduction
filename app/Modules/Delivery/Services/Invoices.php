@@ -241,7 +241,7 @@ class Invoices
     public function post(Invoice $invoice, ?string $overrideReason = null): Invoice
     {
         return $this->workflow->post($invoice, function (Invoice $inv) {
-            $lines = $inv->lines()->with('orderLine.order')->get();
+            $lines = $inv->lines()->with(['orderLine.order', 'variant.item'])->get();
             // A delivery line is invoiced once, even with two drafts open.
             foreach ($lines as $l) {
                 $taken = InvoiceLine::query()->where('delivery_line_id', $l->delivery_line_id)->where('invoice_id', '!=', $inv->id)
@@ -254,8 +254,13 @@ class Invoices
             $entry = (new JournalEntry($inv->invoice_date, $inv->currency_code, "{$inv->number} {$inv->customer->name}", $inv))
                 ->withRate($inv->exchange_rate === null ? null : (string) $inv->exchange_rate)
                 ->debit('accounts_receivable', $inv->total, $inv->customer);
-            foreach ($lines->groupBy(fn ($l) => $l->orderLine->order->sells_rejected_stock ? 'sales_rejected' : 'sales') as $account => $group) {
+            // Sales by account and by the item's dimension values (P11; else the customer's).
+            foreach ($lines->groupBy(fn ($l) => ($l->orderLine->order->sells_rejected_stock ? 'sales_rejected' : 'sales').'|'.($l->variant->item->dimension1_id ?? '').'|'.($l->variant->item->dimension2_id ?? '')) as $key => $group) {
+                [$account, $d1, $d2] = explode('|', (string) $key);
                 $entry->credit($account, Decimal::sum($group->pluck('amount')));
+                if ($d1 !== '' || $d2 !== '') {
+                    $entry->dims($d1 === '' ? null : (int) $d1, $d2 === '' ? null : (int) $d2);
+                }
             }
             // Older flat-rate lines go to Taxes Payable; tax-engine lines to each code's account.
             $flat = Decimal::sum($lines->whereNull('tax_group_id')->pluck('tax_amount'));

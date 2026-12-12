@@ -53,6 +53,18 @@ class VendorBill extends Model implements Attachable, Document, Payable
         return ['paid_amount'];
     }
 
+    /**
+     * Default analytic dimension values (P11): the vendor's.
+     *
+     * @return array{0: int|null, 1: int|null}
+     */
+    public function dimensionDefaults(): array
+    {
+        $v = $this->vendor()->first();
+
+        return [$v?->dimension1_id, $v?->dimension2_id];
+    }
+
     public function documentType(): string
     {
         return 'vendor_bill';

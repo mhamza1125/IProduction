@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Model;
  * A supplier. Vendor ledgers are in base currency.
  *
  * @property int $id
+ * @property int|null $dimension1_id default analytic dimension values (P11)
+ * @property int|null $dimension2_id
  * @property string|null $contact_person
  * @property string|null $phone
  * @property string|null $email
@@ -30,6 +32,7 @@ class Vendor extends Model implements Attachable
     use HasFactory, IsPartyProfile;
 
     protected $fillable = [
+        'dimension1_id', 'dimension2_id',
         'party_id', 'code', 'name', 'contact_person', 'phone', 'email', 'address', 'tax_ids', 'tax_status',
         'payment_terms', 'over_receipt_percent', 'notes', 'is_active',
     ];

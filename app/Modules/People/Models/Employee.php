@@ -17,6 +17,8 @@ use Illuminate\Support\Carbon;
  * employees are paid for recorded work. Never merged with contractors.
  *
  * @property int $id
+ * @property int|null $dimension1_id default analytic dimension values (P11)
+ * @property int|null $dimension2_id
  * @property string|null $father_name
  * @property array<string, string>|null $tax_ids tax and identity numbers, keyed by the country pack's fields
  * @property string|null $phone
@@ -46,6 +48,7 @@ class Employee extends Model implements Attachable
     public const TYPES = [self::TYPE_SALARY => 'Salary', self::TYPE_WAGE => 'Wage'];
 
     protected $fillable = [
+        'dimension1_id', 'dimension2_id',
         'party_id', 'code', 'name', 'father_name', 'tax_ids', 'phone', 'address', 'department_id',
         'designation_id', 'employee_type', 'join_date', 'exit_date', 'monthly_salary',
         'payment_method_id', 'bank_name', 'bank_account_title', 'bank_account_number', 'iban', 'is_active',

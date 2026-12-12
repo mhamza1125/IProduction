@@ -102,3 +102,10 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **Default credit mode is "warn"**: existing installations keep working; administrators choose block or override in Settings › Credit control. Customers without a credit limit are only checked for overdue invoices.
 - **Exposure uses the customer's ledger balance (net of advances) plus open, uninvoiced order value**, all in the customer's currency.
 - **The check runs on order approval and on delivery allocation**, through a keyed pre-approval hook in `DocumentWorkflow`, so other modules can add checks the same way.
+
+## P11 Dimensions
+
+- **Two fixed slots on journal lines** (`dimension1_id`, `dimension2_id`) rather than a generic tag table. Reason: the roadmap asks for up to two; columns are fast to report on and simple to index.
+- **Default order: line → journal entry → party on the line → source document.** Item values win on sales lines, the customer fills what the item leaves empty.
+- **Required accounts are flags on GL accounts** set on the Dimensions screen ("settings decide which accounts require a dimension"). A required dimension that is switched off is not enforced.
+- **Dimension values are never deleted once used** (journal lines, defaults, vouchers); they are deactivated.

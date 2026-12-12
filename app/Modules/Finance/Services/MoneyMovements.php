@@ -183,8 +183,8 @@ class MoneyMovements
 
     /**
      * @param  array<string, mixed>  $header  voucher_date, currency_code, description
-     * @param  list<array{account: string, party?: string|null, debit?: string|null, credit?: string|null, memo?: string|null, deduct_from_payroll?: bool}>  $lines
-     *                                                                                                                                                               account "gl:ID" or "money:ID"; party "type:ID"
+     * @param  list<array{account: string, party?: string|null, debit?: string|null, credit?: string|null, memo?: string|null, deduct_from_payroll?: bool, dimension1_id?: int|string|null, dimension2_id?: int|string|null}>  $lines
+     *                                                                                                                                                                                                                                 account "gl:ID" or "money:ID"; party "type:ID"
      */
     public function saveVoucher(?JournalVoucher $doc, array $header, array $lines): JournalVoucher
     {
@@ -221,7 +221,8 @@ class MoneyMovements
             }
             $rows[] = ['gl_account_id' => $kind === 'gl' ? (int) $id : null, 'money_account_id' => $kind === 'money' ? (int) $id : null,
                 'party_type' => $party?->getMorphClass(), 'party_id' => $party?->getKey(), 'debit' => $debit, 'credit' => $credit,
-                'memo' => $l['memo'] ?? null ?: null, 'deduct_from_payroll' => $payroll, 'sort_order' => $i];
+                'memo' => $l['memo'] ?? null ?: null, 'deduct_from_payroll' => $payroll, 'sort_order' => $i,
+                'dimension1_id' => ($l['dimension1_id'] ?? null) ?: null, 'dimension2_id' => ($l['dimension2_id'] ?? null) ?: null];
         }
         if (count($rows) < 2) {
             throw new DocumentException('A voucher needs at least two lines.');
@@ -261,6 +262,9 @@ class MoneyMovements
                 Decimal::compare($l->debit, '0') > 0
                     ? $entry->debit($account, $l->debit, $l->party, $l->memo)
                     : $entry->credit($account, $l->credit, $l->party, $l->memo);
+                if ($l->dimension1_id !== null || $l->dimension2_id !== null) {
+                    $entry->dims($l->dimension1_id, $l->dimension2_id);
+                }
             }
             $journal = $this->journals->post($entry);
             $v->forceFill(['journal_id' => $journal->id])->save();

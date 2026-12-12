@@ -27,7 +27,7 @@ use LogicException;
  */
 class JournalPoster
 {
-    public function __construct(private readonly DocumentNumber $numbers, private readonly ExchangeRates $rates) {}
+    public function __construct(private readonly DocumentNumber $numbers, private readonly ExchangeRates $rates, private readonly Dimensions $dimensions) {}
 
     public function post(JournalEntry $entry): Journal
     {
@@ -36,6 +36,7 @@ class JournalPoster
         }
 
         $fx = $this->rates->enabled();
+        $this->dimensions->flush();
         $lines = array_values(array_filter($entry->lines, fn ($l) => ! Decimal::isZero($l['debit']) || ! Decimal::isZero($l['credit']) || (($l['base_only'] ?? false) && $fx && ! Decimal::isZero((string) $l['base']))));
 
         if (count($lines) < 2) {
@@ -71,6 +72,8 @@ class JournalPoster
                 throw new DocumentException("Account {$account->code} {$account->name} is inactive.");
             }
 
+            // Analytic dimensions (P11): line, entry, party, then the source document's defaults.
+            $line['dims'] = $this->dimensions->resolve($account, $line['dims'] ?? null, $entry->dimensions, $line['ledgerable'], $entry->source);
             $resolved[] = [$line, $account, $money];
         }
 
@@ -103,6 +106,8 @@ class JournalPoster
                 'party_id' => $ledgerable?->getAttribute('party_id'),
                 'money_account_id' => $money?->id,
                 'memo' => $line['memo'],
+                'dimension1_id' => $line['dims'][0] ?? null,
+                'dimension2_id' => $line['dims'][1] ?? null,
             ]);
         }
 
@@ -139,7 +144,7 @@ class JournalPoster
             $base = $line->base_debit === null ? null : Decimal::sub((string) $line->base_debit, (string) $line->base_credit);
             if (Decimal::isZero($line->debit) && Decimal::isZero($line->credit)) {
                 if ($base !== null) {
-                    $entry->baseOnly($account, Decimal::mul($base, '-1'), $line->ledgerable, $line->memo);
+                    $entry->baseOnly($account, Decimal::mul($base, '-1'), $line->ledgerable, $line->memo)->dims($line->dimension1_id, $line->dimension2_id);
                 }
 
                 continue;
@@ -147,6 +152,7 @@ class JournalPoster
             Decimal::isZero($line->debit)
                 ? $entry->debit($account, $line->credit, $line->ledgerable, $line->memo, $base === null ? null : Decimal::mul($base, '-1'))
                 : $entry->credit($account, $line->debit, $line->ledgerable, $line->memo, $base);
+            $entry->dims($line->dimension1_id, $line->dimension2_id);
         }
 
         $reversal = $this->post($entry);

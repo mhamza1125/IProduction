@@ -59,6 +59,11 @@ class Form extends Component
     /** standard | reduced | zero | exempt: with the party's tax status it decides the default tax group (P7). */
     public string $tax_category = '';
 
+    /** Default analytic dimension values (P11). */
+    public int|string|null $dimension1_id = null;
+
+    public int|string|null $dimension2_id = null;
+
     public string $over_receipt_percent = '';
 
     public bool $can_buy = true;
@@ -82,6 +87,8 @@ class Form extends Component
                 'over_receipt_percent', 'can_buy', 'can_make', 'can_sell', 'track_by_lot', 'is_active',
             ])));
             $this->category_id = $item->category_id;
+            $this->dimension1_id = $item->dimension1_id;
+            $this->dimension2_id = $item->dimension2_id;
             $this->stock_unit_id = $item->stock_unit_id;
             $this->purchase_unit_id = $item->purchase_unit_id;
             $this->sales_unit_id = $item->sales_unit_id;
@@ -125,6 +132,8 @@ class Form extends Component
             'tax_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'tax_notes' => ['nullable', 'string', 'max:255'],
             'tax_category' => ['nullable', Rule::in(array_keys(TaxRule::ITEM_CATEGORIES))],
+            'dimension1_id' => ['nullable', Rule::exists('dimension_values', 'id')],
+            'dimension2_id' => ['nullable', Rule::exists('dimension_values', 'id')],
             'over_receipt_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'can_buy' => ['boolean'],
             'can_make' => ['boolean'],

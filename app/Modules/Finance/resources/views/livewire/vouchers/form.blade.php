@@ -11,7 +11,7 @@
         </x-card>
         <x-card :title="__('Lines')" :padding="false">
             <x-table>
-                <x-slot:head><x-table.th>{{ __('Account') }}</x-table.th><x-table.th>{{ __('Party') }}</x-table.th><x-table.th align="right">{{ __('Debit') }}</x-table.th><x-table.th align="right">{{ __('Credit') }}</x-table.th><x-table.th>{{ __('Memo') }}</x-table.th><x-table.th>{{ __('Payroll') }}</x-table.th><x-table.th></x-table.th></x-slot:head>
+                <x-slot:head><x-table.th>{{ __('Account') }}</x-table.th><x-table.th>{{ __('Party') }}</x-table.th><x-table.th align="right">{{ __('Debit') }}</x-table.th><x-table.th align="right">{{ __('Credit') }}</x-table.th><x-table.th>{{ __('Memo') }}</x-table.th>@foreach ($dimensions as $dim)<x-table.th>{{ $dim->name }}</x-table.th>@endforeach<x-table.th>{{ __('Payroll') }}</x-table.th><x-table.th></x-table.th></x-slot:head>
                 @foreach ($lines as $i => $l)
                     <tr wire:key="jl-{{ $i }}">
                         <x-table.td><x-select wire:model="lines.{{ $i }}.account" :options="$accounts" :placeholder="__('Choose…')" aria-label="{{ __('Account') }}" /></x-table.td>
@@ -19,6 +19,9 @@
                         <x-table.td><x-input type="number" step="any" min="0" wire:model.blur="lines.{{ $i }}.debit" aria-label="{{ __('Debit') }}" /></x-table.td>
                         <x-table.td><x-input type="number" step="any" min="0" wire:model.blur="lines.{{ $i }}.credit" aria-label="{{ __('Credit') }}" /></x-table.td>
                         <x-table.td><x-input wire:model="lines.{{ $i }}.memo" aria-label="{{ __('Memo') }}" /></x-table.td>
+                        @foreach ($dimensions as $slot => $dim)
+                            <x-table.td><x-select wire:model="lines.{{ $i }}.dimension{{ $slot }}_id" :options="app(\App\Modules\Finance\Services\Dimensions::class)->options($slot)" placeholder="—" aria-label="{{ $dim->name }}" /></x-table.td>
+                        @endforeach
                         <x-table.td><input type="checkbox" wire:model="lines.{{ $i }}.deduct_from_payroll" aria-label="{{ __('Deduct from payroll') }}" class="size-4 rounded border-line-strong bg-surface text-brand-600"></x-table.td>
                         <x-table.td><x-button size="sm" variant="ghost" icon="trash" wire:click="removeLine({{ $i }})" aria-label="{{ __('Remove line') }}" /></x-table.td>
                     </tr>

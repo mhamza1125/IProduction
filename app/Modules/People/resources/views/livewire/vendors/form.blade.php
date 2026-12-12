@@ -12,6 +12,7 @@
                 <x-input :label="__('Email')" type="email" wire:model="email" />
                 @foreach (regional()->pack()->taxIdFields('vendor') as $field)<x-input :label="$field->label" wire:model="tax_ids.{{ $field->key }}" :help="$field->help" wire:key="tax-{{ $field->key }}" />@endforeach
                 <x-select :label="__('Tax status')" wire:model="tax_status" :options="\App\Modules\Finance\Models\TaxRule::PARTY_STATUSES" :placeholder="__('Not set')" :help="__('Decides the default tax on documents.')" />
+                @include('finance::partials.dimension-defaults')
                 <x-textarea :label="__('Address')" wire:model="address" rows="2" class="sm:col-span-2" />
                 <x-input :label="__('Payment terms')" wire:model="payment_terms" :placeholder="__('e.g. 15 days')" />
                 <x-input :label="__('Over-receipt tolerance (%)')" type="number" step="0.01" min="0" max="100" wire:model="over_receipt_percent"

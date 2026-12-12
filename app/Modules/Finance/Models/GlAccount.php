@@ -25,6 +25,8 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property string|null $system_key
  * @property string|null $description
  * @property bool $is_active
+ * @property bool $requires_dimension1 lines need a value of dimension 1 (P11)
+ * @property bool $requires_dimension2
  * @property string|null $term current | non_current (assets and liabilities)
  */
 class GlAccount extends Model
@@ -44,7 +46,7 @@ class GlAccount extends Model
     /** Debit-normal types: balance = debits − credits. Others are credit-normal. */
     public const DEBIT_NORMAL = ['asset', 'cost', 'expense', 'clearing'];
 
-    protected $fillable = ['code', 'name', 'type', 'term', 'parent_id', 'description', 'is_active'];
+    protected $fillable = ['code', 'name', 'type', 'term', 'parent_id', 'description', 'is_active', 'requires_dimension1', 'requires_dimension2'];
 
     /** Balance sheet classification of assets and liabilities. */
     public const TERMS = ['current' => 'Current', 'non_current' => 'Non-current'];
@@ -56,7 +58,7 @@ class GlAccount extends Model
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return ['requires_dimension1' => 'boolean', 'requires_dimension2' => 'boolean', 'is_active' => 'boolean'];
     }
 
     protected static function booted(): void

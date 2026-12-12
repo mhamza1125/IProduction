@@ -27,7 +27,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 final class JournalEntry
 {
-    /** @var list<array{account: string|GlAccount|MoneyAccount, debit: string, credit: string, ledgerable: Model|null, memo: string|null, base?: string|null, base_only?: bool}> */
+    /** @var list<array{account: string|GlAccount|MoneyAccount, debit: string, credit: string, ledgerable: Model|null, memo: string|null, base?: string|null, base_only?: bool, dims?: array{0: int|null, 1: int|null}}> */
     public array $lines = [];
 
     /** Base-currency units per 1 unit of the journal currency; NULL = the rate on the date. */
@@ -35,6 +35,27 @@ final class JournalEntry
 
     /** Account (system key) that takes any base-currency difference: realized exchange gain or loss. */
     public ?string $fxAccount = null;
+
+    /** @var array{0: int|null, 1: int|null} default dimension values for every line (P11) */
+    public array $dimensions = [null, null];
+
+    public function withDimensions(?int $dimension1, ?int $dimension2): self
+    {
+        $this->dimensions = [$dimension1, $dimension2];
+
+        return $this;
+    }
+
+    /** Dimension values for the line added last (overrides the entry's defaults). */
+    public function dims(?int $dimension1, ?int $dimension2): self
+    {
+        $last = array_key_last($this->lines);
+        if ($last !== null) {
+            $this->lines[$last]['dims'] = [$dimension1, $dimension2];
+        }
+
+        return $this;
+    }
 
     public function withRate(?string $rate): self
     {

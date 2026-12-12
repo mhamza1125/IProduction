@@ -40,6 +40,7 @@
                 <x-input :label="__('Over-receipt tolerance (%)')" type="number" step="0.01" min="0" max="100" wire:model="over_receipt_percent" :help="__('Empty = vendor or company default.')" />
                 <x-input :label="__('Tax rate (%)')" type="number" step="0.01" min="0" max="100" wire:model="tax_rate" />
                 <x-select :label="__('Tax category')" wire:model="tax_category" :options="\App\Modules\Finance\Models\TaxRule::ITEM_CATEGORIES" :placeholder="__('Standard')" />
+                @include('finance::partials.dimension-defaults')
                 <x-input :label="__('Tax notes')" wire:model="tax_notes" class="sm:col-span-2" />
                 <x-input :label="__('HS code')" wire:model="hs_code" :placeholder="__('e.g. 4203.29.10')" :help="__('Harmonized System code, printed on commercial invoices.')" />
                 <x-input :label="__('Country of origin')" wire:model="origin_country" :placeholder="regional()->country()" :help="__('Leave empty to use the company\'s country.')" />

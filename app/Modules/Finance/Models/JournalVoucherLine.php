@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * @property int $id
  * @property int $journal_voucher_id
  * @property int|null $gl_account_id
+ * @property int|null $dimension1_id
+ * @property int|null $dimension2_id
  * @property int|null $money_account_id
  * @property string|null $party_type
  * @property int|null $party_id

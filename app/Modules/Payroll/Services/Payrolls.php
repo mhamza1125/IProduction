@@ -346,7 +346,8 @@ class Payrolls
                         throw new DocumentException("{$employee->name}'s deductions are more than the pay by {$line->carried_forward}; the payroll policy does not allow a negative net. Reduce a deduction or change the policy, then recalculate.");
                     }
 
-                    $entry = new JournalEntry($date, base_currency(), "{$r->number} payroll ".$month->format('M Y')." {$employee->name}", $r);
+                    $entry = (new JournalEntry($date, base_currency(), "{$r->number} payroll ".$month->format('M Y')." {$employee->name}", $r))
+                        ->withDimensions($employee->dimension1_id, $employee->dimension2_id); // the employee's department etc. (P11)
                     $salaryExpense = Decimal::sub(Decimal::add(Decimal::add($line->employee_type === Employee::TYPE_WAGE ? '0' : $line->earnings, $line->overtime), $line->allowances), $line->attendance_deduction);
                     // Net rounding and a written-off negative net are part of the pay cost.
                     $salaryExpense = Decimal::add(Decimal::add($salaryExpense, $line->rounding), $line->written_off);

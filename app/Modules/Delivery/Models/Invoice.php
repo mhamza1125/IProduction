@@ -79,6 +79,18 @@ class Invoice extends Model implements Attachable, Document, Receivable
         return ['subtotal', 'discount_total', 'tax_total', 'total', 'due_date', 'notes', ...self::SHIPPING_FIELDS];
     }
 
+    /**
+     * Default analytic dimension values for the invoice's journal (P11): the customer's.
+     *
+     * @return array{0: int|null, 1: int|null}
+     */
+    public function dimensionDefaults(): array
+    {
+        $c = $this->customer()->first();
+
+        return [$c?->dimension1_id, $c?->dimension2_id];
+    }
+
     public function documentType(): string
     {
         return 'invoice';
