@@ -11,6 +11,7 @@ use App\Modules\Payroll\Services\Attendance;
 use App\Modules\Payroll\Services\LoansAndAdvances;
 use App\Modules\Payroll\Services\Payrolls;
 use App\Modules\People\Models\Employee;
+use App\Modules\People\Models\SalaryRevision;
 use App\Support\Modules\DocumentType;
 use App\Support\Modules\ModuleServiceProvider;
 use App\Support\Modules\NavItem;
@@ -52,6 +53,11 @@ class PayrollServiceProvider extends ModuleServiceProvider
         Employee::whenUsed('payroll.employee', fn (Employee $e) => PayrollLine::query()->where('employee_id', $e->id)->exists()
             || EmployeeLoan::query()->where('employee_id', $e->id)->exists() || SalaryAdvance::query()->where('employee_id', $e->id)->exists()
             || AttendanceSummary::query()->where('employee_id', $e->id)->exists());
+
+        // A pay rate is "used" once a payroll posted after it was recorded covers its month (P23).
+        SalaryRevision::whenUsed('payroll.lines', fn (SalaryRevision $r) => PayrollLine::query()->where('employee_id', $r->employee_id)
+            ->whereNotNull('posted_key')->whereDate('month', '>=', $r->effective_from->copy()->startOfMonth())
+            ->whereHas('run', fn ($q) => $q->where('posted_at', '>=', $r->created_at))->exists());
     }
 
     public function permissions(): array

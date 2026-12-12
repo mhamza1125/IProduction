@@ -20,8 +20,11 @@ use Illuminate\Support\Carbon;
  * @property int $employee_id
  * @property Carbon $month
  * @property string $employee_type
- * @property string|null $monthly_salary
+ * @property string|null $monthly_salary salary used for the month (prorated average when split)
+ * @property string|null $daily_rate daily-wage rate used (P23)
+ * @property string|null $days_paid daily-wage days paid (P23)
  * @property string $earnings
+ * @property string $arrears back pay for earlier months (P23)
  * @property string $overtime
  * @property string $allowances
  * @property string $attendance_deduction
@@ -48,10 +51,10 @@ class PayrollLine extends Model implements Payable
 
     protected function casts(): array
     {
-        $money = array_fill_keys(['monthly_salary', 'earnings', 'overtime', 'allowances', 'attendance_deduction', 'calculated_attendance_deduction', 'fines',
+        $money = array_fill_keys(['monthly_salary', 'daily_rate', 'earnings', 'arrears', 'overtime', 'allowances', 'attendance_deduction', 'calculated_attendance_deduction', 'fines',
             'loan_installment', 'advance_deduction', 'brought_forward', 'rounding', 'net_payable', 'carried_forward', 'written_off', 'paid_amount'], 'decimal:2');
 
-        return ['month' => 'date', 'policy' => 'array'] + $money;
+        return ['month' => 'date', 'policy' => 'array', 'days_paid' => 'decimal:2'] + $money;
     }
 
     /** @return BelongsTo<Employee, $this> */

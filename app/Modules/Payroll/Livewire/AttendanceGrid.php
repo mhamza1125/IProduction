@@ -80,6 +80,7 @@ class AttendanceGrid extends Component
             'month' => ['required', 'date_format:Y-m'],
             'rows' => ['array'],
             'rows.*.working_days' => ['nullable', 'numeric', 'min:0', 'max:'.$days],
+            'rows.*.days_present' => ['nullable', 'numeric', 'min:0', 'max:'.$days],
             'rows.*.days_off' => ['nullable', 'numeric', 'min:0', 'max:'.$days],
             'rows.*.paid_leaves' => ['nullable', 'numeric', 'min:0', 'max:'.$days],
             'rows.*.unpaid_leaves' => ['nullable', 'numeric', 'min:0', 'max:'.$days],
@@ -115,7 +116,7 @@ class AttendanceGrid extends Component
             'employees' => $this->employees(),
             'locked' => PayrollLine::query()->whereDate('month', $this->monthDate())->whereNotNull('posted_key')->pluck('employee_id')->flip(),
             'departments' => Lookup::query()->where('type', 'department')->orderBy('name')->pluck('name', 'id'),
-            'fields' => ['working_days' => 'Working days', 'days_off' => 'Days off', 'paid_leaves' => 'Paid leave', 'unpaid_leaves' => 'Unpaid leave', 'half_days' => 'Half days',
+            'fields' => ['working_days' => 'Working days', 'days_present' => 'Days present', 'days_off' => 'Days off', 'paid_leaves' => 'Paid leave', 'unpaid_leaves' => 'Unpaid leave', 'half_days' => 'Half days',
                 'late_hours' => 'Late hours', 'late_count' => 'Late arrivals', 'overtime_hours' => 'Overtime hours', 'rest_day_overtime_hours' => 'Rest-day OT', 'holiday_overtime_hours' => 'Holiday OT'],
         ]);
     }

@@ -6,7 +6,7 @@
         <x-card :title="__('Employee')">
             <div class="grid gap-4 sm:grid-cols-2">
                 <x-input :label="__('Code')" wire:model="code" :help="$employee ? null : 'Leave empty to number automatically.'" />
-                <x-select :label="__('Employee type')" wire:model.live="employee_type" :options="$types" required :help="__('Salary: fixed monthly. Wage: paid for recorded work.')" />
+                <x-select :label="__('Employee type')" wire:model.live="employee_type" :options="$types" required :help="__('Salary: fixed monthly. Daily wage: daily rate × days present. Wage: paid for recorded piece work.')" />
                 <x-input :label="__('Name')" wire:model="name" required autofocus />
                 <x-input :label="__('Father name')" wire:model="father_name" />
                 @foreach (regional()->pack()->taxIdFields('employee') as $field)<x-input :label="$field->label" wire:model="tax_ids.{{ $field->key }}" :help="$field->help" wire:key="tax-{{ $field->key }}" />@endforeach
@@ -22,8 +22,13 @@
         <x-card :title="__('Pay')">
             <div class="grid gap-4 sm:grid-cols-2">
                 @if ($canSeeSalary)
-                    <x-input :label="'Monthly salary ('.base_currency().')'" type="number" step="0.01" min="0" wire:model="monthly_salary"
-                             :required="$employee_type === 'salary'" :help="$employee_type === 'wage' ? 'Optional for wage employees.' : null" />
+                    @if ($employee_type === 'daily')
+                        <x-input :label="__('Daily rate').' ('.base_currency().')'" type="number" step="0.01" min="0" wire:model="daily_rate" :disabled="$dailyLocked"
+                                 :required="! $dailyLocked" :help="$dailyLocked ? __('Change it with Salary history on the employee page (keeps the effective dates).') : __('Paid for each day present in attendance.')" />
+                    @elseif ($employee_type === 'salary')
+                        <x-input :label="__('Monthly salary').' ('.base_currency().')'" type="number" step="0.01" min="0" wire:model="monthly_salary" :disabled="$monthlyLocked"
+                                 :required="! $monthlyLocked" :help="$monthlyLocked ? __('Change it with Salary history on the employee page (keeps the effective dates).') : null" />
+                    @endif
                 @endif
                 <x-select :label="__('Payment method')" wire:model="payment_method_id" :options="$paymentMethods" placeholder="—" />
                 <x-input :label="__('Bank name')" wire:model="bank_name" />

@@ -10,11 +10,15 @@ use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
- * An in-house worker. Salary employees get a fixed monthly salary; wage
- * employees are paid for recorded work. Never merged with contractors.
+ * An in-house worker. Salary employees get a fixed monthly salary, daily-wage
+ * employees a daily rate for the days they are present, and wage employees
+ * are paid for recorded (piece) work. Never merged with contractors.
+ * monthly_salary and daily_rate hold the rate in force today; the history with
+ * effective dates is in salary_revisions (SalaryHistory, P23).
  *
  * @property int $id
  * @property int|null $dimension1_id default analytic dimension values (P11)
@@ -29,6 +33,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $join_date
  * @property Carbon|null $exit_date
  * @property string|null $monthly_salary
+ * @property string|null $daily_rate
  * @property int|null $payment_method_id
  * @property string|null $bank_name
  * @property string|null $bank_account_title
@@ -45,12 +50,14 @@ class Employee extends Model implements Attachable
 
     public const TYPE_WAGE = 'wage';
 
-    public const TYPES = [self::TYPE_SALARY => 'Salary', self::TYPE_WAGE => 'Wage'];
+    public const TYPE_DAILY = 'daily';
+
+    public const TYPES = [self::TYPE_SALARY => 'Salary', self::TYPE_DAILY => 'Daily wage', self::TYPE_WAGE => 'Wage (piece rate)'];
 
     protected $fillable = [
         'dimension1_id', 'dimension2_id',
         'party_id', 'code', 'name', 'father_name', 'tax_ids', 'phone', 'address', 'department_id',
-        'designation_id', 'employee_type', 'join_date', 'exit_date', 'monthly_salary',
+        'designation_id', 'employee_type', 'join_date', 'exit_date', 'monthly_salary', 'daily_rate',
         'payment_method_id', 'bank_name', 'bank_account_title', 'bank_account_number', 'iban', 'is_active',
     ];
 
@@ -61,6 +68,7 @@ class Employee extends Model implements Attachable
             'join_date' => 'date',
             'exit_date' => 'date',
             'monthly_salary' => 'decimal:2',
+            'daily_rate' => 'decimal:2',
         ];
     }
 
@@ -81,7 +89,13 @@ class Employee extends Model implements Attachable
      */
     public function sensitiveAttributes(): array
     {
-        return ['monthly_salary' => 'salary.view'];
+        return ['monthly_salary' => 'salary.view', 'daily_rate' => 'salary.view'];
+    }
+
+    /** @return HasMany<SalaryRevision, $this> */
+    public function salaryRevisions(): HasMany
+    {
+        return $this->hasMany(SalaryRevision::class);
     }
 
     /** @return BelongsTo<Lookup, $this> */

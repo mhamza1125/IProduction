@@ -28,6 +28,7 @@ class PayrollPolicy extends Model
         'late_grace_minutes' => 'lateGraceMinutes', 'lates_per_day' => 'latesPerDay', 'half_day_fraction' => 'halfDayFraction',
         'overtime_multiplier' => 'overtimeMultiplier', 'rest_day_multiplier' => 'restDayMultiplier', 'holiday_multiplier' => 'holidayMultiplier',
         'net_rounding' => 'netRounding', 'negative_net' => 'negativeNet', 'loan_priority' => 'loanPriority',
+        'increase_timing' => 'increaseTiming',
     ];
 
     protected $guarded = ['id'];

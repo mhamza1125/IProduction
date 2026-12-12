@@ -9,10 +9,11 @@
     <x-select label="{{ __('Late deduction method') }}" wire:model="late_method" :options="\App\Modules\Payroll\Support\PayrollPolicy::LATE_METHODS" />
     <x-input label="{{ __('Grace minutes per late arrival') }}" type="number" min="0" max="240" wire:model="late_grace_minutes" required help="{{ __('Hourly method: not deducted for each arrival.') }}" />
     <x-input label="{{ __('Late arrivals per day deducted') }}" type="number" min="1" max="31" wire:model="lates_per_day" required help="{{ __('Days method: e.g. 3 late arrivals = 1 day.') }}" />
-    <x-input label="{{ __('Overtime multiplier') }}" type="number" step="0.05" min="0" max="5" wire:model="overtime_multiplier" required help="{{ __('Overtime = hours × hourly rate × this (0 = not paid). Salaried employees only.') }}" />
+    <x-input label="{{ __('Overtime multiplier') }}" type="number" step="0.05" min="0" max="5" wire:model="overtime_multiplier" required help="{{ __('Overtime = hours × hourly rate × this (0 = not paid). Salaried and daily-wage employees.') }}" />
     <x-input label="{{ __('Rest-day overtime multiplier') }}" type="number" step="0.05" min="0" max="5" wire:model="rest_day_multiplier" required />
     <x-input label="{{ __('Holiday overtime multiplier') }}" type="number" step="0.05" min="0" max="5" wire:model="holiday_multiplier" required />
     <x-select label="{{ __('Net pay rounding') }}" wire:model="net_rounding" :options="\App\Modules\Payroll\Support\PayrollPolicy::ROUNDING" />
     <x-select label="{{ __('Negative net pay') }}" wire:model="negative_net" :options="\App\Modules\Payroll\Support\PayrollPolicy::NEGATIVE_NET" />
     <x-select label="{{ __('Loan and advance order') }}" wire:model="loan_priority" :options="\App\Modules\Payroll\Support\PayrollPolicy::LOAN_PRIORITY" class="sm:col-span-2" />
+    <x-select label="{{ __('Pay change in the middle of a month') }}" wire:model="increase_timing" :options="\App\Modules\People\Services\SalaryHistory::TIMING" class="sm:col-span-2" help="{{ __('When a salary or daily rate change is dated after the 1st.') }}" />
 </div>

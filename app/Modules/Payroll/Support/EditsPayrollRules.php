@@ -2,6 +2,7 @@
 
 namespace App\Modules\Payroll\Support;
 
+use App\Modules\People\Services\SalaryHistory;
 use Illuminate\Validation\Rule;
 
 /**
@@ -40,6 +41,8 @@ trait EditsPayrollRules
 
     public string $loan_priority = 'loan_first';
 
+    public string $increase_timing = 'next_month';
+
     protected function fillRules(PayrollPolicy $policy): void
     {
         $this->day_basis = $policy->dayBasis;
@@ -57,6 +60,7 @@ trait EditsPayrollRules
         $this->net_rounding = $policy->netRounding;
         $this->negative_net = $policy->negativeNet;
         $this->loan_priority = $policy->loanPriority;
+        $this->increase_timing = $policy->increaseTiming;
     }
 
     /** @return array<string, list<mixed>> */
@@ -78,6 +82,7 @@ trait EditsPayrollRules
             'net_rounding' => ['required', Rule::in(array_map('strval', array_keys(PayrollPolicy::ROUNDING)))],
             'negative_net' => ['required', Rule::in(array_keys(PayrollPolicy::NEGATIVE_NET))],
             'loan_priority' => ['required', Rule::in(array_keys(PayrollPolicy::LOAN_PRIORITY))],
+            'increase_timing' => ['required', Rule::in(array_keys(SalaryHistory::TIMING))],
         ];
     }
 

@@ -26,6 +26,10 @@ class PeopleServiceProvider extends ModuleServiceProvider
         MasterImports::register(Imports\CustomersImport::class);
         MasterImports::register(Imports\VendorsImport::class);
         MasterImports::register(Imports\EmployeesImport::class);
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([Console\SyncSalaries::class]);
+        }
     }
 
     public function permissions(): array

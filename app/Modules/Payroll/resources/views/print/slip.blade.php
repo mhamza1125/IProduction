@@ -1,8 +1,8 @@
 <x-print.layout :title="$title" :heading="__('Salary Slip')" :for-pdf="$forPdf">
     <x-slot:meta>
         <table class="meta"><tr>
-            <td style="width:55%"><strong>{{ $line->employee->name }}</strong> ({{ $line->employee->code }})<br>{{ $line->employee->designation?->name }} @if ($line->employee->department) · {{ $line->employee->department->name }}@endif<br>{{ ucfirst($line->employee_type) }} {{ __('employee') }}</td>
-            <td><strong>{{ __('Month:') }}</strong> {{ $run->monthLabel() }}<br><strong>{{ __('Payroll:') }}</strong> {{ $run->number }}<br><strong>{{ __('Payroll policy') }}:</strong> {{ $line->policy['name'] ?? __('Company default') }}@if ($line->monthly_salary)<br><strong>{{ __('Monthly salary:') }}</strong> {{ \App\Support\Format::money($line->monthly_salary) }}@endif</td>
+            <td style="width:55%"><strong>{{ $line->employee->name }}</strong> ({{ $line->employee->code }})<br>{{ $line->employee->designation?->name }} @if ($line->employee->department) · {{ $line->employee->department->name }}@endif<br>{{ __(\App\Modules\People\Models\Employee::TYPES[$line->employee_type] ?? $line->employee_type) }}</td>
+            <td><strong>{{ __('Month:') }}</strong> {{ $run->monthLabel() }}<br><strong>{{ __('Payroll:') }}</strong> {{ $run->number }}<br><strong>{{ __('Payroll policy') }}:</strong> {{ $line->policy['name'] ?? __('Company default') }}@if ($line->monthly_salary)<br><strong>{{ __('Monthly salary:') }}</strong> {{ \App\Support\Format::money($line->monthly_salary) }}@endif @if ($line->daily_rate)<br><strong>{{ __('Daily rate:') }}</strong> {{ \App\Support\Format::money($line->daily_rate) }} × {{ \App\Support\Format::qty($line->days_paid) }} {{ __('days') }}@endif</td>
         </tr></table>
     </x-slot:meta>
     <table class="lines">

@@ -174,3 +174,16 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **Planning shows 50 open lines per page**, due first. Thousands of rows in one page are unusable anyway.
 - **Performance tests count queries, not milliseconds.** Timings vary by machine and would make CI flaky; query counts that do not grow with data catch the N+1 regressions that caused the slow pages.
 - The old `stock_movements(lot_id)` index is **replaced** by `(lot_id, movement_date)`, not kept alongside it: same left prefix, one less index to maintain on the largest table.
+
+## Phase 6 instructions
+- **"Implement X1–X8"**: the message defines X1–X6 only (section "X1–X6", "when X1–X6 are done"). X7 and X8 do not exist, so X1–X6 are implemented; any missing items can be added later.
+
+## P23 – Salary history and daily wages (Tier 1)
+- **History lives in People** (`salary_revisions`), the module that owns employees; Payroll reads it through `SalaryHistory` and registers the "used by a posted payroll" check, so no module writes another's tables.
+- **`employees.monthly_salary` stays** as "rate in force today" (synced), so screens, exports and reports keep working; payroll never reads it when a history exists.
+- **Mid-month change default: from the next month** (a change dated the 1st applies that month); "split by days" is a policy option. The user did not choose; this was the proposed default.
+- **Back-dated increases become arrears**, never edits of posted payroll. Only base pay is re-worked (not attendance deductions or overtime of old months); decreases are not clawed back automatically (a deduction is a decision for HR).
+- **Daily-wage pay comes from the monthly days-present count** rather than a daily register: it fits the existing attendance entry; a half day pays (1 − half-day fraction) of a day, paid leave is paid.
+- **"Wage" keeps meaning piece rate** (renamed "Wage (piece rate)" in the list) and daily wage is a third type, so existing data and wage-work rules are unchanged.
+- **A rate with a history cannot be edited on the employee form**: changes go through Pay history so every change has an effective date and reason.
+- New permission **`salary.edit`** (record pay changes), granted to the HR role; `salary.view` still needed to see amounts.

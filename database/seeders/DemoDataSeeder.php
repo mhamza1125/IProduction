@@ -39,7 +39,9 @@ use App\Modules\Payroll\Services\Payrolls;
 use App\Modules\People\Models\Contractor;
 use App\Modules\People\Models\Customer;
 use App\Modules\People\Models\Employee;
+use App\Modules\People\Models\SalaryRevision;
 use App\Modules\People\Models\Vendor;
+use App\Modules\People\Services\SalaryHistory;
 use App\Modules\Production\Models\Ptc;
 use App\Modules\Production\Models\WageWork;
 use App\Modules\Production\Models\WorkerRate;
@@ -282,12 +284,20 @@ class DemoDataSeeder extends Seeder
             'clerk' => ['Rizwan Saeed', Employee::TYPE_SALARY, '75000', 'Accounts', 'Accounts Officer'],
             'stitcher' => ['Karim Baksh', Employee::TYPE_WAGE, null, 'Production', 'Stitcher'],
             'stitcher2' => ['Javed Hussain', Employee::TYPE_WAGE, null, 'Production', 'Stitcher'],
-        ] as $key => [$name, $type, $salary, $dept, $title]) {
+            // Daily wage (P23): paid the daily rate for each day present.
+            'helper' => ['Zahid Hussain', Employee::TYPE_DAILY, '1500', 'Production', 'Packer'],
+        ] as $key => [$name, $type, $rate, $dept, $title]) {
             $this->employees[$key] = Employee::query()->create([
-                'name' => $name, 'employee_type' => $type, 'monthly_salary' => $salary, 'join_date' => '2024-03-01',
+                'name' => $name, 'employee_type' => $type, 'join_date' => '2024-03-01',
                 'department_id' => $department($dept), 'designation_id' => $designation($title), 'phone' => '+92 333 0000000', 'is_active' => true,
             ]);
+            // Pay rates live in the pay history (P23), from the joining date.
+            if (($basis = SalaryHistory::basisFor($type)) !== null) {
+                app(SalaryHistory::class)->add($this->employees[$key], $basis, (string) $rate, Carbon::parse('2024-03-01'), 'Starting rate');
+            }
         }
+        // A yearly increment that took effect in July.
+        app(SalaryHistory::class)->add($this->employees['cutter'], SalaryRevision::MONTHLY, '70000', Carbon::parse('2026-07-01'), 'Annual increment');
     }
 
     private function seedItems(): void
@@ -719,6 +729,7 @@ class DemoDataSeeder extends Seeder
             $this->employees['packer']->id => ['working_days' => '26', 'paid_leaves' => '2'],
             $this->employees['storekeeper']->id => ['working_days' => '26'],
             $this->employees['clerk']->id => ['working_days' => '26', 'overtime_hours' => '4'],
+            $this->employees['helper']->id => ['working_days' => '26', 'days_present' => '22'],
         ]);
 
         // October is posted and paid, except the last employee so an unpaid balance shows.
@@ -730,7 +741,8 @@ class DemoDataSeeder extends Seeder
 
         // November is an open draft, with attendance entered and wage work waiting.
         app(WageWorks::class)->recordManual($this->employees['stitcher2'], Carbon::parse('2026-11-06'), 'Repair of returned gloves', '20', '30');
-        app(Attendance::class)->saveMonth($november, [$this->employees['cutter']->id => ['working_days' => '26', 'late_hours' => '2']]);
+        app(Attendance::class)->saveMonth($november, [$this->employees['cutter']->id => ['working_days' => '26', 'late_hours' => '2'],
+            $this->employees['helper']->id => ['working_days' => '25', 'days_present' => '20']]);
         $payrolls->create($november, null, null);
     }
 

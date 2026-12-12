@@ -31,6 +31,9 @@ Schedule::command('housekeeping:run')
     ->withoutOverlapping()
     ->onFailure(fn () => app(Alerts::class)->toAdmins('Housekeeping failed', 'A housekeeping rule failed. See Settings › Housekeeping for which one and why.', key: 'housekeeping'));
 
+// Pay rates whose effective date has come become the employees' current rate (P23).
+Schedule::command('salaries:sync')->dailyAt('00:05')->onOneServer()->withoutOverlapping();
+
 // Daily email summary for users who chose it (does nothing while email is off).
 Schedule::command('notifications:digest')->dailyAt('17:40')->onOneServer()->withoutOverlapping();
 

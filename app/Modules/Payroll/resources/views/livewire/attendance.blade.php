@@ -16,7 +16,7 @@
                 @foreach ($employees as $e)
                     @php($isLocked = $locked->has($e->id))
                     <tr wire:key="att-{{ $e->id }}">
-                        <x-table.td class="whitespace-nowrap">{{ $e->name }}<div class="text-xs text-subtle">{{ $e->code }} · {{ ucfirst($e->employee_type) }}@if ($isLocked) · {{ __('payroll posted') }} @endif</div></x-table.td>
+                        <x-table.td class="whitespace-nowrap">{{ $e->name }}<div class="text-xs text-subtle">{{ $e->code }} · {{ __(\App\Modules\People\Models\Employee::TYPES[$e->employee_type] ?? $e->employee_type) }}@if ($isLocked) · {{ __('payroll posted') }} @endif</div></x-table.td>
                         @foreach ($fields as $f => $label)
                             <x-table.td align="right"><input type="number" step="0.25" min="0" wire:model="rows.{{ $e->id }}.{{ $f }}" @disabled($isLocked) aria-label="{{ $label }} for {{ $e->name }}" class="w-20 rounded-md border-0 py-1.5 text-end text-sm ring-1 ring-line-strong disabled:bg-hover bg-surface"></x-table.td>
                         @endforeach

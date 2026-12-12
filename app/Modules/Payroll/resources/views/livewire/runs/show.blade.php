@@ -14,14 +14,14 @@
         <x-card :padding="false" :description="$run->isDraft() ? 'Nothing changes until the payroll is posted. Recalculate after changing attendance, wage work, loans or advances.' : null">
             <x-table :empty="__('No employees in this payroll.')">
                 <x-slot:head>
-                    <x-table.th>{{ __('Employee') }}</x-table.th><x-table.th align="right">{{ __('Salary / wage work') }}</x-table.th><x-table.th align="right">{{ __('Overtime + allowances') }}</x-table.th>
+                    <x-table.th>{{ __('Employee') }}</x-table.th><x-table.th align="right">{{ __('Salary / wages') }}</x-table.th><x-table.th align="right">{{ __('Overtime + allowances') }}</x-table.th>
                     <x-table.th align="right">{{ __('Attendance') }}</x-table.th><x-table.th align="right">{{ __('Fines') }}</x-table.th><x-table.th align="right">{{ __('Loan') }}</x-table.th><x-table.th align="right">{{ __('Advance') }}</x-table.th>
                     <x-table.th align="right">{{ __('Brought fwd') }}</x-table.th><x-table.th align="right">{{ __('Net payable') }}</x-table.th><x-table.th align="right">{{ __('Paid') }}</x-table.th><x-table.th></x-table.th>
                 </x-slot:head>
                 @foreach ($lines as $l)
                     <tr wire:key="pl-{{ $l->id }}">
-                        <x-table.td>{{ $l->employee->name }}<div class="text-xs text-subtle">{{ $l->employee->code }} · {{ ucfirst($l->employee_type) }}</div></x-table.td>
-                        <x-table.td align="right">@money($l->earnings)</x-table.td>
+                        <x-table.td>{{ $l->employee->name }}<div class="text-xs text-subtle">{{ $l->employee->code }} · {{ __(\App\Modules\People\Models\Employee::TYPES[$l->employee_type] ?? $l->employee_type) }}@if ($l->days_paid !== null) · {{ \App\Support\Format::qty($l->days_paid) }} {{ __('days') }}@endif</div></x-table.td>
+                        <x-table.td align="right">@money(\App\Support\Decimal::add($l->earnings, $l->arrears))@if ((float) $l->arrears)<div class="text-xs text-subtle">{{ __('incl. arrears') }} @money($l->arrears)</div>@endif</x-table.td>
                         <x-table.td align="right">@money(\App\Support\Decimal::add($l->overtime, $l->allowances))</x-table.td>
                         <x-table.td align="right">@if ((float) $l->attendance_deduction)−@money($l->attendance_deduction)@endif @if ($l->deduction_override_reason)<div class="text-xs text-warning" title="{{ $l->deduction_override_reason }}">{{ __('edited') }}</div>@endif</x-table.td>
                         <x-table.td align="right">@if ((float) $l->fines)−@money($l->fines)@endif</x-table.td>

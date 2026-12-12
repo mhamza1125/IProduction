@@ -96,7 +96,7 @@ class CoreServiceProvider extends ModuleServiceProvider
             // Sensitive data: hidden everywhere unless the user has these.
             new PermissionSet('cost', 'Cost data', ['view'], 'Sensitive data'),
             new PermissionSet('profit', 'Profit data', ['view'], 'Sensitive data'),
-            new PermissionSet('salary', 'Salaries', ['view'], 'Sensitive data'),
+            new PermissionSet('salary', 'Salaries', ['view', 'edit'], 'Sensitive data'),
             new PermissionSet('bank_balance', 'Bank and cash balances', ['view'], 'Sensitive data'),
         ];
     }

@@ -4,6 +4,7 @@ namespace App\Modules\Payroll\Support;
 
 use App\Modules\Core\Services\Settings;
 use App\Modules\Payroll\Models\PayrollPolicy as PolicyModel;
+use App\Modules\People\Services\SalaryHistory;
 
 /**
  * The rules one payroll line is calculated with. The company default comes
@@ -40,6 +41,8 @@ final readonly class PayrollPolicy
         'payroll.net_rounding' => ['netRounding', '0'],
         'payroll.negative_net' => ['negativeNet', 'carry_forward'],
         'payroll.loan_priority' => ['loanPriority', 'loan_first'],
+        // When a pay change dated after the 1st applies (P23): next month, or split by days.
+        'payroll.increase_timing' => ['increaseTiming', 'next_month'],
     ];
 
     public function __construct(
@@ -60,6 +63,7 @@ final readonly class PayrollPolicy
         public string $netRounding = '0',
         public string $negativeNet = 'carry_forward',
         public string $loanPriority = 'loan_first',
+        public string $increaseTiming = 'next_month',
     ) {}
 
     public static function companyDefault(): self
@@ -106,6 +110,7 @@ final readonly class PayrollPolicy
             netRounding: array_key_exists((string) ($v['netRounding'] ?? '0'), self::ROUNDING) ? (string) $v['netRounding'] : '0',
             negativeNet: in_array($v['negativeNet'] ?? null, array_keys(self::NEGATIVE_NET), true) ? $v['negativeNet'] : 'carry_forward',
             loanPriority: in_array($v['loanPriority'] ?? null, array_keys(self::LOAN_PRIORITY), true) ? $v['loanPriority'] : 'loan_first',
+            increaseTiming: in_array($v['increaseTiming'] ?? null, array_keys(SalaryHistory::TIMING), true) ? $v['increaseTiming'] : 'next_month',
         );
     }
 

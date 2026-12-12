@@ -3,6 +3,7 @@
 namespace App\Modules\Payroll\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 /**
@@ -23,6 +24,7 @@ class PayrollLineItem extends Model
         'unpaid_days' => 'Unpaid days', 'late_hours' => 'Late hours', 'attendance_adjusted' => 'Attendance deduction (edited)',
         'fine' => 'Fine', 'loan' => 'Loan installment', 'advance' => 'Advance already paid', 'brought_forward' => 'Brought forward',
         'half_days' => 'Half days', 'rounding' => 'Rounding', 'written_off' => 'Written off',
+        'daily_wage' => 'Daily wage', 'arrears' => 'Arrears',
     ];
 
     protected $guarded = ['id'];
@@ -30,6 +32,12 @@ class PayrollLineItem extends Model
     protected function casts(): array
     {
         return ['amount' => 'decimal:2'];
+    }
+
+    /** @return BelongsTo<PayrollLine, $this> */
+    public function line(): BelongsTo
+    {
+        return $this->belongsTo(PayrollLine::class, 'payroll_line_id');
     }
 
     /** @return MorphTo<Model, $this> */

@@ -4,8 +4,12 @@ namespace App\Modules\People\Livewire\Employees;
 
 use App\Modules\Core\Models\Lookup;
 use App\Modules\People\Models\Employee;
+use App\Modules\People\Models\SalaryRevision;
+use App\Modules\People\Services\SalaryHistory;
+use App\Support\Decimal;
 use App\Support\Regional\Regional;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -40,6 +44,8 @@ class Form extends Component
 
     public string $monthly_salary = '';
 
+    public string $daily_rate = '';
+
     public ?int $payment_method_id = null;
 
     public string $bank_name = '';
@@ -69,6 +75,7 @@ class Form extends Component
 
             // Salary is only loaded for users allowed to see it.
             $this->monthly_salary = auth()->user()?->can('salary.view') ? (string) $employee->monthly_salary : '';
+            $this->daily_rate = auth()->user()?->can('salary.view') ? (string) $employee->daily_rate : '';
         } else {
             $this->join_date = now()->format('Y-m-d');
         }
@@ -94,8 +101,11 @@ class Form extends Component
             'employee_type' => ['required', Rule::in(array_keys(Employee::TYPES))],
             'join_date' => ['required', 'date_format:Y-m-d'],
             'exit_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:join_date'],
-            'monthly_salary' => $canSeeSalary
-                ? [Rule::requiredIf($this->employee_type === Employee::TYPE_SALARY), 'nullable', 'numeric', 'min:0', 'decimal:0,2']
+            'monthly_salary' => $canSeeSalary && ! $this->rateLocked(SalaryRevision::MONTHLY)
+                ? [Rule::requiredIf($this->employee_type === Employee::TYPE_SALARY), 'nullable', 'numeric', 'min:0', 'max:999999999', 'decimal:0,2']
+                : ['nullable'],
+            'daily_rate' => $canSeeSalary && ! $this->rateLocked(SalaryRevision::DAILY)
+                ? [Rule::requiredIf($this->employee_type === Employee::TYPE_DAILY), 'nullable', 'numeric', 'min:0', 'max:99999999', 'decimal:0,2']
                 : ['nullable'],
             'payment_method_id' => ['nullable', Rule::exists('lookups', 'id')->where('type', 'payment_method')],
             'bank_name' => ['nullable', 'string', 'max:100'],
@@ -107,18 +117,37 @@ class Form extends Component
 
         $data = array_map(fn ($v) => $v === '' ? null : $v, $data);
 
-        // Users without salary.view never change the salary.
-        if (! $canSeeSalary) {
-            unset($data['monthly_salary']);
-        } elseif ($data['employee_type'] === Employee::TYPE_WAGE && $data['monthly_salary'] === null) {
-            $data['monthly_salary'] = null;
+        // Pay rates with a history change only through Salary history (P23); users
+        // without salary.view never change them.
+        $rates = [];
+        foreach ([SalaryRevision::MONTHLY => 'monthly_salary', SalaryRevision::DAILY => 'daily_rate'] as $basis => $field) {
+            if ($canSeeSalary && ! $this->rateLocked($basis) && $data[$field] !== null && Decimal::compare((string) $data[$field], '0') > 0
+                && SalaryHistory::basisFor($data['employee_type']) === $basis) {
+                $rates[$basis] = (string) $data[$field];
+            }
+            unset($data[$field]);
         }
 
-        $employee = $this->employee ?? new Employee;
-        $employee->fill($data + ['tax_ids' => Regional::cleanFields($taxFields, $this->tax_ids)])->save();
+        $employee = DB::transaction(function () use ($data, $taxFields, $rates) {
+            $employee = $this->employee ?? new Employee;
+            $employee->fill($data + ['tax_ids' => Regional::cleanFields($taxFields, $this->tax_ids)])->save();
+            // The first rate starts on the joining date; one added later (e.g. after a type change) this month.
+            foreach ($rates as $basis => $amount) {
+                $from = $this->employee ? now()->startOfMonth()->max($employee->join_date) : $employee->join_date;
+                app(SalaryHistory::class)->add($employee, $basis, $amount, $from, $this->employee ? 'Rate set on the employee form' : 'Starting rate');
+            }
+
+            return $employee;
+        });
 
         session()->flash('toast', $this->employee ? 'Employee updated.' : "Employee {$employee->code} created.");
         $this->redirectRoute('people.employees.show', $employee, navigate: true);
+    }
+
+    /** A rate with a history is changed through Salary history on the employee page. */
+    public function rateLocked(string $basis): bool
+    {
+        return $this->employee !== null && app(SalaryHistory::class)->hasHistory($this->employee, $basis);
     }
 
     public function render(): View
@@ -129,6 +158,8 @@ class Form extends Component
             'paymentMethods' => Lookup::options('payment_method', $this->payment_method_id),
             'types' => Employee::TYPES,
             'canSeeSalary' => auth()->user()?->can('salary.view') ?? false,
+            'monthlyLocked' => $this->rateLocked(SalaryRevision::MONTHLY),
+            'dailyLocked' => $this->rateLocked(SalaryRevision::DAILY),
         ])->title($this->employee ? 'Edit employee' : 'New employee');
     }
 }
