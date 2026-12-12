@@ -7,7 +7,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 
 | # | Feature | Status | Notes |
 |---|---|---|---|
-| P1 | Regional settings and country pack | todo | |
+| P1 | Regional settings and country pack | done (core; some deferred) | 253b2fa |
 | P2 | Module toggles and editions | todo | |
 | P3 | Configurable payroll rules | todo | |
 | P4 | Licensing, installer and safe updates | todo | |
@@ -30,3 +30,8 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 ## Details per feature
 
 (Filled in as each feature is finished: what was built, deferred items, test results.)
+
+### P1 Regional settings and country pack: done (core; some deferred)
+- Built: `App\Support\Regional` (`Regional` service, `CountryPack` interface, `PackField`, packs `PK` and `GENERIC` auto-discovered from `Packs/`); helpers `regional()` and `base_currency()`; Settings > Company "Regional" card (pack, base currency, timezone, date format, separators, week start, fiscal year start); timezone applied at boot; date input, `Format` dates and numbers follow the settings; party and company tax IDs and invoice export fields are pack-defined JSON (old NTN/STRN/CNIC/FI/GD columns migrated); base currency locked once a journal exists; every hardcoded `PKR`/`Asia/Karachi` replaced (unit test guards it).
+- Deferred: address format per country; `week_start` stored but not used; `__()` on new strings (P6).
+- Tests: 322 passed (2649 assertions), parallel 4 processes, 583 s; Larastan level 6: 0 errors; Pint: passed.
