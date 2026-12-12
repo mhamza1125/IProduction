@@ -1,0 +1,273 @@
+{
+    "key": "trading",
+    "label": "Trading",
+    "description": "Buying and selling finished goods; no production accounts beyond the ones posting needs.",
+    "accounts": [
+        {
+            "code": "1100",
+            "name": "Cash",
+            "type": "asset",
+            "term": "current",
+            "system_key": "cash"
+        },
+        {
+            "code": "1200",
+            "name": "Banks",
+            "type": "asset",
+            "term": "current",
+            "system_key": "banks"
+        },
+        {
+            "code": "1250",
+            "name": "Foreign Currency Accounts",
+            "type": "asset",
+            "term": "current",
+            "system_key": "foreign_currency_accounts"
+        },
+        {
+            "code": "1300",
+            "name": "Accounts Receivable",
+            "type": "asset",
+            "term": "current",
+            "system_key": "accounts_receivable"
+        },
+        {
+            "code": "1400",
+            "name": "Inventory",
+            "type": "asset",
+            "term": "current",
+            "system_key": "inventory"
+        },
+        {
+            "code": "1510",
+            "name": "Employee Advances",
+            "type": "asset",
+            "term": "current",
+            "system_key": "employee_advances"
+        },
+        {
+            "code": "1520",
+            "name": "Employee Loans",
+            "type": "asset",
+            "term": "current",
+            "system_key": "employee_loans"
+        },
+        {
+            "code": "1530",
+            "name": "Vendor Advances",
+            "type": "asset",
+            "term": "current",
+            "system_key": "vendor_advances"
+        },
+        {
+            "code": "1540",
+            "name": "Contractor Advances",
+            "type": "asset",
+            "term": "current",
+            "system_key": "contractor_advances"
+        },
+        {
+            "code": "1600",
+            "name": "Fixed Assets",
+            "type": "asset",
+            "term": "non_current",
+            "system_key": "fixed_assets"
+        },
+        {
+            "code": "1690",
+            "name": "Accumulated Depreciation",
+            "type": "asset",
+            "term": "non_current",
+            "system_key": "accumulated_depreciation"
+        },
+        {
+            "code": "2100",
+            "name": "Accounts Payable",
+            "type": "liability",
+            "term": "current",
+            "system_key": "accounts_payable"
+        },
+        {
+            "code": "2200",
+            "name": "Contractor Payable",
+            "type": "liability",
+            "term": "current",
+            "system_key": "contractor_payable"
+        },
+        {
+            "code": "2300",
+            "name": "Wages and Salaries Payable",
+            "type": "liability",
+            "term": "current",
+            "system_key": "wages_payable"
+        },
+        {
+            "code": "2400",
+            "name": "Customer Advances",
+            "type": "liability",
+            "term": "current",
+            "system_key": "customer_advances"
+        },
+        {
+            "code": "2500",
+            "name": "Taxes Payable",
+            "type": "liability",
+            "term": "current",
+            "system_key": "taxes_payable"
+        },
+        {
+            "code": "3100",
+            "name": "Owner Capital",
+            "type": "equity",
+            "term": null,
+            "system_key": "owner_capital"
+        },
+        {
+            "code": "3200",
+            "name": "Retained Earnings",
+            "type": "equity",
+            "term": null,
+            "system_key": "retained_earnings"
+        },
+        {
+            "code": "3300",
+            "name": "Opening Balance",
+            "type": "equity",
+            "term": null,
+            "system_key": "opening_balance"
+        },
+        {
+            "code": "4100",
+            "name": "Sales",
+            "type": "income",
+            "term": null,
+            "system_key": "sales"
+        },
+        {
+            "code": "4200",
+            "name": "Sales of Rejected Goods",
+            "type": "income",
+            "term": null,
+            "system_key": "sales_rejected"
+        },
+        {
+            "code": "4300",
+            "name": "Foreign Receipts Realized",
+            "type": "income",
+            "term": null,
+            "system_key": "foreign_receipts_realized"
+        },
+        {
+            "code": "4400",
+            "name": "Damage Recoveries",
+            "type": "income",
+            "term": null,
+            "system_key": "damage_recoveries"
+        },
+        {
+            "code": "5100",
+            "name": "Cost of Goods Sold",
+            "type": "cost",
+            "term": null,
+            "system_key": "cogs"
+        },
+        {
+            "code": "5200",
+            "name": "Inventory Loss and Damage",
+            "type": "cost",
+            "term": null,
+            "system_key": "production_loss"
+        },
+        {
+            "code": "5300",
+            "name": "Stock Adjustment Loss",
+            "type": "cost",
+            "term": null,
+            "system_key": "stock_adjustment"
+        },
+        {
+            "code": "6100",
+            "name": "Salaries",
+            "type": "expense",
+            "term": null,
+            "system_key": "salaries"
+        },
+        {
+            "code": "6150",
+            "name": "Sales Commission",
+            "type": "expense",
+            "term": null,
+            "system_key": null
+        },
+        {
+            "code": "6200",
+            "name": "Bank Charges",
+            "type": "expense",
+            "term": null,
+            "system_key": "bank_charges"
+        },
+        {
+            "code": "6300",
+            "name": "Tax Deducted",
+            "type": "expense",
+            "term": null,
+            "system_key": "tax_deducted"
+        },
+        {
+            "code": "6400",
+            "name": "Rent",
+            "type": "expense",
+            "term": null,
+            "system_key": "rent"
+        },
+        {
+            "code": "6500",
+            "name": "Utilities",
+            "type": "expense",
+            "term": null,
+            "system_key": "utilities"
+        },
+        {
+            "code": "6600",
+            "name": "Freight",
+            "type": "expense",
+            "term": null,
+            "system_key": "freight"
+        },
+        {
+            "code": "6650",
+            "name": "Delivery and Carriage Out",
+            "type": "expense",
+            "term": null,
+            "system_key": null
+        },
+        {
+            "code": "6700",
+            "name": "Depreciation",
+            "type": "expense",
+            "term": null,
+            "system_key": "depreciation"
+        },
+        {
+            "code": "6800",
+            "name": "Advertising and Marketing",
+            "type": "expense",
+            "term": null,
+            "system_key": null
+        },
+        {
+            "code": "6900",
+            "name": "Other Expenses",
+            "type": "expense",
+            "term": null,
+            "system_key": "other_expenses"
+        },
+        {
+            "code": "9100",
+            "name": "Currency Exchange Clearing",
+            "type": "clearing",
+            "term": "current",
+            "system_key": "currency_exchange_clearing"
+        }
+    ]
+}

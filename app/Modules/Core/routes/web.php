@@ -7,6 +7,7 @@ use App\Modules\Core\Livewire\Inbox;
 use App\Modules\Core\Livewire\Lookups;
 use App\Modules\Core\Livewire\Roles;
 use App\Modules\Core\Livewire\Settings;
+use App\Modules\Core\Livewire\Setup;
 use App\Modules\Core\Livewire\Stages;
 use App\Modules\Core\Livewire\Units;
 use App\Modules\Core\Livewire\Users;
@@ -16,6 +17,7 @@ Route::middleware('auth')->name('core.')->group(function () {
     Route::get('attachments/{attachment}', AttachmentController::class)->name('attachments.download');
     // Everyone signed in has an inbox; it lists only what they may approve.
     Route::get('inbox', Inbox\Index::class)->name('inbox');
+    Route::get('setup', Setup\Wizard::class)->middleware('can:settings.view')->name('setup');
 
     Route::prefix('settings')->group(function () {
         Route::get('users', Users\Index::class)->middleware('can:users.view')->name('users.index');

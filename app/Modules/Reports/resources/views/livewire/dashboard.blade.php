@@ -1,5 +1,14 @@
 <div>
     <x-page-header title="Dashboard" :description="'Welcome back, '.auth()->user()->name.'.'" />
+    @can('settings.edit')
+        @php($setup = app(\App\Modules\Core\Services\SetupWizard::class))
+        @if (! $setup->readOnly() && ! $setup->complete())
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-md bg-sunken p-3 text-sm" data-setup-banner>
+                <span>{{ __('Setup is not finished: :done of :total steps done.', ['done' => count(array_filter($setup->status())), 'total' => count($setup->status())]) }}</span>
+                <a href="{{ route('core.setup') }}" wire:navigate class="font-medium text-link hover:underline">{{ __('Continue setup') }}</a>
+            </div>
+        @endif
+    @endcan
     @if ($cards === [])
         <x-card><p class="text-sm text-muted">Nothing to show yet for your role.</p></x-card>
     @else

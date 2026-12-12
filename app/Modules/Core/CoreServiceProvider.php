@@ -96,6 +96,7 @@ class CoreServiceProvider extends ModuleServiceProvider
             new NavItem('Currencies', 'core.currencies.index', 'currency', 'currencies.view', 'Settings', 940),
             new NavItem('Stages', 'core.stages.index', 'arrows', 'stages.view', 'Settings', 950, null, 'production'),
             new NavItem('Modules', 'core.settings.modules', 'squares', 'settings.view', 'Settings', 905),
+            new NavItem('Setup', 'core.setup', 'clipboard', 'settings.view', 'Settings', 899),
             new NavItem('Lookups', 'core.lookups.index', 'list', 'lookups.view', 'Settings', 960),
             new NavItem('Numbering', 'core.numbering', 'hashtag', 'settings.view', 'Settings', 970),
             new NavItem('Audit Log', 'core.audit-log', 'clock', 'audit_log.view', 'Settings', 990),
