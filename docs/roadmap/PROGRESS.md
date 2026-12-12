@@ -18,7 +18,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 | P9 | Bank reconciliation and statement import | done | 85125c9 |
 | P10 | Vendor debit notes, customer credit limits and credit hold | done | d575f23 |
 | P11 | Cost centers / analytic dimensions | done (core; some deferred) | 1422c2e |
-| P12 | Sales quotations converting to orders | todo | |
+| P12 | Sales quotations converting to orders | done | 3aba0ee |
 | P13 | General master-data import | todo | |
 | P14 | Barcode and label printing | todo | |
 | P15 | Optional email notifications and preferences | todo | |
@@ -85,3 +85,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 - Built: `dimensions`, `dimension_values`, line columns, required-account flags, party/item defaults; `Dimensions` resolver in `JournalPoster` (reversals keep values); invoice per-item split, payroll per employee; Finance › Dimensions; form fields; reports Profit and loss by dimension, Dimension comparison.
 - Deferred: PTC/production-order defaults; dimension fields on expense/payment screens and the employee form.
 - Tests: 390 passed (3227 assertions), parallel, 762 s; Larastan 0; Pint passed.
+
+### P12 Sales quotations: done
+- Built: `quotations`, `quotation_lines`, order links; `Quotations` service (save, send, accept, reject, expire, revise, convert); `quotations:expire` scheduled; Sales › Quotations screens and PDF; `quotations.*`, prefix QT; Quotation conversion report.
+- Tests: 394 passed (3309 assertions), parallel, 763 s; Larastan 0; Pint passed.
