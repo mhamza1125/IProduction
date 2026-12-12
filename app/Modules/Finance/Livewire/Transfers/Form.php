@@ -65,7 +65,7 @@ class Form extends Component
     public function render(): View
     {
         return view('finance::livewire.transfers.form', [
-            'accounts' => MoneyAccount::query()->active()->orderBy('name')->get()->mapWithKeys(fn ($a) => [$a->id => $a->name.' ('.$a->currency_code.')']),
+            'accounts' => MoneyAccount::query()->selectable()->orderBy('name')->get()->mapWithKeys(fn ($a) => [$a->id => $a->name.' ('.$a->currency_code.')']),
         ])->title($this->transfer ? 'Edit '.$this->transfer->number : 'New transfer');
     }
 }

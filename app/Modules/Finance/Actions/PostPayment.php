@@ -5,6 +5,7 @@ namespace App\Modules\Finance\Actions;
 use App\Modules\Finance\Models\Payment;
 use App\Modules\Finance\Models\PaymentAllocation;
 use App\Modules\Finance\Models\TaxCode;
+use App\Modules\Finance\Services\Cheques;
 use App\Modules\Finance\Services\JournalEntry;
 use App\Modules\Finance\Services\JournalPoster;
 use App\Modules\Finance\Services\MoneyAccounts;
@@ -51,6 +52,9 @@ class PostPayment
         return $this->workflow->post($payment, function (Payment $doc) use ($allocations) {
             $money = $doc->moneyAccount()->firstOrFail();
 
+            if (app(Cheques::class)->isInHandAccount($money)) {
+                throw new DocumentException('Pay from a bank or cash account; Cheques in Hand only clears into a bank (Finance › Cheques).');
+            }
             if ($money->currency_code !== base_currency()) {
                 throw new DocumentException('Payments are made from '.base_currency().' accounts. Convert foreign currency first.');
             }
@@ -101,6 +105,7 @@ class PostPayment
                 $this->taxes->record($doc, [['code' => $code, 'rate' => (string) $code->rate, 'base' => Decimal::round($doc->amount), 'amount' => $withheld]]);
             }
             $this->journals->post($entry);
+            app(Cheques::class)->fromPayment($doc);
         }, $overrideReason);
     }
 

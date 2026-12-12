@@ -40,7 +40,8 @@ class Receipts
     ) {}
 
     /**
-     * @param  array<string, mixed>  $header  receipt_date, customer_id, amount, money_account_id, reference, notes
+     * @param  array<string, mixed>  $header  receipt_date, customer_id, amount, money_account_id, reference, notes,
+     *                                        cheque_no, cheque_bank, cheque_date, cheque_in_hand (P25)
      *                                        A deduction can name a withholding tax code (`tax_code_id`, type wht_sales): its account is the code's.
      * @param  list<array{gl_account_id: int|null, amount: string, memo?: string|null, tax_code_id?: int|null}>  $deductions
      * @param  list<array{type: string, id: int, amount: string}>  $allocations
@@ -51,7 +52,17 @@ class Receipts
             throw new DocumentException("{$receipt->number} is {$receipt->status} and cannot be edited.");
         }
         $customer = Customer::query()->findOrFail($header['customer_id']);
+        // A cheque kept in hand goes to the Cheques in Hand account until it clears (P25).
+        $chequeNo = trim((string) ($header['cheque_no'] ?? ''));
+        if ($chequeNo !== '' && ! empty($header['cheque_in_hand'])) {
+            $header['money_account_id'] = app(Cheques::class)->inHandAccount($customer->currency_code)->id;
+        } elseif (! empty($header['cheque_in_hand'])) {
+            throw new DocumentException('Enter the cheque number to keep the cheque in hand.');
+        }
         $account = MoneyAccount::query()->findOrFail($header['money_account_id']);
+        if (app(Cheques::class)->isInHandAccount($account) && $chequeNo === '') {
+            throw new DocumentException('Cheques in Hand needs the cheque number.');
+        }
         if ($account->currency_code !== $customer->currency_code) {
             throw new DocumentException("{$customer->name} pays in {$customer->currency_code}; choose a {$customer->currency_code} account. Convert to ".base_currency().' with a Currency Conversion.');
         }
@@ -83,12 +94,14 @@ class Receipts
             throw new DocumentException('Allocations exceed the amount cleared.');
         }
 
-        return DB::transaction(function () use ($receipt, $header, $customer, $amount, $net, $deductions, $allocations) {
+        return DB::transaction(function () use ($receipt, $header, $customer, $amount, $net, $deductions, $allocations, $chequeNo) {
             $receipt ??= new Receipt(['number' => $this->numbers->next('receipt', Carbon::parse($header['receipt_date'])), 'created_by' => auth()->id()]);
             $receipt->fill([
                 'receipt_date' => $header['receipt_date'], 'customer_id' => $customer->id, 'currency_code' => $customer->currency_code,
                 'amount' => $amount, 'money_account_id' => $header['money_account_id'], 'net_received' => $net,
                 'reference' => $header['reference'] ?? null ?: null, 'notes' => $header['notes'] ?? null ?: null,
+                'cheque_no' => $chequeNo ?: null, 'cheque_bank' => trim((string) ($header['cheque_bank'] ?? '')) ?: null,
+                'cheque_date' => $chequeNo !== '' ? (($header['cheque_date'] ?? null) ?: $header['receipt_date']) : null,
                 'planned_allocations' => $allocations ?: null,
                 'exchange_rate' => $this->chosenRate($header, $customer->currency_code, Carbon::parse($header['receipt_date'])),
             ])->save();
@@ -141,6 +154,7 @@ class Receipts
             }
             $this->journals->post($entry);
             $r->forceFill(['allocated_amount' => $allocated])->save();
+            app(Cheques::class)->fromReceipt($r);
         }, $overrideReason);
     }
 

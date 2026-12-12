@@ -9,6 +9,10 @@
                 <x-input :label="'Amount cleared'.($customer ? ' ('.$customer->currency_code.')' : '')" type="number" step="any" min="0" wire:model.blur="amount" required />
                 <x-select :label="__('Deposit account')" wire:model="money_account_id" :options="$accounts" :placeholder="$customer ? 'Choose a '.$customer->currency_code.' account…' : 'Choose a customer first'" required class="lg:col-span-2" />
                 <x-input :label="__('Reference')" wire:model="reference" />
+                <x-input :label="__('Cheque no.')" wire:model="cheque_no" :help="__('Optional. A cheque is tracked in Finance › Cheques.')" />
+                <x-input :label="__('Cheque bank')" wire:model="cheque_bank" />
+                <x-date-input :label="__('Cheque date')" wire:model="cheque_date" :help="__('A later date makes it a post-dated cheque.')" />
+                <x-checkbox wire:model="cheque_in_hand" :label="__('Keep as cheque in hand')" :help="__('Posts to Cheques in Hand; the bank is debited when the cheque clears. Leave off for a cheque already deposited.')" />
                 <div class="text-sm"><span class="block font-medium text-muted">{{ __('Net received') }}</span><span class="mt-2 block text-lg font-semibold tabular">{{ $net !== null ? \App\Support\Format::money($net, $customer?->currency_code) : '—' }}</span></div>
                 <x-textarea :label="__('Notes')" wire:model="notes" rows="2" class="lg:col-span-4" />
             </div>

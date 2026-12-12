@@ -196,3 +196,10 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **Statutory deductions come before loans and advances**: they are owed by law whatever else is recovered.
 - **Separate accounts** (Salary Tax Payable 2520, EOBI and Social Security Payable 2530, Employer Contributions 6120) rather than reusing Withholding Tax Payable, so the monthly returns reconcile to one account each. 6150 was taken by "Staff Welfare" in the templates, so 6120.
 - The P7 tax-engine test created its own account at code 2520, now used by Salary Tax Payable; the fixture moved to 2590 (test data only, same assertions). Existing installs are safe: the chart seeder takes the next free code when a code is taken.
+
+## P25 – Cheques (Tier 1)
+- **Received cheques credit the customer when received**, into a *Cheques in Hand* asset account, and reach the bank only when they clear. The customer's balance is right from day one, the bank balance matches the bank statement, and post-dated cheques are visible as an asset. Alternative: record the receipt only when cleared (customer looks unpaid while the cheque sits in the drawer).
+- **Cheques in Hand is a money account** (created per currency on first use) rather than a new system GL account: money accounts already create their ledger account, it shows in money balances, and no seed or template change was needed.
+- **A bounce reverses the original journal exactly** (`JournalPoster::reverse`) and re-opens invoices with negative allocation rows; nothing is edited or deleted. The document is marked *reversed* with the reason.
+- **Issued cheques credit the bank when the payment is posted** (as before); the register only tracks presentation, so the bank reconciliation (P9) still matches by date.
+- **Payments with withholding and receipts whose advance was later applied elsewhere are not reversed automatically**: those need an accountant's voucher so tax statements and allocations stay correct.

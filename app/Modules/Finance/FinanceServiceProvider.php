@@ -2,6 +2,7 @@
 
 namespace App\Modules\Finance;
 
+use App\Modules\Core\Services\NotificationPreferences;
 use App\Modules\Finance\Models\Expense;
 use App\Modules\Finance\Models\GlAccount;
 use App\Modules\Finance\Models\Journal;
@@ -56,6 +57,12 @@ class FinanceServiceProvider extends ModuleServiceProvider
     {
         parent::boot();
 
+        // Cheques coming due (P25): in the app, or by email if the user chose so.
+        NotificationPreferences::register('cheques_due', 'Cheques coming due (received to deposit, issued to be presented)', Notifications\ChequesDue::class);
+        if ($this->app->runningInConsole()) {
+            $this->commands([Console\RemindCheques::class]);
+        }
+
         // Once anything is posted, the base currency of the books can no longer change.
         Regional::lockBaseCurrencyWhen('finance.journals', fn () => Journal::query()->exists());
 
@@ -109,6 +116,8 @@ class FinanceServiceProvider extends ModuleServiceProvider
             new PermissionSet('ledgers', 'Ledgers', ['view', 'print', 'export'], 'Finance'),
             new PermissionSet('journals', 'Journals', ['view', 'export'], 'Finance'),
             new PermissionSet('payments', 'Payments', PermissionSet::DOCUMENT, 'Finance'),
+            // Cheque register (P25): deposit, clear, bounce, return, cancel.
+            new PermissionSet('cheques', 'Cheques', ['view', 'edit', 'export'], 'Finance'),
             new PermissionSet('receipts', 'Customer receipts', PermissionSet::DOCUMENT, 'Finance'),
             new PermissionSet('currency_conversions', 'Currency conversions', PermissionSet::DOCUMENT, 'Finance'),
             new PermissionSet('transfers', 'Transfers', PermissionSet::DOCUMENT, 'Finance'),
@@ -137,6 +146,7 @@ class FinanceServiceProvider extends ModuleServiceProvider
         return [
             new NavItem('Accounts', 'finance.accounts.index', 'banknotes', 'accounts.view', 'Finance', 500, 'finance.accounts.*'),
             new NavItem('Payments', 'finance.payments.index', 'banknotes', 'payments.view', 'Finance', 510, 'finance.payments.*'),
+            new NavItem('Cheques', 'finance.cheques.index', 'clipboard', 'cheques.view', 'Finance', 512),
             new NavItem('Receipts', 'finance.receipts.index', 'inbox', 'receipts.view', 'Finance', 505, 'finance.receipts.*'),
             new NavItem('Conversions', 'finance.conversions.index', 'arrows', 'currency_conversions.view', 'Finance', 520, 'finance.conversions.*'),
             new NavItem('Transfers', 'finance.transfers.index', 'arrows', 'transfers.view', 'Finance', 530, 'finance.transfers.*'),

@@ -30,6 +30,8 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property int $money_account_id
  * @property int|null $payment_method_id
  * @property string|null $reference
+ * @property string|null $cheque_no cheque details (P25)
+ * @property Carbon|null $cheque_date
  * @property string $amount
  * @property int|null $withholding_tax_code_id
  * @property string $withholding_amount
@@ -43,11 +45,11 @@ class Payment extends Model implements Attachable, Document
 
     public const KINDS = ['vendor' => 'Vendor', 'contractor' => 'Contractor', 'employee' => 'Employee', 'expense' => 'Expense head'];
 
-    protected $fillable = ['number', 'payment_date', 'payee_kind', 'payee_type', 'payee_id', 'expense_account_id', 'money_account_id', 'payment_method_id', 'reference', 'amount', 'withholding_tax_code_id', 'withholding_amount', 'notes', 'planned_allocations', 'created_by'];
+    protected $fillable = ['number', 'payment_date', 'payee_kind', 'payee_type', 'payee_id', 'expense_account_id', 'money_account_id', 'payment_method_id', 'reference', 'cheque_no', 'cheque_date', 'amount', 'withholding_tax_code_id', 'withholding_amount', 'notes', 'planned_allocations', 'created_by'];
 
     protected function casts(): array
     {
-        return ['planned_allocations' => 'array', 'payment_date' => 'date', 'amount' => 'decimal:2', 'withholding_amount' => 'decimal:2', 'allocated_amount' => 'decimal:2', 'approved_at' => 'datetime', 'posted_at' => 'datetime', 'cancelled_at' => 'datetime'];
+        return ['planned_allocations' => 'array', 'payment_date' => 'date', 'cheque_date' => 'date', 'amount' => 'decimal:2', 'withholding_amount' => 'decimal:2', 'allocated_amount' => 'decimal:2', 'approved_at' => 'datetime', 'posted_at' => 'datetime', 'cancelled_at' => 'datetime'];
     }
 
     /** @return list<string> */
@@ -76,9 +78,10 @@ class Payment extends Model implements Attachable, Document
         return route('finance.payments.show', $this);
     }
 
+    /** Amount not yet set against documents; none once reversed (bounced or cancelled cheque, P25). */
     public function unallocated(): string
     {
-        return Decimal::sub($this->amount, $this->allocated_amount);
+        return $this->status === 'reversed' ? '0.00' : Decimal::sub($this->amount, $this->allocated_amount);
     }
 
     /** @return MorphTo<Model, $this> */

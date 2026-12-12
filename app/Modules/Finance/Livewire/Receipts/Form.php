@@ -32,6 +32,15 @@ class Form extends Component
 
     public string $reference = '';
 
+    /** Cheque details (P25); keeping it in hand posts to Cheques in Hand until it clears. */
+    public string $cheque_no = '';
+
+    public string $cheque_bank = '';
+
+    public ?string $cheque_date = null;
+
+    public bool $cheque_in_hand = false;
+
     public string $notes = '';
 
     /** @var list<array{gl_account_id: int|string|null, amount: string, memo: string}> */
@@ -49,6 +58,10 @@ class Form extends Component
             $this->receipt_date = $receipt->receipt_date->format('Y-m-d');
             $this->amount = (string) $receipt->amount;
             $this->reference = (string) $receipt->reference;
+            $this->cheque_no = (string) $receipt->cheque_no;
+            $this->cheque_bank = (string) $receipt->cheque_bank;
+            $this->cheque_date = $receipt->cheque_date?->format('Y-m-d');
+            $this->cheque_in_hand = $receipt->cheque_no !== null && str_starts_with((string) $receipt->moneyAccount->system_key, 'cheques_in_hand:');
             $this->notes = (string) $receipt->notes;
             $this->deductions = $receipt->deductions->map(fn ($d) => ['gl_account_id' => $d->gl_account_id, 'tax_code_id' => $d->tax_code_id, 'amount' => (string) $d->amount, 'memo' => (string) $d->memo])->all();
             foreach ($receipt->planned_allocations ?? [] as $a) {
@@ -84,7 +97,11 @@ class Form extends Component
             'customer_id' => ['required', 'exists:customers,id'],
             'receipt_date' => ['required', 'date'],
             'amount' => ['required', 'numeric', 'gt:0'],
-            'money_account_id' => ['required', 'exists:money_accounts,id'],
+            'money_account_id' => [Rule::requiredIf(! $this->cheque_in_hand), 'nullable', 'exists:money_accounts,id'],
+            'cheque_no' => [Rule::requiredIf($this->cheque_in_hand), 'nullable', 'string', 'max:30'],
+            'cheque_bank' => ['nullable', 'string', 'max:100'],
+            'cheque_date' => ['nullable', 'date_format:Y-m-d'],
+            'cheque_in_hand' => ['boolean'],
             'deductions.*.gl_account_id' => ['required_without:deductions.*.tax_code_id', 'nullable', 'exists:gl_accounts,id'],
             'deductions.*.tax_code_id' => ['nullable', Rule::exists('tax_codes', 'id')->where('type', 'wht_sales')],
             'deductions.*.amount' => ['required', 'numeric', 'gt:0'],
@@ -99,7 +116,8 @@ class Form extends Component
         }
         try {
             $receipt = $receipts->save($this->receipt, ['receipt_date' => $this->receipt_date, 'customer_id' => $this->customer_id, 'amount' => $this->amount,
-                'money_account_id' => $this->money_account_id, 'reference' => $this->reference, 'notes' => $this->notes], $this->deductions, $alloc);
+                'money_account_id' => $this->money_account_id, 'reference' => $this->reference, 'notes' => $this->notes,
+                'cheque_no' => $this->cheque_no, 'cheque_bank' => $this->cheque_bank, 'cheque_date' => $this->cheque_date, 'cheque_in_hand' => $this->cheque_in_hand], $this->deductions, $alloc);
         } catch (DocumentException $e) {
             $this->addError('amount', $e->getMessage());
 
@@ -117,7 +135,7 @@ class Form extends Component
         return view('finance::livewire.receipts.form', [
             'customers' => Customer::query()->active()->orderBy('name')->get()->mapWithKeys(fn ($c) => [$c->id => $c->label().' ('.$c->currency_code.')']),
             'customer' => $customer,
-            'accounts' => MoneyAccount::query()->active()->where('currency_code', $customer->currency_code ?? 'none')->pluck('name', 'id'),
+            'accounts' => MoneyAccount::query()->selectable()->where('currency_code', $customer->currency_code ?? 'none')->pluck('name', 'id'),
             'withholdingCodes' => TaxCode::query()->where('type', 'wht_sales')->where('is_active', true)->orderBy('code')->pluck('name', 'id'),
             'heads' => GlAccount::query()->active()->whereIn('type', ['expense', 'cost'])->orderBy('code')->get()->mapWithKeys(fn ($a) => [$a->id => $a->code.' '.$a->name]),
             'invoices' => $customer ? $receipts->openFor($customer)->filter(fn ($i) => $i->receivableCurrency() === $customer->currency_code) : collect(),

@@ -76,6 +76,17 @@ class MoneyAccount extends Model implements Attachable
         $query->where('is_active', true);
     }
 
+    /**
+     * Accounts people pick on receipts, payments and transfers: not the
+     * Cheques in Hand accounts, which only the cheque register moves (P25).
+     *
+     * @param  Builder<MoneyAccount>  $query
+     */
+    public function scopeSelectable(Builder $query): void
+    {
+        $query->where('is_active', true)->where(fn ($q) => $q->whereNull('system_key')->orWhere('system_key', 'not like', 'cheques_in_hand:%'));
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()->logFillable()->logOnlyDirty();

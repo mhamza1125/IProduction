@@ -28,6 +28,9 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property int $money_account_id
  * @property string $net_received
  * @property string|null $reference
+ * @property string|null $cheque_no cheque details (P25)
+ * @property string|null $cheque_bank
+ * @property Carbon|null $cheque_date
  * @property string|null $notes
  * @property list<array{type: string, id: int, amount: string}>|null $planned_allocations
  * @property string $allocated_amount
@@ -38,11 +41,11 @@ class Receipt extends Model implements Attachable, Document
 {
     use HasAttachmentsAndNotes, HasDocumentWorkflow, LogsActivity;
 
-    protected $fillable = ['number', 'receipt_date', 'customer_id', 'currency_code', 'exchange_rate', 'amount', 'money_account_id', 'net_received', 'reference', 'notes', 'planned_allocations', 'created_by'];
+    protected $fillable = ['number', 'receipt_date', 'customer_id', 'currency_code', 'exchange_rate', 'amount', 'money_account_id', 'net_received', 'reference', 'cheque_no', 'cheque_bank', 'cheque_date', 'notes', 'planned_allocations', 'created_by'];
 
     protected function casts(): array
     {
-        return ['receipt_date' => 'date', 'amount' => 'decimal:2', 'net_received' => 'decimal:2', 'allocated_amount' => 'decimal:2', 'planned_allocations' => 'array', 'approved_at' => 'datetime', 'posted_at' => 'datetime', 'cancelled_at' => 'datetime'];
+        return ['receipt_date' => 'date', 'cheque_date' => 'date', 'amount' => 'decimal:2', 'net_received' => 'decimal:2', 'allocated_amount' => 'decimal:2', 'planned_allocations' => 'array', 'approved_at' => 'datetime', 'posted_at' => 'datetime', 'cancelled_at' => 'datetime'];
     }
 
     /** @return list<string> */
@@ -96,9 +99,10 @@ class Receipt extends Model implements Attachable, Document
     }
 
     /** Part of the receipt not yet set against an invoice (a customer advance). */
+    /** Amount not yet set against documents; none once reversed (bounced or cancelled cheque, P25). */
     public function unallocated(): string
     {
-        return Decimal::sub($this->amount, $this->allocated_amount);
+        return $this->status === 'reversed' ? '0.00' : Decimal::sub($this->amount, $this->allocated_amount);
     }
 
     public function getActivitylogOptions(): LogOptions

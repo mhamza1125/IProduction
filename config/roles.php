@@ -76,6 +76,7 @@ return [
             'allow' => [
                 ...$on(['accounts', 'payments', 'receipts', 'transfers', 'currency_conversions', 'expenses', 'journal_vouchers', 'chart_of_accounts', 'invoices', 'vendor_bills', 'credit_notes', 'debit_notes', 'assets', 'landed_costs'], $documentWork),
                 'ledgers.*', 'reports.*', 'bank_balance.view', 'cost.view', 'profit.view',
+                'cheques.view', 'cheques.edit', 'cheques.export',
                 'tax_codes.view', 'tax_codes.create', 'tax_codes.edit',
                 'exchange_rates.view', 'exchange_rates.create', 'exchange_rates.edit', 'exchange_rates.post',
                 'dimensions.view', 'dimensions.create', 'dimensions.edit',

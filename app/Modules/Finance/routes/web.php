@@ -7,6 +7,7 @@ use App\Modules\Finance\Livewire\Accounts;
 use App\Modules\Finance\Livewire\Assets;
 use App\Modules\Finance\Livewire\BankReconciliation;
 use App\Modules\Finance\Livewire\ChartOfAccounts;
+use App\Modules\Finance\Livewire\Cheques;
 use App\Modules\Finance\Livewire\Conversions;
 use App\Modules\Finance\Livewire\Dimensions;
 use App\Modules\Finance\Livewire\ExchangeRates;
@@ -29,6 +30,7 @@ Route::middleware('auth')->prefix('finance')->name('finance.')->group(function (
     Route::get('accounts', Accounts\Index::class)->middleware('can:accounts.view')->name('accounts.index');
     Route::get('ledgers', Ledgers\Index::class)->middleware('can:ledgers.view')->name('ledgers');
     Route::get('ledgers/print', LedgerPrintController::class)->middleware('can:ledgers.print')->name('ledgers.print');
+    Route::get('cheques', Cheques\Index::class)->middleware('can:cheques.view')->name('cheques.index');
     Route::get('payments', Payments\Index::class)->middleware('can:payments.view')->name('payments.index');
     Route::get('payments/create', Payments\Form::class)->middleware('can:payments.create')->name('payments.create');
     Route::get('payments/{payment}', Payments\Show::class)->middleware('can:payments.view')->name('payments.show');

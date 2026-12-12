@@ -1,3 +1,15 @@
+@if ($doc->cheque_no || $doc->status === 'reversed')
+    <x-card>
+        <dl class="grid gap-4 sm:grid-cols-3">
+            @if ($doc->cheque_no)
+                <x-people::detail :label="__('Cheque')" :value="$doc->cheque_no.($doc->cheque_bank ? ' · '.$doc->cheque_bank : '').' · '.\App\Support\Format::date($doc->cheque_date)" />
+            @endif
+            @if ($doc->status === 'reversed')
+                <x-people::detail :label="__('Reversed')" :value="$doc->cancel_reason" class="sm:col-span-2" />
+            @endif
+        </dl>
+    </x-card>
+@endif
 <x-card :title="__('Amount cleared = deductions + net received')" :padding="false">
     <x-table>
         <x-slot:head><x-table.th>{{ __('Line') }}</x-table.th><x-table.th align="right">{{ $doc->currency_code }}</x-table.th></x-slot:head>

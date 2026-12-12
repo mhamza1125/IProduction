@@ -13,6 +13,12 @@
                     <x-people::detail :label="__('From account')" :value="$payment->moneyAccount->name" />
                     <x-people::detail :label="__('Method')" :value="$payment->method?->name" />
                     <x-people::detail :label="__('Reference')" :value="$payment->reference" />
+                    @if ($payment->cheque_no)
+                        <x-people::detail :label="__('Cheque')" :value="$payment->cheque_no.' · '.\App\Support\Format::date($payment->cheque_date)" />
+                    @endif
+                    @if ($payment->status === 'reversed')
+                        <x-people::detail :label="__('Reversed')" :value="$payment->cancel_reason" class="sm:col-span-2" />
+                    @endif
                     <x-people::detail :label="__('Amount')" :value="base_currency().' '.\App\Support\Format::money($payment->amount)" />
                     @if ($payment->payee_kind !== 'expense')
                         <x-people::detail :label="__('Allocated / advance')" :value="\App\Support\Format::money($payment->isPosted() ? $payment->allocated_amount : collect($payment->planned_allocations ?? [])->sum('amount')).' / '.\App\Support\Format::money($payment->isPosted() ? $payment->unallocated() : '')" />

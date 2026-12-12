@@ -50,6 +50,11 @@ class Form extends Component
 
     public string $reference = '';
 
+    /** Cheque issued (P25): tracked in Finance › Cheques. */
+    public string $cheque_no = '';
+
+    public ?string $cheque_date = null;
+
     public string $amount = '';
 
     /** Withholding tax deducted from a vendor or contractor (P7). */
@@ -72,6 +77,8 @@ class Form extends Component
             $this->payment_method_id = $payment->payment_method_id;
             $this->payment_date = $payment->payment_date->format('Y-m-d');
             $this->reference = (string) $payment->reference;
+            $this->cheque_no = (string) $payment->cheque_no;
+            $this->cheque_date = $payment->cheque_date?->format('Y-m-d');
             $this->amount = (string) $payment->amount;
             $this->withholding_tax_code_id = $payment->withholding_tax_code_id;
             $this->notes = (string) $payment->notes;
@@ -129,6 +136,8 @@ class Form extends Component
             'payment_method_id' => ['nullable', Rule::exists('lookups', 'id')->where('type', 'payment_method')],
             'payment_date' => ['required', 'date_format:Y-m-d'],
             'reference' => ['nullable', 'string', 'max:100'],
+            'cheque_no' => ['nullable', 'string', 'max:30'],
+            'cheque_date' => ['nullable', 'date_format:Y-m-d'],
             'amount' => ['required', 'numeric', 'gt:0', 'decimal:0,2'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'allocations.*' => ['nullable', 'numeric', 'min:0', 'decimal:0,2'],
@@ -178,6 +187,8 @@ class Form extends Component
                 'money_account_id' => $data['money_account_id'],
                 'payment_method_id' => $data['payment_method_id'] ?: null,
                 'reference' => $data['reference'] ?: null,
+                'cheque_no' => trim((string) $data['cheque_no']) ?: null,
+                'cheque_date' => trim((string) $data['cheque_no']) !== '' ? ($data['cheque_date'] ?: $data['payment_date']) : null,
                 'amount' => $data['amount'],
                 'withholding_tax_code_id' => $whtCode?->id,
                 'withholding_amount' => $withholding,
@@ -201,7 +212,7 @@ class Form extends Component
             'kinds' => Payment::KINDS,
             'payees' => $class ? $class::query()->active()->orderBy('name')->get()->mapWithKeys(fn ($p) => [$p->id => $p->label()]) : collect(),
             'expenseAccounts' => GlAccount::query()->active()->where('type', 'expense')->orderBy('code')->get()->mapWithKeys(fn ($a) => [$a->id => "{$a->code} {$a->name}"]),
-            'accounts' => MoneyAccount::query()->active()->where('currency_code', base_currency())->orderBy('name')->pluck('name', 'id'),
+            'accounts' => MoneyAccount::query()->selectable()->where('currency_code', base_currency())->orderBy('name')->pluck('name', 'id'),
             'methods' => Lookup::options('payment_method', $this->payment_method_id),
             'withholdingCodes' => TaxCode::query()->where('type', 'wht_purchases')->where('is_active', true)->orderBy('code')->get()->mapWithKeys(fn ($c) => [$c->id => $c->code.' '.$c->name.' ('.Decimal::round($c->rate, 2).'%)']),
             'open' => $payee ? $payables->openFor($payee) : collect(),

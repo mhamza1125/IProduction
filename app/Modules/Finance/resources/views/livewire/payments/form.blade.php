@@ -17,7 +17,9 @@
                 @if (in_array($payee_kind, ['vendor', 'contractor'], true) && $withholdingCodes->isNotEmpty())
                     <x-select :label="__('Withholding tax')" wire:model="withholding_tax_code_id" :options="$withholdingCodes" :placeholder="__('None')" :help="__('Deducted from the amount: the bill is settled in full, the account pays the rest.')" />
                 @endif
-                <x-input :label="__('Cheque / reference')" wire:model="reference" />
+                <x-input :label="__('Reference')" wire:model="reference" />
+                <x-input :label="__('Cheque no.')" wire:model="cheque_no" :help="__('Optional. Tracked in Finance › Cheques until it clears.')" />
+                <x-date-input :label="__('Cheque date')" wire:model="cheque_date" :help="__('A later date makes it a post-dated cheque.')" />
                 <x-input :label="__('Notes')" wire:model="notes" />
             </div>
         </x-card>

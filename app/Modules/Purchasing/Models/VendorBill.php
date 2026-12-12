@@ -5,6 +5,7 @@ namespace App\Modules\Purchasing\Models;
 use App\Modules\People\Models\Vendor;
 use App\Support\Decimal;
 use App\Support\Documents\Document;
+use App\Support\Documents\DocumentStatus;
 use App\Support\Documents\HasDocumentWorkflow;
 use App\Support\Finance\Payable;
 use App\Support\Models\Attachable;
@@ -100,7 +101,8 @@ class VendorBill extends Model implements Attachable, Document, Payable
         $paid = Decimal::add($this->paid_amount, $amount);
         $this->forceFill([
             'paid_amount' => $paid,
-            'status' => Decimal::compare($paid, $this->total) >= 0 ? 'paid' : 'partly_paid',
+            // A negative amount re-opens the bill (a cancelled or bounced cheque, P25).
+            'status' => Decimal::compare($paid, $this->total) >= 0 ? 'paid' : (Decimal::compare($paid, '0') > 0 ? 'partly_paid' : DocumentStatus::POSTED),
         ])->save();
     }
 
