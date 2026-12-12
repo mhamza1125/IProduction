@@ -270,6 +270,13 @@
             "system_key": "employer_contributions"
         },
         {
+            "code": "6130",
+            "name": "Gratuity",
+            "type": "expense",
+            "term": null,
+            "system_key": "gratuity"
+        },
+        {
             "code": "6150",
             "name": "Staff Welfare",
             "type": "expense",

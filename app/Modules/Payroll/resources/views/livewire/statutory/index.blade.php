@@ -152,6 +152,21 @@
                 </x-card>
             </form>
 
+            <form wire:submit="saveBenefits">
+<x-form-errors :for="['gratuity_enabled', 'gratuity_days_per_year', 'gratuity_min_years', 'gratuity_pro_rata']" />
+                <x-card :title="__('Retirement benefits')" :description="__('Paid in the final settlement when an employee leaves.')">
+                    <div class="space-y-4">
+                        <x-checkbox wire:model="gratuity_enabled" :label="__('Pay gratuity')" />
+                        <x-input :label="__('Days of last salary per year of service')" type="number" step="0.5" min="0" wire:model="gratuity_days_per_year" :help="__('Last monthly salary ÷ 30 × these days × years.')" />
+                        <x-input :label="__('Minimum years of service')" type="number" step="0.5" min="0" wire:model="gratuity_min_years" />
+                        <x-checkbox wire:model="gratuity_pro_rata" :label="__('Count part years (otherwise completed years only)')" />
+                    </div>
+                    @can('payroll_statutory.edit')
+                        <x-slot:footer><x-button type="submit" variant="secondary">{{ __('Save') }}</x-button></x-slot:footer>
+                    @endcan
+                </x-card>
+            </form>
+
             <form wire:submit="addExemption">
 <x-form-errors :for="['exempt_employee_id', 'exempt_reason']" />
                 <x-card :title="__('Exempt from income tax')">

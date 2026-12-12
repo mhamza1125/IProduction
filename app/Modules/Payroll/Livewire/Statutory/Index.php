@@ -5,6 +5,7 @@ namespace App\Modules\Payroll\Livewire\Statutory;
 use App\Modules\Core\Services\Settings;
 use App\Modules\Payroll\Models\ContributionScheme;
 use App\Modules\Payroll\Models\PayrollTaxTable;
+use App\Modules\Payroll\Services\Settlements;
 use App\Modules\Payroll\Services\Statutory;
 use App\Modules\People\Models\Employee;
 use App\Support\Documents\DocumentException;
@@ -27,6 +28,15 @@ class Index extends Component
     public bool $contributions = false;
 
     public int $tax_year_start_month = 7;
+
+    /** Retirement benefits (P26): gratuity paid in the final settlement. */
+    public bool $gratuity_enabled = false;
+
+    public string $gratuity_days_per_year = '30';
+
+    public string $gratuity_min_years = '1';
+
+    public bool $gratuity_pro_rata = false;
 
     /** table | scheme | members | null */
     public ?string $form = null;
@@ -55,6 +65,23 @@ class Index extends Component
         $this->income_tax = $statutory->incomeTaxOn();
         $this->contributions = $statutory->contributionsOn();
         $this->tax_year_start_month = $statutory->taxYearStartMonth();
+        $s = app(Settlements::class);
+        $this->gratuity_enabled = (bool) $s->setting('payroll.gratuity_enabled');
+        $this->gratuity_days_per_year = (string) $s->setting('payroll.gratuity_days_per_year');
+        $this->gratuity_min_years = (string) $s->setting('payroll.gratuity_min_years');
+        $this->gratuity_pro_rata = (bool) $s->setting('payroll.gratuity_pro_rata');
+    }
+
+    public function saveBenefits(Settings $settings): void
+    {
+        $this->authorize('payroll_statutory.edit');
+        $data = $this->validate(['gratuity_enabled' => ['boolean'], 'gratuity_days_per_year' => ['required', 'numeric', 'min:0', 'max:365'],
+            'gratuity_min_years' => ['required', 'numeric', 'min:0', 'max:50'], 'gratuity_pro_rata' => ['boolean']]);
+        $values = ['payroll.gratuity_enabled' => $data['gratuity_enabled'], 'payroll.gratuity_days_per_year' => (string) $data['gratuity_days_per_year'],
+            'payroll.gratuity_min_years' => (string) $data['gratuity_min_years'], 'payroll.gratuity_pro_rata' => $data['gratuity_pro_rata']];
+        $settings->setMany($values);
+        activity('settings')->event('updated')->withProperties(['attributes' => $values])->log('Changed retirement benefit settings');
+        $this->dispatch('toast', message: __('Saved.'));
     }
 
     public function saveSwitches(Settings $settings): void

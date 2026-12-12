@@ -56,6 +56,7 @@ class ChartOfAccountsSeeder extends Seeder
         // Expenses
         'salaries' => ['6100', 'Salaries', 'expense'],
         'employer_contributions' => ['6120', 'Employer Contributions (EOBI, Social Security)', 'expense'],
+        'gratuity' => ['6130', 'Gratuity', 'expense'],
         'bank_charges' => ['6200', 'Bank Charges', 'expense'],
         'tax_deducted' => ['6300', 'Tax Deducted', 'expense'],
         'rent' => ['6400', 'Rent', 'expense'],

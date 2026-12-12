@@ -6,6 +6,9 @@
             <div class="flex flex-wrap items-end gap-3 border-b border-line px-4 py-3">
                 <x-input :label="__('Month')" type="month" wire:model.live="month" />
                 <x-select :label="__('Department')" wire:model.live="department" :options="$departments" :placeholder="__('All departments')" />
+                @can('attendance.edit')
+                    <x-button type="button" variant="secondary" wire:click="fillLeave" wire:confirm="{{ __('Set paid and unpaid leave from approved leave requests for this month?') }}">{{ __('Fill leave from approved requests') }}</x-button>
+                @endcan
             </div>
             <x-table :empty="__('No active employees.')">
                 <x-slot:head>

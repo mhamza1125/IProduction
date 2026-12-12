@@ -5,13 +5,17 @@ namespace App\Modules\Payroll;
 use App\Modules\Finance\Services\Payables;
 use App\Modules\Payroll\Models\AttendanceSummary;
 use App\Modules\Payroll\Models\EmployeeLoan;
+use App\Modules\Payroll\Models\FinalSettlement;
+use App\Modules\Payroll\Models\LeaveRequest;
 use App\Modules\Payroll\Models\PayrollLine;
 use App\Modules\Payroll\Models\SalaryAdvance;
 use App\Modules\Payroll\Services\Attendance;
+use App\Modules\Payroll\Services\Leave;
 use App\Modules\Payroll\Services\LoansAndAdvances;
 use App\Modules\Payroll\Services\Payrolls;
 use App\Modules\People\Models\Employee;
 use App\Modules\People\Models\SalaryRevision;
+use App\Support\Documents\DocumentWorkflow;
 use App\Support\Modules\DocumentType;
 use App\Support\Modules\ModuleServiceProvider;
 use App\Support\Modules\NavItem;
@@ -54,6 +58,16 @@ class PayrollServiceProvider extends ModuleServiceProvider
             || EmployeeLoan::query()->where('employee_id', $e->id)->exists() || SalaryAdvance::query()->where('employee_id', $e->id)->exists()
             || AttendanceSummary::query()->where('employee_id', $e->id)->exists());
 
+        // Final settlements are paid like payroll lines (P26); paid leave cannot exceed the balance without leave.override.
+        Payables::register('payroll.settlements', fn ($payee) => $payee instanceof Employee
+            ? FinalSettlement::query()->where('employee_id', $payee->id)->whereNotNull('posted_at')->whereColumn('paid_amount', '<', 'net_payable')->get()
+            : collect());
+        DocumentWorkflow::beforeApprove('payroll.leave_balance', function ($doc) {
+            if ($doc instanceof LeaveRequest) {
+                app(Leave::class)->checkBalance($doc);
+            }
+        });
+
         // A pay rate is "used" once a payroll posted after it was recorded covers its month (P23).
         SalaryRevision::whenUsed('payroll.lines', fn (SalaryRevision $r) => PayrollLine::query()->where('employee_id', $r->employee_id)
             ->whereNotNull('posted_key')->whereDate('month', '>=', $r->effective_from->copy()->startOfMonth())
@@ -70,6 +84,10 @@ class PayrollServiceProvider extends ModuleServiceProvider
             new PermissionSet('payroll_policies', 'Payroll policies', ['view', 'create', 'edit', 'delete'], 'HR'),
             // Income tax tables, contribution schemes and their members (P24).
             new PermissionSet('payroll_statutory', 'Payroll taxes and contributions', ['view', 'edit'], 'HR'),
+            // Leave and final settlement (P26). leave.override approves more paid leave than the balance.
+            new PermissionSet('leave', 'Leave requests', ['view', 'create', 'edit', 'delete', 'approve', 'cancel', 'export', 'override'], 'HR'),
+            new PermissionSet('leave_types', 'Leave types and balances', ['view', 'create', 'edit'], 'HR'),
+            new PermissionSet('final_settlements', 'Final settlements', PermissionSet::DOCUMENT, 'HR'),
         ];
     }
 
@@ -79,6 +97,8 @@ class PayrollServiceProvider extends ModuleServiceProvider
             new DocumentType('payroll', 'Payroll', 'PRL'),
             new DocumentType('employee_loan', 'Employee Loan', 'LN'),
             new DocumentType('salary_advance', 'Salary Advance', 'ADV'),
+            new DocumentType('leave_request', 'Leave Request', 'LV'),
+            new DocumentType('final_settlement', 'Final Settlement', 'FS'),
         ];
     }
 
@@ -89,6 +109,8 @@ class PayrollServiceProvider extends ModuleServiceProvider
             new NavItem('Payroll', 'payroll.runs.index', 'banknotes', 'payroll.view', 'HR', 710, 'payroll.runs.*'),
             new NavItem('Payroll Policies', 'payroll.policies', 'list', 'payroll_policies.view', 'HR', 715),
             new NavItem('Taxes & Contributions', 'payroll.statutory', 'scale', 'payroll_statutory.view', 'HR', 716),
+            new NavItem('Leave', 'payroll.leave.index', 'calendar', 'leave.view', 'HR', 702, 'payroll.leave.*'),
+            new NavItem('Final Settlements', 'payroll.settlements.index', 'briefcase', 'final_settlements.view', 'HR', 735, 'payroll.settlements.*'),
             new NavItem('Loans', 'payroll.loans.index', 'briefcase', 'loans.view', 'HR', 720, 'payroll.loans.*'),
             new NavItem('Salary Advances', 'payroll.advances.index', 'currency', 'advances.view', 'HR', 730, 'payroll.advances.*'),
         ];

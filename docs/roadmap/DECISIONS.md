@@ -203,3 +203,11 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **A bounce reverses the original journal exactly** (`JournalPoster::reverse`) and re-opens invoices with negative allocation rows; nothing is edited or deleted. The document is marked *reversed* with the reason.
 - **Issued cheques credit the bank when the payment is posted** (as before); the register only tracks presentation, so the bank reconciliation (P9) still matches by date.
 - **Payments with withholding and receipts whose advance was later applied elsewhere are not reversed automatically**: those need an accountant's voucher so tax statements and allocations stay correct.
+
+## P26 – Leave and final settlement (Tier 1)
+- **Leave requests are approve-only documents** (no posting): leave has no accounting effect until payroll. Approval reuses the document workflow, so separation of duties and the approvals inbox apply.
+- **Balances are computed, never stored**, like ledgers: carried + entitlement + adjustments − approved. Adjustments are append-only.
+- **Approved leave feeds attendance through an explicit "Fill leave" action** instead of silently overriding typed attendance; leave across months is split by calendar days to the half day.
+- **Entitlement is pro-rated by whole months in the joining year**; carry-forward is capped per type; encashment uses the same daily rate as attendance deductions.
+- **Gratuity is off by default, expensed at settlement**: last monthly salary ÷ 30 × days per year (default 30) × completed years (or part years if chosen), minimum service (default 1 year). X1 (provident fund) will extend the same settlement.
+- **The settlement covers only the exit month**; earlier months go through payroll, so pay is never worked out twice. The settlement is a Payable, paid with the normal payment screen.

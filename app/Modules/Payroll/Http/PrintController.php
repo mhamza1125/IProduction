@@ -2,6 +2,7 @@
 
 namespace App\Modules\Payroll\Http;
 
+use App\Modules\Payroll\Models\FinalSettlement;
 use App\Modules\Payroll\Models\PayrollLine;
 use App\Modules\Payroll\Models\PayrollRun;
 use App\Support\Printing\Printer;
@@ -16,6 +17,14 @@ class PrintController
         abort_if($run->isDraft(), 403, 'Approve the payroll before printing it.');
 
         return $printer->respond($request, 'payroll::print.sheet', ['run' => $run, 'lines' => $run->lines()->with('employee')->get()->sortBy('employee.name')], $run->number);
+    }
+
+    public function settlement(Request $request, FinalSettlement $settlement, Printer $printer): Response
+    {
+        abort_unless($request->user()?->can('salary.view'), 403);
+        abort_if($settlement->isDraft(), 403, 'Approve the settlement before printing it.');
+
+        return $printer->respond($request, 'payroll::print.settlement', ['settlement' => $settlement->load(['employee.department', 'employee.designation'])], $settlement->number);
     }
 
     public function slip(Request $request, PayrollRun $run, PayrollLine $line, Printer $printer): Response

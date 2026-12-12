@@ -6,6 +6,7 @@ use App\Modules\Core\Models\Lookup;
 use App\Modules\Payroll\Models\AttendanceSummary;
 use App\Modules\Payroll\Models\PayrollLine;
 use App\Modules\Payroll\Services\Attendance;
+use App\Modules\Payroll\Services\Leave;
 use App\Modules\People\Models\Employee;
 use App\Support\Documents\DocumentException;
 use Carbon\Carbon;
@@ -108,6 +109,21 @@ class AttendanceGrid extends Component
             return;
         }
         $this->dispatch('toast', message: "Saved {$count} employees.");
+    }
+
+    /** Paid and unpaid leave from approved leave requests (P26); the other fields stay as entered. */
+    public function fillLeave(Leave $leave): void
+    {
+        $this->authorize('attendance.edit');
+        try {
+            $count = $leave->applyToAttendance($this->monthDate());
+        } catch (DocumentException $e) {
+            $this->dispatch('toast', type: 'error', message: $e->getMessage());
+
+            return;
+        }
+        $this->load();
+        $this->dispatch('toast', message: __('Leave filled for :n employees from approved requests.', ['n' => $count]));
     }
 
     public function render(): View

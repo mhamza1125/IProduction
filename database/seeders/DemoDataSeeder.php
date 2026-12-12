@@ -32,8 +32,10 @@ use App\Modules\Finance\Services\Receipts;
 use App\Modules\Inventory\Actions\PostStockAdjustment;
 use App\Modules\Inventory\Models\Location;
 use App\Modules\Inventory\Models\StockAdjustment;
+use App\Modules\Payroll\Models\LeaveType;
 use App\Modules\Payroll\Models\PayrollLine;
 use App\Modules\Payroll\Services\Attendance;
+use App\Modules\Payroll\Services\Leave;
 use App\Modules\Payroll\Services\LoansAndAdvances;
 use App\Modules\Payroll\Services\Payrolls;
 use App\Modules\People\Models\Contractor;
@@ -719,6 +721,13 @@ class DemoDataSeeder extends Seeder
         $october = Carbon::parse('2026-10-01');
         $november = Carbon::parse('2026-11-01');
         $bank = $this->money['pkr']->id;
+
+        // Leave (P26): common types, and an approved annual leave in November.
+        foreach ([['AL', 'Annual leave', true, '14', '14', true], ['CL', 'Casual leave', true, '10', null, false], ['SL', 'Sick leave', true, '8', null, false], ['UL', 'Unpaid leave', false, '0', null, false]] as [$code, $name, $paid, $days, $carry, $encash]) {
+            LeaveType::query()->create(['code' => $code, 'name' => $name, 'is_paid' => $paid, 'yearly_days' => $days, 'carry_forward_max' => $carry, 'encashable' => $encash]);
+        }
+        $this->approve(app(Leave::class)->save(null, ['employee_id' => $this->employees['clerk']->id, 'leave_type_id' => LeaveType::query()->where('code', 'AL')->value('id'),
+            'from_date' => '2026-11-16', 'to_date' => '2026-11-18', 'days' => '3', 'reason' => 'Family wedding']));
 
         $loans->postLoan($this->approve($loans->saveLoan(null, ['employee_id' => $this->employees['cutter']->id, 'loan_date' => '2026-09-20', 'amount' => '100000', 'money_account_id' => $bank, 'installment' => '10000', 'start_month' => '2026-10-01'])));
         $loans->postAdvance($this->approve($loans->saveAdvance(null, ['employee_id' => $this->employees['packer']->id, 'advance_date' => '2026-10-12', 'amount' => '15000', 'salary_month' => '2026-10-01', 'money_account_id' => $bank])));
