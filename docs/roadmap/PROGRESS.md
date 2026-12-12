@@ -19,7 +19,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 | P10 | Vendor debit notes, customer credit limits and credit hold | done | d575f23 |
 | P11 | Cost centers / analytic dimensions | done (core; some deferred) | 1422c2e |
 | P12 | Sales quotations converting to orders | done | 3aba0ee |
-| P13 | General master-data import | todo | |
+| P13 | General master-data import | done (core; some deferred) | cd19e7e |
 | P14 | Barcode and label printing | todo | |
 | P15 | Optional email notifications and preferences | todo | |
 | P16 | Security hardening | todo | |
@@ -89,3 +89,8 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 ### P12 Sales quotations: done
 - Built: `quotations`, `quotation_lines`, order links; `Quotations` service (save, send, accept, reject, expire, revise, convert); `quotations:expire` scheduled; Sales › Quotations screens and PDF; `quotations.*`, prefix QT; Quotation conversion report.
 - Tests: 394 passed (3309 assertions), parallel, 763 s; Larastan 0; Pint passed.
+
+### P13 General master-data import: done (core; some deferred)
+- Built: `App\Support\Imports` (ImportType, BaseImportType, MasterImports dry run/commit), `master_imports` log; types units, items, item prices, BOM lines, customers, vendors, employees; Settings › Import Data with CSV/Excel templates; `imports.*`.
+- Deferred: variant (attribute) import; chunked commits with resume for very large files.
+- Tests: 399 passed (3350 assertions), parallel, 819 s; Larastan 0; Pint passed.
