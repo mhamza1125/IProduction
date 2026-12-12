@@ -2,6 +2,7 @@
 
 namespace App\Modules\People;
 
+use App\Support\Imports\MasterImports;
 use App\Support\Modules\DocumentType;
 use App\Support\Modules\ModuleServiceProvider;
 use App\Support\Modules\NavItem;
@@ -16,6 +17,15 @@ class PeopleServiceProvider extends ModuleServiceProvider
     public function name(): string
     {
         return 'People';
+    }
+
+    public function boot(): void
+    {
+        parent::boot();
+
+        MasterImports::register(Imports\CustomersImport::class);
+        MasterImports::register(Imports\VendorsImport::class);
+        MasterImports::register(Imports\EmployeesImport::class);
     }
 
     public function permissions(): array

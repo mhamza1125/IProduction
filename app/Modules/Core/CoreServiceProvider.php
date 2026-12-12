@@ -11,6 +11,7 @@ use App\Modules\Core\Console\LicenseShow;
 use App\Modules\Core\Console\SyncPermissions;
 use App\Modules\Core\Console\Update;
 use App\Modules\Core\Console\VerifyBackup;
+use App\Modules\Core\Imports\UnitsImport;
 use App\Modules\Core\Services\Alerts;
 use App\Modules\Core\Services\ApprovalInbox;
 use App\Modules\Core\Services\DocumentNumber;
@@ -19,6 +20,7 @@ use App\Support\Documents\Approvals;
 use App\Support\Documents\DocumentCatalog;
 use App\Support\Documents\DocumentWorkflow;
 use App\Support\Documents\PeriodLock;
+use App\Support\Imports\MasterImports;
 use App\Support\Modules\ModuleServiceProvider;
 use App\Support\Modules\NavItem;
 use App\Support\Modules\PermissionSet;
@@ -54,6 +56,8 @@ class CoreServiceProvider extends ModuleServiceProvider
     {
         parent::boot();
 
+        MasterImports::register(UnitsImport::class);
+
         if ($this->app->runningInConsole()) {
             $this->commands([SyncPermissions::class, BackupDatabase::class, VerifyBackup::class,
                 CheckRequirements::class, Install::class, LicenseInstall::class, LicenseShow::class, Update::class, LangCatalog::class]);
@@ -78,6 +82,8 @@ class CoreServiceProvider extends ModuleServiceProvider
             new PermissionSet('stages', 'Production stages', ['view', 'create', 'edit', 'delete'], 'Settings', 'production'),
             new PermissionSet('lookups', 'Lookups', ['view', 'create', 'edit', 'delete'], 'Settings'),
             new PermissionSet('audit_log', 'Audit log', ['view', 'export'], 'Settings'),
+            // Master-data import (P13); each type also needs its own create/edit permission.
+            new PermissionSet('imports', 'Data import', ['view', 'create'], 'Settings'),
             new PermissionSet('period_lock', 'Period lock', ['edit', 'override'], 'Settings'),
             // Sensitive data: hidden everywhere unless the user has these.
             new PermissionSet('cost', 'Cost data', ['view'], 'Sensitive data'),
@@ -100,6 +106,7 @@ class CoreServiceProvider extends ModuleServiceProvider
             new NavItem('Setup', 'core.setup', 'clipboard', 'settings.view', 'Settings', 899),
             new NavItem('Lookups', 'core.lookups.index', 'list', 'lookups.view', 'Settings', 960),
             new NavItem('Numbering', 'core.numbering', 'hashtag', 'settings.view', 'Settings', 970),
+            new NavItem('Import Data', 'core.imports', 'archive', 'imports.view', 'Settings', 980),
             new NavItem('Audit Log', 'core.audit-log', 'clock', 'audit_log.view', 'Settings', 990),
         ];
     }

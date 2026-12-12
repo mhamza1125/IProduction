@@ -12,6 +12,7 @@ use App\Modules\Catalog\Services\VariantGenerator;
 use App\Modules\Core\Models\Lookup;
 use App\Modules\Core\Models\Stage;
 use App\Modules\Core\Models\Unit;
+use App\Support\Imports\MasterImports;
 use App\Support\Modules\DocumentType;
 use App\Support\Modules\ModuleServiceProvider;
 use App\Support\Modules\NavItem;
@@ -39,6 +40,10 @@ class CatalogServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+
+        MasterImports::register(Imports\ItemsImport::class);
+        MasterImports::register(Imports\ItemPricesImport::class);
+        MasterImports::register(Imports\BomLinesImport::class);
 
         // Master records used by the catalog can only be deactivated.
         Unit::whenUsed('catalog.unit', fn (Unit $u) => Item::withTrashed()->where(fn ($q) => $q->where('stock_unit_id', $u->id)->orWhere('purchase_unit_id', $u->id)->orWhere('sales_unit_id', $u->id))->exists()

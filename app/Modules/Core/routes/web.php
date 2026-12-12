@@ -1,8 +1,10 @@
 <?php
 
 use App\Modules\Core\Http\AttachmentController;
+use App\Modules\Core\Http\ImportTemplateController;
 use App\Modules\Core\Livewire\AuditLog;
 use App\Modules\Core\Livewire\Currencies;
+use App\Modules\Core\Livewire\Imports;
 use App\Modules\Core\Livewire\Inbox;
 use App\Modules\Core\Livewire\Lookups;
 use App\Modules\Core\Livewire\Roles;
@@ -41,6 +43,8 @@ Route::middleware('auth')->name('core.')->group(function () {
         Route::get('lookups', Lookups\Index::class)->middleware('can:lookups.view')->name('lookups.index');
         Route::get('numbering', Settings\Numbering::class)->middleware('can:settings.view')->name('numbering');
 
+        Route::get('import', Imports\Index::class)->middleware('can:imports.view')->name('imports');
+        Route::get('import/{type}/template.{format}', [ImportTemplateController::class, '__invoke'])->middleware('can:imports.view')->whereIn('format', ['csv', 'xlsx'])->name('imports.template');
         Route::get('audit-log', AuditLog::class)->middleware('can:audit_log.view')->name('audit-log');
     });
 });

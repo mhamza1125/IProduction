@@ -116,3 +116,11 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **Quotations do not use Draft → Approved → Posted**: they have no accounting effect; their own statuses (draft, sent, accepted, rejected, expired, revised) are logged instead.
 - **Converting accepts the quotation and creates a draft sales order** (the normal order approval, including the P10 credit check, still applies). Partial conversions track the ordered quantity per line.
 - **Expiry is a daily scheduled job** (`quotations:expire`, 00:20) for draft and sent quotations past their validity.
+
+## P13 Master-data import
+
+- **One transaction per file, all or nothing.** Alternative: chunked commits with a resume point. Reason: master-data files are thousands of rows, not millions; a partial import is harder to fix than a re-run. Chunking is deferred.
+- **The dry run and the import read the same file and the same rules**; the import re-runs the check and refuses if anything fails, so a file changed between the two cannot slip through.
+- **Each type also needs its own permission** (e.g. `customers.create`), so the import screen never gives more rights than the normal screens.
+- **A price list is an update of the items' default prices** (no separate price-list entity exists yet).
+- **BOM rows go into a draft BOM version** that is approved on the BOM screen as usual (separation of duties unchanged).
