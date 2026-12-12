@@ -30,6 +30,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property string|null $notes
  * @property bool $sells_rejected_stock
  * @property string $total
+ * @property int|null $quotation_id quotation it was converted from (P12)
  * @property Carbon|null $closed_at
  * @property string|null $close_reason
  */
@@ -92,6 +93,12 @@ class SalesOrder extends Model implements Attachable, Document
     public function lines(): HasMany
     {
         return $this->hasMany(SalesOrderLine::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    /** @return BelongsTo<Quotation, $this> */
+    public function quotation(): BelongsTo
+    {
+        return $this->belongsTo(Quotation::class);
     }
 
     public function getActivitylogOptions(): LogOptions

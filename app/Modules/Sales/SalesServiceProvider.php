@@ -57,6 +57,10 @@ class SalesServiceProvider extends ModuleServiceProvider
         ItemVariant::whenUsed('sales.lines', fn (ItemVariant $v) => SalesOrderLine::query()->where('item_variant_id', $v->id)->exists());
         Item::whenUsed('sales.lines', fn (Item $i) => SalesOrderLine::query()->whereIn('item_variant_id', $i->variants()->withTrashed()->select('id'))->exists());
 
+        if ($this->app->runningInConsole()) {
+            $this->commands([Console\ExpireQuotations::class]);
+        }
+
         // Credit check when a sales order is approved (P10).
         DocumentWorkflow::beforeApprove('sales.credit', function ($doc) {
             if ($doc instanceof SalesOrder) {
@@ -73,6 +77,7 @@ class SalesServiceProvider extends ModuleServiceProvider
         return [
             new PermissionSet('sales_orders', 'Sales orders', [...PermissionSet::DOCUMENT, 'override'], 'Sales'),
             new PermissionSet('planning', 'Planning', ['view', 'create'], 'Sales'),
+            new PermissionSet('quotations', 'Quotations', ['view', 'create', 'edit', 'delete', 'print', 'export'], 'Sales'),
             // Approve orders and deliveries for customers on credit hold (with a reason).
             new PermissionSet('credit', 'Credit hold', ['override'], 'Sales'),
         ];
@@ -80,13 +85,14 @@ class SalesServiceProvider extends ModuleServiceProvider
 
     public function documentTypes(): array
     {
-        return [new DocumentType('sales_order', 'Sales Order', 'SO')];
+        return [new DocumentType('sales_order', 'Sales Order', 'SO'), new DocumentType('quotation', 'Quotation', 'QT')];
     }
 
     public function navigation(): array
     {
         return [
             new NavItem('Sales Orders', 'sales.orders.index', 'document', 'sales_orders.view', 'Sales', 110, 'sales.orders.*'),
+            new NavItem('Quotations', 'sales.quotations.index', 'clipboard', 'quotations.view', 'Sales', 105, 'sales.quotations.*'),
             new NavItem('Planning', 'sales.planning', 'calendar', 'planning.view', 'Sales', 120),
         ];
     }

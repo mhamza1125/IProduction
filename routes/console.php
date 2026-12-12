@@ -14,6 +14,9 @@ Schedule::command('db:backup')
 
 Schedule::command('horizon:snapshot')->everyFiveMinutes();
 
+// Quotations past their validity become Expired.
+Schedule::command('quotations:expire')->dailyAt('00:20')->onOneServer()->withoutOverlapping();
+
 // Last month's exchange revaluation on the 1st, only when FX accounting is on (Finance › Exchange Rates).
 Schedule::command('fx:revalue --scheduled')
     ->monthlyOn(1, '06:20')

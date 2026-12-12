@@ -109,3 +109,10 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **Default order: line → journal entry → party on the line → source document.** Item values win on sales lines, the customer fills what the item leaves empty.
 - **Required accounts are flags on GL accounts** set on the Dimensions screen ("settings decide which accounts require a dimension"). A required dimension that is switched off is not enforced.
 - **Dimension values are never deleted once used** (journal lines, defaults, vouchers); they are deactivated.
+
+## P12 Quotations
+
+- **Revisions share the number and add a revision counter** (`QT-26-0001 R1`). The old revision is kept read-only with status "revised". Reason: customers refer to one quotation number.
+- **Quotations do not use Draft → Approved → Posted**: they have no accounting effect; their own statuses (draft, sent, accepted, rejected, expired, revised) are logged instead.
+- **Converting accepts the quotation and creates a draft sales order** (the normal order approval, including the P10 credit check, still applies). Partial conversions track the ordered quantity per line.
+- **Expiry is a daily scheduled job** (`quotations:expire`, 00:20) for draft and sent quotations past their validity.

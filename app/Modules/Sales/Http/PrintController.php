@@ -3,6 +3,7 @@
 namespace App\Modules\Sales\Http;
 
 use App\Modules\Core\Services\Settings;
+use App\Modules\Sales\Models\Quotation;
 use App\Modules\Sales\Models\SalesOrder;
 use App\Support\Printing\Printer;
 use Illuminate\Http\Request;
@@ -31,5 +32,11 @@ class PrintController
             'validUntil' => now()->addDays(max(1, (int) $settings->get('sales.proforma_validity_days'))),
             'country' => regional()->country(),
         ], 'Proforma '.$order->number);
+    }
+
+    /** Quotation PDF (any status: revisions and expired ones can be reprinted). */
+    public function quotation(Request $request, Quotation $quotation, Printer $printer): Response
+    {
+        return $printer->respond($request, 'sales::print.quotation', ['quote' => $quotation->load(['customer', 'lines.variant.item.stockUnit'])], $quotation->label());
     }
 }

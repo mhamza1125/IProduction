@@ -39,7 +39,7 @@ return [
 
         'Sales' => [
             'allow' => [
-                ...$on(['customers', 'sales_orders', 'planning', 'deliveries', 'packing_lists', 'invoices', 'delivery_returns', 'credit_notes'], $documentWork),
+                ...$on(['customers', 'quotations', 'sales_orders', 'planning', 'deliveries', 'packing_lists', 'invoices', 'delivery_returns', 'credit_notes'], $documentWork),
                 'items.view', 'stock.view', 'reservations.*', 'ledgers.view',
                 // Reports for their own area (each report also needs its area's permission).
                 'reports.view',
