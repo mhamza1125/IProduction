@@ -12,7 +12,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 | P3 | Configurable payroll rules | done | d035631 |
 | P4 | Licensing, installer and safe updates | done (core; some deferred) | 5a77ce6 |
 | P5 | Setup wizard and chart-of-accounts templates | done | a4f66a1 |
-| P6 | Translation readiness (i18n) | todo | |
+| P6 | Translation readiness (i18n) | done (core; some deferred) | 0cefd1b |
 | P7 | Tax engine | todo | |
 | P8 | Exchange rates and FX revaluation | todo | |
 | P9 | Bank reconciliation and statement import | todo | |
@@ -56,3 +56,8 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 - Built: `Finance\Services\CoaTemplates` + JSON templates (manufacturing, trading); `Core\Services\SetupWizard` (10 steps, detection + `setup.done`, read-only after go-live); Settings › Setup screen (company, regional, modules, editable chart in place; other steps link and are marked done); dashboard "Continue setup" banner.
 - Notes: the tax codes step is a placeholder until P7.
 - Tests: suite 348 passed + form harness re-run green after a fix for junk `step` values; Larastan 0; Pint passed.
+
+### P6 Translation readiness (i18n): done (core; some deferred)
+- Built: ~1,500 Blade strings and 87 PHP toast/flash/error literals wrapped in `__()`; menus, page titles, headers and status badges translated where printed; `lang/en.json` catalog + `lang:catalog` command; user language (Profile) and company default (Settings › Company); `SetLocale` middleware; `dir`/`lang` on layouts and logical Tailwind utilities (RTL sidebar); `TranslatableTextTest` check; test language test.
+- Deferred: sentence-level keys for mixed text; enum/const labels, `DocumentException` and validation messages, export headings, report titles, Alpine JS strings; RTL print CSS.
+- Tests: 355 passed (2909 assertions), parallel, 537 s; Larastan 0; Pint passed.

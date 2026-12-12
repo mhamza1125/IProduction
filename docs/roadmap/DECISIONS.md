@@ -58,3 +58,11 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **Only codes and names are editable in the wizard grid**; types and system keys come from the template (a system account's type cannot change).
 - **Steps are detected from data where possible** (company name changed, pack saved, edition chosen or licensed, template applied, go-live locked) and otherwise marked done by an administrator; progress in the `setup.done` setting.
 - **The wizard is a page in Settings, not a forced first-login redirect.** A dashboard banner points to it until it is complete. Reason: never blocks someone who needs to use the system.
+
+## P6 Translation readiness
+
+- **English text as keys (JSON translations) instead of structured keys (`module.screen.label`).** Alternative: structured keys as the roadmap suggests. Reason: Laravel's standard for apps, readable templates, no key invention for ~1,500 strings, missing translations fall back to readable English, and the catalog command gives translators one file per language. Switching later is mechanical.
+- **Wrapping was done with a converter, reviewed by the test suite**; text mixed with values is split into translatable fragments (not ideal for word order in some languages; listed as deferred).
+- **The untranslated-text check is a heuristic** (text runs with letters outside Blade/PHP constructs, plus static UI attributes); mixed text with `{`, `$`, `&` is not flagged.
+- **Language order:** user's choice, then company default, then `APP_LOCALE`. Dates and numbers keep following the regional settings (P1), not the language.
+- **RTL:** layouts use logical utilities; printouts keep their left-to-right CSS for now (dompdf has limited RTL support).
