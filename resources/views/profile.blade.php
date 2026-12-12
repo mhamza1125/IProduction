@@ -38,7 +38,7 @@
             @method('PUT')
             <x-card :title="__('Language')">
                 <x-select :label="__('Interface language')" name="locale" :options="\App\Support\Localization::available()" :placeholder="__('Company default')"
-                    :help="__('Dates and amounts follow the company settings.')" x-data x-init="$el.value = @js($user->locale ?? '')" />
+                    :help="__('Dates and amounts follow the company settings.')" x-data :x-init="$localeInit" />
                 <x-slot:footer>
                     @if ($status === 'language-updated')
                         <span class="me-auto text-sm text-success">{{ __('Saved.') }}</span>
