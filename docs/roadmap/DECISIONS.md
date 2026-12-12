@@ -28,3 +28,13 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **Degrading:** planning hides make/contractor inputs and `Planning::savePlan()` refuses them when production is off (and refuses buy when purchasing is off); the return screen shows rejection numbers without links.
 - **Reports** declare `modules()`; default from their folder (Production, Purchasing, Sales, Hr → payroll), with overrides for costing and contractor/stage stock reports. A hidden report answers 404.
 - **Not done:** opening file types of disabled modules stay listed; dashboard widgets are not split per module (they show nothing when the module is unused).
+
+## P3 Configurable payroll rules
+
+- **Company default stays in settings; extra policies are rows.** Employees without a policy use the default (Settings > Payroll). Reason: existing installs and tests keep working unchanged; the default can never be deleted.
+- **"Employee group" = the employees assigned to a policy** (`employee_payroll_policies`, owned by Payroll, so People's tables are not written by another module). Alternative: tie policies to employee type or department. Reason: one simple assignment covers both and can be changed per person.
+- **Attendance stays a monthly summary.** Late grace is applied per late arrival using the new `late_count` (late hours − arrivals × grace). Per-day attendance would be a much bigger change.
+- **Negative net "write off"** posts the deficit to Salaries (Dr) against Wages Payable (Cr) so the employee's payable is cleared; "block" keeps the deficit visible on the draft and refuses posting.
+- **Net rounding** (nearest 1/5/10/100, half up) only for positive nets; the difference is a line item and part of the salary expense, so wages payable always equals net pay.
+- **Loan priority "advance first"** caps the loan installment to what is left; the unpaid part stays on the loan balance.
+- New attendance fields default to NULL, and new settings default to the old behaviour, so results for existing data are unchanged.

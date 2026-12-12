@@ -9,7 +9,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 |---|---|---|---|
 | P1 | Regional settings and country pack | done (core; some deferred) | 253b2fa |
 | P2 | Module toggles and editions | done (core; some deferred) | bc6823a |
-| P3 | Configurable payroll rules | todo | |
+| P3 | Configurable payroll rules | done | d035631 |
 | P4 | Licensing, installer and safe updates | todo | |
 | P5 | Setup wizard and chart-of-accounts templates | todo | |
 | P6 | Translation readiness (i18n) | todo | |
@@ -40,3 +40,8 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 - Built: `ModuleServiceProvider::key()/dependencies()/required()`; `Support\Modules\Modules` service + `modules()` helper + `@module` Blade directive; `module:{key}` route middleware (404); `Gate::before` deny for disabled modules' permissions (Spatie check re-registered after it); menu, role editor and reports filter by module; `config/editions.php`; Settings > Modules screen (logged); planning degrades without production.
 - Deferred: opening file types of disabled modules still listed; dashboard widgets not split per module. Licence-driven module list arrives with P4.
 - Tests: 330 passed (2714 assertions), parallel, 505 s; Larastan 0 errors; Pint passed.
+
+### P3 Configurable payroll rules: done
+- Built: rule inventory in `plans/P3.md`; `Payroll\Support\PayrollPolicy` value object (company default from `payroll.*` settings) and `payroll_policies` + `employee_payroll_policies` tables; HR > Payroll Policies screen (permission `payroll_policies.*`, logged); Settings > Payroll edits the default with the same fields; attendance gains half days, late arrivals, rest-day and holiday overtime; lines store `policy` snapshot, `rounding`, `written_off`; salary slip names the policy; posting adds rounding and write-off to the pay cost and refuses a blocked negative net.
+- Deferred: per-day attendance (grace is applied per late arrival from the monthly count).
+- Tests: 337 passed (2770 assertions), parallel, 535 s; Larastan 0 errors; Pint passed.
