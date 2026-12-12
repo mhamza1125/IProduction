@@ -46,6 +46,8 @@
             </x-card>
         </form>
 
+        <livewire:core::profile.notification-settings />
+
         {{-- Password --}}
         <form method="POST" action="{{ route('user-password.update') }}">
             @csrf

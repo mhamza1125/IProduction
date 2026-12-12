@@ -7,7 +7,6 @@ use App\Modules\Core\Console\SyncPermissions;
 use App\Modules\Core\Notifications\SystemAlert;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Notification;
 use Throwable;
 
 /**
@@ -26,7 +25,8 @@ class Alerts
             Log::log($level === 'danger' ? 'error' : 'warning', "{$title}: {$message}");
 
             $recipients = $this->admins()->reject(fn (User $u) => $key !== null && $u->unreadNotifications()->where('data->key', $key)->exists());
-            Notification::send($recipients, new SystemAlert($title, $message, $level, $url, $key));
+            // In the bell at once; by email too when the administrator chose so and email is on (P15).
+            app(NotificationPreferences::class)->send($recipients, new SystemAlert($title, $message, $level, $url, $key), 'system_alerts');
         } catch (Throwable $e) {
             Log::error('Could not record an alert: '.$e->getMessage());
         }

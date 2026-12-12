@@ -131,3 +131,10 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **A variant's barcode value is its own barcode, else its SKU**; scanning also accepts a one-variant item's code.
 - **Scanning uses keyboard-wedge input** (the scanner types and presses Enter); no browser camera or device API, so it works with any USB scanner.
 - **The existing `picqer/php-barcode-generator` dependency is used for Code 128** (instead of writing the symbol table by hand); QR uses Bacon QR Code, already installed for two-factor login.
+
+## P15 – Optional email
+- **Email is off by default**, and turning it on needs an administrator to enter an SMTP server. This is the only exception to the "no outside service" rule in AGENTS.md, and only when the company chooses it. Alternatives: no email at all (the roadmap asks for it), or always-on (breaks offline installs).
+- **In-app copies stay synchronous; email copies are queued.** A queue outage therefore never hides an alert, and a slow SMTP server never slows down a user's action. Alternative: queue everything (simpler, but a stopped worker would hide the alert that says the worker stopped).
+- **The SMTP password is encrypted with the app key** and is write-only on the screen. Losing APP_KEY means re-entering it, which is acceptable.
+- **Digest = in-app + one email a day at 17:40** (end of the working day) for the last 24 hours. Hour is easy to change in `routes/console.php`.
+- Channel choice per user and type; the default is in-app only, so nothing changes for existing users.

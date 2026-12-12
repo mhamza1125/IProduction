@@ -14,6 +14,9 @@ Schedule::command('db:backup')
 
 Schedule::command('horizon:snapshot')->everyFiveMinutes();
 
+// Daily email summary for users who chose it (does nothing while email is off).
+Schedule::command('notifications:digest')->dailyAt('17:40')->onOneServer()->withoutOverlapping();
+
 // Quotations past their validity become Expired.
 Schedule::command('quotations:expire')->dailyAt('00:20')->onOneServer()->withoutOverlapping();
 

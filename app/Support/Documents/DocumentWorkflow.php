@@ -2,6 +2,9 @@
 
 namespace App\Support\Documents;
 
+use App\Models\User;
+use App\Modules\Core\Notifications\DocumentReturned;
+use App\Modules\Core\Services\NotificationPreferences;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -97,6 +100,12 @@ class DocumentWorkflow
 
             $doc->forceFill(['status' => DocumentStatus::DRAFT, 'approved_by' => null, 'approved_at' => null])->save();
             $this->log($doc, 'returned to draft', ['reason' => $reason]);
+            // Tell the creator (in the app, or by email if they chose so: P15).
+            $creator = $doc->getAttribute('created_by') ? User::query()->find($doc->getAttribute('created_by')) : null;
+            if ($creator && $creator->id !== auth()->id()) {
+                $url = method_exists($doc, 'showUrl') ? $doc->showUrl() : null;
+                app(NotificationPreferences::class)->send([$creator], new DocumentReturned((string) $doc->getAttribute('number'), $reason, $url), 'document_returned');
+            }
         });
     }
 

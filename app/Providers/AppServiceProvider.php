@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Modules\Core\Console\SyncPermissions;
+use App\Modules\Core\Services\MailSettings;
 use App\Support\Licensing\Licensing;
 use App\Support\Livewire\FriendlyErrors;
 use App\Support\Modules\ModuleRegistry;
@@ -38,6 +39,8 @@ class AppServiceProvider extends ServiceProvider
 
         // The company timezone (Settings › Company, else the country pack's) for dates and timestamps.
         app(Regional::class)->applyTimezone();
+        // Optional SMTP from Settings › Email (off by default: P15).
+        app(MailSettings::class)->apply();
 
         // /up (load balancers, uptime monitors) also checks the database and that storage is writable;
         // an exception here makes it answer 500.
