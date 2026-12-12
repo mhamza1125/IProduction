@@ -31,7 +31,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 | P25 | Tier 1: cheque management (incl. post-dated) | done (core; some deferred) | 0692539 |
 | P26 | Tier 1: leave management and final settlement | done (core; some deferred) | d9c6664 |
 | X1 | Phase 6: provident fund | done (core; some deferred) | 934d5c7 |
-| X2 | Phase 6: bank salary transfer file and bank advice letter | todo | |
+| X2 | Phase 6: bank salary transfer file and bank advice letter | done (core; some deferred) | 51c21a7 |
 | X3 | Phase 6: approval limits by amount | todo | |
 | X4 | Phase 6: purchase requisitions | todo | |
 | X5 | Phase 6: quality inspection on goods receipts | todo | |
@@ -171,3 +171,9 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 - Built: PF settings (on/off, employee/employer %, basic or gross basis, vesting schedule, loan limit), members, payroll deduction and posting of both shares to Provident Fund Payable per member, settlement payout of own share + vested employer share with forfeiture, PF loans (flagged employee loans with a limit), PF statement report, accounts 2540/6140.
 - Deferred: profit credited by the fund; separate PF trust books; tax on contributions above the exempt limit.
 - Tests: 484 passed; form harness passed; Larastan 0; Pint passed.
+
+### X2 Bank salary transfer file and bank advice letter: done (core; some deferred)
+- Already existed: employee bank name, account title, account number, IBAN (unchecked) and payment method; company bank details on money accounts.
+- Built: bank branch; IBAN check (country length + mod-97) and normalising; bank file layouts as data (ordered whitelisted fields, headers, CSV/Excel, delimiter, header row, date format, decimals and decimal mark, narration, bank filter) on HR › Bank File Layouts; "Pay by bank" card on posted payrolls with per-bank advice letter PDF, transfer files per layout, and a cash list PDF; downloads logged; SafeCell on every cell.
+- Deferred: fixed-width and encrypted host-to-host formats; marking lines paid from the file (payments still recorded normally).
+- Tests: 491 passed; form harness passed; Larastan 0; Pint passed.
