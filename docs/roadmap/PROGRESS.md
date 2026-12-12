@@ -26,7 +26,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 | P17 | Data retention and pruning | done | e4b7067 |
 | P18 | Monitoring and self-diagnostics | done (core; some deferred) | de59c73 |
 | P19 | Performance at scale | done (core; some deferred) | 5958382 |
-| P23 | Tier 1: salary history and daily-wage workers | in progress | |
+| P23 | Tier 1: salary history and daily-wage workers | done (core; some deferred) | 02c7f0c |
 | P24 | Tier 1: payroll income tax and EOBI / social security | todo | |
 | P25 | Tier 1: cheque management (incl. post-dated) | todo | |
 | P26 | Tier 1: leave management and final settlement | todo | |
@@ -141,3 +141,9 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 - Built: `perf:seed` (VolumeSeeder: 20k variants, 50k orders, 50k invoices, ~198k journal lines, 500k stock movements, 300 employees × 60 payroll months; only on `*_perf` databases) and `perf:measure` (median time + queries per screen); planning paged with batch loading, dashboard shortage count in SQL, indexed movement search, settled rows filtered in SQL in receivables/order progress, index `stock_movements(lot_id, movement_date)`; query-count regression tests. Before/after table in plans/P19.md: planning 34.8 s → 0.2 s, dashboard 20.7 s → 0.5 s, movement search 3.7 s → 0.1 s, receivables 4.6 s → 0.4 s; every measured page within target.
 - Deferred: queued exports/reports with a downloads area; constant-time stock summary.
 - Tests: 448 passed + 1 failure (hard-coded PKR in the volume seeder, caught by NoHardcodedRegionTest; now the base currency) fixed and re-run green; form harness passed; Larastan 0; Pint passed.
+
+### P23 Salary history and daily-wage workers: done (core; some deferred)
+- Already existed: one monthly salary column (changes only in the audit log), salary and piece-rate wage types, monthly attendance summary.
+- Built: `salary_revisions` pay history with effective dates (existing salaries migrated), `SalaryHistory` service, `salaries:sync` daily, policy rule for mid-month changes (default next month, or split by days), Daily wage employee type (days present × daily rate, paid leave, half days, overtime, late rules), back-dated increases paid as arrears once, Pay history panel on the employee page (`salary.edit`), employee form/import support, Pay history report, demo daily worker.
+- Deferred: automatic recovery of back-dated decreases; day-by-day attendance register.
+- Tests: 461 passed (first run hit a duplicate test-helper name, renamed and re-run); form harness passed; Larastan 0; Pint passed.
