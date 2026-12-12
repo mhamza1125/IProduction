@@ -114,6 +114,29 @@
                 </form>
             @endif
 
+            @if ($form === 'pf_members')
+                <form wire:submit="savePfMembers">
+<x-form-errors />
+                    <x-card :padding="false" :title="__('Provident fund members')">
+                        <div class="border-b border-line px-4 py-3"><x-date-input :label="__('New members join from')" wire:model="pf_joined_on" required /></div>
+                        <x-table>
+                            <x-slot:head><x-table.th>{{ __('Member') }}</x-table.th><x-table.th>{{ __('Employee') }}</x-table.th><x-table.th>{{ __('Member no.') }}</x-table.th></x-slot:head>
+                            @foreach ($employees as $e)
+                                <tr wire:key="pfm-{{ $e->id }}">
+                                    <x-table.td><input type="checkbox" wire:model="members.{{ $e->id }}.on" aria-label="{{ __('Member') }} {{ $e->name }}" class="rounded"></x-table.td>
+                                    <x-table.td>{{ $e->name }} <span class="text-xs text-subtle">{{ $e->code }}</span></x-table.td>
+                                    <x-table.td><input wire:model="members.{{ $e->id }}.reg" aria-label="{{ __('Member no.') }} {{ $e->name }}" class="w-40 rounded-md border-0 bg-surface py-1.5 text-sm ring-1 ring-line-strong"></x-table.td>
+                                </tr>
+                            @endforeach
+                        </x-table>
+                        <x-slot:footer>
+                            <x-button type="button" variant="ghost" wire:click="cancel">{{ __('Cancel') }}</x-button>
+                            <x-button type="submit">{{ __('Save members') }}</x-button>
+                        </x-slot:footer>
+                    </x-card>
+                </form>
+            @endif
+
             @if ($form === 'members')
                 <form wire:submit="saveMembers">
 <x-form-errors />
@@ -163,6 +186,26 @@
                     </div>
                     @can('payroll_statutory.edit')
                         <x-slot:footer><x-button type="submit" variant="secondary">{{ __('Save') }}</x-button></x-slot:footer>
+                    @endcan
+                </x-card>
+            </form>
+
+            <form wire:submit="savePf">
+<x-form-errors :for="['pf_enabled', 'pf_employee_rate', 'pf_employer_rate', 'pf_basis', 'pf_vesting', 'pf_loan_max_percent']" />
+                <x-card :title="__('Provident fund')" :description="__(':n members. A company can use gratuity, the provident fund or both.', ['n' => $pfMembers])">
+                    <div class="space-y-4">
+                        <x-checkbox wire:model="pf_enabled" :label="__('Run a provident fund')" />
+                        <x-input :label="__('Employee share %')" type="number" step="0.01" min="0" max="100" wire:model="pf_employee_rate" />
+                        <x-input :label="__('Employer share %')" type="number" step="0.01" min="0" max="100" wire:model="pf_employer_rate" />
+                        <x-select :label="__('Of')" wire:model="pf_basis" :options="\App\Modules\Payroll\Services\ProvidentFund::BASES" />
+                        <x-input :label="__('Employer share vesting')" wire:model="pf_vesting" :help="__('years:percent, e.g. 0:0, 3:50, 5:100. The rest is forfeited on leaving.')" />
+                        <x-input :label="__('PF loan up to % of vested balance')" type="number" step="1" min="0" max="100" wire:model="pf_loan_max_percent" />
+                    </div>
+                    @can('payroll_statutory.edit')
+                        <x-slot:footer>
+                            <x-button type="button" variant="ghost" wire:click="editPfMembers" class="me-auto">{{ __('Members') }}</x-button>
+                            <x-button type="submit" variant="secondary">{{ __('Save') }}</x-button>
+                        </x-slot:footer>
                     @endcan
                 </x-card>
             </form>

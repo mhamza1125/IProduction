@@ -28,7 +28,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property string $exit_reason
  * @property string $last_salary
  * @property string $service_years
- * @property list<array{kind: string, description: string, amount: string, source_type?: string|null, source_id?: int|null}> $lines
+ * @property list<array{kind: string, description: string, amount: string, source_type?: string|null, source_id?: int|null, forfeit?: string}> $lines
  * @property string $total_pay
  * @property string $total_recover
  * @property string $net_payable
@@ -44,6 +44,7 @@ class FinalSettlement extends Model implements Attachable, Document, Payable
 
     public const KINDS = [
         'final_pay' => 'Pay for the last days', 'leave_encashment' => 'Leave encashment', 'gratuity' => 'Gratuity', 'addition' => 'Other addition',
+        'pf_employee' => 'Provident fund (own share)', 'pf_employer' => 'Provident fund (employer share)',
         'loan' => 'Loan outstanding', 'advance' => 'Advance outstanding', 'notice' => 'Notice period shortfall', 'deduction' => 'Other deduction',
     ];
 

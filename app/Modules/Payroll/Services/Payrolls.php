@@ -55,6 +55,7 @@ class Payrolls
         private readonly MoneyMovements $money,
         private readonly SalaryHistory $salaries,
         private readonly Statutory $statutory,
+        private readonly ProvidentFund $providentFund,
     ) {}
 
     public function create(CarbonInterface $month, ?int $departmentId = null, ?string $employeeType = null, ?string $notes = null): PayrollRun
@@ -304,7 +305,18 @@ class Payrolls
             $employerContributions = Decimal::add($employerContributions, $c['employer']);
         }
 
-        $beforeRecoveries = Decimal::sub(Decimal::sub(Decimal::sub(Decimal::sub(Decimal::sub($gross, $attendanceDeduction), $fines), $broughtForward), $incomeTax), $employeeContributions);
+        // Provident fund (X1): the member's share is deducted; the employer's share is posted with it.
+        $pf = $this->providentFund->contribution($employee, $month, $earnings, $taxable);
+        $pfEmployee = $pf['employee'] ?? '0.00';
+        $pfEmployer = $pf['employer'] ?? '0.00';
+        if ($pf !== null) {
+            $statutory['provident_fund'] = $pf;
+            if (Decimal::compare($pfEmployee, '0') > 0) {
+                $items[] = ['kind' => 'provident_fund', 'description' => 'Provident fund '.$this->providentFund->setting('payroll.pf_employee_rate')."% of {$pf['base']}", 'amount' => '-'.$pfEmployee];
+            }
+        }
+
+        $beforeRecoveries = Decimal::sub(Decimal::sub(Decimal::sub(Decimal::sub(Decimal::sub(Decimal::sub($gross, $attendanceDeduction), $fines), $broughtForward), $incomeTax), $employeeContributions), $pfEmployee);
         $loans = EmployeeLoan::query()->where('employee_id', $employee->id)->whereNotNull('posted_at')->whereColumn('recovered_amount', '<', 'amount')->orderBy('loan_date')->get();
 
         // Loan installments: in full first (default), or after advances and only from what is left.
@@ -377,6 +389,7 @@ class Payrolls
             'earnings' => $earnings, 'arrears' => $arrears, 'overtime' => $overtime, 'allowances' => $allowances,
             'taxable_income' => $taxable, 'income_tax' => $incomeTax, 'employee_contributions' => $employeeContributions,
             'employer_contributions' => $employerContributions, 'statutory' => $statutory === [] ? null : $statutory,
+            'pf_employee' => $pfEmployee, 'pf_employer' => $pfEmployer,
             'attendance_deduction' => $attendanceDeduction, 'calculated_attendance_deduction' => $calculatedAttendance, 'deduction_override_reason' => $overrideReason,
             'fines' => $fines, 'loan_installment' => $loan, 'advance_deduction' => $advance, 'brought_forward' => $broughtForward, 'rounding' => $rounding,
             'net_payable' => $net, 'carried_forward' => $carried, 'written_off' => $writtenOff,
@@ -498,6 +511,13 @@ class Payrolls
                     }
                     if (Decimal::compare($line->employee_contributions, '0') > 0) {
                         $entry->debit('wages_payable', $line->employee_contributions, $employee, 'Employee contributions')->credit('contributions_payable', $line->employee_contributions);
+                    }
+                    // Provident fund (X1): both shares are owed to the member, in the fund account tagged with them.
+                    if (Decimal::compare($line->pf_employee, '0') > 0) {
+                        $entry->debit('wages_payable', $line->pf_employee, $employee, 'Provident fund (own share)')->credit('provident_fund', $line->pf_employee, $employee);
+                    }
+                    if (Decimal::compare($line->pf_employer, '0') > 0) {
+                        $entry->debit('employer_pf', $line->pf_employer)->credit('provident_fund', $line->pf_employer, $employee, 'Provident fund (employer share)');
                     }
                     if (Decimal::compare($line->employer_contributions, '0') > 0) {
                         $entry->debit('employer_contributions', $line->employer_contributions)->credit('contributions_payable', $line->employer_contributions);

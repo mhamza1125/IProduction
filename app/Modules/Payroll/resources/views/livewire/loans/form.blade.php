@@ -10,6 +10,9 @@
                 <x-select :label="__('Paid from')" wire:model="money_account_id" :options="$accounts" required />
                 <x-input :label="__('Monthly installment')" type="number" step="any" min="0" wire:model="installment" required />
                 <x-input :label="__('Start month')" type="month" wire:model="start_month" required />
+                @if ($pfEnabled)
+                    <x-checkbox wire:model="is_pf_loan" :label="__('Loan against the provident fund')" :help="__('Limited to a share of the member\'s vested fund balance.')" class="lg:col-span-3" />
+                @endif
                 <x-textarea :label="__('Notes')" wire:model="notes" rows="2" class="lg:col-span-3" />
             </div>
             <div class="mt-6 flex justify-end gap-2">

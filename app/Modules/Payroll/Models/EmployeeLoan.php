@@ -26,6 +26,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property string $amount
  * @property int $money_account_id
  * @property string $installment
+ * @property bool $is_pf_loan a loan against the provident fund (X1)
  * @property Carbon $start_month
  * @property string $recovered_amount
  * @property string|null $notes
@@ -36,11 +37,11 @@ class EmployeeLoan extends Model implements Attachable, Document
 {
     use HasAttachmentsAndNotes, HasDocumentWorkflow, LogsActivity;
 
-    protected $fillable = ['number', 'employee_id', 'loan_date', 'amount', 'money_account_id', 'installment', 'start_month', 'notes', 'created_by'];
+    protected $fillable = ['number', 'employee_id', 'loan_date', 'amount', 'money_account_id', 'installment', 'is_pf_loan', 'start_month', 'notes', 'created_by'];
 
     protected function casts(): array
     {
-        return ['loan_date' => 'date', 'start_month' => 'date', 'amount' => 'decimal:2', 'installment' => 'decimal:2', 'recovered_amount' => 'decimal:2', 'approved_at' => 'datetime', 'posted_at' => 'datetime', 'cancelled_at' => 'datetime'];
+        return ['is_pf_loan' => 'boolean', 'loan_date' => 'date', 'start_month' => 'date', 'amount' => 'decimal:2', 'installment' => 'decimal:2', 'recovered_amount' => 'decimal:2', 'approved_at' => 'datetime', 'posted_at' => 'datetime', 'cancelled_at' => 'datetime'];
     }
 
     /** @return list<string> */

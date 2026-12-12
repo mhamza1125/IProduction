@@ -16,6 +16,8 @@ use App\Support\Decimal;
 use App\Support\Documents\Document;
 use App\Support\Documents\DocumentException;
 use App\Support\Documents\DocumentWorkflow;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
@@ -52,11 +54,21 @@ class LoansAndAdvances
             throw new DocumentException('The installment cannot be more than the loan.');
         }
         $this->assertActiveEmployee((int) $data['employee_id']);
+        // A loan against the provident fund is limited to a share of the member's vested balance (X1).
+        $isPf = (bool) ($data['is_pf_loan'] ?? false);
+        if ($isPf) {
+            $employee = Employee::query()->findOrFail($data['employee_id']);
+            $years = (string) BigDecimal::of((int) $employee->join_date->diffInDays(Carbon::parse($data['loan_date'])) + 1)->dividedBy('365.25', 4, RoundingMode::Down);
+            $limit = app(ProvidentFund::class)->loanLimit($employee, $years);
+            if (Decimal::compare($amount, $limit) > 0) {
+                throw new DocumentException("{$employee->name} can borrow at most {$limit} against the provident fund.");
+            }
+        }
 
-        return DB::transaction(function () use ($loan, $data, $amount, $installment) {
+        return DB::transaction(function () use ($loan, $data, $amount, $installment, $isPf) {
             $loan ??= new EmployeeLoan(['number' => $this->numbers->next('employee_loan', Carbon::parse($data['loan_date'])), 'created_by' => auth()->id()]);
             $loan->fill(['employee_id' => $data['employee_id'], 'loan_date' => $data['loan_date'], 'amount' => $amount, 'money_account_id' => $data['money_account_id'],
-                'installment' => $installment, 'start_month' => Carbon::parse($data['start_month'])->startOfMonth()->format('Y-m-d'), 'notes' => $data['notes'] ?? null ?: null])->save();
+                'installment' => $installment, 'is_pf_loan' => $isPf, 'start_month' => Carbon::parse($data['start_month'])->startOfMonth()->format('Y-m-d'), 'notes' => $data['notes'] ?? null ?: null])->save();
 
             return $loan;
         });

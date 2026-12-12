@@ -5,6 +5,7 @@ namespace App\Modules\Payroll\Livewire\Loans;
 use App\Modules\Finance\Models\MoneyAccount;
 use App\Modules\Payroll\Models\EmployeeLoan;
 use App\Modules\Payroll\Services\LoansAndAdvances;
+use App\Modules\Payroll\Services\ProvidentFund;
 use App\Modules\People\Models\Employee;
 use App\Support\Documents\DocumentException;
 use Illuminate\Contracts\View\View;
@@ -30,6 +31,8 @@ class Form extends Component
 
     public string $notes = '';
 
+    public bool $is_pf_loan = false;
+
     public function mount(?EmployeeLoan $loan = null): void
     {
         if ($loan?->exists) {
@@ -39,6 +42,7 @@ class Form extends Component
             $this->amount = (string) $loan->amount;
             $this->installment = (string) $loan->installment;
             $this->notes = (string) $loan->notes;
+            $this->is_pf_loan = $loan->is_pf_loan;
             $this->loan_date = $loan->loan_date->format('Y-m-d');
             $this->start_month = $loan->start_month->format('Y-m');
 
@@ -55,7 +59,7 @@ class Form extends Component
         $data = $this->validate([
             'employee_id' => ['required', 'exists:employees,id'], 'loan_date' => ['required', 'date'], 'amount' => ['required', 'numeric', 'gt:0'],
             'money_account_id' => ['required', 'exists:money_accounts,id'], 'installment' => ['required', 'numeric', 'gt:0'], 'start_month' => ['required', 'date_format:Y-m'],
-            'notes' => ['nullable', 'string'],
+            'notes' => ['nullable', 'string'], 'is_pf_loan' => ['boolean'],
         ]);
         $data['start_month'] .= '-01';
         try {
@@ -72,6 +76,7 @@ class Form extends Component
     public function render(): View
     {
         return view('payroll::livewire.loans.form', [
+            'pfEnabled' => app(ProvidentFund::class)->enabled(),
             'employees' => Employee::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id'),
             'accounts' => MoneyAccount::query()->active()->where('currency_code', base_currency())->pluck('name', 'id'),
         ])->title($this->loan ? 'Edit '.$this->loan->number : 'New employee loan');

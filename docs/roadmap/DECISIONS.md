@@ -211,3 +211,9 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **Entitlement is pro-rated by whole months in the joining year**; carry-forward is capped per type; encashment uses the same daily rate as attendance deductions.
 - **Gratuity is off by default, expensed at settlement**: last monthly salary ÷ 30 × days per year (default 30) × completed years (or part years if chosen), minimum service (default 1 year). X1 (provident fund) will extend the same settlement.
 - **The settlement covers only the exit month**; earlier months go through payroll, so pay is never worked out twice. The settlement is a Payable, paid with the normal payment screen.
+
+## X1 – Provident fund
+- **The fund is a liability ledger per member** (Provident Fund Payable tagged with the employee), not a separate trust ledger: most small factories run PF within the company books; a separate trust can be added later.
+- **"Basic" = the month's salary or daily wage earned** (there is no separate basic/allowance split of salary in the system); "gross" = taxable pay including overtime and allowances.
+- **Vesting applies to the employer share only**; the member's own share is always theirs. Unvested amounts are credited back to the employer PF expense. Default vesting `0:100` (fully vested) keeps it simple until a company sets its rule.
+- **PF loans reuse employee loans** (a flag and a limit) instead of a new document: same recovery through payroll, same approvals.

@@ -5,10 +5,12 @@ namespace App\Modules\Payroll\Livewire\Statutory;
 use App\Modules\Core\Services\Settings;
 use App\Modules\Payroll\Models\ContributionScheme;
 use App\Modules\Payroll\Models\PayrollTaxTable;
+use App\Modules\Payroll\Services\ProvidentFund;
 use App\Modules\Payroll\Services\Settlements;
 use App\Modules\Payroll\Services\Statutory;
 use App\Modules\People\Models\Employee;
 use App\Support\Documents\DocumentException;
+use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -37,6 +39,21 @@ class Index extends Component
     public string $gratuity_min_years = '1';
 
     public bool $gratuity_pro_rata = false;
+
+    /** Provident fund (X1). */
+    public bool $pf_enabled = false;
+
+    public string $pf_employee_rate = '8.33';
+
+    public string $pf_employer_rate = '8.33';
+
+    public string $pf_basis = 'basic';
+
+    public string $pf_vesting = '0:100';
+
+    public string $pf_loan_max_percent = '80';
+
+    public ?string $pf_joined_on = null;
 
     /** table | scheme | members | null */
     public ?string $form = null;
@@ -70,6 +87,55 @@ class Index extends Component
         $this->gratuity_days_per_year = (string) $s->setting('payroll.gratuity_days_per_year');
         $this->gratuity_min_years = (string) $s->setting('payroll.gratuity_min_years');
         $this->gratuity_pro_rata = (bool) $s->setting('payroll.gratuity_pro_rata');
+        $pf = app(ProvidentFund::class);
+        $this->pf_enabled = $pf->enabled();
+        foreach (['pf_employee_rate', 'pf_employer_rate', 'pf_basis', 'pf_vesting', 'pf_loan_max_percent'] as $k) {
+            $this->{$k} = (string) $pf->setting('payroll.'.$k);
+        }
+    }
+
+    public function savePf(Settings $settings, ProvidentFund $pf): void
+    {
+        $this->authorize('payroll_statutory.edit');
+        $data = $this->validate([
+            'pf_enabled' => ['boolean'], 'pf_employee_rate' => ['required', 'numeric', 'min:0', 'max:100'], 'pf_employer_rate' => ['required', 'numeric', 'min:0', 'max:100'],
+            'pf_basis' => ['required', Rule::in(array_keys(ProvidentFund::BASES))], 'pf_vesting' => ['required', 'string', 'max:200'],
+            'pf_loan_max_percent' => ['required', 'numeric', 'min:0', 'max:100'],
+        ]);
+        try {
+            $pf->vesting($data['pf_vesting']);
+        } catch (DocumentException $e) {
+            $this->addError('pf_vesting', $e->getMessage());
+
+            return;
+        }
+        $values = [];
+        foreach ($data as $k => $v) {
+            $values['payroll.'.$k] = is_bool($v) ? $v : (string) $v;
+        }
+        $settings->setMany($values);
+        activity('settings')->event('updated')->withProperties(['attributes' => $values])->log('Changed provident fund settings');
+        $this->dispatch('toast', message: __('Provident fund settings saved.'));
+    }
+
+    public function editPfMembers(): void
+    {
+        $current = DB::table('pf_members')->whereNull('left_on')->pluck('member_no', 'employee_id');
+        $this->members = [];
+        foreach (Employee::query()->where('is_active', true)->orderBy('name')->pluck('id') as $id) {
+            $this->members[(int) $id] = ['on' => $current->has($id), 'reg' => (string) $current->get($id, '')];
+        }
+        $this->pf_joined_on = now()->startOfMonth()->format('Y-m-d');
+        $this->form = 'pf_members';
+    }
+
+    public function savePfMembers(ProvidentFund $pf): void
+    {
+        $this->authorize('payroll_statutory.edit');
+        $this->validate(['members' => ['array'], 'members.*.on' => ['boolean'], 'members.*.reg' => ['nullable', 'string', 'max:50'], 'pf_joined_on' => ['required', 'date_format:Y-m-d']]);
+        $pf->setMembers(collect($this->members)->filter(fn ($m) => (bool) ($m['on'] ?? false))->map(fn ($m) => (string) ($m['reg'] ?? ''))->all(), Carbon::parse($this->pf_joined_on));
+        $this->form = null;
+        $this->dispatch('toast', message: __('Members saved.'));
     }
 
     public function saveBenefits(Settings $settings): void
@@ -256,6 +322,7 @@ class Index extends Component
         return view('payroll::livewire.statutory.index', [
             'tables' => PayrollTaxTable::query()->orderByDesc('effective_from')->get(),
             'schemes' => ContributionScheme::query()->withCount('employees')->orderBy('code')->get(),
+            'pfMembers' => DB::table('pf_members')->whereNull('left_on')->count(),
             'exemptions' => DB::table('employee_tax_exemptions as x')->join('employees as e', 'e.id', '=', 'x.employee_id')->orderBy('e.name')->get(['e.id', 'e.name', 'e.code', 'x.reason']),
             'employees' => Employee::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'code']),
             'months' => collect(range(1, 12))->mapWithKeys(fn ($m) => [$m => now()->startOfYear()->month($m)->format('F')])->all(),

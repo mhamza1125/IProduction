@@ -31,6 +31,7 @@ use Illuminate\Support\Facades\DB;
  *   + leave encashment: unused days of encashable leave × daily rate
  *   + gratuity (when switched on): last salary ÷ 30 × gratuity days per year × years of service
  *   + other additions
+ *   + provident fund: own share, and the employer share vested by years of service (X1)
  *   − loans and advances still outstanding − notice shortfall − other deductions
  *
  * Posting (base currency, on the exit date): pay and encashment Dr Salaries, gratuity
@@ -118,6 +119,21 @@ class Settlements
                 'amount' => $money($perDay->multipliedBy($daysPerYear)->multipliedBy($years))];
         }
 
+        // Provident fund (X1): the member's own share, and the employer share vested by years of service.
+        $pf = app(ProvidentFund::class);
+        if ($pf->enabled() || DB::table('pf_members')->where('employee_id', $employee->id)->exists()) {
+            $balance = $pf->balance($employee);
+            if (Decimal::compare($balance['employee'], '0') > 0) {
+                $lines[] = ['kind' => 'pf_employee', 'description' => 'Own contributions', 'amount' => $balance['employee']];
+            }
+            if (Decimal::compare($balance['employer'], '0') > 0) {
+                $percent = $pf->vestedPercent($serviceYears);
+                $vested = (string) BigDecimal::of($balance['employer'])->multipliedBy($percent)->dividedBy(100, 2, RoundingMode::HalfUp);
+                $lines[] = ['kind' => 'pf_employer', 'description' => "{$percent}% vested of {$balance['employer']} after ".BigDecimal::of($serviceYears)->toScale(2, RoundingMode::Down).' years',
+                    'amount' => $vested, 'forfeit' => Decimal::sub($balance['employer'], $vested)];
+            }
+        }
+
         // Recoveries.
         foreach (EmployeeLoan::query()->where('employee_id', $employee->id)->whereNotNull('posted_at')->whereColumn('recovered_amount', '<', 'amount')->get() as $loan) {
             $lines[] = ['kind' => 'loan', 'description' => "{$loan->number} balance", 'amount' => '-'.$loan->balance(), 'source_type' => $loan->getMorphClass(), 'source_id' => $loan->id];
@@ -193,15 +209,24 @@ class Settlements
                 match ($line['kind']) {
                     'final_pay', 'leave_encashment', 'addition' => $entry->debit('salaries', $abs, null, $label)->credit('wages_payable', $abs, $employee, $label),
                     'gratuity' => $entry->debit('gratuity', $abs, null, $label)->credit('wages_payable', $abs, $employee, $label),
+                    'pf_employee', 'pf_employer' => $entry->debit('provident_fund', $abs, $employee, $label)->credit('wages_payable', $abs, $employee, $label),
                     'loan' => $this->recover(EmployeeLoan::class, (int) $line['source_id'], $abs, $entry, 'employee_loans', $employee),
                     'advance' => $this->recover(SalaryAdvance::class, (int) $line['source_id'], $abs, $entry, 'employee_advances', $employee),
                     default => $entry->debit('wages_payable', $abs, $employee, $label)->credit('salaries', $abs, null, $label),
                 };
             }
+            // The employer share not vested goes back to the employer (X1).
+            foreach ($s->lines as $line) {
+                $forfeit = Decimal::round((string) ($line['forfeit'] ?? '0'));
+                if (Decimal::compare($forfeit, '0') > 0) {
+                    $entry->debit('provident_fund', $forfeit, $employee, 'Employer share not vested')->credit('employer_pf', $forfeit, null, 'Forfeited provident fund');
+                }
+            }
             if ($entry->lines !== []) {
                 $this->journals->post($entry);
             }
             $this->exits->leave($employee, $s->exit_date);
+            app(ProvidentFund::class)->markLeft($employee, $s->exit_date);
         }, $overrideReason);
     }
 

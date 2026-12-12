@@ -144,6 +144,13 @@
             "system_key": "contributions_payable"
         },
         {
+            "code": "2540",
+            "name": "Provident Fund Payable",
+            "type": "liability",
+            "term": "non_current",
+            "system_key": "provident_fund"
+        },
+        {
             "code": "3100",
             "name": "Owner Capital",
             "type": "equity",
@@ -275,6 +282,13 @@
             "type": "expense",
             "term": null,
             "system_key": "gratuity"
+        },
+        {
+            "code": "6140",
+            "name": "Employer Provident Fund Contribution",
+            "type": "expense",
+            "term": null,
+            "system_key": "employer_pf"
         },
         {
             "code": "6150",

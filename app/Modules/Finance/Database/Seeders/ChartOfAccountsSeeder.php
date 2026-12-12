@@ -37,6 +37,7 @@ class ChartOfAccountsSeeder extends Seeder
         'withholding_payable' => ['2510', 'Withholding Tax Payable', 'liability'],
         'salary_tax_payable' => ['2520', 'Salary Tax Payable', 'liability'],
         'contributions_payable' => ['2530', 'EOBI and Social Security Payable', 'liability'],
+        'provident_fund' => ['2540', 'Provident Fund Payable', 'liability', 'non_current'],
         // Equity
         'owner_capital' => ['3100', 'Owner Capital', 'equity'],
         'retained_earnings' => ['3200', 'Retained Earnings', 'equity'],
@@ -57,6 +58,7 @@ class ChartOfAccountsSeeder extends Seeder
         'salaries' => ['6100', 'Salaries', 'expense'],
         'employer_contributions' => ['6120', 'Employer Contributions (EOBI, Social Security)', 'expense'],
         'gratuity' => ['6130', 'Gratuity', 'expense'],
+        'employer_pf' => ['6140', 'Employer Provident Fund Contribution', 'expense'],
         'bank_charges' => ['6200', 'Bank Charges', 'expense'],
         'tax_deducted' => ['6300', 'Tax Deducted', 'expense'],
         'rent' => ['6400', 'Rent', 'expense'],
