@@ -8,6 +8,7 @@ use App\Modules\Finance\Models\GlAccount;
 use App\Modules\Finance\Models\MoneyAccount;
 use App\Modules\Finance\Services\BankReconciliations;
 use App\Support\Documents\DocumentException;
+use App\Support\Security\Throttle;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
@@ -91,6 +92,7 @@ class Index extends Component
     public function importFile(BankReconciliations $service): void
     {
         $this->authorize('bank_reconciliations.create');
+        Throttle::hit('imports', static::class);
         $this->validate(['file' => ['required', 'file', 'mimes:csv,txt,xlsx,xls', 'max:5120']]);
         $this->attempt(function () use ($service) {
             $statement = $service->import($this->account(), $this->file->getRealPath(), $this->file->getClientOriginalName());

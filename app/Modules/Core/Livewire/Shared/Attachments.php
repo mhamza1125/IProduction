@@ -4,8 +4,11 @@ namespace App\Modules\Core\Livewire\Shared;
 
 use App\Modules\Core\Models\Attachment;
 use App\Support\Models\Attachable;
+use App\Support\Security\ImageSanitizer;
+use App\Support\Security\Throttle;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -39,6 +42,7 @@ class Attachments extends Component
     public function attachFiles(): void
     {
         $this->authorize($this->model->permissionKey().'.edit');
+        Throttle::hit('uploads');
 
         $this->validate([
             'files' => ['required', 'array', 'max:10'],
@@ -53,6 +57,9 @@ class Attachments extends Component
         ]);
 
         foreach ($this->files as $file) {
+            // Photos lose their hidden metadata (EXIF, GPS) before they are stored (P16).
+            ImageSanitizer::clean($file->getRealPath(), $file->getMimeType());
+            clearstatcache(true, $file->getRealPath());
             $path = $file->store('attachments/'.now()->format('Y/m'), 'local');
 
             $this->model->attachments()->create([
@@ -60,7 +67,7 @@ class Attachments extends Component
                 'path' => $path,
                 'original_name' => str(basename($file->getClientOriginalName()))->limit(250, '')->toString(),
                 'mime_type' => $file->getMimeType(),
-                'size' => $file->getSize(),
+                'size' => (int) filesize(Storage::disk('local')->path($path)),
                 'uploaded_by' => auth()->id(),
             ]);
         }

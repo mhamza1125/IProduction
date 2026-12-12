@@ -7,6 +7,7 @@ use App\Modules\Opening\Models\OpeningBatch;
 use App\Modules\Opening\Services\Openings;
 use App\Modules\Opening\Services\OpeningTypes;
 use App\Support\Documents\DocumentException;
+use App\Support\Security\Throttle;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -38,6 +39,7 @@ class Index extends Component
     public function importFile(Openings $openings): void
     {
         $this->authorize('opening.create');
+        Throttle::hit('imports', static::class);
         $this->validate([
             'type' => ['required', 'in:'.implode(',', array_keys(app(OpeningTypes::class)->options()))],
             'batch_date' => ['required', 'date'],

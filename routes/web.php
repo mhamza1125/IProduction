@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CspReportController;
 use App\Http\Controllers\DemoLoginController;
 use App\Http\Controllers\LanguageController;
 use App\Modules\Reports\Livewire\Dashboard;
@@ -13,6 +14,9 @@ Route::redirect('/', '/dashboard');
 Route::post('demo-login', DemoLoginController::class)
     ->middleware(['guest', 'throttle:10,1'])
     ->name('demo-login');
+
+// Content-Security-Policy violation reports from browsers (P16).
+Route::post('csp-report', CspReportController::class)->middleware('throttle:csp-report')->name('csp-report');
 
 Route::middleware('auth')->group(function () {
     Route::get('dashboard', Dashboard::class)->name('dashboard');

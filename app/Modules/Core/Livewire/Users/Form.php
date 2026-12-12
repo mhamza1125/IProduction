@@ -5,6 +5,7 @@ namespace App\Modules\Core\Livewire\Users;
 use App\Models\User;
 use App\Modules\Core\Console\SyncPermissions;
 use App\Support\Licensing\Licensing;
+use App\Support\Security\AccountLockout;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -98,17 +99,34 @@ class Form extends Component
                 'is_active' => $data['is_active'],
             ]);
 
-            if ($data['password'] !== null && $data['password'] !== '') {
+            $passwordChanged = $data['password'] !== null && $data['password'] !== '';
+            if ($passwordChanged) {
                 $user->password = $data['password'];
             }
 
             $user->save();
+            if ($passwordChanged && $this->user !== null) {
+                // A new password set by an administrator: unlock and end the user's sessions (P16).
+                $lockout = app(AccountLockout::class);
+                $lockout->unlock($user);
+                $lockout->signOutEverywhere($user, $user->id === auth()->id() ? session()->getId() : null);
+            }
             $user->syncRoles($data['roles']);
         });
 
         session()->flash('toast', $this->user ? 'User updated.' : 'User created.');
 
         $this->redirectRoute('core.users.index', navigate: true);
+    }
+
+    /** Unlocks an account locked after wrong passwords (P16). */
+    public function unlock(AccountLockout $lockout): void
+    {
+        $this->authorize('users.edit');
+        abort_if($this->user === null, 404);
+        $lockout->unlock($this->user);
+        $this->user->refresh();
+        $this->dispatch('toast', message: __('Account unlocked.'));
     }
 
     public function render(): View

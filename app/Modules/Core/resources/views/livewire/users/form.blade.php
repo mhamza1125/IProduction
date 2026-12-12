@@ -1,6 +1,13 @@
 <div>
     <x-page-header :title="$user ? 'Edit user' : 'New user'" :description="$user?->email" />
 
+    @if ($user && $user->locked_until?->isFuture())
+        <div class="mb-4 flex max-w-2xl items-center justify-between gap-3 rounded-md border border-line bg-surface p-3 text-sm">
+            <span class="text-warning">{{ __('Locked after too many wrong passwords until :time.', ['time' => $user->locked_until->format('d-m-Y H:i')]) }}</span>
+            @can('users.edit') <x-button type="button" variant="secondary" wire:click="unlock">{{ __('Unlock') }}</x-button> @endcan
+        </div>
+    @endif
+
     <form wire:submit="save" data-save-shortcut class="max-w-2xl">
 <x-form-errors />
         <x-card>

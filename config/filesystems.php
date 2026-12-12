@@ -33,7 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Private files (attachments) are served only through authorized routes (P16).
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

@@ -106,6 +106,7 @@ class CoreServiceProvider extends ModuleServiceProvider
             new NavItem('Stages', 'core.stages.index', 'arrows', 'stages.view', 'Settings', 950, null, 'production'),
             new NavItem('Modules', 'core.settings.modules', 'squares', 'settings.view', 'Settings', 905),
             new NavItem('Email', 'core.settings.email', 'bell', 'settings.view', 'Settings', 906),
+            new NavItem('Security', 'core.settings.security', 'shield', 'settings.view', 'Settings', 907),
             new NavItem('Setup', 'core.setup', 'clipboard', 'settings.view', 'Settings', 899),
             new NavItem('Lookups', 'core.lookups.index', 'list', 'lookups.view', 'Settings', 960),
             new NavItem('Numbering', 'core.numbering', 'hashtag', 'settings.view', 'Settings', 970),

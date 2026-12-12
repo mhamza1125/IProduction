@@ -6,6 +6,7 @@ use App\Modules\Reports\Services\Reports;
 use App\Modules\Reports\Support\Report;
 use App\Modules\Reports\Support\ReportFormatter;
 use App\Support\Exports\RowsExport;
+use App\Support\Security\Throttle;
 use Illuminate\Contracts\View\View;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Livewire\Attributes\Locked;
@@ -42,12 +43,15 @@ class Show extends Component
 
     public function updatedFilters(): void
     {
+        // Each filter change builds the report again: limit how fast one report runs.
+        Throttle::hit('reports', $this->key);
         $this->resetPage();
     }
 
     public function export(string $format = 'xlsx'): BinaryFileResponse
     {
         $this->authorize('reports.export');
+        Throttle::hit('exports', 'report:'.$this->key);
         $report = $this->report();
         abort_unless(app(Reports::class)->allowed($report, auth()->user()), 403);
         $columns = $report->columns();

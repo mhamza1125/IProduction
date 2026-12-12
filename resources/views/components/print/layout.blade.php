@@ -49,7 +49,9 @@
 <body>
     @unless ($forPdf)
         <div class="toolbar">
-            <button type="button" onclick="window.print()">{{ __('Print') }}</button>
+            <button type="button" data-print>{{ __('Print') }}</button>
+            {{-- No inline handler: the Content-Security-Policy allows only scripts with this page's nonce. --}}
+            <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">document.querySelector('[data-print]').addEventListener('click', () => window.print());</script>
             <a href="{{ request()->fullUrlWithQuery(['pdf' => 1]) }}">{{ __('Download PDF') }}</a>
         </div>
     @endunless

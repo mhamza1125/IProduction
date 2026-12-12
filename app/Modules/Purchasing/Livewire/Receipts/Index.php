@@ -51,8 +51,14 @@ class Index extends Component
 
     protected function exportColumns(): array
     {
-        return ['Number' => 'number', 'Date' => fn (GoodsReceipt $r) => Format::date($r->receipt_date), 'PO' => fn (GoodsReceipt $r) => $r->order->number,
-            'Vendor' => fn (GoodsReceipt $r) => $r->vendor->name, 'Delivery note' => 'vendor_delivery_note', 'Value' => 'total_value', 'Status' => 'status'];
+        $columns = ['Number' => 'number', 'Date' => fn (GoodsReceipt $r) => Format::date($r->receipt_date), 'PO' => fn (GoodsReceipt $r) => $r->order->number,
+            'Vendor' => fn (GoodsReceipt $r) => $r->vendor->name, 'Delivery note' => 'vendor_delivery_note'];
+        // The value is stock cost: hidden on screen without cost.view, so in the export too.
+        if (auth()->user()?->can('cost.view')) {
+            $columns['Value'] = 'total_value';
+        }
+
+        return $columns + ['Status' => 'status'];
     }
 
     public function render(): View

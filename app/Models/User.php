@@ -23,6 +23,8 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string|null $locale
  * @property string $password
  * @property bool $is_active
+ * @property int $failed_logins
+ * @property Carbon|null $locked_until
  * @property Carbon|null $last_login_at
  * @property Carbon|null $two_factor_confirmed_at
  */
@@ -41,6 +43,8 @@ class User extends Authenticatable
             'two_factor_confirmed_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'locked_until' => 'datetime',
+            'failed_logins' => 'integer',
         ];
     }
 

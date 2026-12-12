@@ -6,6 +6,7 @@ use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
 use App\Models\User;
+use App\Support\Security\AccountLockout;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -32,7 +33,21 @@ class FortifyServiceProvider extends ServiceProvider
                 ->where(fn ($q) => $q->where('email', $login)->orWhere('username', $login))
                 ->first();
 
-            if ($user === null || ! Hash::check($request->string('password')->toString(), $user->password)) {
+            if ($user === null) {
+                return null;
+            }
+
+            // Locked after repeated wrong passwords (P16): refused even with the right one.
+            $lockout = app(AccountLockout::class);
+            if ($lockout->isLocked($user)) {
+                throw ValidationException::withMessages([
+                    Fortify::username() => __('This account is locked after too many wrong passwords. Try again after :time or ask your administrator.', ['time' => $user->locked_until?->format('H:i')]),
+                ]);
+            }
+
+            if (! Hash::check($request->string('password')->toString(), $user->password)) {
+                $lockout->failed($user);
+
                 return null;
             }
 
@@ -41,6 +56,8 @@ class FortifyServiceProvider extends ServiceProvider
                     Fortify::username() => 'This account has been deactivated. Contact your administrator.',
                 ]);
             }
+
+            $lockout->succeeded($user);
 
             return $user;
         });

@@ -10,6 +10,8 @@ use App\Support\Livewire\FriendlyErrors;
 use App\Support\Modules\ModuleRegistry;
 use App\Support\Modules\Modules;
 use App\Support\Regional\Regional;
+use App\Support\Security\SecurityPolicy;
+use App\Support\Security\Throttle;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Contracts\Auth\Access\Gate as GateContract;
 use Illuminate\Database\Eloquent\Model;
@@ -20,6 +22,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 use Spatie\Permission\PermissionRegistrar;
 
 class AppServiceProvider extends ServiceProvider
@@ -41,6 +44,21 @@ class AppServiceProvider extends ServiceProvider
         app(Regional::class)->applyTimezone();
         // Optional SMTP from Settings › Email (off by default: P15).
         app(MailSettings::class)->apply();
+
+        // Security (P16): named rate limits and the password policy from Settings › Security.
+        Throttle::register();
+        Password::defaults(function () {
+            $policy = app(SecurityPolicy::class);
+            $rule = Password::min($policy->int('security.password_min', 8, 128))->max(255)->letters()->numbers();
+            if ((bool) $policy->get('security.password_mixed_case')) {
+                $rule->mixedCase();
+            }
+            if ((bool) $policy->get('security.password_symbols')) {
+                $rule->symbols();
+            }
+
+            return $rule;
+        });
 
         // /up (load balancers, uptime monitors) also checks the database and that storage is writable;
         // an exception here makes it answer 500.

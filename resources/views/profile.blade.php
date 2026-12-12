@@ -73,6 +73,10 @@
 
         {{-- Two-factor authentication --}}
         <x-card :title="__('Two-factor authentication')" :description="__('Require a code from an authenticator app (Google Authenticator, Microsoft Authenticator, Authy) when signing in.')">
+            @if (! $twoFactorConfirmed && app(\App\Support\Security\SecurityPolicy::class)->requiresTwoFactor($user))
+                <p class="mb-3 text-sm font-medium text-warning">{{ __('Your role requires two-factor sign-in. Turn it on to use the rest of the system.') }}</p>
+            @endif
+            @error('two_factor') <p class="mb-3 text-sm text-danger">{{ $message }}</p> @enderror
             @if (! $twoFactorEnabled)
                 <p class="text-sm text-muted">{{ __('Two-factor authentication is') }} <strong>{{ __('off') }}</strong>.</p>
                 <form method="POST" action="{{ route('two-factor.enable') }}" class="mt-4">

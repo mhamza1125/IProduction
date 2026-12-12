@@ -2,6 +2,7 @@
 
 namespace App\Support\Printing;
 
+use App\Support\Security\Throttle;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -25,6 +26,10 @@ class Printer
     public function respond(Request $request, string $view, array $data, string $title, string $orientation = 'portrait', string|array $paper = 'a4'): Response
     {
         $data['title'] = $title;
+        // Prints and PDFs are heavy to render: one document cannot be hammered (P16).
+        if (($wait = Throttle::attempt('prints', $request->fullUrlWithoutQuery('pdf'))) !== null) {
+            abort(429, Throttle::message($wait));
+        }
 
         if ($request->boolean('pdf')) {
             return $this->pdf($view, $data, $orientation, $paper)->download($this->filename($title));

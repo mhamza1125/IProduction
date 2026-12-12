@@ -2,6 +2,8 @@
 
 use App\Http\Middleware\EnsureModuleEnabled;
 use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\HardenSession;
+use App\Http\Middleware\RequireTwoFactor;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
@@ -16,7 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [SecurityHeaders::class, EnsureUserIsActive::class, SetLocale::class]);
+        $middleware->web(prepend: [HardenSession::class], append: [SecurityHeaders::class, EnsureUserIsActive::class, RequireTwoFactor::class, SetLocale::class]);
+        // Browsers post Content-Security-Policy reports without a CSRF token.
+        $middleware->validateCsrfTokens(except: ['csp-report']);
         $middleware->alias(['module' => EnsureModuleEnabled::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

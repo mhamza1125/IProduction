@@ -4,6 +4,7 @@ namespace App\Modules\Core\Livewire\Imports;
 
 use App\Support\Documents\DocumentException;
 use App\Support\Imports\MasterImports;
+use App\Support\Security\Throttle;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Title;
@@ -51,6 +52,7 @@ class Index extends Component
     public function import(MasterImports $imports): void
     {
         $this->authorize('imports.create');
+        Throttle::hit('imports', static::class);
         $this->validate(['type' => ['required', 'in:'.implode(',', array_keys($imports->available()))], 'file' => ['required', 'file', 'mimes:csv,txt,xlsx,xls', 'max:10240']]);
         try {
             $result = $imports->commit($this->type, $this->file->getRealPath(), $this->file->getClientOriginalName());

@@ -109,3 +109,11 @@ it('validates the PTC and contractor job forms', function () {
     expect(fn () => app(PtcService::class)->save(null, ['item_variant_id' => $raw->id, 'planned_qty' => '1', 'route_id' => $this->route->id, 'start_date' => '2026-11-05']))
         ->toThrow(DocumentException::class, 'cannot be made');
 });
+
+it('hides contractor rates on the job print without cost.view (P16)', function () {
+    $contractor = Contractor::factory()->create();
+    $job = approver(ContractorJobs::class)->approve(app(ContractorJobs::class)->save(null, ['contractor_id' => $contractor->id, 'job_date' => '2026-11-05'], [['item_variant_id' => $this->variant->id, 'stage_id' => null, 'quantity' => '10', 'rate' => '7.25']], []));
+
+    $this->get(route('production.jobs.print', $job))->assertOk()->assertSee('7.25');
+    $this->actingAs(userWith(['contractor_jobs.print']))->get(route('production.jobs.print', $job))->assertOk()->assertDontSee('7.25');
+});

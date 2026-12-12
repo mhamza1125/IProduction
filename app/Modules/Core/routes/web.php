@@ -38,6 +38,7 @@ Route::middleware('auth')->name('core.')->group(function () {
         Route::get('approvals', Settings\Approvals::class)->middleware('can:settings.view')->name('settings.approvals');
         Route::get('period-lock', Settings\PeriodLock::class)->middleware('can:settings.view')->name('settings.period-lock');
         Route::get('payroll', Settings\Payroll::class)->middleware(['module:payroll', 'can:settings.view'])->name('settings.payroll');
+        Route::get('security', Settings\Security::class)->middleware('can:settings.view')->name('settings.security');
         Route::get('email', Settings\Email::class)->middleware('can:settings.view')->name('settings.email');
         Route::get('modules', Settings\Modules::class)->middleware('can:settings.view')->name('settings.modules');
         Route::get('about', Settings\About::class)->middleware('can:settings.view')->name('settings.about');

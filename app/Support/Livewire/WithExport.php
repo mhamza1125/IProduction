@@ -3,6 +3,7 @@
 namespace App\Support\Livewire;
 
 use App\Support\Exports\QueryExport;
+use App\Support\Security\Throttle;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Maatwebsite\Excel\Excel as ExcelWriter;
@@ -33,6 +34,7 @@ trait WithExport
     public function export(string $format = 'xlsx'): BinaryFileResponse
     {
         $this->authorize($this->exportPermission());
+        Throttle::hit('exports', static::class);
 
         $csv = $format === 'csv';
         $name = str(class_basename(static::class) === 'Index' ? class_basename(str_replace('\\Index', '', static::class)) : class_basename(static::class))
