@@ -4,6 +4,8 @@
     $status = session('status');
     $twoFactorEnabled = ! is_null($user->two_factor_secret);
     $twoFactorConfirmed = ! is_null($user->two_factor_confirmed_at);
+    // Selects the saved language (component attributes do not compile @js).
+    $localeInit = '$el.value = '.\Illuminate\Support\Js::from($user->locale ?? '');
 @endphp
 
 <x-layouts::app :title="__('Profile')">
