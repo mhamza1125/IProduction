@@ -189,3 +189,9 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 - Built: requisition document (REQ) with department, reason, required dates, optional sales order / PTC link, suggested vendor and estimated rate (cost permission); approval incl. amount levels; reject and close with reasons; statuses open / partly ordered / ordered / closed / rejected; "Order approved items" makes one draft PO per vendor keeping the PO line → requisition line link (also through PO edits); ordered quantities recomputed from linked PO lines (cancel / close short / delete reopen); open requisitions report with who raised them.
 - Deferred: quotations and comparison (conversion already takes vendor and rate per line); stock-transfer fulfilment; requisition printout.
 - Tests: 505 passed (first full run caught a public computed method on the order screen in the form harness; fixed and the harness re-run green); Larastan 0; Pint passed.
+
+### X5 Quality inspection on GRN: done (core; some deferred)
+- Already existed: accept/reject at the gate on the receipt, purchase returns (which debit the vendor), debit notes, rejection reason list.
+- Built: inspection required per item (as category / always / never) and per category (setting), optional QC location; receipts of those items go to the new *Under inspection* stock status (not issuable or reservable); inspection record with inspector, date, sample, accepted/rejected, several reasons, remarks, attachments; release to Available / move to Rejected through StockLedger; optional draft purchase return for the rejected part; sales reservations wait for acceptance; pending inspections and rejection-rate (vendor / item) reports.
+- Deferred: partial inspections; inspection plans per item; automatic debit note for extra claims.
+- Tests: 510 passed (incl. form harness); Larastan 0; Pint passed.
