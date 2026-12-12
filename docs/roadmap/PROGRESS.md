@@ -29,7 +29,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 | P23 | Tier 1: salary history and daily-wage workers | done (core; some deferred) | 02c7f0c |
 | P24 | Tier 1: payroll income tax and EOBI / social security | done (core; some deferred) | 7d4fe8d |
 | P25 | Tier 1: cheque management (incl. post-dated) | done (core; some deferred) | 0692539 |
-| P26 | Tier 1: leave management and final settlement | todo | |
+| P26 | Tier 1: leave management and final settlement | done (core; some deferred) | d9c6664 |
 | X1 | Phase 6: provident fund | todo | after Tier 1 |
 | X2 | Phase 6: bank salary transfer file and bank advice letter | todo | |
 | X3 | Phase 6: approval limits by amount | todo | |
@@ -159,3 +159,9 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 - Built: `cheques` register; cheque fields on receipts (with "keep as cheque in hand" → Cheques in Hand money account per currency) and payments; deposit, clear (moves in-hand to bank), bounce/return/cancel (reverse the journal, re-open invoices/bills with negative allocations, mark the document reversed, optional bank charges); Finance › Cheques screen with due/overdue summaries; `cheques:remind` notification; guards against duplicates and misuse.
 - Deferred: re-presenting a bounced cheque; cheque printing and cheque-book register.
 - Tests: 473 passed; form harness passed; Larastan 0; Pint passed.
+
+### P26 Leave management and final settlement: done (core; some deferred)
+- Already existed: paid/unpaid leave counts typed into monthly attendance; nothing else.
+- Built: leave types (paid, days a year, carry-forward cap, encashable), leave year setting, leave requests (approve-only document, balance check with override), computed balances with adjustments, "Fill leave from approved requests" on attendance, final settlement document (exit-month pay, leave encashment, gratuity, additions; loans, advances, notice, deductions; posting, employee marked as left, payable, print), retirement-benefit (gratuity) settings, Gratuity account, demo leave types.
+- Deferred: monthly gratuity provision; leave/holiday calendar; settling never-run months before the exit month.
+- Tests: 479 passed; form harness passed; Larastan 0; Pint passed.
