@@ -13,7 +13,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 | P4 | Licensing, installer and safe updates | done (core; some deferred) | 5a77ce6 |
 | P5 | Setup wizard and chart-of-accounts templates | done | a4f66a1 |
 | P6 | Translation readiness (i18n) | done (core; some deferred) | 0cefd1b |
-| P7 | Tax engine | todo | |
+| P7 | Tax engine | done (core; some deferred) | 503c87f |
 | P8 | Exchange rates and FX revaluation | todo | |
 | P9 | Bank reconciliation and statement import | todo | |
 | P10 | Vendor debit notes, customer credit limits and credit hold | todo | |
@@ -61,3 +61,9 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 - Built: ~1,500 Blade strings and 87 PHP toast/flash/error literals wrapped in `__()`; menus, page titles, headers and status badges translated where printed; `lang/en.json` catalog + `lang:catalog` command; user language (Profile) and company default (Settings › Company); `SetLocale` middleware; `dir`/`lang` on layouts and logical Tailwind utilities (RTL sidebar); `TranslatableTextTest` check; test language test.
 - Deferred: sentence-level keys for mixed text; enum/const labels, `DocumentException` and validation messages, export headings, report titles, Alpine JS strings; RTL print CSS.
 - Tests: 355 passed (2909 assertions), parallel, 537 s; Larastan 0; Pint passed.
+
+### P7 Tax engine: done (core; some deferred)
+- Built: tax codes/groups/rules/lines; `TaxEngine` (exclusive/inclusive, compound, per-line or per-document rounding, defaults, withholding); invoice and credit note lines with tax groups (override permission), vendor bill input tax group, payment withholding, receipt withholding deductions; system accounts `withholding_receivable`/`withholding_payable`; party tax status, item tax category; Finance › Taxes screen (load country pack defaults from `Packs/data/PK-taxes.json`); reports Sales tax return, Purchase tax summary, Withholding by party; setup wizard step.
+- Deferred: withholding at invoice time; tax on sales/purchase orders stays informational; debit notes come with P10.
+- **Review:** the Pakistan rates in `PK-taxes.json` are a starting point, not tax advice.
+- Tests: 364 passed (one heuristic-check failure fixed and re-run), parallel, 643 s; Larastan 0; Pint passed.
