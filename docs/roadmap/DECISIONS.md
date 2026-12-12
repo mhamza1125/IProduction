@@ -18,3 +18,13 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **Demo data stays a Pakistani sports-goods maker** but reads its sample tax IDs and export fields from the active pack.
 - **A new base currency must exist in Currencies; keeping the current one is not re-checked.** Reason: a fresh install can save company settings before currencies are seeded.
 - **Deferred:** address format per country; `week_start` is stored but not used yet (calendars/reports can adopt it); new strings go through `__()` in P6.
+
+## P2 Module toggles and editions
+
+- **Required vs optional modules.** Always on: core, people, catalog, inventory, finance, reports, opening. Optional: purchasing, sales, delivery (needs sales), production, payroll. Alternative: make inventory optional too. Reason: stock is the ledger under every edition the roadmap defines; making it optional would touch almost every module for no edition that needs it.
+- **Source of truth until P4:** setting `modules.enabled` (list of optional keys). NULL means everything, so existing installs and tests are unchanged. Editions are config (`config/editions.php`); the active edition is the one matching the enabled set, else "Custom".
+- **Enforcement in four places:** optional module routes get `module:{key}` middleware (404); a `Gate::before` denies every permission owned by a disabled module, Super Admin included (so `authorize()`, `@can`, `can:` all block); menu, reports and the role editor hide them. To make the deny rule run first, Spatie's automatic gate registration is switched off (`config/permission.php`) and its identical check is registered after ours in `AppServiceProvider`.
+- **Production-only master data** (Catalog routes and BOMs, Core stages) are tagged `production` through new optional `module` fields on `PermissionSet` and `NavItem`, plus route middleware.
+- **Degrading:** planning hides make/contractor inputs and `Planning::savePlan()` refuses them when production is off (and refuses buy when purchasing is off); the return screen shows rejection numbers without links.
+- **Reports** declare `modules()`; default from their folder (Production, Purchasing, Sales, Hr → payroll), with overrides for costing and contractor/stage stock reports. A hidden report answers 404.
+- **Not done:** opening file types of disabled modules stay listed; dashboard widgets are not split per module (they show nothing when the module is unused).
