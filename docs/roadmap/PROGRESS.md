@@ -30,7 +30,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 | P24 | Tier 1: payroll income tax and EOBI / social security | done (core; some deferred) | 7d4fe8d |
 | P25 | Tier 1: cheque management (incl. post-dated) | done (core; some deferred) | 0692539 |
 | P26 | Tier 1: leave management and final settlement | done (core; some deferred) | d9c6664 |
-| X1 | Phase 6: provident fund | todo | after Tier 1 |
+| X1 | Phase 6: provident fund | done (core; some deferred) | 934d5c7 |
 | X2 | Phase 6: bank salary transfer file and bank advice letter | todo | |
 | X3 | Phase 6: approval limits by amount | todo | |
 | X4 | Phase 6: purchase requisitions | todo | |
@@ -165,3 +165,9 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 - Built: leave types (paid, days a year, carry-forward cap, encashable), leave year setting, leave requests (approve-only document, balance check with override), computed balances with adjustments, "Fill leave from approved requests" on attendance, final settlement document (exit-month pay, leave encashment, gratuity, additions; loans, advances, notice, deductions; posting, employee marked as left, payable, print), retirement-benefit (gratuity) settings, Gratuity account, demo leave types.
 - Deferred: monthly gratuity provision; leave/holiday calendar; settling never-run months before the exit month.
 - Tests: 479 passed; form harness passed; Larastan 0; Pint passed.
+
+### X1 Provident fund: done (core; some deferred)
+- Already existed: P26 final settlement and gratuity setting (extended, not duplicated).
+- Built: PF settings (on/off, employee/employer %, basic or gross basis, vesting schedule, loan limit), members, payroll deduction and posting of both shares to Provident Fund Payable per member, settlement payout of own share + vested employer share with forfeiture, PF loans (flagged employee loans with a limit), PF statement report, accounts 2540/6140.
+- Deferred: profit credited by the fund; separate PF trust books; tax on contributions above the exempt limit.
+- Tests: 484 passed; form harness passed; Larastan 0; Pint passed.
