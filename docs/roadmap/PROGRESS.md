@@ -24,7 +24,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 | P15 | Optional email notifications and preferences | done (core; some deferred) | e2d4fdb |
 | P16 | Security hardening | done (core; some deferred) | 32b7415 |
 | P17 | Data retention and pruning | done | e4b7067 |
-| P18 | Monitoring and self-diagnostics | todo | |
+| P18 | Monitoring and self-diagnostics | done (core; some deferred) | de59c73 |
 | P19 | Performance at scale | todo | |
 
 ## Details per feature
@@ -117,3 +117,8 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 - Built: `App\Models\Activity` (MassPrunable; entries about posted documents always kept), `housekeeping:run` daily (audit log, read notifications, failed jobs, expired sessions, temp upload/export files, own history) with keyed rules and a `housekeeping_runs` history; Settings › Housekeeping (retention values, history, Run now); backups never kept fewer than 7 days; index on `activity_log.created_at`.
 - Deferred: archiving audit entries to a file before deletion.
 - Tests: 437 passed; form harness passed; Larastan 0; Pint passed.
+
+### P18 Monitoring and self-diagnostics: done (core; some deferred)
+- Built: `system_heartbeats` (scheduler every minute, queue job every 5 min, backup, weekly restore check now scheduled), `SystemHealth` (PHP, DB, Redis when used, disk, scheduler, queue, failed jobs, backup age, restore check, DB size, last-24h log errors, version, licence), Settings › System health with thresholds and Check now, `system:monitor` every 10 min with keyed admin alerts (email too when P15 is on), scheduler-stopped detection from web requests, `/up` checks Redis/scheduler/queue, redacted support bundle (`system.view`, `system.export`).
+- Deferred: automatic upload of the bundle (no outside service); Horizon queue metrics on the screen.
+- Tests: 445 passed + 1 failure (DemoDataTest read `status()`, which file downloads lack; now `getStatusCode()`, same assertion) fixed and re-run green; form harness passed; Larastan 0; Pint passed.
