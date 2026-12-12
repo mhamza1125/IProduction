@@ -49,7 +49,7 @@ return [
 
         'Purchase' => [
             'allow' => [
-                ...$on(['vendors', 'purchase_orders', 'purchase_returns', 'landed_costs', 'debit_notes'], $documentWork),
+                ...$on(['vendors', 'purchase_orders', 'purchase_returns', 'landed_costs', 'debit_notes', 'purchase_requisitions'], $documentWork),
                 'goods_receipts.view', 'goods_receipts.print', 'items.view', 'stock.view', 'planning.view', 'ledgers.view', 'reports.view',
             ],
             'except' => ['*.approve', '*.override'],
@@ -60,6 +60,7 @@ return [
                 ...$on(['stock', 'stock_movements', 'lots', 'reservations', 'goods_receipts', 'production_transactions'], $documentWork),
                 'stock_adjustments.view', 'stock_adjustments.create', 'stock_adjustments.edit', 'stock_adjustments.delete', 'stock_adjustments.print',
                 'items.view', 'ptcs.view', 'purchase_orders.view', 'deliveries.view', 'reports.view',
+                'purchase_requisitions.view', 'purchase_requisitions.create', 'purchase_requisitions.edit', 'purchase_requisitions.delete',
             ],
             'except' => ['*.approve', '*.override'],
         ],
@@ -68,6 +69,7 @@ return [
             'allow' => [
                 ...$on(['ptcs', 'material_processes', 'contractor_jobs', 'rejections', 'wage_work', 'production_transactions', 'worker_rates'], $documentWork),
                 'items.view', 'routes.view', 'boms.view', 'stock.view', 'lots.view', 'contractors.view', 'employees.view', 'planning.view', 'reports.view',
+                'purchase_requisitions.view', 'purchase_requisitions.create', 'purchase_requisitions.edit', 'purchase_requisitions.delete',
             ],
             'except' => ['*.approve', '*.override'],
         ],

@@ -19,6 +19,7 @@ use Illuminate\Support\Carbon;
  * @property int $purchase_order_id
  * @property int $item_variant_id
  * @property int|null $stage_id
+ * @property int|null $requisition_line_id requisition line this orders (X4)
  * @property string|null $description
  * @property string $quantity
  * @property int $unit_id
@@ -66,6 +67,12 @@ class PurchaseOrderLine extends Model
         $left = Decimal::sub(Decimal::sub($this->quantity, $this->accepted_qty, Decimal::QUANTITY), $this->closed_short_qty, Decimal::QUANTITY);
 
         return Decimal::isNegative($left) ? '0.0000' : $left;
+    }
+
+    /** @return BelongsTo<PurchaseRequisitionLine, $this> */
+    public function requisitionLine(): BelongsTo
+    {
+        return $this->belongsTo(PurchaseRequisitionLine::class, 'requisition_line_id');
     }
 
     /** @return BelongsTo<PurchaseOrder, $this> */

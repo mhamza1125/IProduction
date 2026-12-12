@@ -46,7 +46,7 @@ class Form extends Component
             $this->lines = $order->lines()->get()->map(fn ($l) => [
                 'item_variant_id' => $l->item_variant_id, 'stage_id' => $l->stage_id, 'description' => (string) $l->description,
                 'quantity' => Decimal::round($l->quantity, 4), 'unit_id' => $l->unit_id, 'rate' => Decimal::round($l->rate, 4),
-                'expected_date' => $l->expected_date?->format('Y-m-d'),
+                'expected_date' => $l->expected_date?->format('Y-m-d'), 'requisition_line_id' => $l->requisition_line_id,
             ])->all();
         } else {
             $this->order_date = now()->format('Y-m-d');
@@ -104,6 +104,7 @@ class Form extends Component
             'lines.*.unit_id' => ['required', Rule::exists('units', 'id')],
             'lines.*.rate' => ['required', 'numeric', 'min:0', 'decimal:0,4'],
             'lines.*.expected_date' => ['nullable', 'date_format:Y-m-d'],
+            'lines.*.requisition_line_id' => ['nullable', 'integer', Rule::exists('purchase_requisition_lines', 'id')],
         ], [], ['vendor_id' => 'vendor', 'lines.*.item_variant_id' => 'item', 'lines.*.quantity' => 'quantity', 'lines.*.rate' => 'rate']);
 
         foreach ($data['lines'] as $i => $line) {

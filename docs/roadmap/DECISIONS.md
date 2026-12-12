@@ -231,3 +231,10 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **No exchange rate means every level applies.** A missing rate must not let a large foreign-currency order skip the director.
 - **A level's permission is any existing `*.approve` permission**, by default a new `high_value_documents.approve`, so a company can reuse a role it already has.
 - **Documents approved before X3 have no approval rows** and are not sent back for approval when edited.
+
+## X4 – Purchase requisitions
+- **Requisitions are approve-only documents** (no posting), like leave: they create no stock or accounting effect. The progress statuses (partly ordered, ordered, closed, rejected) are set by the service.
+- **Ordered quantity is recomputed from the linked PO lines** instead of being added up as orders are made. Cancelling, closing short, deleting or editing a PO keeps the requisition right automatically, and a PO can never count twice.
+- **The approval amount is the estimated total**, entered only by people who may see costs. A requisition raised without rates needs level 1 only. The alternative (valuing at standard cost) would show cost to store staff.
+- **Rejected is a separate status from cancelled**: the creator cancels, an approver rejects. Both keep the reason.
+- **One draft PO per vendor**: grouping only by vendor (not by date or required date) is the usual practice; buyers can split a draft PO afterwards.

@@ -6,10 +6,17 @@ use App\Modules\Purchasing\Livewire\DebitNotes;
 use App\Modules\Purchasing\Livewire\LandedCosts;
 use App\Modules\Purchasing\Livewire\Orders;
 use App\Modules\Purchasing\Livewire\Receipts;
+use App\Modules\Purchasing\Livewire\Requisitions;
 use App\Modules\Purchasing\Livewire\Returns;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->prefix('purchasing')->name('purchasing.')->group(function () {
+    Route::get('requisitions', Requisitions\Index::class)->middleware('can:purchase_requisitions.view')->name('requisitions.index');
+    Route::get('requisitions/create', Requisitions\Form::class)->middleware('can:purchase_requisitions.create')->name('requisitions.create');
+    Route::get('requisitions/order', Requisitions\Order::class)->middleware(['can:purchase_orders.create', 'can:purchase_requisitions.view'])->name('requisitions.order');
+    Route::get('requisitions/{requisition}', Requisitions\Show::class)->middleware('can:purchase_requisitions.view')->name('requisitions.show');
+    Route::get('requisitions/{requisition}/edit', Requisitions\Form::class)->middleware('can:purchase_requisitions.edit')->name('requisitions.edit');
+
     Route::get('orders', Orders\Index::class)->middleware('can:purchase_orders.view')->name('orders.index');
     Route::get('orders/create', Orders\Form::class)->middleware('can:purchase_orders.create')->name('orders.create');
     Route::get('orders/{order}', Orders\Show::class)->middleware('can:purchase_orders.view')->name('orders.show');

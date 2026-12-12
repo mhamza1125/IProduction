@@ -27,7 +27,8 @@ class PurchaseOrders
     ) {}
 
     /**
-     * Creates or updates a draft. $lines: item_variant_id, stage_id, quantity, unit_id, rate, expected_date, description.
+     * Creates or updates a draft. $lines: item_variant_id, stage_id, quantity, unit_id, rate, expected_date, description,
+     * and requisition_line_id when the line orders a requisition line (X4).
      *
      * @param  array<string, mixed>  $header
      * @param  list<array<string, mixed>>  $lines
@@ -44,6 +45,8 @@ class PurchaseOrders
                 'created_by' => auth()->id(),
             ]);
             $order->fill($header)->save();
+            // X4: lines may come from requisitions; their ordered quantities are refreshed after saving.
+            $linked = $order->lines()->whereNotNull('requisition_line_id')->pluck('requisition_line_id')->all();
             $order->lines()->delete();
 
             $total = '0';
@@ -61,6 +64,7 @@ class PurchaseOrders
                 $order->lines()->create([
                     'item_variant_id' => $variant->id,
                     'stage_id' => $line['stage_id'] ?: null,
+                    'requisition_line_id' => ($line['requisition_line_id'] ?? null) ?: null,
                     'description' => $line['description'] ?: null,
                     'quantity' => $line['quantity'],
                     'unit_id' => $line['unit_id'],
@@ -73,6 +77,7 @@ class PurchaseOrders
             }
 
             $order->forceFill(['total' => $total])->save();
+            app(PurchaseRequisitions::class)->refreshLines([...$linked, ...array_column($lines, 'requisition_line_id')]);
 
             return $order;
         });
@@ -106,6 +111,7 @@ class PurchaseOrders
 
         if ($order->status !== 'sent') {
             $this->workflow->cancel($order, $reason);
+            $this->refreshRequisitions($order);
 
             return;
         }
@@ -121,6 +127,13 @@ class PurchaseOrders
         });
 
         $order->refresh();
+        $this->refreshRequisitions($order);
+    }
+
+    /** Requisition lines this order buys get their ordered quantity and status again (X4). */
+    public function refreshRequisitions(PurchaseOrder $order): void
+    {
+        app(PurchaseRequisitions::class)->refreshLines($order->lines()->whereNotNull('requisition_line_id')->pluck('requisition_line_id'));
     }
 
     /**
@@ -151,6 +164,7 @@ class PurchaseOrders
         });
 
         $order->refresh();
+        $this->refreshRequisitions($order);
     }
 
     /**
