@@ -461,3 +461,52 @@ Added after Phases 1–4 and Tier 1 (P23–P26: salary history and daily wages, 
 - Reports: budget vs actual by month and year-to-date, variance amount and %, drill-down to the ledger. PDF and Excel export.
 - Optional warning when a PO or expense would push an account over its budget (setting: off / warn / require approval).
 ```
+
+---
+
+## Phase 7 — Product maturity
+
+After Phase 6 (X1–X6). Same working rules as Section 0. Before each feature, check what already exists, build only what is missing, and note it in PROGRESS.md.
+
+### Y1. Custom fields
+
+```
+- Admins add extra fields without code to: items, customers, vendors, employees, sales orders, purchase orders, invoices, deliveries, PTCs (make the list of supported entities easy to extend).
+- Field types: text, long text, number, decimal, date, yes/no, single choice, multiple choice. Options: required, default value, help text, display order, active/inactive.
+- Values stored in a way that keeps queries fast and indexable (explain the design choice in DECISIONS.md; avoid one generic table if it would make filtering slow).
+- Custom fields appear on the entity's form and detail view, can be used as list filters and columns, are included in exports and imports, and are available to Y2 print templates.
+- Changes to field values are recorded in the activity log. Deactivating a field hides it but keeps its data.
+- Permissions: who can manage field definitions; sensitive fields can be restricted with the existing sensitive-data permissions.
+```
+
+### Y2. Print template designer
+
+```
+- Templates for: sales invoice, proforma, delivery note, packing list, purchase order, goods receipt, payment voucher, payslip (extendable list).
+- Settings per template, without code: logo and its position, company header/footer text, which standard fields and custom fields (Y1) are shown, column choice and order in the line table, terms and conditions text, signature blocks, paper size and orientation, font size.
+- Multiple templates per document type with one default; the user picks a template when printing. Country-pack export fields (P1) remain available.
+- Live preview with sample data. Built on the existing Printer service (dompdf). Templates are data, never PHP or raw HTML entered by users (prevent template injection).
+- Export/import a template as a file, so a client's layout can be reused on another installation.
+```
+
+### Y3. Mobile approvals and owner dashboard
+
+```
+- A phone-friendly area (responsive pages, installable as a PWA with manifest and service worker caching only static assets, never business data).
+- Approval inbox: everything waiting for the user's approval (including X3 amount limits), with the key figures, line summary and attachments, and Approve / Reject with reason. Same permissions, separation of duties and audit trail as the desktop workflow; no separate approval logic.
+- Owner dashboard: today's and month-to-date sales, receipts, payments, cash and bank balances, receivables and payables totals, overdue customers, cheques due this week (Tier 1 cheque module), production output, pending approvals count. Each figure respects permissions and drills down to a mobile-friendly list.
+- In-app notification when something new needs approval (existing notifications; email if P15 is enabled).
+- Works on the local network or wherever the installation is reachable; no external cloud service.
+- Security: session timeout setting for mobile, 2FA rules apply as on desktop.
+```
+
+### Y4. Generic attendance-device import
+
+```
+- Import punches from biometric devices into the attendance used by payroll.
+- Sources, each a pluggable driver behind one interface: (a) CSV/Excel export from any device with a saved column mapping, (b) a ZKTeco-compatible driver (database or device protocol; investigate the practical options and record the choice in DECISIONS.md). Other brands can be added as new drivers.
+- Map device user IDs to employees; show unmapped IDs for fixing.
+- Turn raw punches into daily attendance using the shift times and payroll policy settings (P3): first in, last out, missing punch flags, late arrival, early leave, overtime.
+- Re-importing the same punches never creates duplicates. Manual corrections are allowed with a permission and a reason, and the original punch is kept.
+- Scheduled automatic import (scheduler) plus a manual "import now" button; an import log with counts and errors.
+```
