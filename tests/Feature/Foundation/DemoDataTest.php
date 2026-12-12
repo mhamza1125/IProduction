@@ -95,7 +95,7 @@ it('opens every screen and printout of the demo company without a server error',
 
     foreach ([...$urls, ...$pdfs] as $url) {
         $response = $this->get('/'.$url);
-        $status = $response->status();
+        $status = $response->getStatusCode(); // works for file downloads too (BinaryFileResponse)
         if ($status >= 500) {
             $failures[] = "{$status} /{$url}";
         } elseif (str_ends_with($url, '?pdf=1') && $status === 200 && ! str_contains((string) $response->headers->get('content-type'), 'pdf')) {

@@ -155,3 +155,13 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **Retention defaults**: audit log 3 years, read notifications 180 days (unread kept until read), failed jobs 30 days, temp files 24 hours. Minimums stop a typo from wiping recent history.
 - **Own `housekeeping:run` instead of `model:prune` alone.** Laravel's Prunable is used for the models we own (Activity subclass, HousekeepingRun). The non-model data (notifications, failed jobs, sessions, files) needs plain rules, and every rule should be recorded in one history for the Settings report.
 - **Backups get a 7-day floor** rather than a "keep newest N files" rule. Pruning only runs after a successful backup, so the newest backup is always there; the floor stops `--keep=1` or a low `BACKUP_KEEP_DAYS` from shortening history. Existing behaviour and tests are unchanged.
+
+## P18 – Monitoring
+- **Heartbeats in a database table**, not the cache: the cache can be the array/database store or be cleared, and the health screen and `/up` must see the same values.
+- **A stopped scheduler is detected from web requests** (at most every 10 minutes, only after it has run at least once), because a scheduled check cannot run when the scheduler is dead. Alternatives: an external cron ping (an outside service, against the standalone rule), or nothing.
+- **`/up` fails only for Redis, or a scheduler/queue that used to run and stopped.** Fresh installs, and installs that never started a worker, stay "up", so a load balancer does not take the app offline over a missing worker. The health screen still shows these as warnings.
+- **The restore check runs weekly** (Sunday 04:10). It needs rights to create a scratch database; if those are missing, the failure is reported, which is the point.
+- **Thresholds** (26 h backup, 8 days restore check, 10 min scheduler, 15 min queue, 5 GB disk) are settings, editable on the screen.
+- **The support bundle redacts by value** (every secret-looking environment and config value, the SMTP password) **and by pattern** (password=, Bearer, base64 keys, emails). Email addresses count as personal data. It holds no business data.
+- New permissions `system.view` and `system.export`; Admin has them automatically.
+- **DemoDataTest reads the status with `getStatusCode()`**, which works for file downloads (BinaryFileResponse) too; the assertion is unchanged. The support-bundle route is the first GET route that returns a file.

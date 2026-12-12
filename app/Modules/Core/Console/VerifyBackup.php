@@ -2,6 +2,7 @@
 
 namespace App\Modules\Core\Console;
 
+use App\Support\Monitoring\Heartbeats;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -22,7 +23,31 @@ class VerifyBackup extends Command
     /** Tables whose row counts must match. */
     private const KEY_TABLES = ['users', 'journals', 'journal_lines', 'stock_movements', 'stock_balances', 'lots'];
 
-    public function handle(): int
+    /** The last error or difference reported, for the heartbeat. */
+    private ?string $problem = null;
+
+    /** Records the result for Settings › System health and the monitor (P18). */
+    public function handle(Heartbeats $heartbeats): int
+    {
+        $code = $this->verify();
+        $heartbeats->beat(Heartbeats::BACKUP_VERIFY, $code === self::SUCCESS ? 'ok' : 'failed', $code === self::SUCCESS ? null : ($this->problem ?? 'Verification failed.'));
+
+        return $code;
+    }
+
+    public function error($string, $verbosity = null)
+    {
+        $this->problem = $string;
+        parent::error($string, $verbosity);
+    }
+
+    public function warn($string, $verbosity = null)
+    {
+        $this->problem = $string;
+        parent::warn($string, $verbosity);
+    }
+
+    private function verify(): int
     {
         $connection = config('database.connections.'.config('database.default'));
         if (($connection['driver'] ?? null) !== 'mysql') {

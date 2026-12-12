@@ -1,6 +1,8 @@
 <?php
 
 use App\Modules\Core\Services\Alerts;
+use App\Support\Monitoring\Heartbeats;
+use App\Support\Monitoring\QueueHeartbeat;
 use Illuminate\Support\Facades\Schedule;
 
 // Requires the cron entry: * * * * * php /path/to/artisan schedule:run
@@ -13,6 +15,13 @@ Schedule::command('db:backup')
     ->onFailure(fn () => app(Alerts::class)->toAdmins('Backup failed', 'The nightly database backup did not finish. Run "php artisan db:backup" on the server to see why.', key: 'backup'));
 
 Schedule::command('horizon:snapshot')->everyFiveMinutes();
+
+// Monitoring (P18): heartbeats of the scheduler and the queue worker, the weekly restore
+// check of the backup, and alerts about problems every 10 minutes (Settings › System health).
+Schedule::call(fn () => app(Heartbeats::class)->beat(Heartbeats::SCHEDULER))->everyMinute()->name('scheduler-heartbeat')->onOneServer();
+Schedule::job(new QueueHeartbeat)->everyFiveMinutes()->name('queue-heartbeat')->onOneServer();
+Schedule::command('db:verify-backup')->weeklyOn(0, '04:10')->onOneServer()->withoutOverlapping();
+Schedule::command('system:monitor')->everyTenMinutes()->onOneServer()->withoutOverlapping();
 
 // Housekeeping: prunes old audit entries (never those of posted documents), read notifications,
 // failed jobs, expired sessions and temporary files (Settings › Housekeeping).

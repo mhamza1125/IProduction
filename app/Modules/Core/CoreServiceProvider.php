@@ -8,6 +8,7 @@ use App\Modules\Core\Console\Install;
 use App\Modules\Core\Console\LangCatalog;
 use App\Modules\Core\Console\LicenseInstall;
 use App\Modules\Core\Console\LicenseShow;
+use App\Modules\Core\Console\MonitorSystem;
 use App\Modules\Core\Console\RunHousekeeping;
 use App\Modules\Core\Console\SendDigests;
 use App\Modules\Core\Console\SyncPermissions;
@@ -62,7 +63,7 @@ class CoreServiceProvider extends ModuleServiceProvider
 
         if ($this->app->runningInConsole()) {
             $this->commands([SyncPermissions::class, BackupDatabase::class, VerifyBackup::class,
-                CheckRequirements::class, Install::class, LicenseInstall::class, LicenseShow::class, Update::class, LangCatalog::class, SendDigests::class, RunHousekeeping::class]);
+                CheckRequirements::class, Install::class, LicenseInstall::class, LicenseShow::class, Update::class, LangCatalog::class, SendDigests::class, RunHousekeeping::class, MonitorSystem::class]);
         }
 
         // A queued job that gives up (after its retries) raises an alert in the bell.
@@ -88,6 +89,8 @@ class CoreServiceProvider extends ModuleServiceProvider
             new PermissionSet('imports', 'Data import', ['view', 'create'], 'Settings'),
             new PermissionSet('labels', 'Labels and barcodes', ['view', 'create', 'edit', 'delete', 'print'], 'Settings'),
             new PermissionSet('period_lock', 'Period lock', ['edit', 'override'], 'Settings'),
+            // System health and the support bundle (P18).
+            new PermissionSet('system', 'System health', ['view', 'export'], 'Settings'),
             // Sensitive data: hidden everywhere unless the user has these.
             new PermissionSet('cost', 'Cost data', ['view'], 'Sensitive data'),
             new PermissionSet('profit', 'Profit data', ['view'], 'Sensitive data'),
@@ -109,6 +112,7 @@ class CoreServiceProvider extends ModuleServiceProvider
             new NavItem('Email', 'core.settings.email', 'bell', 'settings.view', 'Settings', 906),
             new NavItem('Security', 'core.settings.security', 'shield', 'settings.view', 'Settings', 907),
             new NavItem('Housekeeping', 'core.settings.housekeeping', 'archive', 'settings.view', 'Settings', 908),
+            new NavItem('System health', 'core.system.health', 'shield', 'system.view', 'Settings', 909),
             new NavItem('Setup', 'core.setup', 'clipboard', 'settings.view', 'Settings', 899),
             new NavItem('Lookups', 'core.lookups.index', 'list', 'lookups.view', 'Settings', 960),
             new NavItem('Numbering', 'core.numbering', 'hashtag', 'settings.view', 'Settings', 970),

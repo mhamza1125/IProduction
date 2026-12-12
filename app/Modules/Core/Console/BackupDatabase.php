@@ -3,6 +3,7 @@
 namespace App\Modules\Core\Console;
 
 use App\Modules\Core\Services\Alerts;
+use App\Support\Monitoring\Heartbeats;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
@@ -77,11 +78,14 @@ class BackupDatabase extends Command
             }
         }
 
+        app(Heartbeats::class)->beat(Heartbeats::BACKUP);
+
         return self::SUCCESS;
     }
 
     private function failWithAlert(string $title, string $detail): int
     {
+        app(Heartbeats::class)->beat(Heartbeats::BACKUP, 'failed', "{$title}: {$detail}");
         $this->error("{$title}: {$detail}");
         app(Alerts::class)->toAdmins($title, $detail.' Run "php artisan db:backup" on the server to retry.', key: 'backup');
 

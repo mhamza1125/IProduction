@@ -3,6 +3,7 @@
 use App\Modules\Core\Http\AttachmentController;
 use App\Modules\Core\Http\ImportTemplateController;
 use App\Modules\Core\Http\LabelController;
+use App\Modules\Core\Http\SupportBundleController;
 use App\Modules\Core\Livewire\AuditLog;
 use App\Modules\Core\Livewire\Currencies;
 use App\Modules\Core\Livewire\Imports;
@@ -38,6 +39,8 @@ Route::middleware('auth')->name('core.')->group(function () {
         Route::get('approvals', Settings\Approvals::class)->middleware('can:settings.view')->name('settings.approvals');
         Route::get('period-lock', Settings\PeriodLock::class)->middleware('can:settings.view')->name('settings.period-lock');
         Route::get('payroll', Settings\Payroll::class)->middleware(['module:payroll', 'can:settings.view'])->name('settings.payroll');
+        Route::get('system', Settings\SystemHealth::class)->middleware('can:system.view')->name('system.health');
+        Route::get('system/support-bundle', SupportBundleController::class)->middleware(['can:system.export', 'throttle:exports'])->name('system.support-bundle');
         Route::get('housekeeping', Settings\Housekeeping::class)->middleware('can:settings.view')->name('settings.housekeeping');
         Route::get('security', Settings\Security::class)->middleware('can:settings.view')->name('settings.security');
         Route::get('email', Settings\Email::class)->middleware('can:settings.view')->name('settings.email');

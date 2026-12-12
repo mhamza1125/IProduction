@@ -9,6 +9,8 @@ use App\Support\Licensing\Licensing;
 use App\Support\Livewire\FriendlyErrors;
 use App\Support\Modules\ModuleRegistry;
 use App\Support\Modules\Modules;
+use App\Support\Monitoring\HealthCheck;
+use App\Support\Monitoring\SystemHealth;
 use App\Support\Regional\Regional;
 use App\Support\Security\SecurityPolicy;
 use App\Support\Security\Throttle;
@@ -64,6 +66,15 @@ class AppServiceProvider extends ServiceProvider
         // an exception here makes it answer 500.
         Event::listen(DiagnosingHealth::class, function () {
             DB::select('select 1');
+            // P18: Redis when it is used, and the scheduler and queue worker once they have run.
+            $health = app(SystemHealth::class);
+            foreach (['redis', 'scheduler', 'queue'] as $key) {
+                $check = $health->only($key);
+                // A heartbeat never seen yet (fresh install) is a warning, not a failure.
+                if ($check !== null && $check->status === HealthCheck::FAILED) {
+                    throw new \RuntimeException($check->label.': '.$check->value);
+                }
+            }
             if (! is_writable(storage_path('framework'))) {
                 throw new \RuntimeException('storage/framework is not writable.');
             }

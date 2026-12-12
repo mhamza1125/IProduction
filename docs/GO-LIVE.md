@@ -94,6 +94,7 @@ When everything matches, press **Lock go-live** on the Opening Balances screen a
 
 ## 6. First weeks
 
-- Check the backups each morning for the first week. Run `db:verify-backup` weekly.
+- Check the backups each morning for the first week. `db:verify-backup` runs weekly on its own (Sunday 04:10); the database user needs rights to create the `{database}_restore_check` database.
+- Open Settings › System health after go-live: the scheduler, queue worker, backup and restore check must all show OK. Problems are sent as alerts every 10 minutes; the support bundle there is what to send the vendor when asking for help.
 - Keep the old system read-only for reference. Do not run both systems in parallel.
 - At the first month end, review the stock summary against a physical count, and the trial balance. `php artisan stock:rebuild-balances` recomputes stock balances from the movement ledger if they are ever in doubt.
