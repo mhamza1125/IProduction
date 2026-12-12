@@ -20,13 +20,14 @@ class Printer
 {
     /**
      * @param  array<string, mixed>  $data
+     * @param  string|array{0: float, 1: float, 2: float, 3: float}  $paper  'a4' or a custom size in points (labels)
      */
-    public function respond(Request $request, string $view, array $data, string $title, string $orientation = 'portrait'): Response
+    public function respond(Request $request, string $view, array $data, string $title, string $orientation = 'portrait', string|array $paper = 'a4'): Response
     {
         $data['title'] = $title;
 
         if ($request->boolean('pdf')) {
-            return $this->pdf($view, $data, $orientation)->download($this->filename($title));
+            return $this->pdf($view, $data, $orientation, $paper)->download($this->filename($title));
         }
 
         return response()->view($view, $data + ['forPdf' => false]);
@@ -34,11 +35,12 @@ class Printer
 
     /**
      * @param  array<string, mixed>  $data
+     * @param  string|array{0: float, 1: float, 2: float, 3: float}  $paper
      */
-    public function pdf(string $view, array $data, string $orientation = 'portrait'): \Barryvdh\DomPDF\PDF
+    public function pdf(string $view, array $data, string $orientation = 'portrait', string|array $paper = 'a4'): \Barryvdh\DomPDF\PDF
     {
         return Pdf::loadView($view, $data + ['forPdf' => true])
-            ->setPaper('a4', $orientation)
+            ->setPaper($paper, $orientation)
             ->setOption(['isRemoteEnabled' => false, 'defaultFont' => 'DejaVu Sans']);
     }
 

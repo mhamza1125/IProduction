@@ -9,7 +9,9 @@ use App\Modules\Inventory\Models\Location;
 use App\Modules\Purchasing\Models\GoodsReceipt;
 use App\Modules\Purchasing\Models\GoodsReceiptLine;
 use App\Modules\Purchasing\Models\PurchaseOrder;
+use App\Modules\Purchasing\Models\PurchaseOrderLine;
 use App\Modules\Purchasing\Services\Tolerance;
+use App\Support\Barcodes\ScanLookup;
 use App\Support\Decimal;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -85,6 +87,20 @@ class Form extends Component
     // types (resources/js/line-defaults.js, $syncAccepted). It used to be recalculated
     // here, which quietly replaced an accepted quantity the user had typed, so the
     // "received must equal accepted + rejected" check on saving could never fire.
+
+    /** Keyboard-wedge scan (P14): moves the cursor to the received quantity of the scanned item's line. */
+    public function scan(string $code, ScanLookup $lookup): void
+    {
+        $hit = $lookup->find(mb_substr($code, 0, 100), ['variant', 'lot']);
+        $line = $hit && $this->purchase_order_id
+            ? PurchaseOrderLine::query()->where('purchase_order_id', $this->purchase_order_id)->where('item_variant_id', $hit['variant_id'] ?? 0)->first() : null;
+        if ($line === null) {
+            $this->dispatch('toast', type: 'error', message: __('The code :code is not on this purchase order.', ['code' => mb_substr($code, 0, 100)]));
+
+            return;
+        }
+        $this->dispatch('focus-field', field: "lines.{$line->id}.received_qty");
+    }
 
     public function save(): void
     {

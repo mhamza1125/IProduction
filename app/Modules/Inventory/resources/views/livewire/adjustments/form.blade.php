@@ -58,6 +58,7 @@
             @error('lines') <p class="px-4 py-2 text-xs text-danger">{{ $message }}</p> @enderror
             <x-slot:footer>
                 <x-button variant="secondary" size="sm" wire:click="addLine" icon="plus" class="me-auto">{{ __('Add line') }}</x-button>
+                <x-scan-input class="me-4" />
                 <x-button variant="secondary" :href="$adjustment ? route('inventory.adjustments.show', $adjustment) : route('inventory.adjustments.index')">{{ __('Cancel') }}</x-button>
                 <x-button type="submit" wire:loading.attr="disabled">{{ __('Save draft') }}</x-button>
             </x-slot:footer>

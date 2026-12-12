@@ -12,6 +12,9 @@ use App\Modules\Catalog\Services\VariantGenerator;
 use App\Modules\Core\Models\Lookup;
 use App\Modules\Core\Models\Stage;
 use App\Modules\Core\Models\Unit;
+use App\Support\Barcodes\Labels;
+use App\Support\Barcodes\ScanLookup;
+use App\Support\Format;
 use App\Support\Imports\MasterImports;
 use App\Support\Modules\DocumentType;
 use App\Support\Modules\ModuleServiceProvider;
@@ -40,6 +43,22 @@ class CatalogServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+
+        // Labels and scanning (P14): a variant's code is its barcode, else its SKU.
+        Labels::entity('variant', 'Item variants', ['sku' => 'SKU', 'name' => 'Item name', 'price' => 'Selling price', 'barcode' => 'Barcode'],
+            fn (array $ids) => ItemVariant::query()->with('item')->whereIn('id', $ids)->get()->map(fn ($v) => ['code' => (string) ($v->barcode ?: $v->sku),
+                'values' => ['sku' => (string) $v->sku, 'name' => $v->fullLabel(), 'price' => $v->item->default_selling_price === null ? '' : Format::money((string) $v->item->default_selling_price), 'barcode' => (string) $v->barcode]])->all(),
+            'items.view', 'catalog');
+        ScanLookup::register('catalog.variant', function (string $code) {
+            $v = ItemVariant::query()->where('barcode', $code)->orWhere('sku', $code)->first();
+            if ($v === null) {
+                // An item code works when the item has one variant.
+                $item = Item::query()->where('code', $code)->first();
+                $v = $item && $item->variants()->count() === 1 ? $item->variants()->first() : null;
+            }
+
+            return $v ? ['type' => 'variant', 'id' => $v->id, 'label' => $v->fullLabel(), 'variant_id' => $v->id] : null;
+        });
 
         MasterImports::register(Imports\ItemsImport::class);
         MasterImports::register(Imports\ItemPricesImport::class);

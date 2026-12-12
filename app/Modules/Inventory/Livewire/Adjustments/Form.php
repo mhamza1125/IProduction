@@ -11,6 +11,7 @@ use App\Modules\Inventory\Models\Lot;
 use App\Modules\Inventory\Models\StockAdjustment;
 use App\Modules\Inventory\Models\StockBalance;
 use App\Modules\Inventory\Models\StockStatus;
+use App\Support\Barcodes\ScanLookup;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
@@ -61,6 +62,28 @@ class Form extends Component
             'item_variant_id' => null, 'stage_id' => null, 'status' => StockStatus::AVAILABLE,
             'location_id' => Location::mainStore()->id, 'lot_id' => null, 'quantity' => '', 'unit_cost' => '', 'notes' => '',
         ];
+    }
+
+    /**
+     * Keyboard-wedge scan (P14): an item (barcode/SKU) or a lot number adds a line for it
+     * and moves the cursor to its quantity.
+     */
+    public function scan(string $code, ScanLookup $lookup): void
+    {
+        $hit = $lookup->find(mb_substr($code, 0, 100), ['variant', 'lot']);
+        if ($hit === null) {
+            $this->dispatch('toast', type: 'error', message: __('No item or lot with the code :code.', ['code' => mb_substr($code, 0, 100)]));
+
+            return;
+        }
+        $last = array_key_last($this->lines);
+        if ($last === null || ! empty($this->lines[$last]['item_variant_id'])) {
+            $this->addLine();
+            $last = array_key_last($this->lines);
+        }
+        $this->lines[$last]['item_variant_id'] = $hit['variant_id'] ?? null;
+        $this->lines[$last]['lot_id'] = $hit['type'] === 'lot' ? $hit['id'] : null;
+        $this->dispatch('focus-field', field: "lines.{$last}.quantity");
     }
 
     public function removeLine(int $index): void

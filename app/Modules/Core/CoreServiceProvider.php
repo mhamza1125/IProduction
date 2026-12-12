@@ -84,6 +84,7 @@ class CoreServiceProvider extends ModuleServiceProvider
             new PermissionSet('audit_log', 'Audit log', ['view', 'export'], 'Settings'),
             // Master-data import (P13); each type also needs its own create/edit permission.
             new PermissionSet('imports', 'Data import', ['view', 'create'], 'Settings'),
+            new PermissionSet('labels', 'Labels and barcodes', ['view', 'create', 'edit', 'delete', 'print'], 'Settings'),
             new PermissionSet('period_lock', 'Period lock', ['edit', 'override'], 'Settings'),
             // Sensitive data: hidden everywhere unless the user has these.
             new PermissionSet('cost', 'Cost data', ['view'], 'Sensitive data'),
@@ -107,6 +108,7 @@ class CoreServiceProvider extends ModuleServiceProvider
             new NavItem('Lookups', 'core.lookups.index', 'list', 'lookups.view', 'Settings', 960),
             new NavItem('Numbering', 'core.numbering', 'hashtag', 'settings.view', 'Settings', 970),
             new NavItem('Import Data', 'core.imports', 'archive', 'imports.view', 'Settings', 980),
+            new NavItem('Labels', 'core.labels', 'tag', 'labels.view', 'Settings', 982),
             new NavItem('Audit Log', 'core.audit-log', 'clock', 'audit_log.view', 'Settings', 990),
         ];
     }

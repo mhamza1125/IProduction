@@ -26,6 +26,9 @@ use App\Modules\Production\Services\Rejections;
 use App\Modules\Production\Services\WageWorks;
 use App\Modules\Purchasing\Models\LandedCost;
 use App\Modules\Purchasing\Services\LandedCosts;
+use App\Support\Barcodes\Labels;
+use App\Support\Barcodes\ScanLookup;
+use App\Support\Format;
 use App\Support\Modules\DocumentType;
 use App\Support\Modules\ModuleServiceProvider;
 use App\Support\Modules\NavItem;
@@ -59,6 +62,17 @@ class ProductionServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+
+        // Labels and scanning (P14): job cards by PTC number.
+        Labels::entity('ptc', 'Job cards (PTCs)', ['number' => 'PTC number', 'item' => 'Item', 'quantity' => 'Planned quantity'],
+            fn (array $ids) => Ptc::query()->with('variant')->whereIn('id', $ids)->get()->map(fn ($p) => ['code' => (string) $p->number,
+                'values' => ['number' => (string) $p->number, 'item' => $p->variant->fullLabel(), 'quantity' => Format::qty((string) $p->planned_qty)]])->all(),
+            'ptcs.view', 'production');
+        ScanLookup::register('production.ptc', function (string $code) {
+            $p = Ptc::query()->where('number', $code)->first();
+
+            return $p ? ['type' => 'ptc', 'id' => $p->id, 'label' => $p->number, 'variant_id' => $p->item_variant_id] : null;
+        });
 
         ItemVariant::whenUsed('production.variant', fn (ItemVariant $v) => Ptc::query()->where('item_variant_id', $v->id)->exists()
             || PtcTransaction::query()->where('item_variant_id', $v->id)->exists()

@@ -12,6 +12,7 @@
         </x-card>
 
         <x-card :title="__('What arrived')" :description="__('Received = accepted + rejected. Leave received empty for lines that did not arrive.')" :padding="false">
+            @if ($purchase_order_id)<x-scan-input class="border-b border-line px-4 py-3" />@endif
             <div class="relative overflow-x-auto">
                 <table class="min-w-full text-sm">
                     <thead class="bg-sunken text-xs uppercase text-subtle">

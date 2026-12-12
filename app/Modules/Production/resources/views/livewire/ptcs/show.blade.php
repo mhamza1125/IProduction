@@ -2,6 +2,7 @@
 <div x-data="{ ask: null }">
     <x-page-header :title="'PTC '.$ptc->number" :description="$ptc->variant->fullLabel().' · planned '.\App\Support\Format::qty($ptc->planned_qty).' '.$unit.($ptc->orderLine ? ' · '.$ptc->orderLine->order->number.' '.$ptc->orderLine->order->customer->name : ' · for stock')">
         <x-status :status="$ptc->status" />
+        <x-print-labels entity="ptc" :ids="[$ptc->id]" />
     </x-page-header>
 
     <div class="mb-6 flex flex-wrap items-center gap-2">

@@ -8,11 +8,15 @@ use App\Modules\Core\Models\Lookup;
 use App\Modules\Core\Models\Stage;
 use App\Modules\Inventory\Console\RebuildBalances;
 use App\Modules\Inventory\Models\Location;
+use App\Modules\Inventory\Models\Lot;
 use App\Modules\Inventory\Models\StockAdjustment;
 use App\Modules\Inventory\Models\StockMovement;
 use App\Modules\Inventory\Services\CountSheet;
 use App\Modules\Inventory\Services\StockLedger;
 use App\Modules\People\Models\Contractor;
+use App\Support\Barcodes\Labels;
+use App\Support\Barcodes\ScanLookup;
+use App\Support\Format;
 use App\Support\Modules\DocumentType;
 use App\Support\Modules\ModuleServiceProvider;
 use App\Support\Modules\NavItem;
@@ -40,6 +44,25 @@ class InventoryServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+
+        // Labels and scanning (P14): lots by lot number, locations by code.
+        Labels::entity('lot', 'Lots', ['lot_number' => 'Lot number', 'item' => 'Item', 'date' => 'Date received'],
+            fn (array $ids) => Lot::query()->with('variant')->whereIn('id', $ids)->get()->map(fn ($l) => ['code' => (string) $l->lot_number,
+                'values' => ['lot_number' => (string) $l->lot_number, 'item' => $l->variant->fullLabel(), 'date' => Format::date($l->created_at)]])->all(),
+            'lots.view', 'inventory');
+        Labels::entity('location', 'Locations', ['code' => 'Code', 'name' => 'Name'],
+            fn (array $ids) => Location::query()->whereIn('id', $ids)->get()->map(fn ($l) => ['code' => (string) $l->code, 'values' => ['code' => (string) $l->code, 'name' => (string) $l->name]])->all(),
+            'locations.view', 'inventory');
+        ScanLookup::register('inventory.lot', function (string $code) {
+            $l = Lot::query()->where('lot_number', $code)->first();
+
+            return $l ? ['type' => 'lot', 'id' => $l->id, 'label' => $l->lot_number, 'variant_id' => $l->item_variant_id] : null;
+        });
+        ScanLookup::register('inventory.location', function (string $code) {
+            $l = Location::query()->where('code', $code)->first();
+
+            return $l ? ['type' => 'location', 'id' => $l->id, 'label' => $l->code.' '.$l->name] : null;
+        });
 
         if ($this->app->runningInConsole()) {
             $this->commands([RebuildBalances::class]);

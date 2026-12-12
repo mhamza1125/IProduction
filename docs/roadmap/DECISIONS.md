@@ -124,3 +124,10 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **Each type also needs its own permission** (e.g. `customers.create`), so the import screen never gives more rights than the normal screens.
 - **A price list is an update of the items' default prices** (no separate price-list entity exists yet).
 - **BOM rows go into a draft BOM version** that is approved on the BOM screen as usual (separation of duties unchanged).
+
+## P14 Barcodes and labels
+
+- **Labels are PDFs sized to the label** (one label per page) for thermal label printers, or an A4 grid for sheet labels. Reason: works with any printer driver, offline, no printer-specific language (ZPL/EPL).
+- **A variant's barcode value is its own barcode, else its SKU**; scanning also accepts a one-variant item's code.
+- **Scanning uses keyboard-wedge input** (the scanner types and presses Enter); no browser camera or device API, so it works with any USB scanner.
+- **The existing `picqer/php-barcode-generator` dependency is used for Code 128** (instead of writing the symbol table by hand); QR uses Bacon QR Code, already installed for two-factor login.

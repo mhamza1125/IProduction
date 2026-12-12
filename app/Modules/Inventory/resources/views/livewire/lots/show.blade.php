@@ -1,5 +1,7 @@
 <div>
-    <x-page-header :title="'Lot '.$lot->lot_number" :description="$lot->variant->fullLabel()" />
+    <x-page-header :title="'Lot '.$lot->lot_number" :description="$lot->variant->fullLabel()">
+        <x-print-labels entity="lot" :ids="[$lot->id]" />
+    </x-page-header>
 
     <div class="grid gap-6 xl:grid-cols-3">
         <div class="space-y-6 xl:col-span-2">

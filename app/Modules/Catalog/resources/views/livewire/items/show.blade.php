@@ -1,6 +1,7 @@
 <div>
     <x-page-header :title="$item->name" :description="$item->code.' · '.(\App\Modules\Catalog\Models\Item::TYPES[$item->type] ?? '')">
         <x-status :status="$item->is_active ? 'active' : 'inactive'" />
+        <x-print-labels entity="variant" :ids="$item->variants()->pluck('id')->all()" />
         @can('items.edit')
             <x-button variant="secondary" wire:click="toggleActive" wire:confirm="{{ $item->is_active ? 'Deactivate' : 'Activate' }} {{ $item->code }}?">{{ $item->is_active ? 'Deactivate' : 'Activate' }}</x-button>
             <x-button :href="route('catalog.items.edit', $item)" icon="pencil">{{ __('Edit') }}</x-button>
