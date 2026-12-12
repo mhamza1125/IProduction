@@ -48,7 +48,7 @@ class InventoryServiceProvider extends ModuleServiceProvider
         // Labels and scanning (P14): lots by lot number, locations by code.
         Labels::entity('lot', 'Lots', ['lot_number' => 'Lot number', 'item' => 'Item', 'date' => 'Date received'],
             fn (array $ids) => Lot::query()->with('variant')->whereIn('id', $ids)->get()->map(fn ($l) => ['code' => (string) $l->lot_number,
-                'values' => ['lot_number' => (string) $l->lot_number, 'item' => $l->variant->fullLabel(), 'date' => Format::date($l->created_at)]])->all(),
+                'values' => ['lot_number' => (string) $l->lot_number, 'item' => $l->variant->fullLabel(), 'date' => Format::date($l->received_date)]])->all(),
             'lots.view', 'inventory');
         Labels::entity('location', 'Locations', ['code' => 'Code', 'name' => 'Name'],
             fn (array $ids) => Location::query()->whereIn('id', $ids)->get()->map(fn ($l) => ['code' => (string) $l->code, 'values' => ['code' => (string) $l->code, 'name' => (string) $l->name]])->all(),

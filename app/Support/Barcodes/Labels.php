@@ -71,7 +71,10 @@ class Labels
         return $id === null ? null : (int) $id;
     }
 
-    /** @return list<int> */
+    /**
+     * @param  Model|iterable<Model>  $records
+     * @return list<int>
+     */
     public static function ids(Model|iterable $records): array
     {
         $records = $records instanceof Model ? [$records] : $records;
