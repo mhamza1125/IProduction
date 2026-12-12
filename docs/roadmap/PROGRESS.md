@@ -33,7 +33,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 | X1 | Phase 6: provident fund | done (core; some deferred) | 934d5c7 |
 | X2 | Phase 6: bank salary transfer file and bank advice letter | done (core; some deferred) | 51c21a7 |
 | X3 | Phase 6: approval limits by amount | done (core; some deferred) | 1b6bcc5 |
-| X4 | Phase 6: purchase requisitions | todo | |
+| X4 | Phase 6: purchase requisitions | done (core; some deferred) | a2df892 |
 | X5 | Phase 6: quality inspection on goods receipts | todo | |
 | X6 | Phase 6: budgets and budget vs actual | todo | |
 | Y1 | Phase 7: custom fields | todo | after X1–X6 |
@@ -183,3 +183,9 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 - Built: extra approval levels per document type above a base-currency amount, each with its own permission (new `high_value_documents.approve`) on Settings › Approvals; per-level approval records with the amount approved; different user per level, never the creator; history on the document and in the activity log; documents whose amount rises after approval return to draft; inbox and Approve buttons follow the next level; foreign currency converted at the latest rate (all levels without a rate). Existing settings unchanged (level 1).
 - Deferred: conditions other than amount; approver groups; delegation.
 - Tests: 498 passed; form harness passed; Larastan 0; Pint passed.
+
+### X4 Purchase requisitions: done (core; some deferred)
+- Already existed: purchase orders, departments, sales orders, PTCs, X3 approval levels (reused).
+- Built: requisition document (REQ) with department, reason, required dates, optional sales order / PTC link, suggested vendor and estimated rate (cost permission); approval incl. amount levels; reject and close with reasons; statuses open / partly ordered / ordered / closed / rejected; "Order approved items" makes one draft PO per vendor keeping the PO line → requisition line link (also through PO edits); ordered quantities recomputed from linked PO lines (cancel / close short / delete reopen); open requisitions report with who raised them.
+- Deferred: quotations and comparison (conversion already takes vendor and rate per line); stock-transfer fulfilment; requisition printout.
+- Tests: 505 passed (first full run caught a public computed method on the order screen in the form harness; fixed and the harness re-run green); Larastan 0; Pint passed.
