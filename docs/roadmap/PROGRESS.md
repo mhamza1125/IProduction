@@ -20,7 +20,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 | P11 | Cost centers / analytic dimensions | done (core; some deferred) | 1422c2e |
 | P12 | Sales quotations converting to orders | done | 3aba0ee |
 | P13 | General master-data import | done (core; some deferred) | cd19e7e |
-| P14 | Barcode and label printing | todo | |
+| P14 | Barcode and label printing | done (core; some deferred) | a3cc398 |
 | P15 | Optional email notifications and preferences | todo | |
 | P16 | Security hardening | todo | |
 | P17 | Data retention and pruning | todo | |
@@ -94,3 +94,9 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 - Built: `App\Support\Imports` (ImportType, BaseImportType, MasterImports dry run/commit), `master_imports` log; types units, items, item prices, BOM lines, customers, vendors, employees; Settings › Import Data with CSV/Excel templates; `imports.*`.
 - Deferred: variant (attribute) import; chunked commits with resume for very large files.
 - Tests: 399 passed (3350 assertions), parallel, 819 s; Larastan 0; Pint passed.
+
+### P14 Barcode and label printing: done (core; some deferred)
+- Built: `Support\Barcodes` (Barcodes, ScanLookup, Labels); `label_templates`; Settings › Labels; label print route (roll PDF sized to the label or A4 grid; `Printer` custom paper); label buttons on item, lot and PTC pages; `<x-scan-input>` on stock adjustments and goods receipts; `labels.*`.
+- Manual check: rendered labels decoded with zbar (see plans/P14.md and the two PNGs).
+- Deferred: scan fields on material issue and PTC stage movement screens.
+- Tests: 402 passed + 1 translation-check fix re-run; label/unit/form-harness re-run green after the PDF layout fixes; Larastan 0; Pint passed.
