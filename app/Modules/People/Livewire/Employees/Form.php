@@ -8,6 +8,7 @@ use App\Modules\People\Models\SalaryRevision;
 use App\Modules\People\Services\SalaryHistory;
 use App\Support\Decimal;
 use App\Support\Regional\Regional;
+use App\Support\Validation\Iban;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -50,6 +51,8 @@ class Form extends Component
 
     public string $bank_name = '';
 
+    public string $bank_branch = '';
+
     public string $bank_account_title = '';
 
     public string $bank_account_number = '';
@@ -65,7 +68,7 @@ class Form extends Component
             $this->tax_ids = array_map('strval', $employee->tax_ids ?? []);
             $this->fill(array_map(fn ($v) => $v ?? '', $employee->only([
                 'code', 'name', 'father_name', 'phone', 'address', 'employee_type',
-                'bank_name', 'bank_account_title', 'bank_account_number', 'iban', 'is_active',
+                'bank_name', 'bank_branch', 'bank_account_title', 'bank_account_number', 'iban', 'is_active',
             ])));
             $this->department_id = $employee->department_id;
             $this->designation_id = $employee->designation_id;
@@ -109,13 +112,15 @@ class Form extends Component
                 : ['nullable'],
             'payment_method_id' => ['nullable', Rule::exists('lookups', 'id')->where('type', 'payment_method')],
             'bank_name' => ['nullable', 'string', 'max:100'],
+            'bank_branch' => ['nullable', 'string', 'max:100'],
             'bank_account_title' => ['nullable', 'string', 'max:150'],
             'bank_account_number' => ['nullable', 'string', 'max:50'],
-            'iban' => ['nullable', 'string', 'max:34'],
+            'iban' => ['nullable', 'string', 'max:42', new Iban],
             'is_active' => ['boolean'],
         ]);
 
         $data = array_map(fn ($v) => $v === '' ? null : $v, $data);
+        $data['iban'] = $data['iban'] === null ? null : Iban::normalise((string) $data['iban']);
 
         // Pay rates with a history change only through Salary history (P23); users
         // without salary.view never change them.

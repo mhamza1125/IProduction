@@ -36,6 +36,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $daily_rate
  * @property int|null $payment_method_id
  * @property string|null $bank_name
+ * @property string|null $bank_branch
  * @property string|null $bank_account_title
  * @property string|null $bank_account_number
  * @property string|null $iban
@@ -58,7 +59,7 @@ class Employee extends Model implements Attachable
         'dimension1_id', 'dimension2_id',
         'party_id', 'code', 'name', 'father_name', 'tax_ids', 'phone', 'address', 'department_id',
         'designation_id', 'employee_type', 'join_date', 'exit_date', 'monthly_salary', 'daily_rate',
-        'payment_method_id', 'bank_name', 'bank_account_title', 'bank_account_number', 'iban', 'is_active',
+        'payment_method_id', 'bank_name', 'bank_branch', 'bank_account_title', 'bank_account_number', 'iban', 'is_active',
     ];
 
     protected function casts(): array

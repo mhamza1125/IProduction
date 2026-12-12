@@ -88,6 +88,8 @@ class PayrollServiceProvider extends ModuleServiceProvider
             new PermissionSet('leave', 'Leave requests', ['view', 'create', 'edit', 'delete', 'approve', 'cancel', 'export', 'override'], 'HR'),
             new PermissionSet('leave_types', 'Leave types and balances', ['view', 'create', 'edit'], 'HR'),
             new PermissionSet('final_settlements', 'Final settlements', PermissionSet::DOCUMENT, 'HR'),
+            // Salary transfer file layouts per bank (X2).
+            new PermissionSet('bank_file_templates', 'Bank file layouts', ['view', 'create', 'edit', 'delete'], 'HR'),
         ];
     }
 
@@ -111,6 +113,7 @@ class PayrollServiceProvider extends ModuleServiceProvider
             new NavItem('Taxes & Contributions', 'payroll.statutory', 'scale', 'payroll_statutory.view', 'HR', 716),
             new NavItem('Leave', 'payroll.leave.index', 'calendar', 'leave.view', 'HR', 702, 'payroll.leave.*'),
             new NavItem('Final Settlements', 'payroll.settlements.index', 'briefcase', 'final_settlements.view', 'HR', 735, 'payroll.settlements.*'),
+            new NavItem('Bank File Layouts', 'payroll.bank-files', 'banknotes', 'bank_file_templates.view', 'HR', 740),
             new NavItem('Loans', 'payroll.loans.index', 'briefcase', 'loans.view', 'HR', 720, 'payroll.loans.*'),
             new NavItem('Salary Advances', 'payroll.advances.index', 'currency', 'advances.view', 'HR', 730, 'payroll.advances.*'),
         ];

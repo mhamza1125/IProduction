@@ -19,7 +19,7 @@
                 @endif
             @endcan
             <x-people::detail :label="__('Payment method')" :value="$employee->paymentMethod?->name" />
-            <x-people::detail :label="__('Bank')" :value="collect([$employee->bank_name, $employee->bank_account_title, $employee->bank_account_number, $employee->iban])->filter()->implode(' · ')" class="sm:col-span-2" />
+            <x-people::detail :label="__('Bank')" :value="collect([$employee->bank_name, $employee->bank_branch, $employee->bank_account_title, $employee->bank_account_number, $employee->iban])->filter()->implode(' · ')" class="sm:col-span-2" />
             <x-people::detail :label="__('Address')" :value="$employee->address" class="sm:col-span-2 lg:col-span-3" />
         </dl>
     </x-slot:details>

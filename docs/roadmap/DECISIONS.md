@@ -217,3 +217,9 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **"Basic" = the month's salary or daily wage earned** (there is no separate basic/allowance split of salary in the system); "gross" = taxable pay including overtime and allowances.
 - **Vesting applies to the employer share only**; the member's own share is always theirs. Unvested amounts are credited back to the employer PF expense. Default vesting `0:100` (fully vested) keeps it simple until a company sets its rule.
 - **PF loans reuse employee loans** (a flag and a limit) instead of a new document: same recovery through payroll, same approvals.
+
+## X2 – Bank salary transfer
+- **Layouts are data**: an ordered list of columns, each picking a field from a fixed whitelist (plus fixed text), with headers and format settings. No expressions and no templates with code, so a layout cannot run anything and is easy to copy between installs. Alternative: a template language such as Blade/Twig (powerful, but an injection risk and harder for HR staff).
+- **The file covers the amount still unpaid** (net − paid), so a partly paid payroll does not pay twice. Producing the file does **not** mark anything paid: the payment is recorded when the bank confirms it, the same way as any other payment.
+- **Bank or cash is decided per employee**: cash when there is no IBAN or account number, or when the payment method is "Cash". There is no new flag; the existing payment method field is used.
+- **IBAN check = length per country plus mod-97**, done locally (no outside lookup). Existing invalid IBANs stay as stored until the employee is next saved.

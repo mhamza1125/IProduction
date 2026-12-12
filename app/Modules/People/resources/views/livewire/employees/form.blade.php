@@ -34,7 +34,8 @@
                 <x-input :label="__('Bank name')" wire:model="bank_name" />
                 <x-input :label="__('Account title')" wire:model="bank_account_title" />
                 <x-input :label="__('Account number')" wire:model="bank_account_number" />
-                <x-input :label="__('IBAN')" wire:model="iban" />
+                <x-input :label="__('Branch')" wire:model="bank_branch" />
+                <x-input :label="__('IBAN')" wire:model="iban" :help="__('Checked for the right length and check digits.')" />
             </div>
         </x-card>
 

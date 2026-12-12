@@ -2,14 +2,19 @@
 
 namespace App\Modules\Payroll\Livewire\Runs;
 
+use App\Modules\Finance\Models\MoneyAccount;
+use App\Modules\Payroll\Models\BankFileTemplate;
 use App\Modules\Payroll\Models\PayrollLine;
 use App\Modules\Payroll\Models\PayrollRun;
+use App\Modules\Payroll\Services\BankTransfers;
 use App\Modules\Payroll\Services\Payrolls;
+use App\Support\Decimal;
 use App\Support\Documents\Document;
 use App\Support\Documents\DocumentException;
 use App\Support\Livewire\HandlesDocumentActions;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -102,11 +107,30 @@ class Show extends Component
         $this->redirectRoute('payroll.runs.index', navigate: true);
     }
 
+    /**
+     * What the "Pay by bank" card needs (X2): banks with their totals, the cash list, layouts and company bank accounts.
+     *
+     * @return array{banks: array<string, array{count: int, total: string}>, cash: array{count: int, total: string}, templates: Collection<int, BankFileTemplate>, accounts: Collection<int, MoneyAccount>}
+     */
+    private function bankPay(): array
+    {
+        $split = app(BankTransfers::class)->split($this->run);
+        $sum = fn (Collection $lines) => ['count' => $lines->count(), 'total' => Decimal::sum($lines->map(fn ($l) => BankTransfers::amountDue($l)))];
+
+        return [
+            'banks' => $split['banks']->map($sum)->all(),
+            'cash' => $sum($split['cash']),
+            'templates' => BankFileTemplate::query()->where('is_active', true)->orderBy('name')->get(),
+            'accounts' => MoneyAccount::query()->where('type', MoneyAccount::BANK)->where('is_active', true)->orderBy('name')->get(),
+        ];
+    }
+
     public function render(): View
     {
         return view('payroll::livewire.runs.show', [
             'lines' => $this->run->lines()->with(['employee', 'items'])->get()->sortBy('employee.name')->values(),
-            'canSee' => auth()->user()->can('salary.view'),
+            'canSee' => $canSee = auth()->user()->can('salary.view'),
+            'pay' => $canSee && $this->run->isPosted() ? $this->bankPay() : null,
         ])->title($this->run->number.' · '.$this->run->monthLabel());
     }
 }

@@ -56,6 +56,58 @@
         @if ($run->isPosted() || in_array($run->status, ['partly_paid', 'paid'], true))
             <p class="mt-3 text-sm text-subtle">{{ __('Pay net amounts with a Payment to the employee, allocated to this payroll. One or several payments, from any cash or bank account.') }}</p>
         @endif
+        @if ($pay && ($pay['banks'] || $pay['cash']['count']))
+            @canany(['payroll.print', 'payroll.export'])
+                <x-card :title="__('Pay by bank')" :description="__('Bank advice letter and transfer file for the amounts still to pay. Employees without an IBAN or account number, or paid in cash, are on the cash list.')" class="mt-6">
+                    <form method="GET" target="_blank" class="space-y-4">
+                        <div class="grid gap-4 sm:grid-cols-3">
+                            <x-select name="account" :label="__('Pay from')" :options="$pay['accounts']->pluck('name', 'id')->all()" :placeholder="__('Not shown')" />
+                            <x-input type="date" name="date" :label="__('Transfer date')" :value="now()->toDateString()" />
+                        </div>
+                        <table class="w-full text-sm">
+                            <thead><tr class="text-xs text-subtle"><th class="py-1 text-start">{{ __('Bank') }}</th><th class="text-end">{{ __('Employees') }}</th><th class="text-end">{{ __('Amount') }}</th><th></th></tr></thead>
+                            <tbody class="divide-y divide-line">
+                                @foreach ($pay['banks'] as $bank => $b)
+                                    <tr wire:key="pay-{{ md5($bank) }}">
+                                        <td class="py-2">{{ $bank }}</td><td class="text-end">{{ $b['count'] }}</td><td class="text-end">@money($b['total'])</td>
+                                        <td class="space-x-2 text-end">
+                                            @can('payroll.print')
+                                                <button type="submit" name="bank" value="{{ $bank }}" formaction="{{ route('payroll.runs.bank-advice', $run) }}" class="text-xs text-link hover:underline">{{ __('Advice letter') }}</button>
+                                            @endcan
+                                            @can('payroll.export')
+                                                @foreach ($pay['templates'] as $t)
+                                                    @if (! $t->bank_match || str_contains(strtolower($bank), strtolower($t->bank_match)))
+                                                        <button type="submit" name="bank" value="{{ $bank }}" formaction="{{ route('payroll.runs.bank-file', [$run, $t]) }}" class="text-xs text-link hover:underline">{{ $t->name }} ({{ strtoupper($t->format) }})</button>
+                                                    @endif
+                                                @endforeach
+                                            @endcan
+                                        </td>
+                                    </tr>
+                                @endforeach
+                                @if ($pay['cash']['count'])
+                                    <tr>
+                                        <td class="py-2">{{ __('Cash') }}</td><td class="text-end">{{ $pay['cash']['count'] }}</td><td class="text-end">@money($pay['cash']['total'])</td>
+                                        <td class="text-end">
+                                            @can('payroll.print')
+                                                <button type="submit" formaction="{{ route('payroll.runs.cash-sheet', $run) }}" class="text-xs text-link hover:underline">{{ __('Cash list') }}</button>
+                                            @endcan
+                                        </td>
+                                    </tr>
+                                @endif
+                            </tbody>
+                        </table>
+                        @if ($pay['banks'])
+                            @can('payroll.print')
+                                <button type="submit" formaction="{{ route('payroll.runs.bank-advice', $run) }}" class="text-sm text-link hover:underline">{{ __('Advice letter for all banks') }}</button>
+                            @endcan
+                        @endif
+                        @if ($pay['templates']->isEmpty())
+                            <p class="text-xs text-subtle">{{ __('No transfer file layouts yet. Add one under Bank File Layouts.') }}</p>
+                        @endif
+                    </form>
+                </x-card>
+            @endcanany
+        @endif
     @endif
     <div class="mt-6 grid gap-6 xl:grid-cols-3">
         <x-card :title="__('Attachments')" class="xl:col-span-2"><livewire:core::shared.attachments :model="$run" :key="'a-'.$run->id" /></x-card>
