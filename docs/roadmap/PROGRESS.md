@@ -27,7 +27,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 | P18 | Monitoring and self-diagnostics | done (core; some deferred) | de59c73 |
 | P19 | Performance at scale | done (core; some deferred) | 5958382 |
 | P23 | Tier 1: salary history and daily-wage workers | done (core; some deferred) | 02c7f0c |
-| P24 | Tier 1: payroll income tax and EOBI / social security | todo | |
+| P24 | Tier 1: payroll income tax and EOBI / social security | done (core; some deferred) | 7d4fe8d |
 | P25 | Tier 1: cheque management (incl. post-dated) | todo | |
 | P26 | Tier 1: leave management and final settlement | todo | |
 | X1 | Phase 6: provident fund | todo | after Tier 1 |
@@ -147,3 +147,9 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 - Built: `salary_revisions` pay history with effective dates (existing salaries migrated), `SalaryHistory` service, `salaries:sync` daily, policy rule for mid-month changes (default next month, or split by days), Daily wage employee type (days present × daily rate, paid leave, half days, overtime, late rules), back-dated increases paid as arrears once, Pay history panel on the employee page (`salary.edit`), employee form/import support, Pay history report, demo daily worker.
 - Deferred: automatic recovery of back-dated decreases; day-by-day attendance register.
 - Tests: 461 passed (first run hit a duplicate test-helper name, renamed and re-run); form harness passed; Larastan 0; Pint passed.
+
+### P24 Payroll income tax and EOBI / social security: done (core; some deferred)
+- Already existed: nothing for salaries (P7 covers sales/purchase taxes and withholding on payments).
+- Built: pack data (2025-26 slabs + surcharge, EOBI, PESSI; verify with a tax adviser), tax tables, generic contribution schemes with members and registration numbers, exemptions, monthly tax by annual projection, contributions (fixed or capped gross base, wage limit), posting to Salary Tax Payable / EOBI and Social Security Payable / Employer Contributions, Payroll › Taxes & Contributions screen, Salary tax withheld and Contributions reports. Switches off by default.
+- Deferred: mid-year opening tax figures; tax credits, annual certificates and the FBR e-filing format.
+- Tests: 458 passed + 9 TaxEngineTest failures (its fixture account code 2520 collided with the new system account; fixture moved to 2590) re-run green; form harness passed; Larastan 0; Pint passed.
