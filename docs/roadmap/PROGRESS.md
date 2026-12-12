@@ -21,7 +21,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 | P12 | Sales quotations converting to orders | done | 3aba0ee |
 | P13 | General master-data import | done (core; some deferred) | cd19e7e |
 | P14 | Barcode and label printing | done (core; some deferred) | a3cc398 |
-| P15 | Optional email notifications and preferences | todo | |
+| P15 | Optional email notifications and preferences | done (core; some deferred) | e2d4fdb |
 | P16 | Security hardening | todo | |
 | P17 | Data retention and pruning | todo | |
 | P18 | Monitoring and self-diagnostics | todo | |
@@ -100,3 +100,9 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 - Manual check: rendered labels decoded with zbar (see plans/P14.md and the two PNGs).
 - Deferred: scan fields on material issue and PTC stage movement screens.
 - Tests: 402 passed + 1 translation-check fix re-run; label/unit/form-harness re-run green after the PDF layout fixes; Larastan 0; Pint passed.
+- Follow-up 71e19a1: lot labels print the received date (Larastan found `created_at` was not a Lot column).
+
+### P15 Optional email notifications and preferences: done (core; some deferred)
+- Built: `MailSettings` (SMTP in settings, password encrypted, off by default), `NotificationPreferences` (per user and type: in_app, email, both, digest, off; keyed type registry), `QueuedMail` (queued, 3 tries, after commit), `notifications:digest` (daily 17:40), Settings › Email with a test button, Profile › Notifications. System alerts and "returned to draft" go through it.
+- Deferred: more notification types (approval requests, low stock, overdue invoices); branded HTML mail templates.
+- Tests: 409 passed + 1 translation-check failure (placeholder) fixed and re-run; form harness passed; Larastan 0; Pint passed.
