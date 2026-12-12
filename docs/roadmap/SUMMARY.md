@@ -5,7 +5,78 @@ Each feature has a plan in `plans/Pxx.md`, its own commit, and an entry in `PROG
 
 **Final state:** all 449 tests pass (3,731 assertions), including the form-submission harness (every action of every screen). Larastan level 6: 0 errors. Pint: passed. `composer audit`: no advisories (Laravel 13.46).
 
-## Completed
+## Update: Tier 1 (P23–P26) and Phase 6 (X1–X6)
+
+**Current state:** all 516 tests pass (4,403 assertions), including the form-submission harness. Larastan level 6: 0 errors. Pint: passed. Twelve new migrations, none edited after commit.
+
+| # | Feature | Status | Commit |
+|---|---|---|---|
+| P23 | Salary history and daily-wage workers | done, some deferred | 02c7f0c |
+| P24 | Payroll income tax and EOBI / social security | done, some deferred | 7d4fe8d |
+| P25 | Cheque management, including post-dated | done, some deferred | 0692539 |
+| P26 | Leave management and final settlement | done, some deferred | d9c6664 |
+| X1 | Provident fund | done, some deferred | 934d5c7 |
+| X2 | Bank salary transfer file and bank advice letter | done, some deferred | 51c21a7 |
+| X3 | Approval limits by amount | done, some deferred | 1b6bcc5 |
+| X4 | Purchase requisitions | done, some deferred | a2df892 |
+| X5 | Quality inspection on goods receipt | done, some deferred | 037df1e |
+| X6 | Budgets and budget vs actual | done, some deferred | 00ebaac |
+
+**Blocked:** none. Only X1–X6 are defined in Phase 6, so "X1–X8" was read as X1–X6 (DECISIONS). Tier 3 was out of scope.
+
+**What each adds (details in `plans/`):**
+
+- **P23 Salary history.** Salary and daily-rate revisions with history. Increases apply from the next full month, or pro rata (a setting).
+- **P23 Daily-wage workers.** Paid by days present.
+- **P24 Payroll tax and contributions.** Income tax by annual projection from country-pack slabs, plus EOBI / social-security schemes. Both off by default.
+- **P25 Cheques.** A register for received and issued cheques, with deposit, clear, bounce (exact reversal) and due reminders.
+- **P26 Leave.** Leave types, requests through approval, and computed balances.
+- **P26 Final settlement.** A settlement document with optional gratuity.
+- **X1 Provident fund.**
+  - Contributions per member (basic or gross) and a vesting schedule.
+  - Settlement payout with forfeiture, PF loans, and a member statement.
+- **X2 Bank transfer.**
+  - IBAN check.
+  - Bank file layouts as data: columns, headers, date and amount formats, CSV or Excel.
+  - From a posted payroll: a bank advice letter, a transfer file per bank, and a cash list.
+- **X3 Approval limits.**
+  - Extra approval levels above a base-currency amount, each with its own permission and a different user.
+  - Per-level history; a document whose amount rises returns for approval.
+  - Unchanged until a level is added.
+- **X4 Requisitions.**
+  - Purchase requisitions through approval (with X3 levels), reject and close.
+  - Approved lines become one draft purchase order per vendor, keeping the link.
+  - Ordered quantities follow the purchase orders; open-requisitions report.
+- **X5 Quality inspection.**
+  - Items or categories can need inspection; their receipts wait as *Under inspection* stock (not usable).
+  - The inspection releases accepted goods and rejects the rest, optionally with a draft purchase return.
+  - Pending and rejection-rate reports.
+- **X6 Budgets.**
+  - Budget versions per fiscal year by account, dimensions and month, entered on screen or imported with a dry run.
+  - Budget vs actual report (month and YTD, with ledger drill-down).
+  - Optional over-budget check: warn, or require `budgets.override`.
+
+**Deferred in this round:**
+
+- **P24:** tax certificates and annual returns.
+- **P25:** automatic reversal of receipts with withholding or re-applied advances.
+- **P26:** leave encashment policies beyond the basic rate.
+- **X1:** fund profit, a separate trust's books.
+- **X2:** fixed-width or encrypted bank formats.
+- **X3:** non-amount conditions, approver groups, delegation.
+- **X4:** quotation comparison (the conversion already takes vendor and rate per line), requisition printout.
+- **X5:** partial inspections, inspection plans.
+- **X6:** commitments in the check, foreign-currency budgets, charts.
+
+**Review first (this round):**
+
+1. **Statutory rates** in `app/Support/Regional/Packs/data/PK-payroll.json`: tax slabs, EOBI and PESSI are starting values for a tax adviser to confirm.
+2. **The approval change (X3)** runs inside `DocumentWorkflow::approve()` for every document. With no levels configured it behaves as before (the full suite confirms this). Approvals now also leave rows in `document_approvals`.
+3. **Stock status `quarantine` (X5)** is new. Stock screens and adjustments list it, and only Available stock is usable, as before.
+4. **`DocumentWorkflow::beforePost()`** is a new generic hook (X6, used by the budget check). Existing documents are unaffected while the check is off.
+5. **One test fixture was changed** (P24): `TaxEngineTest` creates its own account at code 2590 instead of 2520, which Salary Tax Payable now uses. The assertions are the same.
+
+## Completed (Phases 1–4)
 
 | # | Feature | Status | Commit |
 |---|---|---|---|
