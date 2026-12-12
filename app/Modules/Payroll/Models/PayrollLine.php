@@ -31,6 +31,10 @@ use Illuminate\Support\Carbon;
  * @property string $loan_installment
  * @property string $advance_deduction
  * @property string $brought_forward
+ * @property string $rounding
+ * @property string $written_off
+ * @property int|null $payroll_policy_id
+ * @property array<string, mixed>|null $policy
  * @property string $net_payable
  * @property string $carried_forward
  * @property string $paid_amount
@@ -45,9 +49,9 @@ class PayrollLine extends Model implements Payable
     protected function casts(): array
     {
         $money = array_fill_keys(['monthly_salary', 'earnings', 'overtime', 'allowances', 'attendance_deduction', 'calculated_attendance_deduction', 'fines',
-            'loan_installment', 'advance_deduction', 'brought_forward', 'net_payable', 'carried_forward', 'paid_amount'], 'decimal:2');
+            'loan_installment', 'advance_deduction', 'brought_forward', 'rounding', 'net_payable', 'carried_forward', 'written_off', 'paid_amount'], 'decimal:2');
 
-        return ['month' => 'date'] + $money;
+        return ['month' => 'date', 'policy' => 'array'] + $money;
     }
 
     /** @return BelongsTo<Employee, $this> */

@@ -49,6 +49,7 @@ class Settings
         'payroll.deduct_late_hours' => true,
         // Overtime = hours × hourly rate × multiplier, salaried employees only.
         'payroll.overtime_multiplier' => '1',
+        // Further payroll rules: defaults are in App\Modules\Payroll\Support\PayrollPolicy::SETTINGS.
     ];
 
     /** @var array<string, mixed>|null */

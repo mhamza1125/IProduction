@@ -85,6 +85,7 @@ return [
             'allow' => [
                 ...$on(['employees', 'attendance', 'wage_work', 'loans', 'advances'], $documentWork),
                 'payroll.view', 'payroll.create', 'payroll.edit', 'payroll.delete', 'payroll.print', 'payroll.export',
+                'payroll_policies.view',
                 'salary.view', 'ledgers.view', 'worker_rates.view', 'worker_rates.export', 'reports.view',
                 // Piece rates are pay: HR sets them (they need salary.view to see them).
                 'worker_rates.create', 'worker_rates.edit', 'worker_rates.delete',

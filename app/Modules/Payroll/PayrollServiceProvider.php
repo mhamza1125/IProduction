@@ -61,6 +61,7 @@ class PayrollServiceProvider extends ModuleServiceProvider
             new PermissionSet('loans', 'Employee loans', [...PermissionSet::DOCUMENT, 'override'], 'HR'),
             new PermissionSet('advances', 'Salary advances', PermissionSet::DOCUMENT, 'HR'),
             new PermissionSet('payroll', 'Payroll', [...PermissionSet::DOCUMENT, 'override'], 'HR'),
+            new PermissionSet('payroll_policies', 'Payroll policies', ['view', 'create', 'edit', 'delete'], 'HR'),
         ];
     }
 
@@ -78,6 +79,7 @@ class PayrollServiceProvider extends ModuleServiceProvider
         return [
             new NavItem('Attendance', 'payroll.attendance', 'calendar', 'attendance.view', 'HR', 700),
             new NavItem('Payroll', 'payroll.runs.index', 'banknotes', 'payroll.view', 'HR', 710, 'payroll.runs.*'),
+            new NavItem('Payroll Policies', 'payroll.policies', 'list', 'payroll_policies.view', 'HR', 715),
             new NavItem('Loans', 'payroll.loans.index', 'briefcase', 'loans.view', 'HR', 720, 'payroll.loans.*'),
             new NavItem('Salary Advances', 'payroll.advances.index', 'currency', 'advances.view', 'HR', 730, 'payroll.advances.*'),
         ];

@@ -19,6 +19,10 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property string|null $unpaid_leaves
  * @property string|null $late_hours
  * @property string|null $overtime_hours
+ * @property string|null $half_days
+ * @property string|null $late_count
+ * @property string|null $rest_day_overtime_hours
+ * @property string|null $holiday_overtime_hours
  * @property string|null $notes
  * @property-read Employee $employee
  */
@@ -26,7 +30,7 @@ class AttendanceSummary extends Model
 {
     use LogsActivity;
 
-    public const FIELDS = ['working_days', 'days_off', 'paid_leaves', 'unpaid_leaves', 'late_hours', 'overtime_hours'];
+    public const FIELDS = ['working_days', 'days_off', 'paid_leaves', 'unpaid_leaves', 'half_days', 'late_hours', 'late_count', 'overtime_hours', 'rest_day_overtime_hours', 'holiday_overtime_hours'];
 
     protected $guarded = ['id'];
 

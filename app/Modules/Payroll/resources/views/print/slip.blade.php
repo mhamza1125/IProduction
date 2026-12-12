@@ -2,7 +2,7 @@
     <x-slot:meta>
         <table class="meta"><tr>
             <td style="width:55%"><strong>{{ $line->employee->name }}</strong> ({{ $line->employee->code }})<br>{{ $line->employee->designation?->name }} @if ($line->employee->department) · {{ $line->employee->department->name }}@endif<br>{{ ucfirst($line->employee_type) }} employee</td>
-            <td><strong>Month:</strong> {{ $run->monthLabel() }}<br><strong>Payroll:</strong> {{ $run->number }}@if ($line->monthly_salary)<br><strong>Monthly salary:</strong> {{ \App\Support\Format::money($line->monthly_salary) }}@endif</td>
+            <td><strong>Month:</strong> {{ $run->monthLabel() }}<br><strong>Payroll:</strong> {{ $run->number }}<br><strong>{{ __('Payroll policy') }}:</strong> {{ $line->policy['name'] ?? __('Company default') }}@if ($line->monthly_salary)<br><strong>Monthly salary:</strong> {{ \App\Support\Format::money($line->monthly_salary) }}@endif</td>
         </tr></table>
     </x-slot:meta>
     <table class="lines">

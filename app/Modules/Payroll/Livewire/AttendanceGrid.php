@@ -83,12 +83,17 @@ class AttendanceGrid extends Component
             'rows.*.days_off' => ['nullable', 'numeric', 'min:0', 'max:'.$days],
             'rows.*.paid_leaves' => ['nullable', 'numeric', 'min:0', 'max:'.$days],
             'rows.*.unpaid_leaves' => ['nullable', 'numeric', 'min:0', 'max:'.$days],
+            'rows.*.half_days' => ['nullable', 'numeric', 'min:0', 'max:'.$days],
+            'rows.*.late_count' => ['nullable', 'integer', 'min:0', 'max:'.($days * 4)],
+            'rows.*.rest_day_overtime_hours' => ['nullable', 'numeric', 'min:0', 'max:'.($days * 24)],
+            'rows.*.holiday_overtime_hours' => ['nullable', 'numeric', 'min:0', 'max:'.($days * 24)],
             'rows.*.late_hours' => ['nullable', 'numeric', 'min:0', 'max:'.($days * 24)],
             'rows.*.overtime_hours' => ['nullable', 'numeric', 'min:0', 'max:'.($days * 24)],
             'rows.*.notes' => ['nullable', 'string', 'max:500'],
         ], [
             'rows.*.*.max' => 'A value is more than the month allows ('.$days.' days, '.($days * 24).' hours).',
             'rows.*.*.numeric' => 'Attendance values must be numbers.',
+            'rows.*.*.integer' => 'Late arrivals must be a whole number.',
             'rows.*.*.min' => 'Attendance values must be zero or more.',
             'rows.*.notes.max' => 'Notes can be at most 500 characters.',
         ]);
@@ -110,7 +115,8 @@ class AttendanceGrid extends Component
             'employees' => $this->employees(),
             'locked' => PayrollLine::query()->whereDate('month', $this->monthDate())->whereNotNull('posted_key')->pluck('employee_id')->flip(),
             'departments' => Lookup::query()->where('type', 'department')->orderBy('name')->pluck('name', 'id'),
-            'fields' => ['working_days' => 'Working days', 'days_off' => 'Days off', 'paid_leaves' => 'Paid leave', 'unpaid_leaves' => 'Unpaid leave', 'late_hours' => 'Late hours', 'overtime_hours' => 'Overtime hours'],
+            'fields' => ['working_days' => 'Working days', 'days_off' => 'Days off', 'paid_leaves' => 'Paid leave', 'unpaid_leaves' => 'Unpaid leave', 'half_days' => 'Half days',
+                'late_hours' => 'Late hours', 'late_count' => 'Late arrivals', 'overtime_hours' => 'Overtime hours', 'rest_day_overtime_hours' => 'Rest-day OT', 'holiday_overtime_hours' => 'Holiday OT'],
         ]);
     }
 }
