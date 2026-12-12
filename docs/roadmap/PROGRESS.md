@@ -14,7 +14,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 | P5 | Setup wizard and chart-of-accounts templates | done | a4f66a1 |
 | P6 | Translation readiness (i18n) | done (core; some deferred) | 0cefd1b |
 | P7 | Tax engine | done (core; some deferred) | 503c87f |
-| P8 | Exchange rates and FX revaluation | todo | |
+| P8 | Exchange rates and FX revaluation | done (core; some deferred) | ee7c4ab |
 | P9 | Bank reconciliation and statement import | todo | |
 | P10 | Vendor debit notes, customer credit limits and credit hold | todo | |
 | P11 | Cost centers / analytic dimensions | todo | |
@@ -67,3 +67,8 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 - Deferred: withholding at invoice time; tax on sales/purchase orders stays informational; debit notes come with P10.
 - **Review:** the Pakistan rates in `PK-taxes.json` are a starting point, not tax advice.
 - Tests: 364 passed (one heuristic-check failure fixed and re-run), parallel, 643 s; Larastan 0; Pint passed.
+
+### P8 Exchange rates and FX revaluation: done (core; some deferred)
+- Built: `exchange_rates` + `ExchangeRates` (lookup, manual, CSV import, backfill, enable); setting `finance.fx_accounting` (off by default); `JournalPoster` base amounts (`journals.exchange_rate`, `journal_lines.base_debit/base_credit`, explicit line base, realizeTo, baseOnly, reversal mirrors base); realized FX on receipts, advance applications and conversions (`fx_gain_loss`); `FxRevaluation` + `fx:revalue` (scheduled, auto-reversal, `fx_unrealized`); rate override on invoices/receipts (permission); Finance › Exchange Rates screen; Trial balance (base currency) report.
+- Deferred: rate input fields on invoice/receipt screens (services accept them); base columns on other reports; realized difference on credit notes.
+- Tests: 372 passed (3063 assertions), parallel, 661 s; Larastan 0; Pint passed.
