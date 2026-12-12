@@ -4,6 +4,7 @@ namespace App\Modules\Purchasing\Models;
 
 use App\Modules\People\Models\Vendor;
 use App\Support\Documents\Document;
+use App\Support\Documents\HasApprovalAmount;
 use App\Support\Documents\HasDocumentWorkflow;
 use App\Support\Models\Attachable;
 use App\Support\Models\HasAttachmentsAndNotes;
@@ -29,7 +30,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property string $total
  * @property Carbon|null $sent_at
  */
-class PurchaseOrder extends Model implements Attachable, Document
+class PurchaseOrder extends Model implements Attachable, Document, HasApprovalAmount
 {
     use HasAttachmentsAndNotes, HasDocumentWorkflow, LogsActivity;
 
@@ -51,6 +52,12 @@ class PurchaseOrder extends Model implements Attachable, Document
     public function documentType(): string
     {
         return 'purchase_order';
+    }
+
+    /** @return array{0: string, 1: string} */
+    public function approvalAmount(): array
+    {
+        return [(string) $this->total, base_currency()];
     }
 
     public function documentDate(): CarbonInterface

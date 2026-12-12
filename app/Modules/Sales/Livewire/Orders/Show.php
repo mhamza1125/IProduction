@@ -10,6 +10,7 @@ use App\Modules\Sales\Services\CreditControl;
 use App\Modules\Sales\Services\Planning;
 use App\Modules\Sales\Services\SalesOrders;
 use App\Support\Decimal;
+use App\Support\Documents\ApprovalLimits;
 use App\Support\Documents\DocumentException;
 use App\Support\Documents\DocumentWorkflow;
 use Illuminate\Contracts\View\View;
@@ -44,7 +45,7 @@ class Show extends Component
 
     public function approve(DocumentWorkflow $workflow, CreditControl $credit): void
     {
-        $this->authorize('sales_orders.approve');
+        $this->authorize(app(ApprovalLimits::class)->permissionFor($this->order));
         $this->run(fn () => $workflow->approve($this->order), 'Approved.');
         // Warn mode: approved, but say why the customer is on credit hold.
         foreach ($credit->warnings as $warning) {
@@ -56,7 +57,7 @@ class Show extends Component
     /** Approves for a customer on credit hold (override mode), with a reason (logged). */
     public function approveWithCreditOverride(DocumentWorkflow $workflow, CreditControl $credit): void
     {
-        $this->authorize('sales_orders.approve');
+        $this->authorize(app(ApprovalLimits::class)->permissionFor($this->order));
         $this->authorize('credit.override');
         $this->validate(['reason' => ['required', 'string', 'max:500']]);
         $reason = $this->reason;

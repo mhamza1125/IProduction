@@ -5,6 +5,7 @@ namespace App\Modules\Delivery\Models;
 use App\Modules\People\Models\Customer;
 use App\Support\Decimal;
 use App\Support\Documents\Document;
+use App\Support\Documents\HasApprovalAmount;
 use App\Support\Documents\HasDocumentWorkflow;
 use App\Support\Finance\Receivable;
 use App\Support\Models\Attachable;
@@ -48,7 +49,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property string|null $notify_party
  * @property string|null $shipping_marks
  */
-class Invoice extends Model implements Attachable, Document, Receivable
+class Invoice extends Model implements Attachable, Document, HasApprovalAmount, Receivable
 {
     /** Incoterms 2020. */
     public const INCOTERMS = [
@@ -94,6 +95,12 @@ class Invoice extends Model implements Attachable, Document, Receivable
     public function documentType(): string
     {
         return 'invoice';
+    }
+
+    /** @return array{0: string, 1: string} */
+    public function approvalAmount(): array
+    {
+        return [(string) $this->total, (string) $this->currency_code];
     }
 
     public function documentDate(): CarbonInterface

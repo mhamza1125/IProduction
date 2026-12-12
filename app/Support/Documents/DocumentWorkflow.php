@@ -39,6 +39,7 @@ class DocumentWorkflow
     public function __construct(
         private readonly Approvals $approvals,
         private readonly PeriodLock $periodLock,
+        private readonly ApprovalLimits $limits,
     ) {}
 
     /**
@@ -51,17 +52,34 @@ class DocumentWorkflow
     {
         return $this->transition($document, function (Model&Document $doc) {
             $this->expectStatus($doc, [DocumentStatus::DRAFT], 'approved');
+            $levels = [];
             // When the document type needs approval, the approval is a control:
             // the creator cannot give it, whatever their role (Super Admin too).
             if ($this->approvals->required($doc->documentType())) {
                 SeparationOfDuties::assertNotCreator($doc->getAttribute('created_by'), (string) $doc->getAttribute('number'));
-            }
-            foreach (self::$beforeApprove as $check) {
-                $check($doc);
+                // X3: levels by amount, each by a different user; checks run before the last level.
+                $next = $this->limits->next($doc);
+                $final = $next === null || $next['level'] === count($this->limits->steps($doc));
+                if ($final) {
+                    foreach (self::$beforeApprove as $check) {
+                        $check($doc);
+                    }
+                }
+                $given = $this->limits->give($doc);
+                $levels = ['level' => $given['step']['level'], 'of' => $given['of']];
+                if (! $given['final']) {
+                    $this->log($doc, 'approved', $levels + ['label' => $given['step']['label'], 'pending' => true]);
+
+                    return;
+                }
+            } else {
+                foreach (self::$beforeApprove as $check) {
+                    $check($doc);
+                }
             }
 
             $doc->forceFill(['status' => DocumentStatus::APPROVED, 'approved_by' => auth()->id(), 'approved_at' => now()])->save();
-            $this->log($doc, 'approved');
+            $this->log($doc, 'approved', $levels);
         });
     }
 
@@ -99,6 +117,7 @@ class DocumentWorkflow
             $this->expectStatus($doc, [DocumentStatus::APPROVED], 'returned to draft');
 
             $doc->forceFill(['status' => DocumentStatus::DRAFT, 'approved_by' => null, 'approved_at' => null])->save();
+            $this->limits->void($doc, 'Returned to draft: '.$reason);
             $this->log($doc, 'returned to draft', ['reason' => $reason]);
             // Tell the creator (in the app, or by email if they chose so: P15).
             $creator = $doc->getAttribute('created_by') ? User::query()->find($doc->getAttribute('created_by')) : null;
@@ -162,6 +181,7 @@ class DocumentWorkflow
             }
 
             $this->expectStatus($doc, [DocumentStatus::DRAFT, DocumentStatus::APPROVED], 'cancelled');
+            $this->limits->void($doc, 'Cancelled: '.$reason);
 
             $doc->forceFill([
                 'status' => DocumentStatus::CANCELLED,

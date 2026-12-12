@@ -3,6 +3,7 @@
 namespace App\Modules\Finance\Models;
 
 use App\Support\Documents\Document;
+use App\Support\Documents\HasApprovalAmount;
 use App\Support\Documents\HasDocumentWorkflow;
 use App\Support\Models\Attachable;
 use App\Support\Models\HasAttachmentsAndNotes;
@@ -24,7 +25,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property string $total
  * @property int|null $journal_id
  */
-class JournalVoucher extends Model implements Attachable, Document
+class JournalVoucher extends Model implements Attachable, Document, HasApprovalAmount
 {
     use HasAttachmentsAndNotes, HasDocumentWorkflow, LogsActivity;
 
@@ -44,6 +45,12 @@ class JournalVoucher extends Model implements Attachable, Document
     public function documentType(): string
     {
         return 'journal_voucher';
+    }
+
+    /** @return array{0: string, 1: string} */
+    public function approvalAmount(): array
+    {
+        return [(string) $this->total, (string) $this->currency_code];
     }
 
     public function documentDate(): CarbonInterface

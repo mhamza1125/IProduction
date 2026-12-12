@@ -6,6 +6,7 @@ use App\Modules\Finance\Models\MoneyAccount;
 use App\Modules\People\Models\Vendor;
 use App\Support\Decimal;
 use App\Support\Documents\Document;
+use App\Support\Documents\HasApprovalAmount;
 use App\Support\Documents\HasDocumentWorkflow;
 use App\Support\Finance\Payable;
 use App\Support\Models\Attachable;
@@ -39,7 +40,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property-read Vendor|null $vendor
  * @property-read MoneyAccount|null $moneyAccount
  */
-class LandedCost extends Model implements Attachable, Document, Payable
+class LandedCost extends Model implements Attachable, Document, HasApprovalAmount, Payable
 {
     use HasAttachmentsAndNotes, HasDocumentWorkflow, LogsActivity;
 
@@ -64,6 +65,12 @@ class LandedCost extends Model implements Attachable, Document, Payable
     public function documentType(): string
     {
         return 'landed_cost';
+    }
+
+    /** @return array{0: string, 1: string} */
+    public function approvalAmount(): array
+    {
+        return [(string) $this->total, base_currency()];
     }
 
     public function documentDate(): CarbonInterface

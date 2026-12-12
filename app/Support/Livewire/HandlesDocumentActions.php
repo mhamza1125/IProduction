@@ -2,6 +2,7 @@
 
 namespace App\Support\Livewire;
 
+use App\Support\Documents\ApprovalLimits;
 use App\Support\Documents\Document;
 use App\Support\Documents\DocumentException;
 use App\Support\Documents\DocumentWorkflow;
@@ -29,7 +30,8 @@ trait HandlesDocumentActions
     public function approveDocument(): void
     {
         $doc = $this->document();
-        $this->authorize($doc->permissionKey().'.approve');
+        // X3: a higher level needs its own permission (e.g. high-value documents).
+        $this->authorize(app(ApprovalLimits::class)->permissionFor($doc));
 
         $this->runDocumentAction(fn () => app(DocumentWorkflow::class)->approve($doc), 'Approved.');
     }

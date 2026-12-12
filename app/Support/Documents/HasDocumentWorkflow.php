@@ -52,6 +52,16 @@ trait HasDocumentWorkflow
             if ($document->getOriginal('status') === DocumentStatus::DRAFT || $document->getOriginal('status') === null) {
                 return;
             }
+            // X3: an approved document whose amount went up beyond what was approved goes back for approval.
+            if ($document instanceof HasApprovalAmount && $document->getOriginal('status') === DocumentStatus::APPROVED
+                && $document->getAttribute('status') === DocumentStatus::APPROVED && $document->getAttribute('posted_at') === null
+                && app(ApprovalLimits::class)->needsReapproval($document)) {
+                $document->setAttribute('status', DocumentStatus::DRAFT);
+                $document->setAttribute('approved_by', null);
+                $document->setAttribute('approved_at', null);
+                app(ApprovalLimits::class)->void($document, 'Amount increased after approval');
+                activity('documents')->performedOn($document)->event('returned for approval')->log('Amount increased after approval: returned for approval');
+            }
 
             $allowed = array_merge(self::$workflowColumns, $document->mutableWhenLocked());
             $changed = array_diff(array_keys($document->getDirty()), $allowed);

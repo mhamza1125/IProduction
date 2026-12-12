@@ -3,6 +3,7 @@
 namespace App\Modules\Core\Services;
 
 use App\Models\User;
+use App\Support\Documents\ApprovalLimits;
 use App\Support\Documents\Approvals;
 use App\Support\Documents\Document;
 use App\Support\Documents\DocumentCatalog;
@@ -25,7 +26,7 @@ class ApprovalInbox
      */
     private array $queues = [];
 
-    public function __construct(private readonly DocumentCatalog $catalog, private readonly Approvals $approvals) {}
+    public function __construct(private readonly DocumentCatalog $catalog, private readonly Approvals $approvals, private readonly ApprovalLimits $limits) {}
 
     /** Keyed so repeated boots do not register twice. */
     public function register(string $key, Closure $queue): void
@@ -46,12 +47,25 @@ class ApprovalInbox
         foreach ($this->catalog->classes() as $class) {
             /** @var Model&Document $sample */
             $sample = new $class;
-            if (! $user->can($sample->permissionKey().'.approve') || ! $this->approvals->required($sample->documentType())) {
+            if (! $this->approvals->required($sample->documentType())) {
                 continue;
             }
-            $rows = $rows->concat($class::query()->where('status', DocumentStatus::DRAFT)
+            $levels = $this->limits->levels($sample->documentType());
+            // Without amount levels only the type's own approve permission counts (fast path).
+            if ($levels->isEmpty() && ! $user->can($sample->permissionKey().'.approve')) {
+                continue;
+            }
+            if ($levels->isNotEmpty() && ! $user->can($sample->permissionKey().'.approve') && $levels->every(fn ($l) => ! $user->can($l->permission))) {
+                continue;
+            }
+            $drafts = $class::query()->where('status', DocumentStatus::DRAFT)
                 ->where(fn ($q) => $q->whereNull('created_by')->orWhere('created_by', '!=', $user->id))
-                ->oldest('created_at')->limit($limit)->get());
+                ->oldest('created_at')->limit($limit)->get();
+            if ($levels->isNotEmpty()) {
+                // X3: only drafts whose next level this user may give.
+                $drafts = $drafts->filter(fn (Model&Document $d) => $user->can($this->limits->permissionFor($d)) && $this->limits->refusal($d, $user) === null);
+            }
+            $rows = $rows->concat($drafts);
         }
 
         return $rows->sortBy('created_at')->values()->take($limit);
@@ -60,9 +74,19 @@ class ApprovalInbox
     public function count(User $user): int
     {
         $count = 0;
+        $withLevels = null;
         foreach ($this->catalog->classes() as $class) {
             $sample = new $class;
-            if ($user->can($sample->permissionKey().'.approve') && $this->approvals->required($sample->documentType())) {
+            if (! $this->approvals->required($sample->documentType())) {
+                continue;
+            }
+            if ($this->limits->levels($sample->documentType())->isNotEmpty()) {
+                $withLevels ??= $this->for($user);
+                $count += $withLevels->filter(fn ($d) => $d instanceof $class)->count();
+
+                continue;
+            }
+            if ($user->can($sample->permissionKey().'.approve')) {
                 $count += $class::query()->where('status', DocumentStatus::DRAFT)
                     ->where(fn ($q) => $q->whereNull('created_by')->orWhere('created_by', '!=', $user->id))->count();
             }

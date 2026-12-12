@@ -7,6 +7,7 @@ use App\Modules\Purchasing\Models\PurchaseOrder;
 use App\Modules\Purchasing\Models\PurchaseReturn;
 use App\Modules\Purchasing\Models\VendorBill;
 use App\Modules\Purchasing\Services\PurchaseOrders;
+use App\Support\Documents\ApprovalLimits;
 use App\Support\Documents\DocumentException;
 use App\Support\Documents\DocumentWorkflow;
 use Illuminate\Contracts\View\View;
@@ -41,7 +42,7 @@ class Show extends Component
 
     public function approve(DocumentWorkflow $workflow): void
     {
-        $this->authorize('purchase_orders.approve');
+        $this->authorize(app(ApprovalLimits::class)->permissionFor($this->order));
         $this->run(fn () => $workflow->approve($this->order), 'Approved.');
     }
 

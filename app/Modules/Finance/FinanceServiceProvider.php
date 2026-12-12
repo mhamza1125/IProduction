@@ -23,11 +23,13 @@ use App\Modules\People\Models\Customer;
 use App\Modules\People\Models\Employee;
 use App\Modules\People\Models\Vendor;
 use App\Support\Decimal;
+use App\Support\Documents\ApprovalLimits;
 use App\Support\Modules\DocumentType;
 use App\Support\Modules\ModuleServiceProvider;
 use App\Support\Modules\NavItem;
 use App\Support\Modules\PermissionSet;
 use App\Support\Regional\Regional;
+use Carbon\CarbonInterface;
 
 /**
  * Finance: chart of accounts, cash and bank accounts, journals and ledgers.
@@ -56,6 +58,13 @@ class FinanceServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+
+        // Approval limits (X3) compare amounts in base currency at the document date's rate.
+        ApprovalLimits::convertUsing(function (string $amount, string $currency, CarbonInterface $date): ?string {
+            $rate = app(Services\ExchangeRates::class)->rateOn($currency, $date);
+
+            return $rate === null ? null : Decimal::mul($amount, $rate);
+        });
 
         // Cheques coming due (P25): in the app, or by email if the user chose so.
         NotificationPreferences::register('cheques_due', 'Cheques coming due (received to deposit, issued to be presented)', Notifications\ChequesDue::class);

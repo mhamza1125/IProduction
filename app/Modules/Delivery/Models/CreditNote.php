@@ -5,6 +5,7 @@ namespace App\Modules\Delivery\Models;
 use App\Modules\People\Models\Customer;
 use App\Support\Decimal;
 use App\Support\Documents\Document;
+use App\Support\Documents\HasApprovalAmount;
 use App\Support\Documents\HasDocumentWorkflow;
 use App\Support\Models\Attachable;
 use App\Support\Models\HasAttachmentsAndNotes;
@@ -34,7 +35,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property-read Customer $customer
  * @property-read Invoice|null $invoice
  */
-class CreditNote extends Model implements Attachable, Document
+class CreditNote extends Model implements Attachable, Document, HasApprovalAmount
 {
     use HasAttachmentsAndNotes, HasDocumentWorkflow, LogsActivity;
 
@@ -54,6 +55,12 @@ class CreditNote extends Model implements Attachable, Document
     public function documentType(): string
     {
         return 'credit_note';
+    }
+
+    /** @return array{0: string, 1: string} */
+    public function approvalAmount(): array
+    {
+        return [(string) $this->total, (string) $this->currency_code];
     }
 
     public function documentDate(): CarbonInterface

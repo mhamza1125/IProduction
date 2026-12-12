@@ -223,3 +223,11 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **The file covers the amount still unpaid** (net − paid), so a partly paid payroll does not pay twice. Producing the file does **not** mark anything paid: the payment is recorded when the bank confirms it, the same way as any other payment.
 - **Bank or cash is decided per employee**: cash when there is no IBAN or account number, or when the payment method is "Cash". There is no new flag; the existing payment method field is used.
 - **IBAN check = length per country plus mod-97**, done locally (no outside lookup). Existing invalid IBANs stay as stored until the employee is next saved.
+
+## X3 – Approval limits by amount
+- **Level 1 stays the existing yes/no switch**: further levels are stored separately, above an amount. Existing installs behave the same with no data migration, and turning approval off for a type still turns it off completely. Alternative: move every type into a bands table (a migration plus two places to keep in step).
+- **A document stays Draft until its last level** instead of a new "partly approved" status. No status lists, filters or reports change. The levels given are shown on the document and in the inbox.
+- **An approval records the base amount it covered.** A later amount above it no longer counts. This handles both "amount increased after approval" (back to Draft, logged) and a partly approved draft that was edited, with one rule.
+- **No exchange rate means every level applies.** A missing rate must not let a large foreign-currency order skip the director.
+- **A level's permission is any existing `*.approve` permission**, by default a new `high_value_documents.approve`, so a company can reuse a role it already has.
+- **Documents approved before X3 have no approval rows** and are not sent back for approval when edited.

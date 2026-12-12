@@ -20,13 +20,7 @@
     @if ($document->isDraft() && $editRoute && $user->can("$key.edit"))
         <x-button variant="secondary" :href="$editRoute" icon="pencil">{{ __('Edit') }}</x-button>
     @endif
-    @if ($document->isDraft() && $needsApproval && $user->can("$key.approve"))
-        @if (\App\Support\Documents\SeparationOfDuties::isCreator($document->getAttribute('created_by')))
-            <span class="text-xs text-subtle" title="{{ __('The person who created a document cannot approve it.') }}">{{ __('Awaiting approval by another user') }}</span>
-        @else
-            <x-button variant="secondary" wire:click="approveDocument" wire:confirm="Approve {{ $document->number }}?">{{ __('Approve') }}</x-button>
-        @endif
-    @endif
+    <x-approve-button :document="$document" />
     @if ($document->isApproved() && ! $document->isPosted() && $user->can("$key.approve"))
         <x-button variant="ghost" x-on:click="ask = 'draft'">{{ __('Return to draft') }}</x-button>
     @endif

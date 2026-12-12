@@ -21,6 +21,7 @@ use App\Modules\Core\Services\Alerts;
 use App\Modules\Core\Services\ApprovalInbox;
 use App\Modules\Core\Services\DocumentNumber;
 use App\Modules\Core\Services\Settings;
+use App\Support\Documents\ApprovalLimits;
 use App\Support\Documents\Approvals;
 use App\Support\Documents\DocumentCatalog;
 use App\Support\Documents\DocumentWorkflow;
@@ -51,6 +52,7 @@ class CoreServiceProvider extends ModuleServiceProvider
         $this->app->singleton(Settings::class);
         $this->app->singleton(DocumentNumber::class);
         $this->app->singleton(Approvals::class);
+        $this->app->singleton(ApprovalLimits::class);
         $this->app->singleton(PeriodLock::class);
         $this->app->singleton(DocumentWorkflow::class);
         $this->app->singleton(DocumentCatalog::class);
@@ -91,6 +93,7 @@ class CoreServiceProvider extends ModuleServiceProvider
             new PermissionSet('imports', 'Data import', ['view', 'create'], 'Settings'),
             new PermissionSet('labels', 'Labels and barcodes', ['view', 'create', 'edit', 'delete', 'print'], 'Settings'),
             new PermissionSet('period_lock', 'Period lock', ['edit', 'override'], 'Settings'),
+            new PermissionSet('high_value_documents', 'High-value documents (higher approval level)', ['approve'], 'Settings'),
             // System health and the support bundle (P18).
             new PermissionSet('system', 'System health', ['view', 'export'], 'Settings'),
             // Sensitive data: hidden everywhere unless the user has these.

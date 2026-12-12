@@ -5,6 +5,7 @@ namespace App\Modules\Finance\Models;
 use App\Modules\Core\Models\Lookup;
 use App\Support\Decimal;
 use App\Support\Documents\Document;
+use App\Support\Documents\HasApprovalAmount;
 use App\Support\Documents\HasDocumentWorkflow;
 use App\Support\Models\Attachable;
 use App\Support\Models\HasAttachmentsAndNotes;
@@ -39,7 +40,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property string|null $notes
  * @property list<array{type: string, id: int, amount: string}>|null $planned_allocations
  */
-class Payment extends Model implements Attachable, Document
+class Payment extends Model implements Attachable, Document, HasApprovalAmount
 {
     use HasAttachmentsAndNotes, HasDocumentWorkflow, LogsActivity;
 
@@ -61,6 +62,12 @@ class Payment extends Model implements Attachable, Document
     public function documentType(): string
     {
         return 'payment';
+    }
+
+    /** @return array{0: string, 1: string} */
+    public function approvalAmount(): array
+    {
+        return [(string) $this->amount, (string) ($this->moneyAccount->currency_code ?? base_currency())];
     }
 
     public function documentDate(): CarbonInterface

@@ -24,7 +24,7 @@
     <div class="mb-6 flex flex-wrap items-center gap-2">
         @if ($order->isDraft())
             @can('sales_orders.edit') <x-button variant="secondary" :href="route('sales.orders.edit', $order)" icon="pencil">{{ __('Edit') }}</x-button> @endcan
-            @can('sales_orders.approve') @if (\App\Support\Documents\SeparationOfDuties::blocks($order)) <span class="text-xs text-subtle" title="{{ __('The person who created a document cannot approve it.') }}">{{ __('Awaiting approval by another user') }}</span> @else <x-button wire:click="approve" wire:confirm="Approve {{ $order->number }}?">{{ __('Approve') }}</x-button> @endif @endcan
+            <x-approve-button :document="$order" action="approve" always />
             @can('sales_orders.delete') <x-button variant="ghost" icon="trash" wire:click="delete" wire:confirm="{{ __('Delete draft?') }}">{{ __('Delete') }}</x-button> @endcan
         @elseif ($order->isOpen())
             @can('sales_orders.override') <x-button variant="secondary" :href="route('sales.orders.edit', $order)" icon="pencil">{{ __('Edit (approved') }})</x-button> @endcan
