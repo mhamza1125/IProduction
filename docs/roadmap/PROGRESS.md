@@ -34,7 +34,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 | X2 | Phase 6: bank salary transfer file and bank advice letter | done (core; some deferred) | 51c21a7 |
 | X3 | Phase 6: approval limits by amount | done (core; some deferred) | 1b6bcc5 |
 | X4 | Phase 6: purchase requisitions | done (core; some deferred) | a2df892 |
-| X5 | Phase 6: quality inspection on goods receipts | todo | |
+| X5 | Phase 6: quality inspection on goods receipts | done (core; some deferred) | 037df1e |
 | X6 | Phase 6: budgets and budget vs actual | todo | |
 | Y1 | Phase 7: custom fields | todo | after X1–X6 |
 | Y2 | Phase 7: print template designer | todo | |
