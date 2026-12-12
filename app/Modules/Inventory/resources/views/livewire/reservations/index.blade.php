@@ -1,24 +1,24 @@
 <div>
-    <x-page-header title="Reservations" description="Stock held for sales order lines. Reserved stock is not free for other orders. Reservations are made from Planning." />
+    <x-page-header :title="__('Reservations')" :description="__('Stock held for sales order lines. Reserved stock is not free for other orders. Reservations are made from Planning.')" />
     <x-card :padding="false">
-        <x-table.toolbar placeholder="Search SKU or item…">
-            <select wire:model.live="status" aria-label="Status" class="rounded-md border-0 bg-surface py-2 pl-3 pr-8 text-sm ring-1 ring-inset ring-line-strong">
-                <option value="active">Active</option>
-                <option value="consumed">Consumed</option>
-                <option value="released">Released</option>
-                <option value="">All</option>
+        <x-table.toolbar :placeholder="__('Search SKU or item…')">
+            <select wire:model.live="status" aria-label="{{ __('Status') }}" class="rounded-md border-0 bg-surface py-2 ps-3 pe-8 text-sm ring-1 ring-inset ring-line-strong">
+                <option value="active">{{ __('Active') }}</option>
+                <option value="consumed">{{ __('Consumed') }}</option>
+                <option value="released">{{ __('Released') }}</option>
+                <option value="">{{ __('All') }}</option>
             </select>
         </x-table.toolbar>
-        <x-table empty="No reservations.">
+        <x-table :empty="__('No reservations.')">
             <x-slot:head>
-                <x-table.th sortable="created_at" :sort-field="$sortField" :sort-direction="$sortDirection">Reserved</x-table.th>
-                <x-table.th>For</x-table.th>
-                <x-table.th>Item</x-table.th>
-                <x-table.th>Lot</x-table.th>
-                <x-table.th align="right">Quantity</x-table.th>
-                <x-table.th align="right">Used</x-table.th>
-                <x-table.th>Status</x-table.th>
-                <x-table.th align="right"><span class="sr-only">Actions</span></x-table.th>
+                <x-table.th sortable="created_at" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('Reserved') }}</x-table.th>
+                <x-table.th>{{ __('For') }}</x-table.th>
+                <x-table.th>{{ __('Item') }}</x-table.th>
+                <x-table.th>{{ __('Lot') }}</x-table.th>
+                <x-table.th align="right">{{ __('Quantity') }}</x-table.th>
+                <x-table.th align="right">{{ __('Used') }}</x-table.th>
+                <x-table.th>{{ __('Status') }}</x-table.th>
+                <x-table.th align="right"><span class="sr-only">{{ __('Actions') }}</span></x-table.th>
             </x-slot:head>
             @foreach ($reservations as $r)
                 <tr wire:key="r-{{ $r->id }}">
@@ -32,7 +32,7 @@
                     <x-table.td align="right">
                         @if ($r->status === 'active')
                             @can('reservations.cancel')
-                                <x-button variant="ghost" size="sm" wire:click="confirmRelease({{ $r->id }})">Release</x-button>
+                                <x-button variant="ghost" size="sm" wire:click="confirmRelease({{ $r->id }})">{{ __('Release') }}</x-button>
                             @endcan
                         @endif
                     </x-table.td>
@@ -41,9 +41,9 @@
                     <tr><td colspan="8" class="bg-sunken px-4 py-3">
                         <form wire:submit="release" class="flex flex-wrap items-end gap-2">
 <x-form-errors />
-                            <x-input label="Reason for releasing" wire:model="reason" class="min-w-72 flex-1" required />
-                            <x-button type="submit" variant="danger">Release</x-button>
-                            <x-button variant="ghost" wire:click="$set('releasing', null)">Close</x-button>
+                            <x-input :label="__('Reason for releasing')" wire:model="reason" class="min-w-72 flex-1" required />
+                            <x-button type="submit" variant="danger">{{ __('Release') }}</x-button>
+                            <x-button variant="ghost" wire:click="$set('releasing', null)">{{ __('Close') }}</x-button>
                         </form>
                     </td></tr>
                 @endif

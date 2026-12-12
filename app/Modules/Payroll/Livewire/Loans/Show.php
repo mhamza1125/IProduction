@@ -51,7 +51,7 @@ class Show extends DocumentShow
             return;
         }
         $this->reset('change_amount', 'change_reason');
-        $this->dispatch('toast', message: 'Installment changed for that month.');
+        $this->dispatch('toast', message: __('Installment changed for that month.'));
     }
 
     protected function heading(): string

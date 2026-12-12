@@ -1,37 +1,37 @@
 <div>
-    <x-page-header title="Employees" description="In-house staff. Salary employees are paid monthly; wage employees for recorded work.">
+    <x-page-header :title="__('Employees')" :description="__('In-house staff. Salary employees are paid monthly; wage employees for recorded work.')">
         @can('employees.create')
-            <x-button :href="route('people.employees.create')" icon="plus">New employee</x-button>
+            <x-button :href="route('people.employees.create')" icon="plus">{{ __('New employee') }}</x-button>
         @endcan
     </x-page-header>
 
     <x-card :padding="false">
-        <x-table.toolbar placeholder="Search code, name, CNIC, phone…" dates :export="auth()->user()->can('employees.export')">
-            <select wire:model.live="status" aria-label="Status" class="rounded-md border-0 bg-surface py-2 pl-3 pr-8 text-sm ring-1 ring-inset ring-line-strong">
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-                <option value="">All</option>
+        <x-table.toolbar :placeholder="__('Search code, name, CNIC, phone…')" dates :export="auth()->user()->can('employees.export')">
+            <select wire:model.live="status" aria-label="{{ __('Status') }}" class="rounded-md border-0 bg-surface py-2 ps-3 pe-8 text-sm ring-1 ring-inset ring-line-strong">
+                <option value="active">{{ __('Active') }}</option>
+                <option value="inactive">{{ __('Inactive') }}</option>
+                <option value="">{{ __('All') }}</option>
             </select>
-            <select wire:model.live="type" aria-label="Type" class="rounded-md border-0 bg-surface py-2 pl-3 pr-8 text-sm ring-1 ring-inset ring-line-strong">
-                <option value="">All types</option>
+            <select wire:model.live="type" aria-label="{{ __('Type') }}" class="rounded-md border-0 bg-surface py-2 ps-3 pe-8 text-sm ring-1 ring-inset ring-line-strong">
+                <option value="">{{ __('All types') }}</option>
                 @foreach ($types as $key => $label) <option value="{{ $key }}">{{ $label }}</option> @endforeach
             </select>
-            <select wire:model.live="department" aria-label="Department" class="rounded-md border-0 bg-surface py-2 pl-3 pr-8 text-sm ring-1 ring-inset ring-line-strong">
-                <option value="">All departments</option>
+            <select wire:model.live="department" aria-label="{{ __('Department') }}" class="rounded-md border-0 bg-surface py-2 ps-3 pe-8 text-sm ring-1 ring-inset ring-line-strong">
+                <option value="">{{ __('All departments') }}</option>
                 @foreach ($departments as $id => $name) <option value="{{ $id }}">{{ $name }}</option> @endforeach
             </select>
         </x-table.toolbar>
 
-        <x-table empty="No employees found.">
+        <x-table :empty="__('No employees found.')">
             <x-slot:head>
-                <x-table.th sortable="code" :sort-field="$sortField" :sort-direction="$sortDirection">Code</x-table.th>
-                <x-table.th sortable="name" :sort-field="$sortField" :sort-direction="$sortDirection">Name</x-table.th>
-                <x-table.th sortable="employee_type" :sort-field="$sortField" :sort-direction="$sortDirection">Type</x-table.th>
-                <x-table.th>Department</x-table.th>
-                <x-table.th>Designation</x-table.th>
-                <x-table.th sortable="join_date" :sort-field="$sortField" :sort-direction="$sortDirection">Joined</x-table.th>
-                @can('salary.view') <x-table.th align="right">Salary</x-table.th> @endcan
-                <x-table.th>Status</x-table.th>
+                <x-table.th sortable="code" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('Code') }}</x-table.th>
+                <x-table.th sortable="name" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('Name') }}</x-table.th>
+                <x-table.th sortable="employee_type" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('Type') }}</x-table.th>
+                <x-table.th>{{ __('Department') }}</x-table.th>
+                <x-table.th>{{ __('Designation') }}</x-table.th>
+                <x-table.th sortable="join_date" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('Joined') }}</x-table.th>
+                @can('salary.view') <x-table.th align="right">{{ __('Salary') }}</x-table.th> @endcan
+                <x-table.th>{{ __('Status') }}</x-table.th>
             </x-slot:head>
             @foreach ($employees as $e)
                 <tr wire:key="e-{{ $e->id }}" class="hover:bg-hover">

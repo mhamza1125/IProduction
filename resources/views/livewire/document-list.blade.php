@@ -1,20 +1,20 @@
 <div>
     <x-page-header :title="$heading" :description="$blurb">
-        @if ($create) @can($perm.'.create') <x-button :href="route($create)" icon="plus">New</x-button> @endcan @endif
+        @if ($create) @can($perm.'.create') <x-button :href="route($create)" icon="plus">{{ __('New') }}</x-button> @endcan @endif
     </x-page-header>
     @isset($createForm) @include($createForm) @endisset
     <x-card :padding="false">
         <x-table.toolbar :placeholder="$searchPlaceholder" dates :export="auth()->user()->can($perm.'.export')">
-            <select wire:model.live="status" aria-label="Status" class="rounded-md border-0 bg-surface py-2 pl-3 pr-8 text-sm ring-1 ring-inset ring-line-strong">
-                <option value="">All statuses</option>@foreach ($statusOptions as $s)<option value="{{ $s }}">{{ \Illuminate\Support\Str::headline($s) }}</option>@endforeach
+            <select wire:model.live="status" aria-label="{{ __('Status') }}" class="rounded-md border-0 bg-surface py-2 ps-3 pe-8 text-sm ring-1 ring-inset ring-line-strong">
+                <option value="">{{ __('All statuses') }}</option>@foreach ($statusOptions as $s)<option value="{{ $s }}">{{ \Illuminate\Support\Str::headline($s) }}</option>@endforeach
             </select>
         </x-table.toolbar>
-        <x-table empty="Nothing here yet.">
+        <x-table :empty="__('Nothing here yet.')">
             <x-slot:head>
-                <x-table.th sortable="number" :sort-field="$sortField" :sort-direction="$sortDirection">Number</x-table.th>
-                <x-table.th :sortable="$dateColumn" :sort-field="$sortField" :sort-direction="$sortDirection">Date</x-table.th>
+                <x-table.th sortable="number" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('Number') }}</x-table.th>
+                <x-table.th :sortable="$dateColumn" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('Date') }}</x-table.th>
                 @foreach ($columns as $label => $fn)<x-table.th :align="in_array($label, $right, true) ? 'right' : 'left'">{{ $label }}</x-table.th>@endforeach
-                <x-table.th>Status</x-table.th>
+                <x-table.th>{{ __('Status') }}</x-table.th>
             </x-slot:head>
             @foreach ($rows as $row)
                 <tr wire:key="r-{{ $row->id }}">

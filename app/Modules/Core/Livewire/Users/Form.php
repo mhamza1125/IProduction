@@ -69,13 +69,13 @@ class Form extends Component
         $editingSelf = $this->user?->is(auth()->user()) ?? false;
 
         if ($editingSelf && ! $data['is_active']) {
-            $this->addError('is_active', 'You cannot deactivate your own account.');
+            $this->addError('is_active', __('You cannot deactivate your own account.'));
 
             return;
         }
 
         if ($editingSelf && $this->user->hasRole(SyncPermissions::ADMIN) && ! in_array(SyncPermissions::ADMIN, $data['roles'], true)) {
-            $this->addError('roles', 'You cannot remove the Admin role from yourself.');
+            $this->addError('roles', __('You cannot remove the Admin role from yourself.'));
 
             return;
         }

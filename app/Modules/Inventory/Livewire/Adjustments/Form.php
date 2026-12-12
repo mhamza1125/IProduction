@@ -98,7 +98,7 @@ class Form extends Component
                 $data['lines'][$i]['unit_cost'] = null;
             }
             if (! empty($line['lot_id']) && Lot::query()->whereKey($line['lot_id'])->value('item_variant_id') !== (int) $line['item_variant_id']) {
-                $this->addError("lines.$i.lot_id", 'This lot belongs to another item.');
+                $this->addError("lines.$i.lot_id", __('This lot belongs to another item.'));
 
                 return;
             }

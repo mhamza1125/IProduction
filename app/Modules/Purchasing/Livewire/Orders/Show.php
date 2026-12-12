@@ -75,7 +75,7 @@ class Show extends Component
         abort_unless($this->order->isDraft(), 403);
         $this->order->lines()->delete();
         $this->order->delete();
-        session()->flash('toast', 'Draft deleted.');
+        session()->flash('toast', __('Draft deleted.'));
         $this->redirectRoute('purchasing.orders.index', navigate: true);
     }
 

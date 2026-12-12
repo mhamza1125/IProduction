@@ -68,7 +68,7 @@ class Numbering extends Component
         });
 
         $this->showForm = false;
-        $this->dispatch('toast', message: 'Numbering saved.');
+        $this->dispatch('toast', message: __('Numbering saved.'));
     }
 
     public function render(ModuleRegistry $modules, DocumentNumber $numbers): View

@@ -5,6 +5,7 @@ namespace App\Modules\Core;
 use App\Modules\Core\Console\BackupDatabase;
 use App\Modules\Core\Console\CheckRequirements;
 use App\Modules\Core\Console\Install;
+use App\Modules\Core\Console\LangCatalog;
 use App\Modules\Core\Console\LicenseInstall;
 use App\Modules\Core\Console\LicenseShow;
 use App\Modules\Core\Console\SyncPermissions;
@@ -55,7 +56,7 @@ class CoreServiceProvider extends ModuleServiceProvider
 
         if ($this->app->runningInConsole()) {
             $this->commands([SyncPermissions::class, BackupDatabase::class, VerifyBackup::class,
-                CheckRequirements::class, Install::class, LicenseInstall::class, LicenseShow::class, Update::class]);
+                CheckRequirements::class, Install::class, LicenseInstall::class, LicenseShow::class, Update::class, LangCatalog::class]);
         }
 
         // A queued job that gives up (after its retries) raises an alert in the bell.

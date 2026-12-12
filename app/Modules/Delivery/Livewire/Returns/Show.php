@@ -58,7 +58,7 @@ class Show extends Component
         $this->authorize('delivery_returns.delete');
         abort_unless($this->return->isDraft(), 403);
         $this->return->delete();
-        session()->flash('toast', 'Draft deleted.');
+        session()->flash('toast', __('Draft deleted.'));
         $this->redirectRoute('delivery.returns.index', navigate: true);
     }
 

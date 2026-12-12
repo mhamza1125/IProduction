@@ -130,7 +130,7 @@ class Form extends Component
         ], ['code.regex' => 'Use letters, numbers, dots, dashes or underscores.', 'hs_code.regex' => 'An HS code is digits, optionally with dots, e.g. 4203.29.10.']);
 
         if (! $data['can_buy'] && ! $data['can_make']) {
-            $this->addError('can_buy', 'An item must be bought, made, or both.');
+            $this->addError('can_buy', __('An item must be bought, made, or both.'));
 
             return;
         }

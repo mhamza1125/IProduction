@@ -61,7 +61,7 @@ class Index extends Component
 
         // The base currency code is used across every posted document.
         if ($currency->is_base && $currency->code !== $data['code']) {
-            $this->addError('code', 'The base currency code cannot be changed.');
+            $this->addError('code', __('The base currency code cannot be changed.'));
 
             return;
         }
@@ -79,7 +79,7 @@ class Index extends Component
         $currency = Currency::query()->findOrFail($id);
 
         if ($currency->is_base) {
-            $this->dispatch('toast', type: 'error', message: 'The base currency cannot be deactivated.');
+            $this->dispatch('toast', type: 'error', message: __('The base currency cannot be deactivated.'));
 
             return;
         }

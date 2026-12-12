@@ -71,7 +71,7 @@ class Attachments extends Component
 
         $this->files = [];
         $this->dispatch('attachments-saved');
-        $this->dispatch('toast', message: 'Files attached.');
+        $this->dispatch('toast', message: __('Files attached.'));
     }
 
     public function delete(int $id): void

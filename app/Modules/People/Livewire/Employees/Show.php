@@ -36,7 +36,7 @@ class Show extends Component
             return;
         }
 
-        session()->flash('toast', 'Employee deleted.');
+        session()->flash('toast', __('Employee deleted.'));
         $this->redirectRoute('people.employees.index', navigate: true);
     }
 

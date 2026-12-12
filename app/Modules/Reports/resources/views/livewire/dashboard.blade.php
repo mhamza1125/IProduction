@@ -1,5 +1,5 @@
 <div>
-    <x-page-header title="Dashboard" :description="'Welcome back, '.auth()->user()->name.'.'" />
+    <x-page-header :title="__('Dashboard')" :description="'Welcome back, '.auth()->user()->name.'.'" />
     @can('settings.edit')
         @php($setup = app(\App\Modules\Core\Services\SetupWizard::class))
         @if (! $setup->readOnly() && ! $setup->complete())
@@ -10,14 +10,14 @@
         @endif
     @endcan
     @if ($cards === [])
-        <x-card><p class="text-sm text-muted">Nothing to show yet for your role.</p></x-card>
+        <x-card><p class="text-sm text-muted">{{ __('Nothing to show yet for your role.') }}</p></x-card>
     @else
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             @foreach ($cards as $c)
                 <x-card>
                     <div class="flex items-start justify-between gap-2">
                         <p class="text-xs font-medium uppercase tracking-wide text-subtle">{{ $c['title'] }}</p>
-                        @if ($c['url']) <a href="{{ $c['url'] }}" wire:navigate class="text-xs text-link hover:underline">Open</a> @endif
+                        @if ($c['url']) <a href="{{ $c['url'] }}" wire:navigate class="text-xs text-link hover:underline">{{ __('Open') }}</a> @endif
                     </div>
                     <p @class(['mt-1 text-2xl font-semibold tabular', 'text-danger' => $c['alert'] ?? false])>{{ $c['value'] }}</p>
                     @if (! empty($c['detail']))<p class="mt-1 text-xs text-subtle">{{ $c['detail'] }}</p>@endif

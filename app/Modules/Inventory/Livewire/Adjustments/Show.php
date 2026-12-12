@@ -49,7 +49,7 @@ class Show extends Component
         $this->adjustment->lines()->delete();
         $this->adjustment->delete();
 
-        session()->flash('toast', 'Draft deleted.');
+        session()->flash('toast', __('Draft deleted.'));
         $this->redirectRoute('inventory.adjustments.index', navigate: true);
     }
 

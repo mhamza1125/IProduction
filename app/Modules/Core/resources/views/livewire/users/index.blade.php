@@ -1,27 +1,27 @@
 <div>
-    <x-page-header title="Users" description="People who can sign in, and the roles that control what they can do.">
+    <x-page-header :title="__('Users')" :description="__('People who can sign in, and the roles that control what they can do.')">
         @can('users.create')
-            <x-button :href="route('core.users.create')" icon="plus">New user</x-button>
+            <x-button :href="route('core.users.create')" icon="plus">{{ __('New user') }}</x-button>
         @endcan
     </x-page-header>
 
     <x-card :padding="false">
-        <x-table.toolbar placeholder="Search name, email or username…" :export="auth()->user()->can('users.export')">
-            <select wire:model.live="status" aria-label="Status" class="rounded-md border-0 bg-surface py-2 pl-3 pr-8 text-sm ring-1 ring-inset ring-line-strong">
-                <option value="">All statuses</option>
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
+        <x-table.toolbar :placeholder="__('Search name, email or username…')" :export="auth()->user()->can('users.export')">
+            <select wire:model.live="status" aria-label="{{ __('Status') }}" class="rounded-md border-0 bg-surface py-2 ps-3 pe-8 text-sm ring-1 ring-inset ring-line-strong">
+                <option value="">{{ __('All statuses') }}</option>
+                <option value="active">{{ __('Active') }}</option>
+                <option value="inactive">{{ __('Inactive') }}</option>
             </select>
         </x-table.toolbar>
 
-        <x-table empty="No users match your search.">
+        <x-table :empty="__('No users match your search.')">
             <x-slot:head>
-                <x-table.th sortable="name" :sort-field="$sortField" :sort-direction="$sortDirection">Name</x-table.th>
-                <x-table.th sortable="email" :sort-field="$sortField" :sort-direction="$sortDirection">Email</x-table.th>
-                <x-table.th>Roles</x-table.th>
-                <x-table.th>Status</x-table.th>
-                <x-table.th sortable="last_login_at" :sort-field="$sortField" :sort-direction="$sortDirection">Last sign-in</x-table.th>
-                <x-table.th align="right"><span class="sr-only">Actions</span></x-table.th>
+                <x-table.th sortable="name" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('Name') }}</x-table.th>
+                <x-table.th sortable="email" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('Email') }}</x-table.th>
+                <x-table.th>{{ __('Roles') }}</x-table.th>
+                <x-table.th>{{ __('Status') }}</x-table.th>
+                <x-table.th sortable="last_login_at" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('Last sign-in') }}</x-table.th>
+                <x-table.th align="right"><span class="sr-only">{{ __('Actions') }}</span></x-table.th>
             </x-slot:head>
 
             @foreach ($users as $user)
@@ -43,7 +43,7 @@
                     <x-table.td class="whitespace-nowrap text-subtle">{{ $user->last_login_at ? \App\Support\Format::datetime($user->last_login_at) : 'Never' }}</x-table.td>
                     <x-table.td align="right" class="whitespace-nowrap">
                         @can('users.edit')
-                            <x-button variant="ghost" size="sm" :href="route('core.users.edit', $user)" icon="pencil">Edit</x-button>
+                            <x-button variant="ghost" size="sm" :href="route('core.users.edit', $user)" icon="pencil">{{ __('Edit') }}</x-button>
                             @unless ($user->is(auth()->user()))
                                 <x-button variant="ghost" size="sm" wire:click="toggleActive({{ $user->id }})"
                                           wire:confirm="{{ $user->is_active ? 'Deactivate' : 'Activate' }} {{ $user->name }}?">

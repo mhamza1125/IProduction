@@ -1,29 +1,29 @@
 <div>
-    <x-page-header title="Audit log" description="Every important change: who made it, when, the old and new values, and the reason where one was required." />
+    <x-page-header :title="__('Audit log')" :description="__('Every important change: who made it, when, the old and new values, and the reason where one was required.')" />
 
     <x-card :padding="false">
-        <x-table.toolbar placeholder="Search description or record…" dates :export="auth()->user()->can('audit_log.export')">
-            <select wire:model.live="user" aria-label="User" class="rounded-md border-0 bg-surface py-2 pl-3 pr-8 text-sm ring-1 ring-inset ring-line-strong">
-                <option value="">All users</option>
+        <x-table.toolbar :placeholder="__('Search description or record…')" dates :export="auth()->user()->can('audit_log.export')">
+            <select wire:model.live="user" aria-label="{{ __('User') }}" class="rounded-md border-0 bg-surface py-2 ps-3 pe-8 text-sm ring-1 ring-inset ring-line-strong">
+                <option value="">{{ __('All users') }}</option>
                 @foreach ($users as $id => $name)
                     <option value="{{ $id }}">{{ $name }}</option>
                 @endforeach
             </select>
-            <select wire:model.live="event" aria-label="Action" class="rounded-md border-0 bg-surface py-2 pl-3 pr-8 text-sm ring-1 ring-inset ring-line-strong">
-                <option value="">All actions</option>
+            <select wire:model.live="event" aria-label="{{ __('Action') }}" class="rounded-md border-0 bg-surface py-2 ps-3 pe-8 text-sm ring-1 ring-inset ring-line-strong">
+                <option value="">{{ __('All actions') }}</option>
                 @foreach ($events as $e)
                     <option value="{{ $e }}">{{ \Illuminate\Support\Str::headline($e) }}</option>
                 @endforeach
             </select>
         </x-table.toolbar>
 
-        <x-table empty="Nothing recorded for these filters.">
+        <x-table :empty="__('Nothing recorded for these filters.')">
             <x-slot:head>
-                <x-table.th sortable="created_at" :sort-field="$sortField" :sort-direction="$sortDirection">When</x-table.th>
-                <x-table.th>User</x-table.th>
-                <x-table.th>Action</x-table.th>
-                <x-table.th>Record</x-table.th>
-                <x-table.th>Details</x-table.th>
+                <x-table.th sortable="created_at" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('When') }}</x-table.th>
+                <x-table.th>{{ __('User') }}</x-table.th>
+                <x-table.th>{{ __('Action') }}</x-table.th>
+                <x-table.th>{{ __('Record') }}</x-table.th>
+                <x-table.th>{{ __('Details') }}</x-table.th>
             </x-slot:head>
             @foreach ($activities as $a)
                 <tr wire:key="a-{{ $a->id }}" class="align-top">
@@ -37,7 +37,7 @@
                     <x-table.td class="max-w-md text-xs text-subtle">
                         @php($p = $a->properties)
                         @if ($p->has('reason') || $p->has('override_reason'))
-                            <div><span class="font-medium">Reason:</span> {{ $p->get('reason') ?? $p->get('override_reason') }}</div>
+                            <div><span class="font-medium">{{ __('Reason:') }}</span> {{ $p->get('reason') ?? $p->get('override_reason') }}</div>
                         @endif
                         @if ($p->has('attributes'))
                             @foreach ($p->get('attributes') as $field => $new)

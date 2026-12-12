@@ -135,7 +135,7 @@ class Edit extends Component
 
         foreach ($data['lines'] as $i => $line) {
             if ($line['component_variant_id'] && ItemVariant::query()->whereKey($line['component_variant_id'])->value('item_id') !== (int) $line['component_item_id']) {
-                $this->addError("lines.$i.component_variant_id", 'This variant belongs to another item.');
+                $this->addError("lines.$i.component_variant_id", __('This variant belongs to another item.'));
 
                 return;
             }
@@ -179,7 +179,7 @@ class Edit extends Component
         });
 
         $this->loadLines();
-        $this->dispatch('toast', message: 'BOM saved.');
+        $this->dispatch('toast', message: __('BOM saved.'));
     }
 
     public function approve(BomService $boms): void
@@ -219,7 +219,7 @@ class Edit extends Component
         $itemId = $this->bom->item_id;
         $this->bom->delete();
 
-        session()->flash('toast', 'Draft deleted.');
+        session()->flash('toast', __('Draft deleted.'));
         $this->redirectRoute('catalog.items.show', $itemId, navigate: true);
     }
 

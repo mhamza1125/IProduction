@@ -1,20 +1,20 @@
 <div>
-    <x-page-header title="Payments" description="Money paid to vendors, contractors, employees and expense heads.">
-        @can('payments.create') <x-button :href="route('finance.payments.create')" icon="plus">New payment</x-button> @endcan
+    <x-page-header :title="__('Payments')" :description="__('Money paid to vendors, contractors, employees and expense heads.')">
+        @can('payments.create') <x-button :href="route('finance.payments.create')" icon="plus">{{ __('New payment') }}</x-button> @endcan
     </x-page-header>
     <x-card :padding="false">
-        <x-table.toolbar placeholder="Search number or reference…" dates :export="auth()->user()->can('payments.export')">
-            <select wire:model.live="kind" aria-label="Paid to" class="rounded-md border-0 bg-surface py-2 pl-3 pr-8 text-sm ring-1 ring-inset ring-line-strong">
-                <option value="">All payees</option>@foreach ($kinds as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach
+        <x-table.toolbar :placeholder="__('Search number or reference…')" dates :export="auth()->user()->can('payments.export')">
+            <select wire:model.live="kind" aria-label="{{ __('Paid to') }}" class="rounded-md border-0 bg-surface py-2 ps-3 pe-8 text-sm ring-1 ring-inset ring-line-strong">
+                <option value="">{{ __('All payees') }}</option>@foreach ($kinds as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach
             </select>
         </x-table.toolbar>
-        <x-table empty="No payments.">
+        <x-table :empty="__('No payments.')">
             <x-slot:head>
-                <x-table.th sortable="number" :sort-field="$sortField" :sort-direction="$sortDirection">Number</x-table.th>
-                <x-table.th sortable="payment_date" :sort-field="$sortField" :sort-direction="$sortDirection">Date</x-table.th>
-                <x-table.th>Paid to</x-table.th><x-table.th>From</x-table.th>
-                <x-table.th sortable="amount" :sort-field="$sortField" :sort-direction="$sortDirection" align="right">Amount</x-table.th>
-                <x-table.th align="right">Advance</x-table.th><x-table.th>Status</x-table.th>
+                <x-table.th sortable="number" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('Number') }}</x-table.th>
+                <x-table.th sortable="payment_date" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('Date') }}</x-table.th>
+                <x-table.th>{{ __('Paid to') }}</x-table.th><x-table.th>{{ __('From') }}</x-table.th>
+                <x-table.th sortable="amount" :sort-field="$sortField" :sort-direction="$sortDirection" align="right">{{ __('Amount') }}</x-table.th>
+                <x-table.th align="right">{{ __('Advance') }}</x-table.th><x-table.th>{{ __('Status') }}</x-table.th>
             </x-slot:head>
             @foreach ($payments as $p)
                 <tr wire:key="p-{{ $p->id }}">

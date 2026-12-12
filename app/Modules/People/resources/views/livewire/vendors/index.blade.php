@@ -1,26 +1,26 @@
 <div>
-    <x-page-header title="Vendors" :description="'Suppliers of materials and goods. Vendor ledgers are in '.base_currency().'.'">
+    <x-page-header :title="__('Vendors')" :description="'Suppliers of materials and goods. Vendor ledgers are in '.base_currency().'.'">
         @can('vendors.create')
-            <x-button :href="route('people.vendors.create')" icon="plus">New vendor</x-button>
+            <x-button :href="route('people.vendors.create')" icon="plus">{{ __('New vendor') }}</x-button>
         @endcan
     </x-page-header>
 
     <x-card :padding="false">
-        <x-table.toolbar placeholder="Search code, name, contact, tax ID…" dates :export="auth()->user()->can('vendors.export')">
-            <select wire:model.live="status" aria-label="Status" class="rounded-md border-0 bg-surface py-2 pl-3 pr-8 text-sm ring-1 ring-inset ring-line-strong">
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-                <option value="">All</option>
+        <x-table.toolbar :placeholder="__('Search code, name, contact, tax ID…')" dates :export="auth()->user()->can('vendors.export')">
+            <select wire:model.live="status" aria-label="{{ __('Status') }}" class="rounded-md border-0 bg-surface py-2 ps-3 pe-8 text-sm ring-1 ring-inset ring-line-strong">
+                <option value="active">{{ __('Active') }}</option>
+                <option value="inactive">{{ __('Inactive') }}</option>
+                <option value="">{{ __('All') }}</option>
             </select>
         </x-table.toolbar>
 
-        <x-table empty="No vendors found.">
+        <x-table :empty="__('No vendors found.')">
             <x-slot:head>
-                <x-table.th sortable="code" :sort-field="$sortField" :sort-direction="$sortDirection">Code</x-table.th>
-                <x-table.th sortable="name" :sort-field="$sortField" :sort-direction="$sortDirection">Name</x-table.th>
-                <x-table.th>Contact</x-table.th>
-                <x-table.th>Tax ID</x-table.th>
-                <x-table.th>Status</x-table.th>
+                <x-table.th sortable="code" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('Code') }}</x-table.th>
+                <x-table.th sortable="name" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('Name') }}</x-table.th>
+                <x-table.th>{{ __('Contact') }}</x-table.th>
+                <x-table.th>{{ __('Tax ID') }}</x-table.th>
+                <x-table.th>{{ __('Status') }}</x-table.th>
             </x-slot:head>
             @foreach ($vendors as $v)
                 <tr wire:key="v-{{ $v->id }}" class="hover:bg-hover">

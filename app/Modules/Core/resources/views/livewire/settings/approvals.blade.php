@@ -1,14 +1,14 @@
 <div>
-    <x-page-header title="Settings" description="Choose which documents must be approved before they can be posted." />
+    <x-page-header :title="__('Settings')" :description="__('Choose which documents must be approved before they can be posted.')" />
     @include('core::settings-tabs')
 
     <form wire:submit="save" data-save-shortcut class="max-w-2xl">
 <x-form-errors />
         <x-card :padding="false">
-            <x-table empty="No document types yet. They appear here as modules are added.">
+            <x-table :empty="__('No document types yet. They appear here as modules are added.')">
                 <x-slot:head>
-                    <x-table.th>Document</x-table.th>
-                    <x-table.th align="center">Requires approval</x-table.th>
+                    <x-table.th>{{ __('Document') }}</x-table.th>
+                    <x-table.th align="center">{{ __('Requires approval') }}</x-table.th>
                 </x-slot:head>
                 @foreach ($types as $key => $type)
                     <tr wire:key="type-{{ $key }}">
@@ -21,7 +21,7 @@
                 @endforeach
             </x-table>
             @can('settings.edit')
-                <x-slot:footer><x-button type="submit">Save</x-button></x-slot:footer>
+                <x-slot:footer><x-button type="submit">{{ __('Save') }}</x-button></x-slot:footer>
             @endcan
         </x-card>
     </form>

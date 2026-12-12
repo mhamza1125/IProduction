@@ -94,7 +94,7 @@ class Index extends Component
             $account = MoneyAccount::query()->findOrFail($this->editingId);
 
             if ($account->currency_code !== $data['currency_code'] && $account->isInUse()) {
-                $this->addError('currency_code', 'This account already has transactions; its currency cannot change.');
+                $this->addError('currency_code', __('This account already has transactions; its currency cannot change.'));
 
                 return;
             }
@@ -110,7 +110,7 @@ class Index extends Component
         }
 
         $this->showForm = false;
-        $this->dispatch('toast', message: 'Account saved.');
+        $this->dispatch('toast', message: __('Account saved.'));
     }
 
     public function render(Ledgers $ledgers): View

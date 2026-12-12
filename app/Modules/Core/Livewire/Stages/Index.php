@@ -61,7 +61,7 @@ class Index extends Component
         ($this->editingId ? Stage::query()->findOrFail($this->editingId) : new Stage)->fill($data)->save();
 
         $this->showForm = false;
-        $this->dispatch('toast', message: 'Stage saved.');
+        $this->dispatch('toast', message: __('Stage saved.'));
     }
 
     public function delete(int $id): void

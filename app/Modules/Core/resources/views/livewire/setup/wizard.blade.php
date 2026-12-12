@@ -11,7 +11,7 @@
                 @foreach ($steps as $key => [$title])
                     <li>
                         <button type="button" wire:click="go('{{ $key }}')" data-step="{{ $key }}" @class([
-                            'flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm',
+                            'flex w-full items-center gap-2 rounded-md px-3 py-2 text-start text-sm',
                             'bg-selected text-selected-fg' => $step === $key,
                             'text-muted hover:bg-hover' => $step !== $key,
                         ])>
@@ -72,7 +72,7 @@
                         @if ($templateInfo)<p class="text-xs text-subtle">{{ $templateInfo['description'] ?? '' }}</p>@endif
                         <div class="max-h-[28rem] overflow-y-auto rounded-md ring-1 ring-line">
                             <table class="w-full text-sm">
-                                <thead class="sticky top-0 bg-sunken text-left text-xs text-subtle"><tr><th class="px-3 py-2">{{ __('Code') }}</th><th class="px-3 py-2">{{ __('Name') }}</th><th class="px-3 py-2">{{ __('Type') }}</th><th class="px-3 py-2">{{ __('Used by posting') }}</th></tr></thead>
+                                <thead class="sticky top-0 bg-sunken text-start text-xs text-subtle"><tr><th class="px-3 py-2">{{ __('Code') }}</th><th class="px-3 py-2">{{ __('Name') }}</th><th class="px-3 py-2">{{ __('Type') }}</th><th class="px-3 py-2">{{ __('Used by posting') }}</th></tr></thead>
                                 <tbody class="divide-y divide-line">
                                     @foreach ($accounts as $i => $row)
                                         <tr wire:key="coa-{{ $i }}-{{ $row['system_key'] ?? $row['code'] }}">

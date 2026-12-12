@@ -1,27 +1,27 @@
 <div>
-    <x-page-header title="Stock movements" description="The stock ledger: every quantity in and out, from posted documents only. Movements are never edited or deleted." />
+    <x-page-header :title="__('Stock movements')" :description="__('The stock ledger: every quantity in and out, from posted documents only. Movements are never edited or deleted.')" />
 
     <x-card :padding="false">
-        <x-table.toolbar placeholder="Search SKU, item or lot…" dates :export="auth()->user()->can('stock_movements.export')">
-            <select wire:model.live="status" aria-label="Status" class="rounded-md border-0 bg-surface py-2 pl-3 pr-8 text-sm ring-1 ring-inset ring-line-strong">
-                <option value="">All statuses</option>
+        <x-table.toolbar :placeholder="__('Search SKU, item or lot…')" dates :export="auth()->user()->can('stock_movements.export')">
+            <select wire:model.live="status" aria-label="{{ __('Status') }}" class="rounded-md border-0 bg-surface py-2 ps-3 pe-8 text-sm ring-1 ring-inset ring-line-strong">
+                <option value="">{{ __('All statuses') }}</option>
                 @foreach ($statuses as $key => $label) <option value="{{ $key }}">{{ $label }}</option> @endforeach
             </select>
-            <select wire:model.live="location" aria-label="Location" class="rounded-md border-0 bg-surface py-2 pl-3 pr-8 text-sm ring-1 ring-inset ring-line-strong">
-                <option value="">All locations</option>
+            <select wire:model.live="location" aria-label="{{ __('Location') }}" class="rounded-md border-0 bg-surface py-2 ps-3 pe-8 text-sm ring-1 ring-inset ring-line-strong">
+                <option value="">{{ __('All locations') }}</option>
                 @foreach ($locations as $id => $name) <option value="{{ $id }}">{{ $name }}</option> @endforeach
             </select>
         </x-table.toolbar>
-        <x-table empty="No movements.">
+        <x-table :empty="__('No movements.')">
             <x-slot:head>
-                <x-table.th sortable="movement_date" :sort-field="$sortField" :sort-direction="$sortDirection">Date</x-table.th>
-                <x-table.th>Document</x-table.th>
-                <x-table.th>Item</x-table.th>
-                <x-table.th>Lot</x-table.th>
-                <x-table.th>Stage · status · location</x-table.th>
-                <x-table.th align="right">In</x-table.th>
-                <x-table.th align="right">Out</x-table.th>
-                @can('cost.view') <x-table.th align="right">Cost</x-table.th> @endcan
+                <x-table.th sortable="movement_date" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('Date') }}</x-table.th>
+                <x-table.th>{{ __('Document') }}</x-table.th>
+                <x-table.th>{{ __('Item') }}</x-table.th>
+                <x-table.th>{{ __('Lot') }}</x-table.th>
+                <x-table.th>{{ __('Stage · status · location') }}</x-table.th>
+                <x-table.th align="right">{{ __('In') }}</x-table.th>
+                <x-table.th align="right">{{ __('Out') }}</x-table.th>
+                @can('cost.view') <x-table.th align="right">{{ __('Cost') }}</x-table.th> @endcan
             </x-slot:head>
             @foreach ($movements as $m)
                 <tr wire:key="m-{{ $m->id }}">

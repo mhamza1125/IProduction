@@ -116,7 +116,7 @@ class Form extends Component
         }
 
         if ($lines === []) {
-            $this->addError('quantities', 'Bill at least one received line.');
+            $this->addError('quantities', __('Bill at least one received line.'));
 
             return;
         }

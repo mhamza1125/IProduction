@@ -1,17 +1,17 @@
 <div>
-    <x-page-header title="Goods receipts" description="What actually arrived. Create a receipt from an open purchase order." />
+    <x-page-header :title="__('Goods receipts')" :description="__('What actually arrived. Create a receipt from an open purchase order.')" />
     <x-card :padding="false">
-        <x-table.toolbar placeholder="Search number, PO, vendor, delivery note…" dates :export="auth()->user()->can('goods_receipts.export')">
-            <select wire:model.live="status" aria-label="Status" class="rounded-md border-0 bg-surface py-2 pl-3 pr-8 text-sm ring-1 ring-inset ring-line-strong">
-                <option value="">All statuses</option>
+        <x-table.toolbar :placeholder="__('Search number, PO, vendor, delivery note…')" dates :export="auth()->user()->can('goods_receipts.export')">
+            <select wire:model.live="status" aria-label="{{ __('Status') }}" class="rounded-md border-0 bg-surface py-2 ps-3 pe-8 text-sm ring-1 ring-inset ring-line-strong">
+                <option value="">{{ __('All statuses') }}</option>
                 @foreach (\App\Support\Documents\DocumentStatus::LABELS as $k => $v) <option value="{{ $k }}">{{ $v }}</option> @endforeach
             </select>
         </x-table.toolbar>
-        <x-table empty="No goods receipts.">
+        <x-table :empty="__('No goods receipts.')">
             <x-slot:head>
-                <x-table.th sortable="number" :sort-field="$sortField" :sort-direction="$sortDirection">Number</x-table.th>
-                <x-table.th sortable="receipt_date" :sort-field="$sortField" :sort-direction="$sortDirection">Date</x-table.th>
-                <x-table.th>PO</x-table.th><x-table.th>Vendor</x-table.th><x-table.th>Delivery note</x-table.th><x-table.th align="right">Value</x-table.th><x-table.th>Status</x-table.th>
+                <x-table.th sortable="number" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('Number') }}</x-table.th>
+                <x-table.th sortable="receipt_date" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('Date') }}</x-table.th>
+                <x-table.th>{{ __('PO') }}</x-table.th><x-table.th>{{ __('Vendor') }}</x-table.th><x-table.th>{{ __('Delivery note') }}</x-table.th><x-table.th align="right">{{ __('Value') }}</x-table.th><x-table.th>{{ __('Status') }}</x-table.th>
             </x-slot:head>
             @foreach ($receipts as $r)
                 <tr wire:key="r-{{ $r->id }}">

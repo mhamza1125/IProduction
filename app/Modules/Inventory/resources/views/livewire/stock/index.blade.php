@@ -1,7 +1,7 @@
 <div>
-    <x-page-header title="Stock" description="All quantities come from posted documents. Free stock = Available − reserved." />
+    <x-page-header :title="__('Stock')" :description="__('All quantities come from posted documents. Free stock = Available − reserved.')" />
 
-    <nav class="mb-4 flex gap-1 border-b border-line" aria-label="Stock views">
+    <nav class="mb-4 flex gap-1 border-b border-line" aria-label="{{ __('Stock views') }}">
         @foreach (['summary' => 'Summary', 'stages' => 'By stage', 'locations' => 'By location and lot'] as $key => $label)
             <button type="button" wire:click="$set('view', '{{ $key }}')"
                     @class(['border-b-2 px-3 py-2 text-sm font-medium', 'border-brand-600 text-link' => $view === $key, 'border-transparent text-subtle hover:text-fg' => $view !== $key])>{{ $label }}</button>
@@ -10,29 +10,29 @@
 
     <x-card :padding="false">
         <x-table.toolbar placeholder="Search SKU, item{{ $view === 'locations' ? ', lot' : '' }}…" :export="auth()->user()->can('stock.export')">
-            <select wire:model.live="type" aria-label="Item type" class="rounded-md border-0 bg-surface py-2 pl-3 pr-8 text-sm ring-1 ring-inset ring-line-strong">
-                <option value="">All item types</option>
+            <select wire:model.live="type" aria-label="{{ __('Item type') }}" class="rounded-md border-0 bg-surface py-2 ps-3 pe-8 text-sm ring-1 ring-inset ring-line-strong">
+                <option value="">{{ __('All item types') }}</option>
                 @foreach ($types as $key => $label) <option value="{{ $key }}">{{ $label }}</option> @endforeach
             </select>
-            <select wire:model.live="location" aria-label="Location" class="rounded-md border-0 bg-surface py-2 pl-3 pr-8 text-sm ring-1 ring-inset ring-line-strong">
-                <option value="">All locations</option>
+            <select wire:model.live="location" aria-label="{{ __('Location') }}" class="rounded-md border-0 bg-surface py-2 ps-3 pe-8 text-sm ring-1 ring-inset ring-line-strong">
+                <option value="">{{ __('All locations') }}</option>
                 @foreach ($locations as $id => $name) <option value="{{ $id }}">{{ $name }}</option> @endforeach
             </select>
-            <x-checkbox wire:model.live="includeZero" label="Show zero" />
+            <x-checkbox wire:model.live="includeZero" :label="__('Show zero')" />
         </x-table.toolbar>
 
         @if ($view === 'summary')
-            <x-table empty="No stock.">
+            <x-table :empty="__('No stock.')">
                 <x-slot:head>
-                    <x-table.th sortable="sku" :sort-field="$sortField" :sort-direction="$sortDirection">SKU</x-table.th>
-                    <x-table.th>Item</x-table.th>
-                    <x-table.th align="right">Idle</x-table.th>
-                    <x-table.th align="right">In production</x-table.th>
-                    <x-table.th align="right">Rejected</x-table.th>
-                    <x-table.th align="right">Returned</x-table.th>
-                    <x-table.th align="right">Reserved</x-table.th>
-                    <x-table.th align="right">Free</x-table.th>
-                    <x-table.th>Unit</x-table.th>
+                    <x-table.th sortable="sku" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('SKU') }}</x-table.th>
+                    <x-table.th>{{ __('Item') }}</x-table.th>
+                    <x-table.th align="right">{{ __('Idle') }}</x-table.th>
+                    <x-table.th align="right">{{ __('In production') }}</x-table.th>
+                    <x-table.th align="right">{{ __('Rejected') }}</x-table.th>
+                    <x-table.th align="right">{{ __('Returned') }}</x-table.th>
+                    <x-table.th align="right">{{ __('Reserved') }}</x-table.th>
+                    <x-table.th align="right">{{ __('Free') }}</x-table.th>
+                    <x-table.th>{{ __('Unit') }}</x-table.th>
                 </x-slot:head>
                 @foreach ($variants as $v)
                     @php($q = $quantities[$v->id])
@@ -50,11 +50,11 @@
                 @endforeach
             </x-table>
         @elseif ($view === 'stages')
-            <x-table empty="No stock.">
+            <x-table :empty="__('No stock.')">
                 <x-slot:head>
-                    <x-table.th sortable="sku" :sort-field="$sortField" :sort-direction="$sortDirection">SKU</x-table.th>
-                    <x-table.th>Item</x-table.th>
-                    <x-table.th align="right">Store (no stage)</x-table.th>
+                    <x-table.th sortable="sku" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('SKU') }}</x-table.th>
+                    <x-table.th>{{ __('Item') }}</x-table.th>
+                    <x-table.th align="right">{{ __('Store (no stage') }})</x-table.th>
                     @foreach ($stages as $stage) <x-table.th align="right">{{ $stage->name }}</x-table.th> @endforeach
                 </x-slot:head>
                 @foreach ($variants as $v)
@@ -67,20 +67,20 @@
                 @endforeach
             </x-table>
         @else
-            <x-table empty="No stock.">
+            <x-table :empty="__('No stock.')">
                 <x-slot:head>
-                    <x-table.th>Location</x-table.th>
-                    <x-table.th>SKU</x-table.th>
-                    <x-table.th>Item</x-table.th>
-                    <x-table.th>Lot</x-table.th>
-                    <x-table.th>Stage</x-table.th>
-                    <x-table.th>Status</x-table.th>
-                    <x-table.th align="right">Quantity</x-table.th>
-                    @can('cost.view') <x-table.th align="right">Unit cost</x-table.th> @endcan
+                    <x-table.th>{{ __('Location') }}</x-table.th>
+                    <x-table.th>{{ __('SKU') }}</x-table.th>
+                    <x-table.th>{{ __('Item') }}</x-table.th>
+                    <x-table.th>{{ __('Lot') }}</x-table.th>
+                    <x-table.th>{{ __('Stage') }}</x-table.th>
+                    <x-table.th>{{ __('Status') }}</x-table.th>
+                    <x-table.th align="right">{{ __('Quantity') }}</x-table.th>
+                    @can('cost.view') <x-table.th align="right">{{ __('Unit cost') }}</x-table.th> @endcan
                 </x-slot:head>
                 @foreach ($buckets as $b)
                     <tr wire:key="b-{{ $b->id }}">
-                        <x-table.td>{{ $b->location->name }} @if ($b->location->type === 'contractor')<x-badge color="amber">contractor</x-badge>@endif</x-table.td>
+                        <x-table.td>{{ $b->location->name }} @if ($b->location->type === 'contractor')<x-badge color="amber">{{ __('contractor') }}</x-badge>@endif</x-table.td>
                         <x-table.td class="font-mono">{{ $b->variant->sku }}</x-table.td>
                         <x-table.td>{{ $b->variant->item->name }} @if ($b->variant->label !== '')<span class="text-subtle">· {{ $b->variant->label }}</span>@endif</x-table.td>
                         <x-table.td class="font-mono"><a href="{{ route('inventory.lots.show', $b->lot_id) }}" wire:navigate class="text-link hover:underline">{{ $b->lot->lot_number }}</a></x-table.td>

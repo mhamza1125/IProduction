@@ -60,7 +60,7 @@ class Index extends Component
         $location->fill($data)->save();
 
         $this->showForm = false;
-        $this->dispatch('toast', message: 'Location saved.');
+        $this->dispatch('toast', message: __('Location saved.'));
     }
 
     public function render(): View

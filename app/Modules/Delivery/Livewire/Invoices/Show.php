@@ -78,7 +78,7 @@ class Show extends Component
         abort_unless($this->invoice->isDraft(), 403);
         $this->invoice->lines()->delete();
         $this->invoice->delete();
-        session()->flash('toast', 'Draft deleted.');
+        session()->flash('toast', __('Draft deleted.'));
         $this->redirectRoute('delivery.invoices.index', navigate: true);
     }
 
@@ -111,7 +111,7 @@ class Show extends Component
         }
         $this->showShipping = false;
         $this->invoice->refresh();
-        $this->dispatch('toast', message: 'Shipping details saved.');
+        $this->dispatch('toast', message: __('Shipping details saved.'));
     }
 
     public function applyCredit(Invoices $invoices): void
@@ -127,7 +127,7 @@ class Show extends Component
             return;
         }
         $this->reset('credit_note_id', 'credit_amount');
-        $this->dispatch('toast', message: 'Credit applied.');
+        $this->dispatch('toast', message: __('Credit applied.'));
     }
 
     public function render(): View

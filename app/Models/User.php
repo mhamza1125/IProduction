@@ -20,6 +20,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string $name
  * @property string $email
  * @property string|null $username
+ * @property string|null $locale
  * @property string $password
  * @property bool $is_active
  * @property Carbon|null $last_login_at

@@ -16,7 +16,7 @@
         }
     }
 @endphp
-<nav class="-mt-2 mb-6 flex gap-1 overflow-x-auto border-b border-line" aria-label="Settings sections">
+<nav class="-mt-2 mb-6 flex gap-1 overflow-x-auto border-b border-line" aria-label="{{ __('Settings sections') }}">
     @foreach ($tabs as $route => $label)
         <a href="{{ route($route) }}" wire:navigate
            @class([

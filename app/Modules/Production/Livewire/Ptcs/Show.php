@@ -112,7 +112,7 @@ class Show extends Component
         $this->authorize('ptcs.delete');
         abort_unless($this->ptc->isDraft(), 403);
         $this->ptc->delete();
-        session()->flash('toast', 'Draft deleted.');
+        session()->flash('toast', __('Draft deleted.'));
         $this->redirectRoute('production.ptcs.index', navigate: true);
     }
 
@@ -175,7 +175,7 @@ class Show extends Component
         $row = $costing->heldMaterial($this->ptc)->get($key) ?? abort(404);
         $qty = (string) ($this->held[$key] ?? '');
         if (! is_numeric($qty) || (float) $qty <= 0) {
-            $this->addError("held.$key", 'Enter a quantity.');
+            $this->addError("held.$key", __('Enter a quantity.'));
 
             return;
         }

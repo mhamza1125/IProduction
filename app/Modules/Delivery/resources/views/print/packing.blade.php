@@ -1,12 +1,12 @@
-<x-print.layout :title="$title" heading="Packing List" :for-pdf="$forPdf">
+<x-print.layout :title="$title" :heading="__('Packing List')" :for-pdf="$forPdf">
     <x-slot:meta>
         <table class="meta"><tr>
-            <td style="width:55%"><strong>Consignee</strong><br>{{ $delivery->customer->name }}<br>{!! nl2br(e((string) $delivery->shipping_address)) !!}</td>
-            <td><strong>Delivery No:</strong> {{ $delivery->number }}<br><strong>Date:</strong> {{ \App\Support\Format::date($delivery->delivery_date) }}<br><strong>Cartons:</strong> {{ $totals['cartons'] }}<br><strong>Pieces:</strong> {{ \App\Support\Format::qty($totals['pieces']) }}<br><strong>Gross / net:</strong> {{ $totals['gross'] }} / {{ $totals['net'] }} kg</td>
+            <td style="width:55%"><strong>{{ __('Consignee') }}</strong><br>{{ $delivery->customer->name }}<br>{!! nl2br(e((string) $delivery->shipping_address)) !!}</td>
+            <td><strong>{{ __('Delivery No:') }}</strong> {{ $delivery->number }}<br><strong>{{ __('Date:') }}</strong> {{ \App\Support\Format::date($delivery->delivery_date) }}<br><strong>{{ __('Cartons:') }}</strong> {{ $totals['cartons'] }}<br><strong>{{ __('Pieces:') }}</strong> {{ \App\Support\Format::qty($totals['pieces']) }}<br><strong>{{ __('Gross / net:') }}</strong> {{ $totals['gross'] }} / {{ $totals['net'] }} {{ __('kg') }}</td>
         </tr></table>
     </x-slot:meta>
     <table class="lines">
-        <tr><th>Carton</th><th>Type · size (cm)</th><th>Order</th><th>Item</th><th class="num">Qty</th><th class="num">Gross kg</th><th class="num">Net kg</th><th>Marks</th></tr>
+        <tr><th>{{ __('Carton') }}</th><th>{{ __('Type · size (cm') }})</th><th>{{ __('Order') }}</th><th>{{ __('Item') }}</th><th class="num">{{ __('Qty') }}</th><th class="num">{{ __('Gross kg') }}</th><th class="num">{{ __('Net kg') }}</th><th>{{ __('Marks') }}</th></tr>
         @foreach ($delivery->packingList?->cartons ?? [] as $c)
             @foreach ($c->lines as $j => $cl)
                 <tr>
@@ -16,7 +16,7 @@
                 </tr>
             @endforeach
         @endforeach
-        <tr class="totals"><td colspan="4">{{ $totals['cartons'] }} cartons</td><td class="num">{{ \App\Support\Format::qty($totals['pieces']) }}</td><td class="num">{{ $totals['gross'] }}</td><td class="num">{{ $totals['net'] }}</td><td></td></tr>
+        <tr class="totals"><td colspan="4">{{ $totals['cartons'] }} {{ __('cartons') }}</td><td class="num">{{ \App\Support\Format::qty($totals['pieces']) }}</td><td class="num">{{ $totals['gross'] }}</td><td class="num">{{ $totals['net'] }}</td><td></td></tr>
     </table>
-    <x-slot:signatures>Packed by|Checked by</x-slot:signatures>
+    <x-slot:signatures>{{ __('Packed by|Checked by') }}</x-slot:signatures>
 </x-print.layout>

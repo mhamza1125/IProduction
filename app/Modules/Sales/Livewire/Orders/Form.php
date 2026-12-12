@@ -111,7 +111,7 @@ class Form extends Component
 
         foreach ($data['lines'] as $i => $line) {
             if (! ItemVariant::query()->with('item')->find($line['item_variant_id'])?->item->can_sell) {
-                $this->addError("lines.$i.item_variant_id", 'This item is not marked "can be sold".');
+                $this->addError("lines.$i.item_variant_id", __('This item is not marked "can be sold".'));
 
                 return;
             }

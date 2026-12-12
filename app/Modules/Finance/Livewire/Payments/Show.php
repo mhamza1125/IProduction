@@ -70,7 +70,7 @@ class Show extends Component
 
         $this->reset('allocateTo', 'allocateAmount');
         $this->payment->refresh();
-        $this->dispatch('toast', message: 'Advance applied.');
+        $this->dispatch('toast', message: __('Advance applied.'));
     }
 
     public function delete(): void
@@ -78,7 +78,7 @@ class Show extends Component
         $this->authorize('payments.delete');
         abort_unless($this->payment->isDraft(), 403);
         $this->payment->delete();
-        session()->flash('toast', 'Draft deleted.');
+        session()->flash('toast', __('Draft deleted.'));
         $this->redirectRoute('finance.payments.index', navigate: true);
     }
 

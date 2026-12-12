@@ -1,18 +1,18 @@
 <div>
-    <x-page-header title="Rejections" description="Rejected pieces stay in Rejected status at their stage until a decision is posted: rework, scrap, sell or recover a charge." />
+    <x-page-header :title="__('Rejections')" :description="__('Rejected pieces stay in Rejected status at their stage until a decision is posted: rework, scrap, sell or recover a charge.')" />
     <x-card :padding="false">
-        <x-table.toolbar placeholder="Search number, SKU, reason…" dates :export="auth()->user()->can('rejections.export')">
-            <select wire:model.live="status" aria-label="Status" class="rounded-md border-0 bg-surface py-2 pl-3 pr-8 text-sm ring-1 ring-inset ring-line-strong">
-                <option value="">All</option><option value="open">Open</option><option value="decided">Decided</option>
+        <x-table.toolbar :placeholder="__('Search number, SKU, reason…')" dates :export="auth()->user()->can('rejections.export')">
+            <select wire:model.live="status" aria-label="{{ __('Status') }}" class="rounded-md border-0 bg-surface py-2 ps-3 pe-8 text-sm ring-1 ring-inset ring-line-strong">
+                <option value="">{{ __('All') }}</option><option value="open">{{ __('Open') }}</option><option value="decided">{{ __('Decided') }}</option>
             </select>
         </x-table.toolbar>
-        <x-table empty="No rejections.">
+        <x-table :empty="__('No rejections.')">
             <x-slot:head>
-                <x-table.th sortable="number" :sort-field="$sortField" :sort-direction="$sortDirection">Number</x-table.th>
-                <x-table.th sortable="rejection_date" :sort-field="$sortField" :sort-direction="$sortDirection">Date</x-table.th>
-                <x-table.th>Item · stage</x-table.th><x-table.th>Source</x-table.th>
-                <x-table.th sortable="quantity" :sort-field="$sortField" :sort-direction="$sortDirection" align="right">Qty</x-table.th>
-                <x-table.th align="right">Decided</x-table.th><x-table.th>Reason</x-table.th><x-table.th>Responsible</x-table.th><x-table.th>Status</x-table.th>
+                <x-table.th sortable="number" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('Number') }}</x-table.th>
+                <x-table.th sortable="rejection_date" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('Date') }}</x-table.th>
+                <x-table.th>{{ __('Item · stage') }}</x-table.th><x-table.th>{{ __('Source') }}</x-table.th>
+                <x-table.th sortable="quantity" :sort-field="$sortField" :sort-direction="$sortDirection" align="right">{{ __('Qty') }}</x-table.th>
+                <x-table.th align="right">{{ __('Decided') }}</x-table.th><x-table.th>{{ __('Reason') }}</x-table.th><x-table.th>{{ __('Responsible') }}</x-table.th><x-table.th>{{ __('Status') }}</x-table.th>
             </x-slot:head>
             @foreach ($rejections as $r)
                 <tr wire:key="rj-{{ $r->id }}">

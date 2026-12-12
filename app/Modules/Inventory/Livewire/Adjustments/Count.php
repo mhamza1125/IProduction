@@ -58,7 +58,7 @@ class Count extends Component
         $adjustment = $sheet->toAdjustment((int) $this->location_id, $this->counted, Carbon::parse($this->count_date), $this->reason_id, 'Physical count');
 
         if ($adjustment === null) {
-            $this->dispatch('toast', message: 'No differences: nothing to adjust.');
+            $this->dispatch('toast', message: __('No differences: nothing to adjust.'));
 
             return;
         }

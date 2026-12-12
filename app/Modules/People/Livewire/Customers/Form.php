@@ -94,7 +94,7 @@ class Form extends Component
         // One currency per customer: once used, the currency is fixed.
         // A customer who needs another currency gets a separate account.
         if ($this->customer && $this->customer->currency_code !== $data['currency_code'] && $this->customer->isInUse()) {
-            $this->addError('currency_code', 'This customer already has transactions in '.$this->customer->currency_code.'. Create a separate customer account for another currency.');
+            $this->addError('currency_code', __('This customer already has transactions in ').$this->customer->currency_code.'. Create a separate customer account for another currency.');
 
             return;
         }

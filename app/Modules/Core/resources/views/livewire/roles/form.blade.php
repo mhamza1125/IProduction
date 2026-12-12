@@ -1,10 +1,10 @@
 <div>
-    <x-page-header :title="$role ? 'Edit role' : 'New role'" description="Tick what people with this role may do. Admin always has every permission." />
+    <x-page-header :title="$role ? 'Edit role' : 'New role'" :description="__('Tick what people with this role may do. Admin always has every permission.')" />
 
     <form wire:submit="save" data-save-shortcut class="space-y-6">
 <x-form-errors />
         <x-card class="max-w-xl">
-            <x-input label="Role name" wire:model="name" required autofocus placeholder="e.g. Store Keeper" />
+            <x-input :label="__('Role name')" wire:model="name" required autofocus :placeholder="__('e.g. Store Keeper')" />
         </x-card>
 
         @foreach ($groups as $group => $sets)
@@ -13,11 +13,11 @@
                     <table class="w-full min-w-[56rem] table-fixed text-sm">
                         <thead class="bg-sunken">
                             <tr>
-                                <th class="w-56 px-4 py-2 text-left text-xs font-semibold uppercase text-subtle">Resource</th>
+                                <th class="w-56 px-4 py-2 text-start text-xs font-semibold uppercase text-subtle">{{ __('Resource') }}</th>
                                 @foreach ($actions as $action)
                                     <th class="px-2 py-2 text-center text-xs font-semibold uppercase text-subtle">{{ $action }}</th>
                                 @endforeach
-                                <th class="w-14 px-2 py-2"><span class="sr-only">All</span></th>
+                                <th class="w-14 px-2 py-2"><span class="sr-only">{{ __('All') }}</span></th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-line">
@@ -34,9 +34,9 @@
                                             @endif
                                         </td>
                                     @endforeach
-                                    <td class="px-2 py-2 text-right">
+                                    <td class="px-2 py-2 text-end">
                                         <button type="button" class="text-xs text-link hover:underline"
-                                                x-on:click="$wire.permissions = [...new Set([...$wire.permissions, ...@js($names)])]">All</button>
+                                                x-on:click="$wire.permissions = [...new Set([...$wire.permissions, ...@js($names)])]">{{ __('All') }}</button>
                                     </td>
                                 </tr>
                             @endforeach
@@ -49,8 +49,8 @@
         @error('permissions.*') <p class="text-xs text-danger">{{ $message }}</p> @enderror
 
         <div class="flex justify-end gap-2">
-            <x-button variant="secondary" :href="route('core.roles.index')">Cancel</x-button>
-            <x-button type="submit" wire:loading.attr="disabled">Save role</x-button>
+            <x-button variant="secondary" :href="route('core.roles.index')">{{ __('Cancel') }}</x-button>
+            <x-button type="submit" wire:loading.attr="disabled">{{ __('Save role') }}</x-button>
         </div>
     </form>
 </div>

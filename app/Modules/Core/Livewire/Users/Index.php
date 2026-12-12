@@ -37,7 +37,7 @@ class Index extends Component
         $user = User::query()->findOrFail($id);
 
         if ($user->is(auth()->user())) {
-            $this->dispatch('toast', type: 'error', message: 'You cannot deactivate your own account.');
+            $this->dispatch('toast', type: 'error', message: __('You cannot deactivate your own account.'));
 
             return;
         }

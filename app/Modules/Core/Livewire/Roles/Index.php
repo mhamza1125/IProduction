@@ -18,7 +18,7 @@ class Index extends Component
         $role = Role::query()->withCount('users')->findOrFail($id);
 
         if ($role->name === SyncPermissions::ADMIN) {
-            $this->dispatch('toast', type: 'error', message: 'The Admin role cannot be deleted.');
+            $this->dispatch('toast', type: 'error', message: __('The Admin role cannot be deleted.'));
 
             return;
         }

@@ -20,7 +20,7 @@
             'block w-full rounded-md border-0 bg-surface px-3 py-2 text-sm text-fg shadow-sm ring-1 ring-inset placeholder:text-subtle focus:ring-2 focus:ring-inset focus:ring-brand-600 disabled:bg-hover disabled:text-subtle',
             'ring-danger' => $hasError,
             'ring-line-strong' => ! $hasError,
-            'text-right tabular' => $type === 'number',
+            'text-end tabular' => $type === 'number',
         ]) }}
     />
 </x-field>

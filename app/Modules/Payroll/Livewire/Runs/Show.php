@@ -62,7 +62,7 @@ class Show extends Component
             return;
         }
         $this->run->refresh();
-        $this->dispatch('toast', message: 'Recalculated from the latest attendance, wage work, loans, advances and fines.');
+        $this->dispatch('toast', message: __('Recalculated from the latest attendance, wage work, loans, advances and fines.'));
     }
 
     public function edit(int $lineId): void
@@ -89,7 +89,7 @@ class Show extends Component
         }
         $this->reset('editing', 'allowances', 'attendance', 'reason');
         $this->run->refresh();
-        $this->dispatch('toast', message: 'Line updated.');
+        $this->dispatch('toast', message: __('Line updated.'));
     }
 
     public function delete(): void
@@ -98,7 +98,7 @@ class Show extends Component
         abort_unless($this->run->isDraft(), 403);
         $this->run->lines()->each(fn ($l) => $l->delete());
         $this->run->delete();
-        session()->flash('toast', 'Draft payroll deleted.');
+        session()->flash('toast', __('Draft payroll deleted.'));
         $this->redirectRoute('payroll.runs.index', navigate: true);
     }
 

@@ -1,37 +1,37 @@
 <div>
-    <x-page-header title="Items" description="Raw materials, semi-finished and finished goods. Stock and documents use each item's variants.">
+    <x-page-header :title="__('Items')" :description="__('Raw materials, semi-finished and finished goods. Stock and documents use each item\'s variants.')">
         @can('items.create')
-            <x-button :href="route('catalog.items.create')" icon="plus">New item</x-button>
+            <x-button :href="route('catalog.items.create')" icon="plus">{{ __('New item') }}</x-button>
         @endcan
     </x-page-header>
 
     <x-card :padding="false">
-        <x-table.toolbar placeholder="Search code, name, description…" :export="auth()->user()->can('items.export')">
-            <select wire:model.live="type" aria-label="Type" class="rounded-md border-0 bg-surface py-2 pl-3 pr-8 text-sm ring-1 ring-inset ring-line-strong">
-                <option value="">All types</option>
+        <x-table.toolbar :placeholder="__('Search code, name, description…')" :export="auth()->user()->can('items.export')">
+            <select wire:model.live="type" aria-label="{{ __('Type') }}" class="rounded-md border-0 bg-surface py-2 ps-3 pe-8 text-sm ring-1 ring-inset ring-line-strong">
+                <option value="">{{ __('All types') }}</option>
                 @foreach ($types as $key => $label) <option value="{{ $key }}">{{ $label }}</option> @endforeach
             </select>
-            <select wire:model.live="category" aria-label="Category" class="rounded-md border-0 bg-surface py-2 pl-3 pr-8 text-sm ring-1 ring-inset ring-line-strong">
-                <option value="">All categories</option>
+            <select wire:model.live="category" aria-label="{{ __('Category') }}" class="rounded-md border-0 bg-surface py-2 ps-3 pe-8 text-sm ring-1 ring-inset ring-line-strong">
+                <option value="">{{ __('All categories') }}</option>
                 @foreach ($categories as $id => $name) <option value="{{ $id }}">{{ $name }}</option> @endforeach
             </select>
-            <select wire:model.live="status" aria-label="Status" class="rounded-md border-0 bg-surface py-2 pl-3 pr-8 text-sm ring-1 ring-inset ring-line-strong">
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-                <option value="">All</option>
+            <select wire:model.live="status" aria-label="{{ __('Status') }}" class="rounded-md border-0 bg-surface py-2 ps-3 pe-8 text-sm ring-1 ring-inset ring-line-strong">
+                <option value="active">{{ __('Active') }}</option>
+                <option value="inactive">{{ __('Inactive') }}</option>
+                <option value="">{{ __('All') }}</option>
             </select>
         </x-table.toolbar>
 
-        <x-table empty="No items found.">
+        <x-table :empty="__('No items found.')">
             <x-slot:head>
-                <x-table.th sortable="code" :sort-field="$sortField" :sort-direction="$sortDirection">Code</x-table.th>
-                <x-table.th sortable="name" :sort-field="$sortField" :sort-direction="$sortDirection">Name</x-table.th>
-                <x-table.th sortable="type" :sort-field="$sortField" :sort-direction="$sortDirection">Type</x-table.th>
-                <x-table.th>Category</x-table.th>
-                <x-table.th>Unit</x-table.th>
-                <x-table.th>Use</x-table.th>
-                <x-table.th align="right">Variants</x-table.th>
-                <x-table.th>Status</x-table.th>
+                <x-table.th sortable="code" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('Code') }}</x-table.th>
+                <x-table.th sortable="name" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('Name') }}</x-table.th>
+                <x-table.th sortable="type" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('Type') }}</x-table.th>
+                <x-table.th>{{ __('Category') }}</x-table.th>
+                <x-table.th>{{ __('Unit') }}</x-table.th>
+                <x-table.th>{{ __('Use') }}</x-table.th>
+                <x-table.th align="right">{{ __('Variants') }}</x-table.th>
+                <x-table.th>{{ __('Status') }}</x-table.th>
             </x-slot:head>
             @foreach ($items as $item)
                 <tr wire:key="i-{{ $item->id }}" class="hover:bg-hover">

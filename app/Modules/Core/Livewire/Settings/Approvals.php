@@ -37,7 +37,7 @@ class Approvals extends Component
         }
 
         activity('settings')->event('updated')->withProperties(['approvals' => $this->required])->log('Changed approval settings');
-        $this->dispatch('toast', message: 'Approval settings saved.');
+        $this->dispatch('toast', message: __('Approval settings saved.'));
     }
 
     public function render(ModuleRegistry $modules): View

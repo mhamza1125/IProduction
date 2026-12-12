@@ -9,7 +9,7 @@
                 </p>
                 @php($props = $activity->properties)
                 @if ($props->has('reason') || $props->has('override_reason'))
-                    <p class="text-xs text-subtle">Reason: {{ $props->get('reason') ?? $props->get('override_reason') }}</p>
+                    <p class="text-xs text-subtle">{{ __('Reason:') }} {{ $props->get('reason') ?? $props->get('override_reason') }}</p>
                 @endif
                 @if ($props->has('attributes'))
                     <dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-3 text-xs text-subtle">
@@ -27,7 +27,7 @@
                 @endif
             </li>
         @empty
-            <li class="text-sm text-subtle">No activity yet.</li>
+            <li class="text-sm text-subtle">{{ __('No activity yet.') }}</li>
         @endforelse
     </ol>
 </div>

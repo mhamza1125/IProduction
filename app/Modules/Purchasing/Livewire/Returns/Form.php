@@ -39,7 +39,7 @@ class Form extends Component
     {
         if ($this->receiptId === null) {
             // Opened without a receipt (an old link): a return starts from the goods receipt.
-            session()->flash('toast', 'Open the goods receipt and choose Return goods.');
+            session()->flash('toast', __('Open the goods receipt and choose Return goods.'));
             $this->redirectRoute('purchasing.receipts.index', navigate: true);
 
             return;
@@ -83,7 +83,7 @@ class Form extends Component
             }
             $bucket = $buckets[$balanceId] ?? abort(404);
             if (Decimal::compare($qty, $bucket->quantity) > 0) {
-                $this->addError("quantities.$balanceId", 'More than is in stock from this lot.');
+                $this->addError("quantities.$balanceId", __('More than is in stock from this lot.'));
 
                 return;
             }
@@ -96,7 +96,7 @@ class Form extends Component
         }
 
         if ($lines === []) {
-            $this->addError('quantities', 'Enter a quantity to return.');
+            $this->addError('quantities', __('Enter a quantity to return.'));
 
             return;
         }

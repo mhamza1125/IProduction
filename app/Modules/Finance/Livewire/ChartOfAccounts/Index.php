@@ -100,7 +100,7 @@ class Index extends Component
         }
 
         $this->showForm = false;
-        $this->dispatch('toast', message: 'Account saved.');
+        $this->dispatch('toast', message: __('Account saved.'));
     }
 
     public function delete(int $id): void

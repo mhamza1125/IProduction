@@ -1,33 +1,33 @@
 <div>
-    <x-page-header title="Customers" description="Each customer has one currency; their ledger is kept in that currency.">
+    <x-page-header :title="__('Customers')" :description="__('Each customer has one currency; their ledger is kept in that currency.')">
         @can('customers.create')
-            <x-button :href="route('people.customers.create')" icon="plus">New customer</x-button>
+            <x-button :href="route('people.customers.create')" icon="plus">{{ __('New customer') }}</x-button>
         @endcan
     </x-page-header>
 
     <x-card :padding="false">
-        <x-table.toolbar placeholder="Search code, name, company, email…" dates :export="auth()->user()->can('customers.export')">
-            <select wire:model.live="status" aria-label="Status" class="rounded-md border-0 bg-surface py-2 pl-3 pr-8 text-sm ring-1 ring-inset ring-line-strong">
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-                <option value="">All</option>
+        <x-table.toolbar :placeholder="__('Search code, name, company, email…')" dates :export="auth()->user()->can('customers.export')">
+            <select wire:model.live="status" aria-label="{{ __('Status') }}" class="rounded-md border-0 bg-surface py-2 ps-3 pe-8 text-sm ring-1 ring-inset ring-line-strong">
+                <option value="active">{{ __('Active') }}</option>
+                <option value="inactive">{{ __('Inactive') }}</option>
+                <option value="">{{ __('All') }}</option>
             </select>
-            <select wire:model.live="currency" aria-label="Currency" class="rounded-md border-0 bg-surface py-2 pl-3 pr-8 text-sm ring-1 ring-inset ring-line-strong">
-                <option value="">All currencies</option>
+            <select wire:model.live="currency" aria-label="{{ __('Currency') }}" class="rounded-md border-0 bg-surface py-2 ps-3 pe-8 text-sm ring-1 ring-inset ring-line-strong">
+                <option value="">{{ __('All currencies') }}</option>
                 @foreach ($currencies as $code)
                     <option value="{{ $code }}">{{ $code }}</option>
                 @endforeach
             </select>
         </x-table.toolbar>
 
-        <x-table empty="No customers found.">
+        <x-table :empty="__('No customers found.')">
             <x-slot:head>
-                <x-table.th sortable="code" :sort-field="$sortField" :sort-direction="$sortDirection">Code</x-table.th>
-                <x-table.th sortable="name" :sort-field="$sortField" :sort-direction="$sortDirection">Name</x-table.th>
-                <x-table.th sortable="currency_code" :sort-field="$sortField" :sort-direction="$sortDirection">Currency</x-table.th>
-                <x-table.th sortable="country" :sort-field="$sortField" :sort-direction="$sortDirection">Country</x-table.th>
-                <x-table.th>Contact</x-table.th>
-                <x-table.th>Status</x-table.th>
+                <x-table.th sortable="code" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('Code') }}</x-table.th>
+                <x-table.th sortable="name" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('Name') }}</x-table.th>
+                <x-table.th sortable="currency_code" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('Currency') }}</x-table.th>
+                <x-table.th sortable="country" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('Country') }}</x-table.th>
+                <x-table.th>{{ __('Contact') }}</x-table.th>
+                <x-table.th>{{ __('Status') }}</x-table.th>
             </x-slot:head>
             @foreach ($customers as $c)
                 <tr wire:key="c-{{ $c->id }}" class="hover:bg-hover">

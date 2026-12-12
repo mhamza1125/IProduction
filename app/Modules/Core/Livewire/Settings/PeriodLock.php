@@ -43,7 +43,7 @@ class PeriodLock extends Component
             ->withProperties(['old' => ['date' => $old], 'attributes' => ['date' => $data['date']], 'reason' => $data['reason']])
             ->log($data['date'] ? 'Set the period lock date' : 'Removed the period lock');
 
-        $this->dispatch('toast', message: 'Period lock saved.');
+        $this->dispatch('toast', message: __('Period lock saved.'));
     }
 
     public function render(): View

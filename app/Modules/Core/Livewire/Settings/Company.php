@@ -4,6 +4,7 @@ namespace App\Modules\Core\Livewire\Settings;
 
 use App\Modules\Core\Models\Currency;
 use App\Modules\Core\Services\Settings;
+use App\Support\Localization;
 use App\Support\Regional\Regional;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -71,6 +72,9 @@ class Company extends Component
 
     public int $week_start = 1;
 
+    /** Company default interface language (users can choose their own). */
+    public string $locale = 'en';
+
     public ?TemporaryUploadedFile $logo = null;
 
     #[Locked]
@@ -95,6 +99,7 @@ class Company extends Component
         $this->thousands_separator = $regional->thousandsSeparator();
         $this->decimal_mark = $regional->decimalMark();
         $this->week_start = $regional->weekStart();
+        $this->locale = (string) ($settings->get('regional.locale') ?? config('app.locale'));
         $this->rex_number = (string) $settings->get('company.rex_number');
         $this->origin_statement = (string) $settings->get('company.origin_statement');
         $this->bank_details = (string) $settings->get('company.bank_details');
@@ -159,10 +164,11 @@ class Company extends Component
             'thousands_separator' => ['present', Rule::in(array_keys(Regional::THOUSANDS_SEPARATORS))],
             'decimal_mark' => ['required', Rule::in(array_keys(Regional::DECIMAL_MARKS))],
             'week_start' => ['required', 'integer', 'between:0,6'],
+            'locale' => ['required', Rule::in(array_keys(Localization::available()))],
         ], $taxMessages, $taxAttributes);
 
         if ($data['thousands_separator'] === $data['decimal_mark']) {
-            $this->addError('thousands_separator', 'The thousands separator and the decimal mark must differ.');
+            $this->addError('thousands_separator', __('The thousands separator and the decimal mark must differ.'));
 
             return;
         }
@@ -203,14 +209,15 @@ class Company extends Component
             'regional.thousands_separator' => $data['thousands_separator'],
             'regional.decimal_mark' => $data['decimal_mark'],
             'regional.week_start' => (int) $data['week_start'],
+            'regional.locale' => $data['locale'],
         ]);
         if ($data['base_currency'] !== $currentBase) {
             Currency::markBase($data['base_currency']);
         }
-        activity('settings')->event('updated')->withProperties(['regional' => array_intersect_key($data, array_flip(['country_pack', 'base_currency', 'timezone', 'date_format', 'thousands_separator', 'decimal_mark', 'week_start']))])
+        activity('settings')->event('updated')->withProperties(['regional' => array_intersect_key($data, array_flip(['country_pack', 'base_currency', 'timezone', 'date_format', 'thousands_separator', 'decimal_mark', 'week_start', 'locale']))])
             ->log('Changed company settings');
 
-        $this->dispatch('toast', message: 'Settings saved.');
+        $this->dispatch('toast', message: __('Settings saved.'));
     }
 
     /**

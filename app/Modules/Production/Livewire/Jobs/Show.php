@@ -76,7 +76,7 @@ class Show extends Component
         $this->job->lines()->delete();
         $this->job->materials()->delete();
         $this->job->delete();
-        session()->flash('toast', 'Draft deleted.');
+        session()->flash('toast', __('Draft deleted.'));
         $this->redirectRoute('production.jobs.index', navigate: true);
     }
 
@@ -110,7 +110,7 @@ class Show extends Component
         [$variantId, $lotId] = array_map('intval', explode('-', $key));
         $qty = (string) ($this->held[$key] ?? '');
         if (! is_numeric($qty) || (float) $qty <= 0) {
-            $this->addError("held.$key", 'Enter a quantity.');
+            $this->addError("held.$key", __('Enter a quantity.'));
 
             return;
         }

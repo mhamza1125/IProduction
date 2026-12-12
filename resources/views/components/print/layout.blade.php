@@ -16,7 +16,7 @@
         : null;
 @endphp
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ \App\Support\Localization::direction() }}">
 <head>
     <meta charset="utf-8">
     <title>{{ $title }}</title>
@@ -49,8 +49,8 @@
 <body>
     @unless ($forPdf)
         <div class="toolbar">
-            <button type="button" onclick="window.print()">Print</button>
-            <a href="{{ request()->fullUrlWithQuery(['pdf' => 1]) }}">Download PDF</a>
+            <button type="button" onclick="window.print()">{{ __('Print') }}</button>
+            <a href="{{ request()->fullUrlWithQuery(['pdf' => 1]) }}">{{ __('Download PDF') }}</a>
         </div>
     @endunless
 
@@ -95,7 +95,7 @@
 
         <div class="footer">
             {{ $settings->get('company.print_footer') }}
-            <div>Printed {{ \App\Support\Format::datetime(now()) }} by {{ auth()->user()?->name }}</div>
+            <div>{{ __('Printed') }} {{ \App\Support\Format::datetime(now()) }} {{ __('by') }} {{ auth()->user()?->name }}</div>
         </div>
     </div>
 </body>

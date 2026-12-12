@@ -57,7 +57,7 @@ class Index extends Component
         }
 
         $this->releasing = null;
-        $this->dispatch('toast', message: 'Reservation released.');
+        $this->dispatch('toast', message: __('Reservation released.'));
     }
 
     public function render(): View

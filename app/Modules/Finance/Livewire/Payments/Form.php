@@ -130,7 +130,7 @@ class Form extends Component
 
         $payee = $isExpense ? null : $this->payee();
         if (! $isExpense && (! $payee || ! $payee->getAttribute('is_active'))) {
-            $this->addError('payee_id', 'Choose an active payee.');
+            $this->addError('payee_id', __('Choose an active payee.'));
 
             return;
         }
@@ -149,7 +149,7 @@ class Form extends Component
         if ($isExpense) {
             $planned = [];
         } elseif (Decimal::compare($allocated, $data['amount']) > 0) {
-            $this->addError('amount', 'Allocations are more than the payment amount.');
+            $this->addError('amount', __('Allocations are more than the payment amount.'));
 
             return;
         }

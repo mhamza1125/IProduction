@@ -71,7 +71,7 @@ class Index extends Component
         ($this->unitId ? Unit::query()->findOrFail($this->unitId) : new Unit)->fill($data)->save();
 
         $this->showUnit = false;
-        $this->dispatch('toast', message: 'Unit saved.');
+        $this->dispatch('toast', message: __('Unit saved.'));
     }
 
     public function deleteUnit(int $id): void
@@ -80,7 +80,7 @@ class Index extends Component
 
         try {
             Unit::query()->findOrFail($id)->deleteIfUnused();
-            $this->dispatch('toast', message: 'Unit deleted.');
+            $this->dispatch('toast', message: __('Unit deleted.'));
         } catch (DocumentException $e) {
             $this->dispatch('toast', type: 'error', message: $e->getMessage());
         }
@@ -122,7 +122,7 @@ class Index extends Component
             ->exists();
 
         if ($duplicate) {
-            $this->addError('to_unit_id', 'This conversion already exists.');
+            $this->addError('to_unit_id', __('This conversion already exists.'));
 
             return;
         }
@@ -131,7 +131,7 @@ class Index extends Component
             ->fill($data + ['item_id' => null])->save();
 
         $this->showConversion = false;
-        $this->dispatch('toast', message: 'Conversion saved.');
+        $this->dispatch('toast', message: __('Conversion saved.'));
     }
 
     public function deleteConversion(int $id): void

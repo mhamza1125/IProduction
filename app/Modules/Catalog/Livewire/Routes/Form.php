@@ -151,7 +151,7 @@ class Form extends Component
             return $route;
         });
 
-        session()->flash('toast', 'Route saved.');
+        session()->flash('toast', __('Route saved.'));
         $this->redirectRoute('catalog.items.show', $route->item_id, navigate: true);
     }
 
@@ -169,7 +169,7 @@ class Form extends Component
             return;
         }
 
-        session()->flash('toast', 'Route deleted.');
+        session()->flash('toast', __('Route deleted.'));
         $this->redirectRoute('catalog.items.show', $itemId, navigate: true);
     }
 

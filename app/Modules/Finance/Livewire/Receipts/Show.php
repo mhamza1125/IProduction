@@ -50,7 +50,7 @@ class Show extends DocumentShow
         }
         $this->reset('target', 'apply_amount');
         $this->receipt->refresh();
-        $this->dispatch('toast', message: 'Advance applied to the invoice.');
+        $this->dispatch('toast', message: __('Advance applied to the invoice.'));
     }
 
     protected function heading(): string

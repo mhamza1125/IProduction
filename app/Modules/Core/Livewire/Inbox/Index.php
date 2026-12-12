@@ -28,7 +28,7 @@ class Index extends Component
     public function markAllRead(): void
     {
         $this->user()->unreadNotifications()->update(['read_at' => now()]);
-        $this->dispatch('toast', message: 'All alerts marked as read.');
+        $this->dispatch('toast', message: __('All alerts marked as read.'));
     }
 
     private function user(): User

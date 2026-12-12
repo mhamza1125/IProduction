@@ -47,7 +47,7 @@ class Show extends Component
         abort_unless($this->bill->isDraft(), 403);
         $this->bill->lines()->delete();
         $this->bill->delete();
-        session()->flash('toast', 'Draft deleted.');
+        session()->flash('toast', __('Draft deleted.'));
         $this->redirectRoute('purchasing.bills.index', navigate: true);
     }
 

@@ -32,7 +32,7 @@
                     <h3 class="text-sm font-semibold text-fg">{{ $title }}</h3>
                     <button type="button" x-on:click="open = false" class="rounded p-1 text-subtle hover:text-fg">
                         <x-icon name="x" class="size-4" />
-                        <span class="sr-only">Close</span>
+                        <span class="sr-only">{{ __('Close') }}</span>
                     </button>
                 </div>
             @endif

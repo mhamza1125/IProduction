@@ -46,7 +46,7 @@ class Show extends Component
         abort_unless($this->process->isDraft(), 403);
         $this->process->lines()->delete();
         $this->process->delete();
-        session()->flash('toast', 'Draft deleted.');
+        session()->flash('toast', __('Draft deleted.'));
         $this->redirectRoute('production.processes.index', navigate: true);
     }
 

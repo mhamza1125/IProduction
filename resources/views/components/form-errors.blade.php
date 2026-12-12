@@ -21,12 +21,12 @@
     @endphp
     <div role="alert" aria-live="assertive" {{ $attributes->merge(['class' => 'mb-4 rounded-md border border-danger/40 bg-surface px-4 py-3 text-sm']) }}>
         <p class="font-medium text-danger">{{ $messages->count() === 1 ? 'This could not be saved:' : 'This could not be saved. Please check:' }}</p>
-        <ul class="mt-1 list-disc space-y-0.5 pl-5 text-fg">
+        <ul class="mt-1 list-disc space-y-0.5 ps-5 text-fg">
             @foreach ($messages->take(12) as $message)
                 <li>{{ $message }}</li>
             @endforeach
             @if ($messages->count() > 12)
-                <li class="text-muted">and {{ $messages->count() - 12 }} more.</li>
+                <li class="text-muted">{{ __('and') }} {{ $messages->count() - 12 }} {{ __('more.') }}</li>
             @endif
         </ul>
     </div>

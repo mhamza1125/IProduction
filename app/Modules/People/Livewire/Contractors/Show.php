@@ -37,7 +37,7 @@ class Show extends Component
             return;
         }
 
-        session()->flash('toast', 'Contractor deleted.');
+        session()->flash('toast', __('Contractor deleted.'));
         $this->redirectRoute('people.contractors.index', navigate: true);
     }
 

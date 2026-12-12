@@ -114,7 +114,7 @@ class Variants extends Component
         }
 
         if (! $data['is_active'] && $this->item->variants()->where('is_active', true)->whereKeyNot($variant->id)->doesntExist()) {
-            $this->addError('is_active', 'An item needs at least one active variant.');
+            $this->addError('is_active', __('An item needs at least one active variant.'));
 
             return;
         }
@@ -130,7 +130,7 @@ class Variants extends Component
         $variant = $this->item->variants()->findOrFail($id);
 
         if ($this->item->variants()->count() <= 1) {
-            $this->dispatch('toast', type: 'error', message: 'An item must keep at least one variant.');
+            $this->dispatch('toast', type: 'error', message: __('An item must keep at least one variant.'));
 
             return;
         }

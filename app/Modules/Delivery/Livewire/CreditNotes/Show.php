@@ -47,7 +47,7 @@ class Show extends Component
         abort_unless($this->note->isDraft(), 403);
         $this->note->lines()->delete();
         $this->note->delete();
-        session()->flash('toast', 'Draft deleted.');
+        session()->flash('toast', __('Draft deleted.'));
         $this->redirectRoute('delivery.credit-notes.index', navigate: true);
     }
 

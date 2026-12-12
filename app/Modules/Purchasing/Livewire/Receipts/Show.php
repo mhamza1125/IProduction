@@ -49,7 +49,7 @@ class Show extends Component
         $orderId = $this->receipt->purchase_order_id;
         $this->receipt->lines()->delete();
         $this->receipt->delete();
-        session()->flash('toast', 'Draft deleted.');
+        session()->flash('toast', __('Draft deleted.'));
         $this->redirectRoute('purchasing.orders.show', $orderId, navigate: true);
     }
 

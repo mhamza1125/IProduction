@@ -72,7 +72,7 @@ class Form extends Component
             'depreciation_start' => ['nullable', 'date', 'required_with:useful_life_months'],
         ], ['depreciation_start.required_with' => 'Give the month depreciation starts.']);
         if ($this->useful_life_months !== '' && $this->value === '') {
-            $this->addError('value', 'Enter the cost to depreciate the asset.');
+            $this->addError('value', __('Enter the cost to depreciate the asset.'));
 
             return;
         }
@@ -84,7 +84,7 @@ class Form extends Component
             return;
         }
         if ($this->asset && $this->asset->depreciations()->exists() && ((string) $this->asset->value !== Decimal::round((string) $this->value) || (int) $this->asset->useful_life_months !== (int) $this->useful_life_months)) {
-            $this->addError('value', 'This asset has posted depreciation; its cost and useful life can no longer change. Record a revaluation with a journal voucher.');
+            $this->addError('value', __('This asset has posted depreciation; its cost and useful life can no longer change. Record a revaluation with a journal voucher.'));
 
             return;
         }
@@ -106,7 +106,7 @@ class Form extends Component
     {
         $this->authorize('assets.delete');
         $this->asset?->delete();
-        session()->flash('toast', 'Asset removed from the register.');
+        session()->flash('toast', __('Asset removed from the register.'));
         $this->redirectRoute('finance.assets.index', navigate: true);
     }
 

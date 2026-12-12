@@ -37,7 +37,7 @@ class Show extends Component
             return;
         }
 
-        session()->flash('toast', 'Item deleted.');
+        session()->flash('toast', __('Item deleted.'));
         $this->redirectRoute('catalog.items.index', navigate: true);
     }
 

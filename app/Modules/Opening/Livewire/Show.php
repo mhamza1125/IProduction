@@ -81,7 +81,7 @@ class Show extends Component
             return;
         }
         $this->batch->refresh();
-        $this->dispatch('toast', message: 'Control totals saved.');
+        $this->dispatch('toast', message: __('Control totals saved.'));
     }
 
     public function delete(): void
@@ -89,7 +89,7 @@ class Show extends Component
         $this->authorize('opening.delete');
         abort_unless($this->batch->isDraft(), 403);
         $this->batch->delete();
-        session()->flash('toast', 'Draft deleted.');
+        session()->flash('toast', __('Draft deleted.'));
         $this->redirectRoute('opening.index', navigate: true);
     }
 

@@ -46,7 +46,7 @@ class Show extends Component
         abort_unless($this->return->isDraft(), 403);
         $this->return->lines()->delete();
         $this->return->delete();
-        session()->flash('toast', 'Draft deleted.');
+        session()->flash('toast', __('Draft deleted.'));
         $this->redirectRoute('purchasing.returns.index', navigate: true);
     }
 

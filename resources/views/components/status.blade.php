@@ -12,4 +12,4 @@
     };
 @endphp
 
-<x-badge :color="$color" {{ $attributes }}>{{ \Illuminate\Support\Str::headline($status) }}</x-badge>
+<x-badge :color="$color" {{ $attributes }}>{{ __(\Illuminate\Support\Str::headline($status)) }}</x-badge>

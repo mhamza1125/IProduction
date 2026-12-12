@@ -63,7 +63,7 @@ class Form extends Component
 
         if ($this->purchase_order_id === null) {
             // Opened without an order (an old link): receiving starts from the order.
-            session()->flash('toast', 'Open the purchase order and choose Receive goods.');
+            session()->flash('toast', __('Open the purchase order and choose Receive goods.'));
             $this->redirectRoute('purchasing.orders.index', navigate: true);
 
             return;
@@ -114,12 +114,12 @@ class Form extends Component
             abort_if($poLine === null, 404);
 
             if (Decimal::compare($l['received_qty'], Decimal::add($l['accepted_qty'] ?: '0', $l['rejected_qty'] ?: '0', 4)) !== 0) {
-                $this->addError("lines.$poLineId.accepted_qty", 'Received must equal accepted + rejected.');
+                $this->addError("lines.$poLineId.accepted_qty", __('Received must equal accepted + rejected.'));
 
                 return;
             }
             if (Decimal::compare($l['rejected_qty'] ?: '0', '0') > 0 && empty($l['reject_reason_id'])) {
-                $this->addError("lines.$poLineId.reject_reason_id", 'Give a reason for the rejected quantity.');
+                $this->addError("lines.$poLineId.reject_reason_id", __('Give a reason for the rejected quantity.'));
 
                 return;
             }
@@ -142,7 +142,7 @@ class Form extends Component
         }
 
         if ($rows === []) {
-            $this->addError('lines', 'Enter a received quantity on at least one line.');
+            $this->addError('lines', __('Enter a received quantity on at least one line.'));
 
             return;
         }

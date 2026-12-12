@@ -1,5 +1,5 @@
 <div>
-    <x-page-header title="Reports" description="Reports use posted data. Cost, salary and profit figures need their own permission." />
+    <x-page-header :title="__('Reports')" :description="__('Reports use posted data. Cost, salary and profit figures need their own permission.')" />
     <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         @forelse ($groups as $group => $reports)
             <x-card :title="$group">
@@ -10,7 +10,7 @@
                 </ul>
             </x-card>
         @empty
-            <x-card><p class="text-sm text-subtle">You do not have access to any reports.</p></x-card>
+            <x-card><p class="text-sm text-subtle">{{ __('You do not have access to any reports.') }}</p></x-card>
         @endforelse
     </div>
 </div>

@@ -66,7 +66,7 @@ abstract class DocumentShow extends Component
             $doc->lines()->delete();
         }
         $doc->delete();
-        session()->flash('toast', 'Draft deleted.');
+        session()->flash('toast', __('Draft deleted.'));
         $this->redirectRoute($this->indexRoute(), navigate: true);
     }
 

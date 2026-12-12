@@ -124,7 +124,7 @@ class Index extends Component
             ->where('stage_id', $data['stage_id'])->where('item_id', $data['item_id'])->whereDate('effective_from', $data['effective_from'])
             ->when($this->editingId, fn ($q) => $q->whereKeyNot($this->editingId))->exists();
         if ($duplicate) {
-            $this->addError('effective_from', 'This worker already has a rate for this stage and item from this date. Edit that one instead.');
+            $this->addError('effective_from', __('This worker already has a rate for this stage and item from this date. Edit that one instead.'));
 
             return;
         }
@@ -136,7 +136,7 @@ class Index extends Component
         }
 
         $this->showForm = false;
-        $this->dispatch('toast', message: 'Rate saved. It applies to work received from '.Format::date($data['effective_from']).' onwards.');
+        $this->dispatch('toast', message: __('Rate saved. It applies to work received from ').Format::date($data['effective_from']).' onwards.');
     }
 
     /**
@@ -147,7 +147,7 @@ class Index extends Component
     {
         $this->authorize('worker_rates.delete');
         WorkerRate::query()->findOrFail($id)->update(['is_active' => false]);
-        $this->dispatch('toast', message: 'Rate deactivated. Work already recorded keeps the rate it was paid at.');
+        $this->dispatch('toast', message: __('Rate deactivated. Work already recorded keeps the rate it was paid at.'));
     }
 
     /** @return Builder<WorkerRate> */

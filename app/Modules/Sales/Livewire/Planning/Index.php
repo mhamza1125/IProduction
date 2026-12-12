@@ -95,7 +95,7 @@ class Index extends Component
                 continue;
             }
             if (empty($row['vendor_id'])) {
-                $this->addError("purchase.$variantId.vendor_id", 'Choose a vendor.');
+                $this->addError("purchase.$variantId.vendor_id", __('Choose a vendor.'));
 
                 return;
             }

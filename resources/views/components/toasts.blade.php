@@ -27,7 +27,7 @@
             <span x-show="toast.type === 'error'" class="text-danger"><x-icon name="exclamation" class="size-5" /></span>
             <p class="flex-1 text-fg" x-text="toast.message"></p>
             <button type="button" x-on:click="remove(toast.id)" class="text-subtle hover:text-fg">
-                <x-icon name="x" class="size-4" /><span class="sr-only">Dismiss</span>
+                <x-icon name="x" class="size-4" /><span class="sr-only">{{ __('Dismiss') }}</span>
             </button>
         </div>
     </template>

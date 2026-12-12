@@ -44,6 +44,6 @@
     </div>
 
     <x-card title="{{ __('Changelog') }}" class="mt-6">
-        <div class="space-y-2 text-sm text-fg [&_h1]:hidden [&_h2]:mt-4 [&_h2]:font-semibold [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5 [&_code]:font-mono">{!! $changelog !!}</div>
+        <div class="space-y-2 text-sm text-fg [&_h1]:hidden [&_h2]:mt-4 [&_h2]:font-semibold [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:ps-5 [&_code]:font-mono">{!! $changelog !!}</div>
     </x-card>
 </div>

@@ -1,6 +1,6 @@
 <div>
     <x-page-header :title="$report->title()" :description="$report->description()">
-        <a href="{{ route('reports.index') }}" wire:navigate class="text-sm text-subtle hover:underline">All reports</a>
+        <a href="{{ route('reports.index') }}" wire:navigate class="text-sm text-subtle hover:underline">{{ __('All reports') }}</a>
     </x-page-header>
     <x-card :padding="false">
         <div class="flex flex-wrap items-end gap-3 border-b border-line px-4 py-3">
@@ -10,18 +10,18 @@
                 @elseif ($f->type === 'text')
                     <x-input :label="$f->label" wire:model.live.debounce.400ms="filters.{{ $f->key }}" />
                 @else
-                    <x-select :label="$f->label" wire:model.live="filters.{{ $f->key }}" :options="$f->options" placeholder="All" />
+                    <x-select :label="$f->label" wire:model.live="filters.{{ $f->key }}" :options="$f->options" :placeholder="__('All')" />
                 @endif
             @endforeach
-            <div class="ml-auto flex gap-2">
-                @can('reports.print') <a href="{{ route('reports.print', ['key' => $report->key(), 'f' => $filters]) }}" target="_blank" class="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-muted hover:bg-hover"><x-icon name="printer" class="size-4" /> Print</a> @endcan
+            <div class="ms-auto flex gap-2">
+                @can('reports.print') <a href="{{ route('reports.print', ['key' => $report->key(), 'f' => $filters]) }}" target="_blank" class="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-muted hover:bg-hover"><x-icon name="printer" class="size-4" /> {{ __('Print') }}</a> @endcan
                 @can('reports.export')
-                    <x-button size="sm" variant="secondary" wire:click="export('xlsx')">Excel</x-button>
-                    <x-button size="sm" variant="ghost" wire:click="export('csv')">CSV</x-button>
+                    <x-button size="sm" variant="secondary" wire:click="export('xlsx')">{{ __('Excel') }}</x-button>
+                    <x-button size="sm" variant="ghost" wire:click="export('csv')">{{ __('CSV') }}</x-button>
                 @endcan
             </div>
         </div>
-        <x-table empty="Nothing to report for these filters.">
+        <x-table :empty="__('Nothing to report for these filters.')">
             <x-slot:head>
                 @foreach ($columns as $c)<x-table.th :align="$c->isNumeric() ? 'right' : 'left'">{{ $c->label }}</x-table.th>@endforeach
             </x-slot:head>
@@ -38,7 +38,7 @@
                 @foreach (collect($totals)->flatMap(fn ($byCur) => array_keys($byCur))->unique() as $currency)
                     <tr class="font-semibold">
                         @foreach ($columns as $j => $c)
-                            <x-table.td :align="$c->isNumeric() ? 'right' : 'left'">@if ($j === 0)Total {{ $currency }}@elseif (isset($totals[$c->key][$currency])){{ $c->type === 'qty' ? \App\Support\Format::qty($totals[$c->key][$currency]) : \App\Support\Format::money($totals[$c->key][$currency]) }}@endif</x-table.td>
+                            <x-table.td :align="$c->isNumeric() ? 'right' : 'left'">@if ($j === 0){{ __('Total') }} {{ $currency }}@elseif (isset($totals[$c->key][$currency])){{ $c->type === 'qty' ? \App\Support\Format::qty($totals[$c->key][$currency]) : \App\Support\Format::money($totals[$c->key][$currency]) }}@endif</x-table.td>
                         @endforeach
                     </tr>
                 @endforeach

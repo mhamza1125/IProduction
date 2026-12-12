@@ -74,7 +74,7 @@ class Index extends Component
         ($this->editingId ? Lookup::query()->findOrFail($this->editingId) : new Lookup)->fill($data)->save();
 
         $this->showForm = false;
-        $this->dispatch('toast', message: 'Saved.');
+        $this->dispatch('toast', message: __('Saved.'));
     }
 
     public function delete(int $id): void

@@ -73,7 +73,7 @@ class Show extends Component
         abort_unless($this->delivery->isDraft(), 403);
         $this->delivery->lines()->delete();
         $this->delivery->delete();
-        session()->flash('toast', 'Draft deleted.');
+        session()->flash('toast', __('Draft deleted.'));
         $this->redirectRoute('delivery.deliveries.index', navigate: true);
     }
 

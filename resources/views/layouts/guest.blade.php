@@ -1,6 +1,6 @@
 {{-- Layout for sign-in and password pages. --}}
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ \App\Support\Localization::direction() }}" class="h-full">
 <head>
     @include('partials.head')
 </head>

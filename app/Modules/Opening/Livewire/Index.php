@@ -64,7 +64,7 @@ class Index extends Component
 
             return;
         }
-        $this->dispatch('toast', message: 'Go-live locked. Opening documents can no longer be added.');
+        $this->dispatch('toast', message: __('Go-live locked. Opening documents can no longer be added.'));
     }
 
     public function render(Openings $openings, OpeningTypes $types): View
