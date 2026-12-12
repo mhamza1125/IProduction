@@ -50,3 +50,11 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **Updates need a valid licence** whose support covers the release date. Reason: the roadmap's "expired support blocks updates"; an unlicensed install has no support.
 - **No web setup screen**: the command-line installer does the server part (one-time task for the installer person); the setup wizard (P5) does the company part in the browser. Deferred.
 - **No automatic file rollback**: on failure the site stays in maintenance mode and prints exact restore steps; replaced files are kept in `storage/app/private/update-rollback/`. Reason: automatic rollback after a half-applied migration is riskier than a guided restore from the verified backup.
+
+## P5 Setup wizard and chart-of-accounts templates
+
+- **Templates rename/renumber the system accounts and add ordinary ones; they never delete accounts.** Every template must map every system key (posting rules use them). Alternative: wipe and recreate the chart. Reason: safe to apply on a seeded install; ids used by money accounts stay valid.
+- **Applying a template is allowed only while no journal exists.** After that the chart is edited in Finance › Chart of Accounts.
+- **Only codes and names are editable in the wizard grid**; types and system keys come from the template (a system account's type cannot change).
+- **Steps are detected from data where possible** (company name changed, pack saved, edition chosen or licensed, template applied, go-live locked) and otherwise marked done by an administrator; progress in the `setup.done` setting.
+- **The wizard is a page in Settings, not a forced first-login redirect.** A dashboard banner points to it until it is complete. Reason: never blocks someone who needs to use the system.

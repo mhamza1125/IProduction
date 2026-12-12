@@ -11,7 +11,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 | P2 | Module toggles and editions | done (core; some deferred) | bc6823a |
 | P3 | Configurable payroll rules | done | d035631 |
 | P4 | Licensing, installer and safe updates | done (core; some deferred) | 5a77ce6 |
-| P5 | Setup wizard and chart-of-accounts templates | todo | |
+| P5 | Setup wizard and chart-of-accounts templates | done | a4f66a1 |
 | P6 | Translation readiness (i18n) | todo | |
 | P7 | Tax engine | todo | |
 | P8 | Exchange rates and FX revaluation | todo | |
@@ -51,3 +51,8 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 - Deferred: web setup screen (command-line installer only); automatic file rollback (restore steps printed, replaced files kept).
 - **Action for you:** generate the real key pair (`php tools/license/keygen.php`), keep the private key offline, and set `LICENSE_PUBLIC_KEY` in installations.
 - Tests: 345 passed (2831 assertions), parallel, 532 s; Larastan 0 errors; Pint passed.
+
+### P5 Setup wizard and chart-of-accounts templates: done
+- Built: `Finance\Services\CoaTemplates` + JSON templates (manufacturing, trading); `Core\Services\SetupWizard` (10 steps, detection + `setup.done`, read-only after go-live); Settings › Setup screen (company, regional, modules, editable chart in place; other steps link and are marked done); dashboard "Continue setup" banner.
+- Notes: the tax codes step is a placeholder until P7.
+- Tests: suite 348 passed + form harness re-run green after a fix for junk `step` values; Larastan 0; Pint passed.
