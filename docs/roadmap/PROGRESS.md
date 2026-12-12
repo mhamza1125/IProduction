@@ -26,6 +26,16 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 | P17 | Data retention and pruning | done | e4b7067 |
 | P18 | Monitoring and self-diagnostics | done (core; some deferred) | de59c73 |
 | P19 | Performance at scale | done (core; some deferred) | 5958382 |
+| P23 | Tier 1: salary history and daily-wage workers | in progress | |
+| P24 | Tier 1: payroll income tax and EOBI / social security | todo | |
+| P25 | Tier 1: cheque management (incl. post-dated) | todo | |
+| P26 | Tier 1: leave management and final settlement | todo | |
+| X1 | Phase 6: provident fund | todo | after Tier 1 |
+| X2 | Phase 6: bank salary transfer file and bank advice letter | todo | |
+| X3 | Phase 6: approval limits by amount | todo | |
+| X4 | Phase 6: purchase requisitions | todo | |
+| X5 | Phase 6: quality inspection on goods receipts | todo | |
+| X6 | Phase 6: budgets and budget vs actual | todo | |
 
 ## Details per feature
 

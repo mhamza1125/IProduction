@@ -398,3 +398,66 @@ Task: write the documentation a buyer and their staff need.
 
 Put everything in docs/ as Markdown, organized by audience.
 ```
+
+---
+
+## Phase 6 — Additions
+
+Added after Phases 1–4 and Tier 1 (P23–P26: salary history and daily wages, payroll taxes and contributions, cheque management, leave and final settlement). Same working rules as Section 0.
+
+### X1. Provident fund
+
+```
+- Optional per company. Employee and employer contribution rates as settings, a basis (basic or gross salary), and an optional PF loan.
+- Monthly payroll deducts the employee share and posts both shares through JournalPoster (PF payable/liability accounts).
+- Per-employee PF balance statement.
+- Final settlement (Tier 1) pays out the PF balance according to a vesting rule in settings. If settlement is already built, extend it; do not duplicate it.
+- A company can use gratuity, PF, or both; this is a setting, not hardcoded.
+```
+
+### X2. Bank salary transfer file and bank advice letter
+
+```
+- Employee bank details (bank, branch, account/IBAN), with an IBAN format check.
+- From a posted payroll run, generate: (a) a bank advice letter PDF listing employees and net amounts, and (b) a CSV/Excel transfer file per bank.
+- File layouts are configurable templates (column order, headers, date and amount format), not hardcoded per bank.
+- Employees paid in cash are listed separately.
+```
+
+### X3. Approval limits by amount
+
+```
+- Extend the existing DocumentWorkflow: approval rules per document type with amount bands (e.g. up to 500,000: one approver; above: a second approver with a higher permission such as "director approval").
+- Amounts compared in base currency. Separation of duties still applies at every level, and the same person cannot approve twice.
+- Approval history shows each level. A document whose amount increases after approval returns to approval.
+- Existing yes/no approval settings migrate to a single band, so current behaviour is unchanged.
+```
+
+### X4. Purchase requisitions
+
+```
+- Requisition raised by store or production: items, quantities, required date, reason, department, optional link to a sales order or PTC.
+- Goes through the existing approval workflow (including X3 limits).
+- Approved lines convert into one or more purchase orders (grouped by vendor), keeping the link from PO line back to requisition line.
+- Requisition status: open, partly ordered, ordered, closed, rejected. Report of open requisitions and who raised them.
+- Do not build vendor quote comparison now; leave the design ready for it.
+```
+
+### X5. Quality inspection on goods receipts
+
+```
+- Setting per item or item category: inspection required on receipt, yes/no.
+- Received goods that need inspection go to a quarantine/inspection location through StockLedger and are not available for use until inspected.
+- Inspection record: inspector, date, sample size, quantity accepted and rejected, rejection reasons from a master list, photos/attachments.
+- Accepted quantity moves to the normal location; rejected quantity can directly create a purchase return and vendor debit note (both already exist).
+- Reports: pending inspections, rejection rate by vendor and by item.
+```
+
+### X6. Budgets and budget vs actual
+
+```
+- Budget per fiscal year by GL account and month, optionally by cost centre/dimension (P11). Several versions (e.g. original, revised), one marked active.
+- Entry on screen and import from Excel (reuse the import framework with dry run).
+- Reports: budget vs actual by month and year-to-date, variance amount and %, drill-down to the ledger. PDF and Excel export.
+- Optional warning when a PO or expense would push an account over its budget (setting: off / warn / require approval).
+```
