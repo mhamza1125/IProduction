@@ -22,7 +22,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 | P13 | General master-data import | done (core; some deferred) | cd19e7e |
 | P14 | Barcode and label printing | done (core; some deferred) | a3cc398 |
 | P15 | Optional email notifications and preferences | done (core; some deferred) | e2d4fdb |
-| P16 | Security hardening | todo | |
+| P16 | Security hardening | done (core; some deferred) | 32b7415 |
 | P17 | Data retention and pruning | todo | |
 | P18 | Monitoring and self-diagnostics | todo | |
 | P19 | Performance at scale | todo | |
@@ -106,3 +106,9 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 - Built: `MailSettings` (SMTP in settings, password encrypted, off by default), `NotificationPreferences` (per user and type: in_app, email, both, digest, off; keyed type registry), `QueuedMail` (queued, 3 tries, after commit), `notifications:digest` (daily 17:40), Settings › Email with a test button, Profile › Notifications. System alerts and "returned to draft" go through it.
 - Deferred: more notification types (approval requests, low stock, overdue invoices); branded HTML mail templates.
 - Tests: 409 passed + 1 translation-check failure (placeholder) fixed and re-run; form harness passed; Larastan 0; Pint passed.
+
+### P16 Security hardening: done (core; some deferred)
+- Built: enforced nonce-based CSP with report endpoint and setting (0 violations over 198 screens + 14 prints in a real browser: plans/P16-csp-pages.md); named rate limits (exports, report rebuilds, prints, imports, uploads, password, CSP reports); EXIF/GPS stripping of uploaded photos; private disk `serve` off; route authorization audit tests; optional mandatory 2FA by permission; password policy settings; account lockout with admin alert and unlock; other sessions ended on password change; Secure cookie over HTTPS and idle timeout; GRN export and contractor job print respect `cost.view`; Settings › Security; `docs/SECURITY.md`; Laravel 13.46 (composer audit clean).
+- Also fixed (separate commits 4e55327, 8ed6b43): the profile language select (P6) used `@js` inside a component attribute.
+- Deferred: offline breached-password list; Alpine CSP build (to drop 'unsafe-eval'); per-record ownership rules.
+- Tests: 428 passed + 1 failure (print throttle keyed on path made ledger prints per account share a limit) fixed and the test re-run green; form harness passed; Larastan 0; Pint passed.
