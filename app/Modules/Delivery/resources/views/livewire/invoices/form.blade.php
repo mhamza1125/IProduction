@@ -1,6 +1,7 @@
 <div>
     <x-page-header :title="$invoice ? 'Edit '.$invoice->number : 'New invoice'" description="Invoice dispatched delivery lines of one customer and currency. Tax is optional per line (leave it empty for exports)." />
     <form wire:submit="save" data-save-shortcut class="space-y-6">
+<x-form-errors />
         <x-card>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <x-select label="Customer" wire:model.live="customer_id" :options="$customers" placeholder="Choose…" required class="lg:col-span-2" />

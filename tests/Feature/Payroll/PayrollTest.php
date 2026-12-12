@@ -87,6 +87,16 @@ it('cannot post payroll twice for one employee and month', function () {
     expect(PayrollLine::query()->whereNotNull('posted_key')->count())->toBe(1);
 });
 
+it('does not work out or post an earlier month once a later month is posted for the employee', function () {
+    $earlier = runFor($this->nov->copy()->subMonth());   // drafted before December was posted
+    postRun(runFor($this->nov));
+
+    // Recalculated now, the earlier month leaves the employee out…
+    expect(runFor($this->nov->copy()->subMonth())->lines()->count())->toBe(0)
+        // …and the old draft cannot be posted: it would recover the same loan and advance again.
+        ->and(fn () => postRun($earlier))->toThrow(DocumentException::class, 'later month');
+});
+
 it('stops loan installments when the balance reaches zero, the last one capped at what is left', function () {
     $loan = loan($this->ali, '25000', '10000');
 

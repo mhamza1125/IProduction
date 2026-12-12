@@ -41,6 +41,8 @@ return [
             'allow' => [
                 ...$on(['customers', 'sales_orders', 'planning', 'deliveries', 'packing_lists', 'invoices', 'delivery_returns', 'credit_notes'], $documentWork),
                 'items.view', 'stock.view', 'reservations.*', 'ledgers.view',
+                // Reports for their own area (each report also needs its area's permission).
+                'reports.view',
             ],
             'except' => ['*.approve', '*.override'],
         ],
@@ -48,7 +50,7 @@ return [
         'Purchase' => [
             'allow' => [
                 ...$on(['vendors', 'purchase_orders', 'purchase_returns', 'landed_costs'], $documentWork),
-                'goods_receipts.view', 'goods_receipts.print', 'items.view', 'stock.view', 'planning.view', 'ledgers.view',
+                'goods_receipts.view', 'goods_receipts.print', 'items.view', 'stock.view', 'planning.view', 'ledgers.view', 'reports.view',
             ],
             'except' => ['*.approve', '*.override'],
         ],
@@ -57,7 +59,7 @@ return [
             'allow' => [
                 ...$on(['stock', 'stock_movements', 'lots', 'reservations', 'goods_receipts', 'production_transactions'], $documentWork),
                 'stock_adjustments.view', 'stock_adjustments.create', 'stock_adjustments.edit', 'stock_adjustments.delete', 'stock_adjustments.print',
-                'items.view', 'ptcs.view', 'purchase_orders.view', 'deliveries.view',
+                'items.view', 'ptcs.view', 'purchase_orders.view', 'deliveries.view', 'reports.view',
             ],
             'except' => ['*.approve', '*.override'],
         ],
@@ -65,7 +67,7 @@ return [
         'Production' => [
             'allow' => [
                 ...$on(['ptcs', 'material_processes', 'contractor_jobs', 'rejections', 'wage_work', 'production_transactions', 'worker_rates'], $documentWork),
-                'items.view', 'routes.view', 'boms.view', 'stock.view', 'lots.view', 'contractors.view', 'employees.view', 'planning.view',
+                'items.view', 'routes.view', 'boms.view', 'stock.view', 'lots.view', 'contractors.view', 'employees.view', 'planning.view', 'reports.view',
             ],
             'except' => ['*.approve', '*.override'],
         ],
@@ -83,7 +85,7 @@ return [
             'allow' => [
                 ...$on(['employees', 'attendance', 'wage_work', 'loans', 'advances'], $documentWork),
                 'payroll.view', 'payroll.create', 'payroll.edit', 'payroll.delete', 'payroll.print', 'payroll.export',
-                'salary.view', 'ledgers.view', 'worker_rates.view', 'worker_rates.export',
+                'salary.view', 'ledgers.view', 'worker_rates.view', 'worker_rates.export', 'reports.view',
                 // Piece rates are pay: HR sets them (they need salary.view to see them).
                 'worker_rates.create', 'worker_rates.edit', 'worker_rates.delete',
             ],

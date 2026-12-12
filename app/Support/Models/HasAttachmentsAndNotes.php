@@ -13,6 +13,18 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  */
 trait HasAttachmentsAndNotes
 {
+    /** A deleted record (a draft) takes its attachments, their files, and its notes with it. */
+    public static function bootHasAttachmentsAndNotes(): void
+    {
+        static::deleted(function (self $model) {
+            if (method_exists($model, 'isForceDeleting') && ! $model->isForceDeleting()) {
+                return; // soft delete: keep them with the record
+            }
+            $model->attachments()->get()->each->delete();
+            $model->notes()->delete();
+        });
+    }
+
     /** @return MorphMany<Attachment, $this> */
     public function attachments(): MorphMany
     {

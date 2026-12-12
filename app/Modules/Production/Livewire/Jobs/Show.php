@@ -104,6 +104,9 @@ class Show extends Component
     public function settleHeld(string $key, string $action, ContractorJobs $jobs): void
     {
         $this->authorize('contractor_jobs.post');
+        if (! preg_match('/^\d+-\d+$/', $key) || ! in_array($action, ['waste', 'return'], true)) {
+            return; // not a row of this screen
+        }
         [$variantId, $lotId] = array_map('intval', explode('-', $key));
         $qty = (string) ($this->held[$key] ?? '');
         if (! is_numeric($qty) || (float) $qty <= 0) {
@@ -111,11 +114,14 @@ class Show extends Component
 
             return;
         }
+        $this->validate(['date' => ['required', 'date']]);
         $date = Carbon::parse($this->date);
-        $this->attempt(fn () => $action === 'waste'
+        $done = $this->attempt(fn () => $action === 'waste'
             ? $jobs->wastage($this->job, $variantId, $lotId, $qty, $this->reason, $date)
             : $jobs->returnMaterial($this->job, $variantId, $lotId, $qty, $date, $this->reason ?: null), $action === 'waste' ? 'Wastage recorded.' : 'Returned to store.');
-        unset($this->held[$key]);
+        if ($done) {
+            unset($this->held[$key]); // keep what was typed when it failed
+        }
     }
 
     public function close(ContractorJobs $jobs): void

@@ -46,6 +46,7 @@
 
     <x-modal wire:model="showForm" :title="$types[$type]">
         <form wire:submit="save" id="lookup-form" class="grid gap-4">
+<x-form-errors />
             <x-input label="Name" wire:model="name" required />
             <x-input label="Sort order" type="number" min="0" wire:model="sort_order" class="w-32" />
             <x-checkbox wire:model="is_active" label="Active" />

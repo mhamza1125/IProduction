@@ -72,7 +72,7 @@ class CustomerProfitability extends Report
             ->whereBetween('order_date', [$this->from($filters)?->toDateString(), $to])->get();
 
         foreach ($orders as $order) {
-            $c = $costing->forOrder($order);
+            $c = $costing->forOrder($order, withSources: false);
             $key = $order->customer_id;
             $byCustomer[$key] ??= ['customer' => $order->customer->name, 'currency' => $c['currency'], 'orders' => 0, 'revenue' => '0', 'cost' => '0'];
             $byCustomer[$key]['orders']++;

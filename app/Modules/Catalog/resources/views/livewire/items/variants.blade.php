@@ -62,6 +62,7 @@
 
     <x-modal wire:model="showEdit" title="Edit variant">
         <form wire:submit="save" id="variant-form" class="grid gap-4 sm:grid-cols-2">
+<x-form-errors />
             <x-input label="SKU" wire:model="sku" required />
             <x-input label="Barcode" wire:model="barcode" />
             <x-input label="Price override" type="number" step="any" min="0" wire:model="price_override" help="Empty = item default." />

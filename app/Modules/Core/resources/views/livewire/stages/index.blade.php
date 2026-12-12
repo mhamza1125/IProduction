@@ -35,6 +35,7 @@
 
     <x-modal wire:model="showForm" :title="$editingId ? 'Edit stage' : 'New stage'">
         <form wire:submit="save" id="stage-form" class="grid gap-4">
+<x-form-errors />
             <x-input label="Name" wire:model="name" required />
             <x-textarea label="Description" wire:model="description" rows="2" />
             <x-input label="Sort order" type="number" min="0" wire:model="sort_order" required class="w-32" />

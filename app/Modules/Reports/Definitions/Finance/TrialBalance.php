@@ -32,7 +32,8 @@ class TrialBalance extends Report
 
     public function permissions(): array
     {
-        return ['ledgers.view'];
+        // Income and expense balances add up to the profit: same rule as the P&L.
+        return ['ledgers.view', 'profit.view'];
     }
 
     public function filters(): array

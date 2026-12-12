@@ -2,6 +2,7 @@
     <x-page-header :title="$receipt ? 'Edit '.$receipt->number : 'Receive goods'" :description="$order->number.' · '.$order->vendor->name" />
 
     <form wire:submit="save" data-save-shortcut class="space-y-6">
+<x-form-errors />
         <x-card class="max-w-4xl">
             <div class="grid gap-4 sm:grid-cols-3">
                 <x-date-input label="Received date" wire:model="receipt_date" required />
@@ -28,8 +29,8 @@
                             <tr wire:key="gl-{{ $pl->id }}" class="align-top">
                                 <td class="px-3 py-2">{{ $pl->variant->fullLabel() }}<div class="text-xs text-subtle">{{ $pl->unit->symbol }} · ordered @qty($pl->quantity)</div></td>
                                 <td class="px-3 py-2 text-right tabular">@qty($limits[$pl->id]['outstanding'])</td>
-                                <td class="px-3 py-2"><input type="number" step="any" min="0" wire:model.blur="lines.{{ $pl->id }}.received_qty" aria-label="Received" class="w-24 rounded-md border-0 py-1.5 text-right text-sm ring-1 ring-line-strong bg-surface"></td>
-                                <td class="px-3 py-2"><input type="number" step="any" min="0" wire:model.blur="lines.{{ $pl->id }}.rejected_qty" aria-label="Rejected" class="w-24 rounded-md border-0 py-1.5 text-right text-sm ring-1 ring-line-strong bg-surface"></td>
+                                <td class="px-3 py-2"><input type="number" step="any" min="0" wire:model.blur="lines.{{ $pl->id }}.received_qty" aria-label="Received" x-on:input="$syncAccepted($el)" class="w-24 rounded-md border-0 py-1.5 text-right text-sm ring-1 ring-line-strong bg-surface"></td>
+                                <td class="px-3 py-2"><input type="number" step="any" min="0" wire:model.blur="lines.{{ $pl->id }}.rejected_qty" aria-label="Rejected" x-on:input="$syncAccepted($el)" class="w-24 rounded-md border-0 py-1.5 text-right text-sm ring-1 ring-line-strong bg-surface"></td>
                                 <td class="px-3 py-2">
                                     <input type="number" step="any" min="0" wire:model.blur="lines.{{ $pl->id }}.accepted_qty" aria-label="Accepted" class="w-24 rounded-md border-0 py-1.5 text-right text-sm ring-1 ring-line-strong bg-surface">
                                     @error("lines.{$pl->id}.accepted_qty") <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror

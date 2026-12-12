@@ -2,6 +2,7 @@
     <x-page-header :title="$role ? 'Edit role' : 'New role'" description="Tick what people with this role may do. Admin always has every permission." />
 
     <form wire:submit="save" data-save-shortcut class="space-y-6">
+<x-form-errors />
         <x-card class="max-w-xl">
             <x-input label="Role name" wire:model="name" required autofocus placeholder="e.g. Store Keeper" />
         </x-card>

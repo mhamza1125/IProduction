@@ -72,6 +72,7 @@
                     @if ($d->status === 'allocated')
                         @can('packing_lists.edit')
                             <form wire:submit="addCarton" class="space-y-3 border-t border-line p-4">
+<x-form-errors />
                                 <h3 class="text-sm font-semibold">Add carton</h3>
                                 <div class="grid gap-3 sm:grid-cols-4">
                                     <x-input label="Type" wire:model="carton.carton_type" />

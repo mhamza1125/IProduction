@@ -24,6 +24,7 @@
 
     <x-modal wire:model="showForm" title="Edit numbering">
         <form wire:submit="save" id="numbering-form" class="grid gap-4 sm:grid-cols-2">
+<x-form-errors />
             <x-input label="Prefix" wire:model="prefix" required maxlength="20" />
             <x-select label="Separator" wire:model="separator" :options="['-' => '-  (SO-26-0001)', '/' => '/  (SO/26/0001)', '.' => '.  (SO.26.0001)']" />
             <x-select label="Year" wire:model="year_format" :options="$yearFormats" />

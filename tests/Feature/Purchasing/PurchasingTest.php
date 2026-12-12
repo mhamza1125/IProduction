@@ -289,6 +289,9 @@ it('creates orders and receipts through the screens', function () {
 
     Livewire::withQueryParams(['order' => $po->id])->test(Screens\Receipts\Form::class)
         ->set("lines.{$line->id}.received_qty", '50')->set("lines.{$line->id}.rejected_qty", '2')
+        // The browser keeps accepted = received − rejected; a mismatch is refused, not quietly changed.
+        ->call('save')->assertHasErrors("lines.{$line->id}.accepted_qty")
+        ->set("lines.{$line->id}.accepted_qty", '48')
         ->call('save')->assertHasErrors("lines.{$line->id}.reject_reason_id")
         ->set("lines.{$line->id}.reject_reason_id", Lookup::where('type', 'rejection_reason')->value('id'))
         ->call('save')->assertHasNoErrors();

@@ -1,6 +1,7 @@
 <div>
     <x-page-header :title="$ptc ? 'Edit '.$ptc->number : 'New PTC'" description="One PTC tracks one variant. Approving it copies the route and BOM and creates the output lot." />
     <form wire:submit="save" data-save-shortcut>
+<x-form-errors />
         <x-card>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <x-select label="Item to make" wire:model.live="item_variant_id" :options="$variants" placeholder="Choose…" required class="lg:col-span-2" />

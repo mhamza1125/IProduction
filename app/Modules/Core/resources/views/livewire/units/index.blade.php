@@ -62,6 +62,7 @@
 
     <x-modal wire:model="showUnit" :title="$unitId ? 'Edit unit' : 'New unit'">
         <form wire:submit="saveUnit" id="unit-form" class="grid gap-4 sm:grid-cols-2">
+<x-form-errors :for="['allows_decimal', 'is_active', 'name', 'symbol']" />
             <x-input label="Name" wire:model="name" required />
             <x-input label="Symbol" wire:model="symbol" required />
             <x-checkbox wire:model="allows_decimal" label="Decimal quantities allowed" help="Off for pieces, pairs, boxes." class="sm:col-span-2" />
@@ -75,6 +76,7 @@
 
     <x-modal wire:model="showConversion" title="Unit conversion">
         <form wire:submit="saveConversion" id="conversion-form" class="grid gap-4 sm:grid-cols-3">
+<x-form-errors :for="['factor', 'from_unit_id', 'to_unit_id']" />
             <x-select label="1 ×" wire:model="from_unit_id" :options="$unitOptions" placeholder="Unit…" required />
             <x-input label="equals" type="number" step="any" wire:model="factor" required />
             <x-select label="of" wire:model="to_unit_id" :options="$unitOptions" placeholder="Unit…" required />

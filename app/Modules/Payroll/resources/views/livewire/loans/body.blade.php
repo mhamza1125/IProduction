@@ -11,6 +11,7 @@
         </ul>
         @can('loans.override')
             <form wire:submit="changeInstallment" class="flex flex-wrap items-end gap-3">
+<x-form-errors />
                 <x-input label="Month" type="month" wire:model="change_month" />
                 <x-input label="Installment" type="number" step="any" min="0" wire:model="change_amount" />
                 <x-input label="Reason" wire:model="change_reason" class="min-w-64 flex-1" />

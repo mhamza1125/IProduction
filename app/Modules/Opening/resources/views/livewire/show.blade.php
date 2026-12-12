@@ -31,6 +31,7 @@
         <div class="space-y-6">
             <x-card title="Control totals" description="Totals from the old system, per currency, for the cutover report.">
                 <form wire:submit="saveControls" class="grid gap-2">
+<x-form-errors />
                     @foreach ($controls as $cur => $amount)<x-input :label="$cur" type="number" step="any" wire:model="controls.{{ $cur }}" />@endforeach
                     <x-input label="Add currency (e.g. PKR, USD)" wire:model="newCurrency" maxlength="3" />
                     @error('controls') <p class="text-sm text-danger">{{ $message }}</p> @enderror

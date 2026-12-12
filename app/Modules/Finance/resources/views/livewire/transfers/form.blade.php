@@ -1,6 +1,7 @@
 <div>
     <x-page-header :title="$transfer ? 'Edit '.$transfer->number : 'New transfer'" description="Move money between two company accounts of the same currency. For different currencies use a Currency Conversion." />
     <form wire:submit="save" data-save-shortcut>
+<x-form-errors />
         <x-card>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <x-date-input label="Date" wire:model="transfer_date" required />

@@ -47,7 +47,10 @@ class DailyActivity extends Report
     {
         $from = $this->from($filters)?->toDateString();
         $to = $this->to($filters)?->toDateString();
-        $want = fn (string $k) => empty($filters['kind']) || $filters['kind'] === $k;
+        // Each kind of activity only for people who may see that area.
+        $areas = ['issues' => 'ptcs.view', 'production' => 'ptcs.view', 'rejections' => 'rejections.view', 'receipts' => 'goods_receipts.view',
+            'purchases' => 'purchase_orders.view', 'deliveries' => 'deliveries.view', 'payments' => 'payments.view', 'customer_receipts' => 'receipts.view'];
+        $want = fn (string $k) => (empty($filters['kind']) || $filters['kind'] === $k) && (bool) auth()->user()?->can($areas[$k]);
         $rows = collect();
 
         $ptcTx = fn (array $types, string $label) => DB::table('ptc_transactions as t')->join('ptcs as p', 'p.id', '=', 't.ptc_id')->join('item_variants as v', 'v.id', '=', 't.item_variant_id')
@@ -76,10 +79,12 @@ class DailyActivity extends Report
                 ->map(fn ($r) => ['date' => $r->date, 'kind' => 'Purchase order', 'number' => $r->number, 'url' => route('purchasing.orders.show', $r->id), 'party' => $r->name, 'qty' => null, 'amount' => $r->total, 'currency' => 'PKR']));
         }
         if ($want('deliveries')) {
-            $rows = $rows->merge(DB::table('deliveries as d')->join('customers as c', 'c.id', '=', 'd.customer_id')->where('d.status', 'dispatched')->whereBetween('d.delivery_date', [$from, $to])
-                ->get(['d.delivery_date as date', 'd.id', 'd.number', 'c.name'])
+            $quantities = DB::table('delivery_lines')->groupBy('delivery_id')->select('delivery_id', DB::raw('SUM(quantity) as qty'));
+            $rows = $rows->merge(DB::table('deliveries as d')->join('customers as c', 'c.id', '=', 'd.customer_id')->leftJoinSub($quantities, 'q', 'q.delivery_id', '=', 'd.id')
+                ->where('d.status', 'dispatched')->whereBetween('d.delivery_date', [$from, $to])
+                ->get(['d.delivery_date as date', 'd.id', 'd.number', 'c.name', 'q.qty'])
                 ->map(fn ($r) => ['date' => $r->date, 'kind' => 'Delivery', 'number' => $r->number, 'url' => route('delivery.deliveries.show', $r->id), 'party' => $r->name,
-                    'qty' => DB::table('delivery_lines')->where('delivery_id', $r->id)->sum('quantity'), 'amount' => null, 'currency' => null]));
+                    'qty' => $r->qty ?? '0', 'amount' => null, 'currency' => null]));
         }
         if ($want('payments')) {
             $rows = $rows->merge(DB::table('payments as p')->whereNotNull('p.posted_at')->whereBetween('p.payment_date', [$from, $to])

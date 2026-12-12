@@ -7,6 +7,8 @@ use App\Modules\Inventory\Services\StockLedger;
 use App\Support\Documents\DocumentException;
 use App\Support\Livewire\WithDataTable;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -69,8 +71,20 @@ class Index extends Component
             $query->whereHas('variant', fn ($v) => $v->where('sku', 'like', $like)->orWhereHas('item', fn ($i) => $i->where('name', 'like', $like)));
         }
 
-        return view('inventory::livewire.reservations.index', [
-            'reservations' => $this->applySorting($query, 'created_at', 'desc')->paginate($this->perPage),
-        ]);
+        $reservations = $this->applySorting($query, 'created_at', 'desc')->paginate($this->perPage);
+        // What each kind of demand needs for its label, loaded once per kind (not once per row).
+        $byClass = [];
+        foreach ($reservations->getCollection() as $reservation) {
+            if ($reservation->demand instanceof Model) {
+                $byClass[$reservation->demand::class][] = $reservation->demand;
+            }
+        }
+        foreach ($byClass as $class => $demands) {
+            if (method_exists($class, 'reservationEagerLoad')) {
+                EloquentCollection::make($demands)->loadMissing($class::reservationEagerLoad());
+            }
+        }
+
+        return view('inventory::livewire.reservations.index', ['reservations' => $reservations]);
     }
 }

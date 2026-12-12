@@ -195,7 +195,7 @@ it('locks go-live: no more opening documents, period locked to the opening date'
 it('imports from the screen, previews, downloads templates and protects access', function () {
     $this->get(route('opening.template', 'stock'))->assertOk()->assertDownload('opening-stock-template.csv');
     $file = UploadedFile::fake()->createWithContent('cash.csv', "account,currency,amount\nCash Book,PKR,5000\n");
-    Livewire::test(Screens\Index::class)->set('type', 'cash_banks')->set('file', $file)->call('upload')->assertHasNoErrors()->assertRedirect();
+    Livewire::test(Screens\Index::class)->set('type', 'cash_banks')->set('file', $file)->call('importFile')->assertHasNoErrors()->assertRedirect();
     $batch = OpeningBatch::query()->sole();
     $this->get(route('opening.show', $batch))->assertOk()->assertSee('Cash Book')->assertSee('OK');
     asApprover(fn () => Livewire::test(Screens\Show::class, ['batch' => $batch])->call('approveDocument')->call('postDocumentAction'));
@@ -203,7 +203,7 @@ it('imports from the screen, previews, downloads templates and protects access',
 
     $viewer = userWith(['opening.view']);
     $this->actingAs(userWith([]))->get(route('opening.index'))->assertForbidden();
-    Livewire::actingAs($viewer)->test(Screens\Index::class)->call('upload')->assertForbidden();
+    Livewire::actingAs($viewer)->test(Screens\Index::class)->call('importFile')->assertForbidden();
     Livewire::actingAs($viewer)->test(Screens\Index::class)->call('lock')->assertForbidden();
-    Livewire::actingAs(admin())->test(Screens\Index::class)->call('upload')->assertHasErrors(['file' => 'required']);
+    Livewire::actingAs(admin())->test(Screens\Index::class)->call('importFile')->assertHasErrors(['file' => 'required']);
 });

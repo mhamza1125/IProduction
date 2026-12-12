@@ -37,6 +37,7 @@
 
     <x-modal wire:model="showRun" title="Run depreciation" maxWidth="xl">
         <form wire:submit="runDepreciation" id="dep-form" class="grid gap-4">
+<x-form-errors />
             <x-input label="Month" type="month" wire:model.live="runMonth" required help="Posts one journal dated the last day of the month. A month already posted is skipped." />
             @if ($preview->isEmpty())
                 <p class="text-sm text-subtle">Nothing is due for this month: no asset in use with a useful life, cost and start date, or the month is already posted.</p>

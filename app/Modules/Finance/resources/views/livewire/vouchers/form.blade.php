@@ -1,6 +1,7 @@
 <div>
     <x-page-header :title="$voucher ? 'Edit '.$voucher->number : 'New journal voucher'" description="A manual debit and credit entry. It must balance. Tag a party to put the line on their ledger; a debit to an employee can be marked to deduct from payroll." />
     <form wire:submit="save" data-save-shortcut class="space-y-6">
+<x-form-errors />
         <x-card>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <x-date-input label="Date" wire:model="voucher_date" required />

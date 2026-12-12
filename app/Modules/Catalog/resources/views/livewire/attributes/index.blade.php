@@ -3,6 +3,7 @@
 
     @can('attributes.create')
         <form wire:submit="addAttribute" class="mb-6 flex max-w-md items-end gap-2">
+<x-form-errors :for="['newAttribute']" />
             <x-input label="New attribute" wire:model="newAttribute" placeholder="e.g. Color" class="flex-1" />
             <x-button type="submit">Add</x-button>
         </form>

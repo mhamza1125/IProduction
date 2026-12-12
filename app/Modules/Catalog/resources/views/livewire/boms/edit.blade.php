@@ -23,6 +23,7 @@
     @endunless
 
     <form wire:submit="save" data-save-shortcut class="space-y-6">
+<x-form-errors :for="['effective_date', 'lines', 'notes', 'output_quantity']" />
         <x-card>
             <div class="grid gap-4 sm:grid-cols-3">
                 <x-date-input label="Effective date" wire:model="effective_date" required :disabled="! $editable" />
@@ -136,6 +137,7 @@
 
         <x-card title="Requirement preview" description="Required = quantity × component quantity ÷ output quantity × (1 + wastage %). Multi-level BOMs are expanded.">
             <form wire:submit="explode" class="flex flex-wrap items-end gap-3">
+<x-form-errors :for="['preview_quantity', 'preview_variant_id']" />
                 <x-select label="Variant" wire:model="preview_variant_id" :options="$parentVariants" />
                 <x-input label="Quantity" type="number" step="any" min="0" wire:model="preview_quantity" class="w-28" />
                 <x-button type="submit" variant="secondary">Calculate</x-button>
@@ -167,6 +169,7 @@
 
     <x-modal wire:model="showOverride" title="Add override" max-width="xl">
         <form wire:submit="saveOverride" id="override-form" class="grid gap-4">
+<x-form-errors :for="['match', 'override_item_id', 'override_line_id', 'override_quantity', 'override_removes', 'override_variant_id', 'override_wastage']" />
             <x-select label="Applies to" wire:model="match" :options="$matchOptions" placeholder="Choose…" required help="Variant-specific overrides win over attribute overrides." />
             <x-select label="Change" wire:model.live="override_line_id" :options="$savedLines->mapWithKeys(fn ($l) => [$l->id => 'Line: '.$l->componentItem->code.' '.$l->componentItem->name])->all()" placeholder="Add an extra component" />
             @if ($override_line_id)

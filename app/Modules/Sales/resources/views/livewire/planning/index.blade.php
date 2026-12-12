@@ -44,6 +44,7 @@
                         @endcan
                     </div>
                     <form wire:submit="savePlan">
+<x-form-errors :for="['buy', 'contractor', 'make', 'route_id']" />
                         <h3 class="text-sm font-semibold">2. Split the rest ({{ \App\Support\Format::qty(\App\Support\Decimal::sub($picture['required'], $picture['reserved'], 4)) }} not covered by stock)</h3>
                         <div class="mt-2 grid gap-3 sm:grid-cols-4">
                             <x-input label="Buy" type="number" step="any" min="0" wire:model="buy" />
@@ -90,6 +91,7 @@
             @if ($purchaseLabels->isNotEmpty())
                 <x-card title="4. Purchase orders" description="One draft purchase order per vendor, linked to this order line." class="xl:col-span-2" :padding="false">
                     <form wire:submit="createPurchaseOrders">
+<x-form-errors :for="['purchase']" />
                         <x-table>
                             <x-slot:head><x-table.th>Order</x-table.th><x-table.th>Item</x-table.th><x-table.th align="right">Quantity</x-table.th><x-table.th>Vendor</x-table.th><x-table.th align="right">Rate (PKR)</x-table.th></x-slot:head>
                             @foreach ($purchaseLabels as $variantId => $label)

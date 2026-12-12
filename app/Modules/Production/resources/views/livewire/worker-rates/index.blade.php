@@ -48,6 +48,7 @@
 
     <x-modal wire:model="showForm" :title="$editingId ? 'Edit rate' : 'New rate'">
         <form wire:submit="save" id="rate-form" class="grid gap-4" data-save-shortcut>
+<x-form-errors />
             <x-select label="Worker type" wire:model.live="worker_type" :options="['employee' => 'Wage employee', 'contractor' => 'Contractor']" required />
             @if ($worker_type === 'employee')
                 <x-select label="Employee" wire:model="employee_id" :options="$employees" placeholder="Choose…" required help="Only wage (piece-rate) employees are listed." />

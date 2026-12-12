@@ -33,6 +33,18 @@ class Show extends Component
     public function mount(Invoice $invoice): void
     {
         $this->invoice = $invoice;
+        // The shipping form's date fields bind to these keys when the page loads,
+        // before the form is opened: they must exist from the start.
+        $this->fillShipping();
+    }
+
+    private function fillShipping(): void
+    {
+        $this->shipping = [];
+        foreach (Invoice::SHIPPING_FIELDS as $field) {
+            $value = $this->invoice->getAttribute($field);
+            $this->shipping[$field] = $value instanceof \DateTimeInterface ? $value->format('Y-m-d') : ($value === null ? '' : (string) $value);
+        }
     }
 
     protected function document(): Model&Document
@@ -65,11 +77,7 @@ class Show extends Component
     {
         $this->authorize('invoices.edit');
         $this->resetValidation();
-        $this->shipping = [];
-        foreach (Invoice::SHIPPING_FIELDS as $field) {
-            $value = $this->invoice->getAttribute($field);
-            $this->shipping[$field] = $value instanceof \DateTimeInterface ? $value->format('Y-m-d') : ($value === null ? '' : (string) $value);
-        }
+        $this->fillShipping();
         $this->showShipping = true;
     }
 

@@ -61,6 +61,13 @@ class Form extends Component
             return;
         }
 
+        if ($this->purchase_order_id === null) {
+            // Opened without an order (an old link): receiving starts from the order.
+            session()->flash('toast', 'Open the purchase order and choose Receive goods.');
+            $this->redirectRoute('purchasing.orders.index', navigate: true);
+
+            return;
+        }
         $order = PurchaseOrder::query()->findOrFail($this->purchase_order_id);
         abort_unless($order->isOpen(), 403, 'This purchase order is not open for receiving.');
         $this->receipt_date = now()->format('Y-m-d');
@@ -74,17 +81,10 @@ class Form extends Component
         }
     }
 
-    /** Keeps accepted = received − rejected as the user types. */
-    public function updatedLines(mixed $value, string $key): void
-    {
-        [$id, $field] = explode('.', $key) + [1 => ''];
-        if (in_array($field, ['received_qty', 'rejected_qty'], true) && isset($this->lines[$id])) {
-            $line = &$this->lines[$id];
-            if (is_numeric($line['received_qty']) && is_numeric($line['rejected_qty'])) {
-                $line['accepted_qty'] = Decimal::sub($line['received_qty'], $line['rejected_qty'], 4);
-            }
-        }
-    }
+    // Accepted = received − rejected is kept up to date in the browser as the user
+    // types (resources/js/line-defaults.js, $syncAccepted). It used to be recalculated
+    // here, which quietly replaced an accepted quantity the user had typed, so the
+    // "received must equal accepted + rejected" check on saving could never fire.
 
     public function save(): void
     {
@@ -172,6 +172,9 @@ class Form extends Component
 
     public function render(Tolerance $tolerance): View
     {
+        if ($this->purchase_order_id === null) {
+            return view('purchasing::livewire.redirecting');
+        }
         $order = PurchaseOrder::query()->with(['vendor', 'lines.variant.item', 'lines.unit'])->findOrFail($this->purchase_order_id);
         $limits = $order->lines->mapWithKeys(fn ($l) => [$l->id => [
             'outstanding' => $l->outstanding(),

@@ -1,5 +1,6 @@
 <div>
     <form wire:submit="add" class="flex gap-2">
+<x-form-errors />
         <input type="text" wire:model="body" placeholder="Add a note…" aria-label="Note"
                class="block w-full rounded-md border-0 bg-surface px-3 py-2 text-sm ring-1 ring-inset ring-line-strong focus:ring-2 focus:ring-brand-600">
         <x-button type="submit" size="sm" variant="secondary">Add</x-button>

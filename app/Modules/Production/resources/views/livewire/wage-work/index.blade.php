@@ -3,6 +3,7 @@
     @can('wage_work.create')
         <x-card class="mb-6" title="Add work done (not from a PTC)">
             <form wire:submit="addManual" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+<x-form-errors />
                 <x-select label="Employee" wire:model="new_employee_id" :options="$wageEmployees" placeholder="Choose…" class="lg:col-span-2" />
                 <x-date-input label="Date" wire:model="new_date" />
                 <x-input label="Work" wire:model="new_description" placeholder="Other work description" />

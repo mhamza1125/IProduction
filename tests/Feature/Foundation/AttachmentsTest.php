@@ -19,7 +19,7 @@ it('uploads, downloads and removes attachments with the right permissions', func
 
     Livewire::test(Attachments::class, ['model' => $this->doc])
         ->set('files', [UploadedFile::fake()->create('vendor-invoice.pdf', 200, 'application/pdf')])
-        ->call('upload')
+        ->call('attachFiles')
         ->assertHasNoErrors()
         ->assertSee('vendor-invoice.pdf');
 
@@ -37,7 +37,7 @@ it('rejects disallowed file types', function () {
 
     Livewire::test(Attachments::class, ['model' => $this->doc])
         ->set('files', [UploadedFile::fake()->create('script.php', 1, 'text/x-php')])
-        ->call('upload')
+        ->call('attachFiles')
         ->assertHasErrors('files.0');
 });
 
@@ -45,13 +45,13 @@ it('protects attachments with the record permissions', function () {
     $this->actingAs(userWith(['test_documents.view', 'test_documents.edit']));
     Livewire::test(Attachments::class, ['model' => $this->doc])
         ->set('files', [UploadedFile::fake()->create('a.pdf', 10, 'application/pdf')])
-        ->call('upload');
+        ->call('attachFiles');
     $attachment = $this->doc->attachments()->firstOrFail();
 
     $this->actingAs(userWith(['test_documents.view']));
     Livewire::test(Attachments::class, ['model' => $this->doc])
         ->set('files', [UploadedFile::fake()->create('b.pdf', 10, 'application/pdf')])
-        ->call('upload')
+        ->call('attachFiles')
         ->assertForbidden();
 
     $this->actingAs(userWith());

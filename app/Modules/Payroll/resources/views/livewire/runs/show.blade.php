@@ -38,6 +38,7 @@
                     @if ($editing === $l->id)
                         <tr wire:key="pe-{{ $l->id }}"><x-table.td colspan="11">
                             <form wire:submit="saveLine" class="flex flex-wrap items-end gap-3 rounded-md bg-sunken p-3">
+<x-form-errors />
                                 <x-input label="Allowances" type="number" step="any" min="0" wire:model="allowances" />
                                 <x-input :label="'Attendance deduction (calculated '.$l->calculated_attendance_deduction.')'" type="number" step="any" min="0" wire:model="attendance" />
                                 <x-input label="Reason (if the deduction changes)" wire:model="reason" class="min-w-64 flex-1" />

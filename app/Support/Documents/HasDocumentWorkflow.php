@@ -42,6 +42,10 @@ trait HasDocumentWorkflow
             if ($document->getAttribute('created_by') === null && auth()->id() !== null) {
                 $document->setAttribute('created_by', auth()->id());
             }
+            // New documents start as drafts (the database default), known to the model right away.
+            if ($document->getAttribute('status') === null) {
+                $document->setAttribute('status', DocumentStatus::DRAFT);
+            }
         });
 
         static::updating(function (self $document) {

@@ -16,9 +16,13 @@
     </ul>
 
     @if ($canEdit)
-        <form wire:submit="upload" class="mt-3 flex flex-wrap items-center gap-2">
-            <input type="file" wire:model="files" multiple class="text-sm text-muted file:mr-3 file:rounded-md file:border-0 file:bg-hover file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-fg">
-            <x-button type="submit" size="sm" variant="secondary" wire:loading.attr="disabled">Upload</x-button>
+        {{-- Upload is enabled once files are chosen: submitting with none breaks Livewire's uploader. --}}
+        <form wire:submit="attachFiles" x-data="{ chosen: false, sending: false }" x-on:attachments-saved.window="chosen = false; $refs.picker.value = ''"
+              x-on:livewire-upload-start="sending = true" x-on:livewire-upload-finish="sending = false" x-on:livewire-upload-error="sending = false; chosen = false"
+              class="mt-3 flex flex-wrap items-center gap-2">
+            <input type="file" x-ref="picker" wire:model.live="files" multiple x-on:change="chosen = $event.target.files.length > 0" aria-label="Files to attach"
+                   class="text-sm text-muted file:mr-3 file:rounded-md file:border-0 file:bg-hover file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-fg">
+            <x-button type="submit" size="sm" variant="secondary" x-bind:disabled="! chosen || sending">Upload</x-button>
             <span wire:loading wire:target="files" class="text-xs text-subtle">Uploading…</span>
         </form>
         @error('files') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror

@@ -1,6 +1,7 @@
 <div>
     <x-page-header :title="$note ? 'Edit '.$note->number : 'New credit note'" description="Reduces what the customer owes, in their currency. Linked to an invoice, it reduces that invoice's balance; any rest stays as customer credit." />
     <form wire:submit="save" data-save-shortcut class="space-y-6">
+<x-form-errors />
         <x-card>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <x-select label="Customer" wire:model.live="customer_id" :options="$customers" placeholder="Choose…" required class="lg:col-span-2" />

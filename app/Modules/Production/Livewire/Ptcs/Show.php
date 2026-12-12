@@ -179,12 +179,15 @@ class Show extends Component
 
             return;
         }
+        $this->validate(['date' => ['required', 'date']]);
         $date = Carbon::parse($this->date);
-        $this->attempt(fn () => $action === 'waste'
+        $done = $this->attempt(fn () => $action === 'waste'
             ? $tx->wastage($this->ptc, $row['item_variant_id'], $row['lot_id'], $row['location_id'], $qty, $this->tx_reason, $date)
             : $tx->returnToStore($this->ptc, $row['item_variant_id'], $row['lot_id'], $row['location_id'], $qty, $date, $this->tx_reason ?: null),
             $action === 'waste' ? 'Wastage recorded.' : 'Returned to store.');
-        unset($this->held[$key]);
+        if ($done) {
+            unset($this->held[$key]); // keep what was typed when it failed
+        }
     }
 
     public function createChild(Ptcs $ptcs): void

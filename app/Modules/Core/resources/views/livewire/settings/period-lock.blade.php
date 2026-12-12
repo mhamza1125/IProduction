@@ -3,6 +3,7 @@
     @include('core::settings-tabs')
 
     <form wire:submit="save" class="max-w-xl">
+<x-form-errors />
         <x-card>
             <div class="space-y-4">
                 <x-date-input label="Lock date" wire:model="date" help="Leave empty to remove the lock." class="sm:w-48" />

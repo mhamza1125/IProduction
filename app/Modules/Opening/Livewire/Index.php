@@ -33,7 +33,9 @@ class Index extends Component
         $this->batch_date = now()->subDay()->format('Y-m-d');
     }
 
-    public function upload(Openings $openings): void
+    // Not named upload(): in Livewire 4 that name is its own browser-side file-upload
+    // helper, so wire:submit="upload" never reached this method.
+    public function importFile(Openings $openings): void
     {
         $this->authorize('opening.create');
         $this->validate([

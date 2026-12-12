@@ -3,3 +3,4 @@
 
 import './theme';
 import './shortcuts';
+import './line-defaults';

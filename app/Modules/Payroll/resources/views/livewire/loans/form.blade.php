@@ -1,6 +1,7 @@
 <div>
     <x-page-header :title="$loan ? 'Edit '.$loan->number : 'New employee loan'" description="Posting pays the loan from the account. Payroll deducts the installment every month from the start month until the balance is zero." />
     <form wire:submit="save" data-save-shortcut>
+<x-form-errors />
         <x-card>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <x-select label="Employee" wire:model="employee_id" :options="$employees" placeholder="Choose…" required />

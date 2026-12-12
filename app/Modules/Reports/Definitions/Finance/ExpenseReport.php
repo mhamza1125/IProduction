@@ -30,7 +30,8 @@ class ExpenseReport extends Report
 
     public function permissions(): array
     {
-        return ['ledgers.view'];
+        // Company expenses: finance staff, not everyone who can see a party ledger.
+        return ['ledgers.view', 'expenses.view'];
     }
 
     public function filters(): array

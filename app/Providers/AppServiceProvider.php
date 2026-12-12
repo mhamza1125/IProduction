@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Modules\Core\Console\SyncPermissions;
+use App\Support\Livewire\FriendlyErrors;
 use App\Support\Modules\ModuleRegistry;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Database\Eloquent\Model;
@@ -24,6 +25,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // An action that fails on a business rule or a database check shows a message, not an error page.
+        FriendlyErrors::register();
+
         // /up (load balancers, uptime monitors) also checks the database and that storage is writable;
         // an exception here makes it answer 500.
         Event::listen(DiagnosingHealth::class, function () {
