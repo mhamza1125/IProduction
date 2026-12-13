@@ -11,7 +11,7 @@
             <x-people::detail :label="__('Over-receipt tolerance')" :value="$vendor->over_receipt_percent !== null ? $vendor->over_receipt_percent.'%' : 'Company default'" />
             <x-people::detail :label="__('Address')" :value="$vendor->address" class="sm:col-span-2" />
             <x-people::detail :label="__('Notes')" :value="$vendor->notes" class="sm:col-span-2 lg:col-span-3" />
-        </dl>
+        <x-custom-fields.details :model="$vendor" /></dl>
     </x-slot:details>
     <x-slot:side>
         @includeIf('purchasing::partials.vendor-summary', ['vendor' => $vendor])

@@ -20,6 +20,7 @@
                 <option value="inactive">{{ __('Inactive') }}</option>
                 <option value="">{{ __('All') }}</option>
             </select>
+            <x-custom-fields.filters entity="item" />
         </x-table.toolbar>
 
         <x-table :empty="__('No items found.')">
@@ -32,7 +33,8 @@
                 <x-table.th>{{ __('Use') }}</x-table.th>
                 <x-table.th align="right">{{ __('Variants') }}</x-table.th>
                 <x-table.th>{{ __('Status') }}</x-table.th>
-            </x-slot:head>
+            <x-custom-fields.heads entity="item" /></x-slot:head>
+            @php(app(\App\Modules\Core\Services\CustomFields::class)->prime($items))
             @foreach ($items as $item)
                 <tr wire:key="i-{{ $item->id }}" class="hover:bg-hover">
                     <x-table.td class="font-mono"><a href="{{ route('catalog.items.show', $item) }}" wire:navigate class="text-link hover:underline">{{ $item->code }}</a></x-table.td>
@@ -43,7 +45,7 @@
                     <x-table.td class="whitespace-nowrap text-xs text-subtle">{{ collect(['Buy' => $item->can_buy, 'Make' => $item->can_make, 'Sell' => $item->can_sell])->filter()->keys()->implode(' · ') }}</x-table.td>
                     <x-table.td align="right">{{ $item->variants_count }}</x-table.td>
                     <x-table.td><x-status :status="$item->is_active ? 'active' : 'inactive'" /></x-table.td>
-                </tr>
+                <x-custom-fields.cells entity="item" :model="$item" /></tr>
             @endforeach
         </x-table>
         @if ($items->hasPages())

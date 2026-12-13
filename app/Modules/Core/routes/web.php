@@ -37,6 +37,7 @@ Route::middleware('auth')->name('core.')->group(function () {
 
         Route::get('company', Settings\Company::class)->middleware('can:settings.view')->name('settings.company');
         Route::get('approvals', Settings\Approvals::class)->middleware('can:settings.view')->name('settings.approvals');
+        Route::get('custom-fields', Settings\CustomFields::class)->middleware('can:custom_fields.view')->name('settings.custom-fields');
         Route::get('period-lock', Settings\PeriodLock::class)->middleware('can:settings.view')->name('settings.period-lock');
         Route::get('payroll', Settings\Payroll::class)->middleware(['module:payroll', 'can:settings.view'])->name('settings.payroll');
         Route::get('system', Settings\SystemHealth::class)->middleware('can:system.view')->name('system.health');

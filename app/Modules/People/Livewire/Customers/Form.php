@@ -6,6 +6,7 @@ use App\Modules\Core\Models\Currency;
 use App\Modules\Delivery\Models\Invoice;
 use App\Modules\Finance\Models\TaxRule;
 use App\Modules\People\Models\Customer;
+use App\Support\Livewire\WithCustomFields;
 use App\Support\Regional\Regional;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
@@ -14,6 +15,8 @@ use Livewire\Component;
 
 class Form extends Component
 {
+    use WithCustomFields;
+
     #[Locked]
     public ?Customer $customer = null;
 
@@ -63,8 +66,14 @@ class Form extends Component
 
     public bool $is_active = true;
 
+    public function customFieldEntity(): string
+    {
+        return 'customer';
+    }
+
     public function mount(?Customer $customer = null): void
     {
+        $this->mountCustomFields($customer?->exists ? $customer : null);
         if ($customer?->exists) {
             $this->customer = $customer;
             $this->tax_ids = array_map('strval', $customer->tax_ids ?? []);
@@ -86,6 +95,7 @@ class Form extends Component
     public function save(): void
     {
         $this->authorize($this->customer ? 'customers.edit' : 'customers.create');
+        $this->validateCustomFields();
         $taxFields = regional()->pack()->taxIdFields('customer');
         [$taxRules, $taxMessages, $taxAttributes] = Regional::fieldValidation($taxFields, 'tax_ids', null);
         $this->validate($taxRules, $taxMessages, $taxAttributes);
@@ -126,6 +136,7 @@ class Form extends Component
         $customer = $this->customer ?? new Customer;
         $customer->fill($data + ['tax_ids' => Regional::cleanFields($taxFields, $this->tax_ids)])->save();
 
+        $this->saveCustomFields($customer);
         session()->flash('toast', $this->customer ? 'Customer updated.' : "Customer {$customer->code} created.");
         $this->redirectRoute('people.customers.show', $customer, navigate: true);
     }

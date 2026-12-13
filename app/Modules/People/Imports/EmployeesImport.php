@@ -31,6 +31,11 @@ class EmployeesImport extends BaseImportType
         return 'people';
     }
 
+    public function customFieldEntity(): ?string
+    {
+        return 'employee';
+    }
+
     public function columns(): array
     {
         return ['code' => 'Employee code (matches existing employees)', 'name' => 'Name', 'type' => 'salary, daily or wage', 'monthly_salary' => 'Monthly salary (salary employees)',

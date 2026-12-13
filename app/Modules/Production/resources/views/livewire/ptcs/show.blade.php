@@ -174,7 +174,7 @@
                     <x-people::detail :label="__('Notes')" :value="$ptc->notes" />
                     @if ($ptc->close_reason) <x-people::detail :label="__('Close reason')" :value="$ptc->close_reason" /> @endif
                     @if ($ptc->cancel_reason) <x-people::detail :label="__('Cancel reason')" :value="$ptc->cancel_reason" /> @endif
-                </dl>
+                <x-custom-fields.details :model="$ptc" /></dl>
             </x-card>
 
             @if ($materials->isNotEmpty())

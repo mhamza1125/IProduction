@@ -22,7 +22,8 @@
                               :help="__('Link if this vendor also takes contractor jobs. Their ledgers can then be seen together.')" class="sm:col-span-2" />
                 @endunless
             </div>
-        </x-card>
+                    <x-custom-fields.inputs entity="vendor" class="mt-4" />
+</x-card>
 
         <x-card>
             <div class="space-y-4">

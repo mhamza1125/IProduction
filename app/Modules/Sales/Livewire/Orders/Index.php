@@ -4,6 +4,8 @@ namespace App\Modules\Sales\Livewire\Orders;
 
 use App\Modules\Sales\Models\SalesOrder;
 use App\Support\Format;
+use App\Support\Livewire\HasCustomFieldList;
+use App\Support\Livewire\WithCustomFieldFilters;
 use App\Support\Livewire\WithDataTable;
 use App\Support\Livewire\WithExport;
 use Illuminate\Contracts\View\View;
@@ -13,9 +15,9 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 #[Title('Sales orders')]
-class Index extends Component
+class Index extends Component implements HasCustomFieldList
 {
-    use WithDataTable, WithExport;
+    use WithCustomFieldFilters, WithDataTable, WithExport;
 
     #[Url(except: '')]
     public string $status = '';
@@ -26,6 +28,11 @@ class Index extends Component
     protected function sortable(): array
     {
         return ['number', 'order_date', 'due_date', 'total'];
+    }
+
+    public function customFieldEntity(): string
+    {
+        return 'sales_order';
     }
 
     /** @return Builder<SalesOrder> */
@@ -41,7 +48,7 @@ class Index extends Component
                 ->orWhereHas('customer', fn ($c) => $c->where('name', 'like', $like)->orWhere('code', 'like', $like)));
         }
 
-        return $this->applyDateRange($query, 'order_date');
+        return $this->applyCustomFieldFilters($this->applyDateRange($query, 'order_date'));
     }
 
     protected function exportPermission(): string

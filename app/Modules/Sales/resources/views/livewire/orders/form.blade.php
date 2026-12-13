@@ -14,7 +14,8 @@
                 <x-textarea :label="__('Shipping address')" wire:model="shipping_address" rows="2" class="sm:col-span-2" />
                 <x-textarea :label="__('Notes')" wire:model="notes" rows="2" class="sm:col-span-2" />
             </div>
-        </x-card>
+                    <x-custom-fields.inputs entity="sales_order" class="mt-4" />
+</x-card>
         <x-card :title="__('Lines')" :padding="false">
             <div class="relative overflow-x-auto">
                 <table class="min-w-full text-sm">

@@ -5,6 +5,7 @@ namespace App\Modules\People\Livewire\Vendors;
 use App\Modules\Finance\Models\TaxRule;
 use App\Modules\People\Models\Contractor;
 use App\Modules\People\Models\Vendor;
+use App\Support\Livewire\WithCustomFields;
 use App\Support\Regional\Regional;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
@@ -13,6 +14,8 @@ use Livewire\Component;
 
 class Form extends Component
 {
+    use WithCustomFields;
+
     #[Locked]
     public ?Vendor $vendor = null;
 
@@ -50,8 +53,14 @@ class Form extends Component
     /** Same business as this contractor (shares the party, so both ledgers can be seen together). */
     public ?int $linked_contractor_id = null;
 
+    public function customFieldEntity(): string
+    {
+        return 'vendor';
+    }
+
     public function mount(?Vendor $vendor = null): void
     {
+        $this->mountCustomFields($vendor?->exists ? $vendor : null);
         if ($vendor?->exists) {
             $this->vendor = $vendor;
             $this->tax_ids = array_map('strval', $vendor->tax_ids ?? []);
@@ -69,6 +78,7 @@ class Form extends Component
     public function save(): void
     {
         $this->authorize($this->vendor ? 'vendors.edit' : 'vendors.create');
+        $this->validateCustomFields();
         $taxFields = regional()->pack()->taxIdFields('vendor');
         [$taxRules, $taxMessages, $taxAttributes] = Regional::fieldValidation($taxFields, 'tax_ids', null);
         $this->validate($taxRules, $taxMessages, $taxAttributes);
@@ -102,6 +112,7 @@ class Form extends Component
 
         $vendor->fill($data + ['tax_ids' => Regional::cleanFields($taxFields, $this->tax_ids)])->save();
 
+        $this->saveCustomFields($vendor);
         session()->flash('toast', $this->vendor ? 'Vendor updated.' : "Vendor {$vendor->code} created.");
         $this->redirectRoute('people.vendors.show', $vendor, navigate: true);
     }

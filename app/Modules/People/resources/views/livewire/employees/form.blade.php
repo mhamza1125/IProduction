@@ -17,7 +17,8 @@
                 <x-date-input :label="__('Join date')" wire:model="join_date" required />
                 <x-date-input :label="__('Exit date')" wire:model="exit_date" />
             </div>
-        </x-card>
+                    <x-custom-fields.inputs entity="employee" class="mt-4" />
+</x-card>
 
         <x-card :title="__('Pay')">
             <div class="grid gap-4 sm:grid-cols-2">

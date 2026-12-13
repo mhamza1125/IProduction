@@ -23,7 +23,8 @@
                 <x-input :label="__('Named place')" wire:model="default_incoterm_place" :placeholder="__('e.g. Karachi')" />
                 <x-input :label="__('Usual port of discharge')" wire:model="default_port_of_discharge" class="sm:col-span-2" />
             </div>
-        </x-card>
+                    <x-custom-fields.inputs entity="customer" class="mt-4" />
+</x-card>
 
         <x-card :title="__('Addresses')">
             <div class="grid gap-4 sm:grid-cols-2">

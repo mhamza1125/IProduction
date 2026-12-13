@@ -3,6 +3,8 @@
 namespace App\Modules\People\Livewire\Vendors;
 
 use App\Modules\People\Models\Vendor;
+use App\Support\Livewire\HasCustomFieldList;
+use App\Support\Livewire\WithCustomFieldFilters;
 use App\Support\Livewire\WithDataTable;
 use App\Support\Livewire\WithExport;
 use Illuminate\Contracts\View\View;
@@ -12,9 +14,9 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 #[Title('Vendors')]
-class Index extends Component
+class Index extends Component implements HasCustomFieldList
 {
-    use WithDataTable, WithExport;
+    use WithCustomFieldFilters, WithDataTable, WithExport;
 
     #[Url(except: 'active')]
     public string $status = 'active';
@@ -24,11 +26,16 @@ class Index extends Component
         return ['code', 'name', 'created_at'];
     }
 
+    public function customFieldEntity(): string
+    {
+        return 'vendor';
+    }
+
     /** @return Builder<Vendor> */
     private function query(): Builder
     {
-        return $this->applyDateRange($this->applySearch(Vendor::query(), ['code', 'name', 'contact_person', 'phone', 'email', 'tax_ids'])
-            ->when($this->status !== '', fn ($q) => $q->where('is_active', $this->status === 'active')), 'created_at');
+        return $this->applyCustomFieldFilters($this->applyDateRange($this->applySearch(Vendor::query(), ['code', 'name', 'contact_person', 'phone', 'email', 'tax_ids'])
+            ->when($this->status !== '', fn ($q) => $q->where('is_active', $this->status === 'active')), 'created_at'));
     }
 
     protected function exportPermission(): string

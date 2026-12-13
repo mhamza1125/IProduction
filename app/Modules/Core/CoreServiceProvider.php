@@ -19,6 +19,7 @@ use App\Modules\Core\Console\VerifyBackup;
 use App\Modules\Core\Imports\UnitsImport;
 use App\Modules\Core\Services\Alerts;
 use App\Modules\Core\Services\ApprovalInbox;
+use App\Modules\Core\Services\CustomFields;
 use App\Modules\Core\Services\DocumentNumber;
 use App\Modules\Core\Services\Settings;
 use App\Support\Documents\ApprovalLimits;
@@ -52,6 +53,7 @@ class CoreServiceProvider extends ModuleServiceProvider
         $this->app->singleton(Settings::class);
         $this->app->singleton(DocumentNumber::class);
         $this->app->singleton(Approvals::class);
+        $this->app->singleton(CustomFields::class);
         $this->app->singleton(ApprovalLimits::class);
         $this->app->singleton(PeriodLock::class);
         $this->app->singleton(DocumentWorkflow::class);
@@ -88,6 +90,7 @@ class CoreServiceProvider extends ModuleServiceProvider
             new PermissionSet('units', 'Units', ['view', 'create', 'edit', 'delete'], 'Settings'),
             new PermissionSet('stages', 'Production stages', ['view', 'create', 'edit', 'delete'], 'Settings', 'production'),
             new PermissionSet('lookups', 'Lookups', ['view', 'create', 'edit', 'delete'], 'Settings'),
+            new PermissionSet('custom_fields', 'Custom fields', ['view', 'edit'], 'Settings'),
             new PermissionSet('audit_log', 'Audit log', ['view', 'export'], 'Settings'),
             // Master-data import (P13); each type also needs its own create/edit permission.
             new PermissionSet('imports', 'Data import', ['view', 'create'], 'Settings'),

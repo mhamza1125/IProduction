@@ -11,7 +11,8 @@
                 <x-input :label="__('Payment terms')" wire:model="payment_terms" class="sm:col-span-2" />
                 <x-input :label="__('Notes')" wire:model="notes" class="sm:col-span-2" />
             </div>
-        </x-card>
+                    <x-custom-fields.inputs entity="purchase_order" class="mt-4" />
+</x-card>
 
         <x-card :title="__('Lines')" :padding="false">
             <div class="relative overflow-x-auto">

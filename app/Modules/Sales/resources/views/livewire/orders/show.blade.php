@@ -93,7 +93,7 @@
                     <x-people::detail :label="__('Notes')" :value="$order->notes" />
                     @if ($order->close_reason) <x-people::detail :label="__('Close reason')" :value="$order->close_reason" /> @endif
                     @if ($order->cancel_reason) <x-people::detail :label="__('Cancel reason')" :value="$order->cancel_reason" /> @endif
-                </dl>
+                <x-custom-fields.details :model="$order" /></dl>
             </x-card>
             <x-card :title="__('Linked supply')">
                 <ul class="space-y-1 text-sm">

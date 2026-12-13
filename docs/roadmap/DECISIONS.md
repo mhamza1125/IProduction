@@ -253,3 +253,13 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **The check is year to date, not per month or per year**: spending early in the year against later months' budget is usual. A per-month check would block it, and an annual check would catch overruns too late.
 - **Purchase orders count against one chosen account**: stock purchases are not expense heads until consumed, so the company picks the account that holds its purchases budget. Without it, purchase orders are not checked.
 - **"Require approval" uses a permission (`budgets.override`) on approve or post**, through the existing workflow hooks, instead of a separate approval queue: the X3 levels and the inbox still apply.
+
+## Y1 – Custom fields
+- **One value table with typed, indexed columns** (string, text, number, date) and indexes on `(field, value)`, instead of:
+  - **JSON on each table**: filtering needs JSON paths or generated columns added at run time, which means schema changes from the UI;
+  - **a column per field added by ALTER TABLE**: DDL from the UI, table locks, and migrations that drift per customer;
+  - **a text-only EAV table**: a filter would cast and scan every value.
+  A filter here is an index seek on `(field, value)` joined back by record id. Multiple choice is stored as `|a|b|` and matched with LIKE: not indexed, but limited to that field's rows.
+- **Values live outside the record**, so the document lock does not block them. Like the export shipping fields, custom fields stay editable on approved documents and have no accounting effect.
+- **A restricted field reuses the sensitive-data permissions** (cost, profit, salary, bank balance) instead of a new permission per field, so access follows the roles already set up.
+- **The key and type cannot change once values exist**: stored values would no longer match. A new field replaces it, and the old one is made inactive.

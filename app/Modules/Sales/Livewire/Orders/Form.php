@@ -8,6 +8,7 @@ use App\Modules\Sales\Models\SalesOrder;
 use App\Modules\Sales\Services\SalesOrders;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
+use App\Support\Livewire\WithCustomFields;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
@@ -15,6 +16,8 @@ use Livewire\Component;
 
 class Form extends Component
 {
+    use WithCustomFields;
+
     #[Locked]
     public ?SalesOrder $order = null;
 
@@ -37,8 +40,14 @@ class Form extends Component
     /** @var list<array{id: int|null, item_variant_id: int|string|null, description: string, quantity: string, unit_price: string, tax_rate: string, due_date: string|null}> */
     public array $lines = [];
 
+    public function customFieldEntity(): string
+    {
+        return 'sales_order';
+    }
+
     public function mount(?SalesOrder $order = null): void
     {
+        $this->mountCustomFields($order?->exists ? $order : null);
         if ($order?->exists) {
             abort_unless($order->isDraft() || ($order->isOpen() && auth()->user()?->can('sales_orders.override')), 403, 'This order cannot be edited.');
             $this->order = $order;
@@ -90,6 +99,7 @@ class Form extends Component
     public function save(SalesOrders $orders): void
     {
         $this->authorize($this->order ? 'sales_orders.edit' : 'sales_orders.create');
+        $this->validateCustomFields();
 
         $data = $this->validate([
             'customer_id' => ['required', Rule::exists('customers', 'id')->where('is_active', true)->whereNull('deleted_at')],
@@ -130,6 +140,7 @@ class Form extends Component
             return;
         }
 
+        $this->saveCustomFields($order);
         session()->flash('toast', "{$order->number} saved.");
         $this->redirectRoute('sales.orders.show', $order, navigate: true);
     }

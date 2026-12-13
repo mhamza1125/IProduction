@@ -21,7 +21,8 @@
                 @error('can_buy') <p class="text-xs text-danger sm:col-span-2">{{ $message }}</p> @enderror
                 <p class="text-xs text-subtle sm:col-span-2">{{ __('An item can be both bought and made; whether to make or buy is decided when planning each order line.') }}</p>
             </div>
-        </x-card>
+                    <x-custom-fields.inputs entity="item" class="mt-4" />
+</x-card>
 
         <x-card :title="__('Units')">
             <div class="grid gap-4 sm:grid-cols-3">

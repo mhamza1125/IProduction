@@ -7,6 +7,7 @@ use App\Modules\Core\Models\Lookup;
 use App\Modules\Core\Models\Unit;
 use App\Modules\Core\Services\DocumentNumber;
 use App\Modules\Finance\Models\TaxRule;
+use App\Support\Livewire\WithCustomFields;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -21,6 +22,7 @@ use Livewire\WithFileUploads;
 
 class Form extends Component
 {
+    use WithCustomFields;
     use WithFileUploads;
 
     #[Locked]
@@ -81,8 +83,14 @@ class Form extends Component
 
     public ?TemporaryUploadedFile $image = null;
 
+    public function customFieldEntity(): string
+    {
+        return 'item';
+    }
+
     public function mount(?Item $item = null): void
     {
+        $this->mountCustomFields($item?->exists ? $item : null);
         if ($item?->exists) {
             $this->item = $item;
             $this->fill(array_map(fn ($v) => $v ?? '', $item->only([
@@ -115,6 +123,7 @@ class Form extends Component
     public function save(): void
     {
         $this->authorize($this->item ? 'items.edit' : 'items.create');
+        $this->validateCustomFields();
 
         $canSeeCost = auth()->user()?->can('cost.view') ?? false;
         $activeUnit = Rule::exists('units', 'id')->where('is_active', true)->whereNull('deleted_at');
@@ -183,6 +192,7 @@ class Form extends Component
             return $item;
         });
 
+        $this->saveCustomFields($item);
         session()->flash('toast', $this->item ? 'Item updated.' : "Item {$item->code} created.");
         $this->redirectRoute('catalog.items.show', $item, navigate: true);
     }

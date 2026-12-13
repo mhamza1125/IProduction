@@ -3,6 +3,8 @@
 namespace App\Modules\People\Livewire\Customers;
 
 use App\Modules\People\Models\Customer;
+use App\Support\Livewire\HasCustomFieldList;
+use App\Support\Livewire\WithCustomFieldFilters;
 use App\Support\Livewire\WithDataTable;
 use App\Support\Livewire\WithExport;
 use Illuminate\Contracts\View\View;
@@ -12,9 +14,9 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 #[Title('Customers')]
-class Index extends Component
+class Index extends Component implements HasCustomFieldList
 {
-    use WithDataTable, WithExport;
+    use WithCustomFieldFilters, WithDataTable, WithExport;
 
     #[Url(except: 'active')]
     public string $status = 'active';
@@ -27,12 +29,17 @@ class Index extends Component
         return ['code', 'name', 'country', 'currency_code', 'created_at'];
     }
 
+    public function customFieldEntity(): string
+    {
+        return 'customer';
+    }
+
     /** @return Builder<Customer> */
     private function query(): Builder
     {
-        return $this->applyDateRange($this->applySearch(Customer::query(), ['code', 'name', 'company', 'email', 'phone', 'country'])
+        return $this->applyCustomFieldFilters($this->applyDateRange($this->applySearch(Customer::query(), ['code', 'name', 'company', 'email', 'phone', 'country'])
             ->when($this->status !== '', fn ($q) => $q->where('is_active', $this->status === 'active'))
-            ->when($this->currency !== '', fn ($q) => $q->where('currency_code', $this->currency)), 'created_at');
+            ->when($this->currency !== '', fn ($q) => $q->where('currency_code', $this->currency)), 'created_at'));
     }
 
     protected function exportPermission(): string

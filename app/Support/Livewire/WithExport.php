@@ -2,6 +2,7 @@
 
 namespace App\Support\Livewire;
 
+use App\Modules\Core\Services\CustomFields;
 use App\Support\Exports\QueryExport;
 use App\Support\Security\Throttle;
 use Illuminate\Database\Eloquent\Builder;
@@ -40,8 +41,14 @@ trait WithExport
         $name = str(class_basename(static::class) === 'Index' ? class_basename(str_replace('\\Index', '', static::class)) : class_basename(static::class))
             ->slug().'-'.now()->format('Y-m-d').($csv ? '.csv' : '.xlsx');
 
+        // Custom fields (Y1) of the listed entity are exported too.
+        $columns = $this->exportColumns();
+        if ($this instanceof HasCustomFieldList) {
+            $columns += app(CustomFields::class)->exportColumns($this->customFieldEntity());
+        }
+
         return Excel::download(
-            new QueryExport($this->exportQuery(), $this->exportColumns()),
+            new QueryExport($this->exportQuery(), $columns),
             $name,
             $csv ? ExcelWriter::CSV : ExcelWriter::XLSX,
         );

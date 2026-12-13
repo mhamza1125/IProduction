@@ -6,10 +6,16 @@ use App\Modules\Delivery\Models\Delivery;
 use App\Support\Decimal;
 use App\Support\Format;
 use App\Support\Livewire\DocumentList;
+use App\Support\Livewire\HasCustomFieldList;
 use Illuminate\Database\Eloquent\Builder;
 
-class Index extends DocumentList
+class Index extends DocumentList implements HasCustomFieldList
 {
+    public function customFieldEntity(): string
+    {
+        return 'delivery';
+    }
+
     protected function baseQuery(): Builder
     {
         return Delivery::query()->with(['customer', 'lines']);

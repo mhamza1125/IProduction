@@ -12,6 +12,7 @@ use App\Modules\Catalog\Services\VariantGenerator;
 use App\Modules\Core\Models\Lookup;
 use App\Modules\Core\Models\Stage;
 use App\Modules\Core\Models\Unit;
+use App\Modules\Core\Services\CustomFields;
 use App\Support\Barcodes\Labels;
 use App\Support\Barcodes\ScanLookup;
 use App\Support\Format;
@@ -43,6 +44,8 @@ class CatalogServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        // Custom fields (Y1).
+        CustomFields::register('item', 'Items', Item::class);
 
         // Labels and scanning (P14): a variant's code is its barcode, else its SKU.
         Labels::entity('variant', 'Item variants', ['sku' => 'SKU', 'name' => 'Item name', 'price' => 'Selling price', 'barcode' => 'Barcode'],

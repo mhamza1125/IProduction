@@ -4,6 +4,8 @@ namespace App\Modules\Catalog\Livewire\Items;
 
 use App\Modules\Catalog\Models\Item;
 use App\Modules\Core\Models\Lookup;
+use App\Support\Livewire\HasCustomFieldList;
+use App\Support\Livewire\WithCustomFieldFilters;
 use App\Support\Livewire\WithDataTable;
 use App\Support\Livewire\WithExport;
 use Illuminate\Contracts\View\View;
@@ -13,9 +15,9 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 #[Title('Items')]
-class Index extends Component
+class Index extends Component implements HasCustomFieldList
 {
-    use WithDataTable, WithExport;
+    use WithCustomFieldFilters, WithDataTable, WithExport;
 
     #[Url(except: 'active')]
     public string $status = 'active';
@@ -31,13 +33,18 @@ class Index extends Component
         return ['code', 'name', 'type', 'created_at'];
     }
 
+    public function customFieldEntity(): string
+    {
+        return 'item';
+    }
+
     /** @return Builder<Item> */
     private function query(): Builder
     {
-        return $this->applySearch(Item::query()->with(['category', 'stockUnit'])->withCount('variants'), ['code', 'name', 'description'])
+        return $this->applyCustomFieldFilters($this->applySearch(Item::query()->with(['category', 'stockUnit'])->withCount('variants'), ['code', 'name', 'description'])
             ->when($this->status !== '', fn ($q) => $q->where('is_active', $this->status === 'active'))
             ->when($this->type !== '', fn ($q) => $q->where('type', $this->type))
-            ->when($this->category !== '', fn ($q) => $q->where('category_id', (int) $this->category));
+            ->when($this->category !== '', fn ($q) => $q->where('category_id', (int) $this->category)));
     }
 
     protected function exportPermission(): string

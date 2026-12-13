@@ -12,7 +12,8 @@
                 <x-textarea :label="__('Shipping address')" wire:model="shipping_address" rows="2" class="lg:col-span-2" />
                 <x-textarea :label="__('Notes')" wire:model="notes" rows="2" class="lg:col-span-4" />
             </div>
-        </x-card>
+                    <x-custom-fields.inputs entity="delivery" class="mt-4" />
+</x-card>
         @if ($customer)
             <x-card :title="__('Open order lines')" :padding="false">
                 <x-slot:actions><x-button size="sm" variant="secondary" wire:click="fillRemaining">{{ __('Take what is ready') }}</x-button></x-slot:actions>

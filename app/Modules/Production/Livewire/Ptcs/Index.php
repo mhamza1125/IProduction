@@ -4,6 +4,8 @@ namespace App\Modules\Production\Livewire\Ptcs;
 
 use App\Modules\Production\Models\Ptc;
 use App\Support\Format;
+use App\Support\Livewire\HasCustomFieldList;
+use App\Support\Livewire\WithCustomFieldFilters;
 use App\Support\Livewire\WithDataTable;
 use App\Support\Livewire\WithExport;
 use Illuminate\Contracts\View\View;
@@ -13,9 +15,9 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 #[Title('PTCs')]
-class Index extends Component
+class Index extends Component implements HasCustomFieldList
 {
-    use WithDataTable, WithExport;
+    use WithCustomFieldFilters, WithDataTable, WithExport;
 
     #[Url(except: '')]
     public string $status = '';
@@ -26,6 +28,11 @@ class Index extends Component
     protected function sortable(): array
     {
         return ['number', 'start_date', 'target_date', 'planned_qty'];
+    }
+
+    public function customFieldEntity(): string
+    {
+        return 'ptc';
     }
 
     /** @return Builder<Ptc> */
@@ -42,7 +49,7 @@ class Index extends Component
                 ->orWhereHas('orderLine.order', fn ($o) => $o->where('number', 'like', $like)));
         }
 
-        return $this->applyDateRange($query, 'start_date');
+        return $this->applyCustomFieldFilters($this->applyDateRange($query, 'start_date'));
     }
 
     protected function exportPermission(): string

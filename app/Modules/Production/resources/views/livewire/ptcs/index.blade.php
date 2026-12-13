@@ -8,6 +8,7 @@
                 <option value="">{{ __('All statuses') }}</option>@foreach ($statuses as $s)<option value="{{ $s }}">{{ \Illuminate\Support\Str::headline($s) }}</option>@endforeach
             </select>
             <x-checkbox wire:model.live="late" :label="__('Late only')" />
+            <x-custom-fields.filters entity="ptc" />
         </x-table.toolbar>
         <x-table :empty="__('No PTCs.')">
             <x-slot:head>
@@ -17,7 +18,8 @@
                 <x-table.th sortable="planned_qty" :sort-field="$sortField" :sort-direction="$sortDirection" align="right">{{ __('Planned') }}</x-table.th>
                 <x-table.th align="right">{{ __('Released') }}</x-table.th>
                 <x-table.th sortable="target_date" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('Target') }}</x-table.th><x-table.th>{{ __('Status') }}</x-table.th>
-            </x-slot:head>
+            <x-custom-fields.heads entity="ptc" /></x-slot:head>
+            @php(app(\App\Modules\Core\Services\CustomFields::class)->prime($ptcs))
             @foreach ($ptcs as $p)
                 <tr wire:key="ptc-{{ $p->id }}">
                     <x-table.td class="font-mono"><a href="{{ route('production.ptcs.show', $p) }}" wire:navigate class="text-link hover:underline">{{ $p->number }}</a>@if ($p->parent)<div class="text-xs text-subtle">{{ __('child of') }} {{ $p->parent->number }}</div>@endif</x-table.td>
@@ -28,7 +30,7 @@
                     <x-table.td align="right">@qty($p->released_qty)</x-table.td>
                     <x-table.td @class(['text-danger font-medium' => ! $p->isFinished() && $p->target_date?->isPast()])>@date($p->target_date)</x-table.td>
                     <x-table.td><x-status :status="$p->status" /></x-table.td>
-                </tr>
+                <x-custom-fields.cells entity="ptc" :model="$p" /></tr>
             @endforeach
         </x-table>
         @if ($ptcs->hasPages()) <div class="border-t border-line px-4 py-3">{{ $ptcs->links() }}</div> @endif

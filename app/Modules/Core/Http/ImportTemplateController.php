@@ -16,7 +16,7 @@ class ImportTemplateController
         $available = $imports->available();
         abort_unless(isset($available[$type]), 404);
         $t = $available[$type];
-        $headings = array_keys($t->columns());
+        $headings = array_keys(app(MasterImports::class)->columns($t));
 
         return Excel::download(new ArrayExport($headings, [array_values(array_replace(array_fill_keys($headings, ''), $t->example()))]),
             "{$type}-template.{$format}", $format === 'csv' ? ExcelFormat::CSV : ExcelFormat::XLSX);

@@ -7,6 +7,7 @@ use App\Modules\People\Models\Employee;
 use App\Modules\People\Models\SalaryRevision;
 use App\Modules\People\Services\SalaryHistory;
 use App\Support\Decimal;
+use App\Support\Livewire\WithCustomFields;
 use App\Support\Regional\Regional;
 use App\Support\Validation\Iban;
 use Illuminate\Contracts\View\View;
@@ -17,6 +18,8 @@ use Livewire\Component;
 
 class Form extends Component
 {
+    use WithCustomFields;
+
     #[Locked]
     public ?Employee $employee = null;
 
@@ -61,8 +64,14 @@ class Form extends Component
 
     public bool $is_active = true;
 
+    public function customFieldEntity(): string
+    {
+        return 'employee';
+    }
+
     public function mount(?Employee $employee = null): void
     {
+        $this->mountCustomFields($employee?->exists ? $employee : null);
         if ($employee?->exists) {
             $this->employee = $employee;
             $this->tax_ids = array_map('strval', $employee->tax_ids ?? []);
@@ -87,6 +96,7 @@ class Form extends Component
     public function save(): void
     {
         $this->authorize($this->employee ? 'employees.edit' : 'employees.create');
+        $this->validateCustomFields();
         $taxFields = regional()->pack()->taxIdFields('employee');
         [$taxRules, $taxMessages, $taxAttributes] = Regional::fieldValidation($taxFields, 'tax_ids', fn ($field) => Rule::unique('employees', 'tax_ids->'.$field->key)->ignore($this->employee?->id));
         $this->validate($taxRules, $taxMessages, $taxAttributes);
@@ -145,6 +155,7 @@ class Form extends Component
             return $employee;
         });
 
+        $this->saveCustomFields($employee);
         session()->flash('toast', $this->employee ? 'Employee updated.' : "Employee {$employee->code} created.");
         $this->redirectRoute('people.employees.show', $employee, navigate: true);
     }

@@ -22,7 +22,7 @@
         @if ($current)
             <x-card :title="__('Columns')" class="lg:col-span-2">
                 <dl class="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
-                    @foreach ($current->columns() as $col => $help)
+                    @foreach (app(\App\Support\Imports\MasterImports::class)->columns($current) as $col => $help)
                         <div><dt class="inline font-mono">{{ $col }}</dt>@if (in_array($col, $current->required(), true)) <span class="text-danger">*</span>@endif <dd class="inline text-muted">— {{ __($help) }}</dd></div>
                     @endforeach
                 </dl>

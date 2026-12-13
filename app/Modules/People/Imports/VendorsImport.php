@@ -28,6 +28,11 @@ class VendorsImport extends BaseImportType
         return 'people';
     }
 
+    public function customFieldEntity(): ?string
+    {
+        return 'vendor';
+    }
+
     public function columns(): array
     {
         return ['code' => 'Vendor code (matches existing vendors)', 'name' => 'Name', 'contact_person' => 'Contact person', 'email' => 'Email', 'phone' => 'Phone',

@@ -19,6 +19,7 @@
                 <x-button variant="ghost" :href="$ptc ? route('production.ptcs.show', $ptc) : route('production.ptcs.index')">{{ __('Cancel') }}</x-button>
                 <x-button type="submit">{{ __('Save draft') }}</x-button>
             </div>
-        </x-card>
+                    <x-custom-fields.inputs entity="ptc" class="mt-4" />
+</x-card>
     </form>
 </div>

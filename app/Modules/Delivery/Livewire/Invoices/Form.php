@@ -9,6 +9,7 @@ use App\Modules\Finance\Services\TaxEngine;
 use App\Modules\People\Models\Customer;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
+use App\Support\Livewire\WithCustomFields;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
@@ -16,6 +17,8 @@ use Livewire\Component;
 
 class Form extends Component
 {
+    use WithCustomFields;
+
     #[Locked]
     public ?Invoice $invoice = null;
 
@@ -35,8 +38,14 @@ class Form extends Component
     /** @var array<int, array{selected: bool, unit_price: string, discount: string, tax_rate: string, tax_group_id?: string}> delivery line id => line */
     public array $lines = [];
 
+    public function customFieldEntity(): string
+    {
+        return 'invoice';
+    }
+
     public function mount(?Invoice $invoice = null): void
     {
+        $this->mountCustomFields($invoice?->exists ? $invoice : null);
         if ($invoice?->exists) {
             abort_unless($invoice->isDraft(), 403, 'Only drafts can be edited.');
             $this->invoice = $invoice;
@@ -66,6 +75,7 @@ class Form extends Component
     public function save(Invoices $invoices): void
     {
         $this->authorize($this->invoice ? 'invoices.edit' : 'invoices.create');
+        $this->validateCustomFields();
         $this->validate([
             'customer_id' => ['required', 'exists:customers,id'],
             'invoice_date' => ['required', 'date'],
@@ -93,6 +103,7 @@ class Form extends Component
 
             return;
         }
+        $this->saveCustomFields($invoice);
         session()->flash('toast', "{$invoice->number} saved.");
         $this->redirectRoute('delivery.invoices.show', $invoice, navigate: true);
     }

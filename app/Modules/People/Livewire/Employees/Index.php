@@ -5,6 +5,8 @@ namespace App\Modules\People\Livewire\Employees;
 use App\Modules\Core\Models\Lookup;
 use App\Modules\People\Models\Employee;
 use App\Support\Format;
+use App\Support\Livewire\HasCustomFieldList;
+use App\Support\Livewire\WithCustomFieldFilters;
 use App\Support\Livewire\WithDataTable;
 use App\Support\Livewire\WithExport;
 use Illuminate\Contracts\View\View;
@@ -14,9 +16,9 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 #[Title('Employees')]
-class Index extends Component
+class Index extends Component implements HasCustomFieldList
 {
-    use WithDataTable, WithExport;
+    use WithCustomFieldFilters, WithDataTable, WithExport;
 
     #[Url(except: 'active')]
     public string $status = 'active';
@@ -32,13 +34,18 @@ class Index extends Component
         return ['code', 'name', 'join_date', 'employee_type'];
     }
 
+    public function customFieldEntity(): string
+    {
+        return 'employee';
+    }
+
     /** @return Builder<Employee> */
     private function query(): Builder
     {
-        return $this->applyDateRange($this->applySearch(Employee::query()->with(['department', 'designation']), ['code', 'name', 'father_name', 'tax_ids', 'phone'])
+        return $this->applyCustomFieldFilters($this->applyDateRange($this->applySearch(Employee::query()->with(['department', 'designation']), ['code', 'name', 'father_name', 'tax_ids', 'phone'])
             ->when($this->status !== '', fn ($q) => $q->where('is_active', $this->status === 'active'))
             ->when($this->type !== '', fn ($q) => $q->where('employee_type', $this->type))
-            ->when($this->department !== '', fn ($q) => $q->where('department_id', (int) $this->department)), 'join_date');
+            ->when($this->department !== '', fn ($q) => $q->where('department_id', (int) $this->department)), 'join_date'));
     }
 
     protected function exportPermission(): string

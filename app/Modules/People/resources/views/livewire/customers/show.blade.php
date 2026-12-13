@@ -18,6 +18,6 @@
             <x-people::detail :label="__('Billing address')" :value="$customer->billing_address" />
             <x-people::detail :label="__('Shipping address')" :value="$customer->shipping_address" />
             <x-people::detail :label="__('Notes')" :value="$customer->notes" class="sm:col-span-2 lg:col-span-3" />
-        </dl>
+        <x-custom-fields.details :model="$customer" /></dl>
     </x-slot:details>
 </x-people::profile>

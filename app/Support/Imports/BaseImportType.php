@@ -12,6 +12,12 @@ abstract class BaseImportType implements ImportType
         return 'core';
     }
 
+    /** Custom field entity of the records imported (Y1): its fields become extra columns cf_<key>. */
+    public function customFieldEntity(): ?string
+    {
+        return null;
+    }
+
     public function code(array $row): string
     {
         return trim((string) ($row['code'] ?? ''));

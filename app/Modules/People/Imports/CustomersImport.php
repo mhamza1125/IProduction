@@ -30,6 +30,11 @@ class CustomersImport extends BaseImportType
         return 'people';
     }
 
+    public function customFieldEntity(): ?string
+    {
+        return 'customer';
+    }
+
     public function columns(): array
     {
         return ['code' => 'Customer code (matches existing customers)', 'name' => 'Name', 'currency' => 'Currency code, e.g. USD', 'company' => 'Company', 'email' => 'Email', 'phone' => 'Phone',

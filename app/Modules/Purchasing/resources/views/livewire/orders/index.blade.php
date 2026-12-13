@@ -10,6 +10,7 @@
                 <option value="">{{ __('All statuses') }}</option>
                 @foreach ($statuses as $s) <option value="{{ $s }}">{{ \Illuminate\Support\Str::headline($s) }}</option> @endforeach
             </select>
+            <x-custom-fields.filters entity="purchase_order" />
         </x-table.toolbar>
         <x-table :empty="__('No purchase orders.')">
             <x-slot:head>
@@ -18,7 +19,8 @@
                 <x-table.th>{{ __('Vendor') }}</x-table.th><x-table.th>{{ __('Expected') }}</x-table.th>
                 <x-table.th sortable="total" :sort-field="$sortField" :sort-direction="$sortDirection" align="right">{{ __('Total') }} ({{ base_currency() }})</x-table.th>
                 <x-table.th>{{ __('Status') }}</x-table.th>
-            </x-slot:head>
+            <x-custom-fields.heads entity="purchase_order" /></x-slot:head>
+            @php(app(\App\Modules\Core\Services\CustomFields::class)->prime($orders))
             @foreach ($orders as $o)
                 <tr wire:key="po-{{ $o->id }}">
                     <x-table.td class="font-mono"><a href="{{ route('purchasing.orders.show', $o) }}" wire:navigate class="text-link hover:underline">{{ $o->number }}</a></x-table.td>
@@ -27,7 +29,7 @@
                     <x-table.td>@date($o->expected_date)</x-table.td>
                     <x-table.td align="right">@money($o->total)</x-table.td>
                     <x-table.td><x-status :status="$o->status" /></x-table.td>
-                </tr>
+                <x-custom-fields.cells entity="purchase_order" :model="$o" /></tr>
             @endforeach
         </x-table>
         @if ($orders->hasPages()) <div class="border-t border-line px-4 py-3">{{ $orders->links() }}</div> @endif

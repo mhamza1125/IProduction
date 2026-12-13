@@ -2,6 +2,7 @@
 
 namespace App\Modules\Delivery;
 
+use App\Modules\Core\Services\CustomFields;
 use App\Modules\Delivery\Models\Delivery;
 use App\Modules\Delivery\Models\Invoice;
 use App\Modules\Delivery\Services\CreditNotes;
@@ -49,6 +50,9 @@ class DeliveryServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        // Custom fields (Y1).
+        CustomFields::register('invoice', 'Invoices', Invoice::class);
+        CustomFields::register('delivery', 'Deliveries', Delivery::class);
 
         Customer::whenUsed('delivery.customer', fn (Customer $c) => Invoice::query()->where('customer_id', $c->id)->exists()
             || Delivery::query()->where('customer_id', $c->id)->exists());

@@ -4,6 +4,7 @@ namespace App\Modules\Sales;
 
 use App\Modules\Catalog\Models\Item;
 use App\Modules\Catalog\Models\ItemVariant;
+use App\Modules\Core\Services\CustomFields;
 use App\Modules\People\Models\Customer;
 use App\Modules\Purchasing\Actions\PostGoodsReceipt;
 use App\Modules\Purchasing\Models\GoodsReceipt;
@@ -54,6 +55,8 @@ class SalesServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        // Custom fields (Y1).
+        CustomFields::register('sales_order', 'Sales orders', SalesOrder::class);
 
         Customer::whenUsed('sales.orders', fn (Customer $c) => SalesOrder::query()->where('customer_id', $c->id)->exists());
         ItemVariant::whenUsed('sales.lines', fn (ItemVariant $v) => SalesOrderLine::query()->where('item_variant_id', $v->id)->exists());

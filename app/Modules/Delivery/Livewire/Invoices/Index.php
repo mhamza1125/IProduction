@@ -5,10 +5,16 @@ namespace App\Modules\Delivery\Livewire\Invoices;
 use App\Modules\Delivery\Models\Invoice;
 use App\Support\Format;
 use App\Support\Livewire\DocumentList;
+use App\Support\Livewire\HasCustomFieldList;
 use Illuminate\Database\Eloquent\Builder;
 
-class Index extends DocumentList
+class Index extends DocumentList implements HasCustomFieldList
 {
+    public function customFieldEntity(): string
+    {
+        return 'invoice';
+    }
+
     protected function baseQuery(): Builder
     {
         return Invoice::query()->with(['customer']);

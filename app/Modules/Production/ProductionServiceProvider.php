@@ -7,6 +7,7 @@ use App\Modules\Catalog\Models\Item;
 use App\Modules\Catalog\Models\ItemVariant;
 use App\Modules\Catalog\Models\ProductionRoute;
 use App\Modules\Core\Services\ApprovalInbox;
+use App\Modules\Core\Services\CustomFields;
 use App\Modules\People\Models\Contractor;
 use App\Modules\People\Models\Employee;
 use App\Modules\Production\Actions\PostMaterialProcess;
@@ -62,6 +63,8 @@ class ProductionServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        // Custom fields (Y1).
+        CustomFields::register('ptc', 'PTCs', Ptc::class);
 
         // Labels and scanning (P14): job cards by PTC number.
         Labels::entity('ptc', 'Job cards (PTCs)', ['number' => 'PTC number', 'item' => 'Item', 'quantity' => 'Planned quantity'],

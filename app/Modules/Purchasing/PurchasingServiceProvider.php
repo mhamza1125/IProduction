@@ -4,6 +4,7 @@ namespace App\Modules\Purchasing;
 
 use App\Modules\Catalog\Models\Item;
 use App\Modules\Catalog\Models\ItemVariant;
+use App\Modules\Core\Services\CustomFields;
 use App\Modules\Core\Services\Settings;
 use App\Modules\Finance\Services\BudgetControl;
 use App\Modules\Finance\Services\Payables;
@@ -47,6 +48,8 @@ class PurchasingServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        // Custom fields (Y1).
+        CustomFields::register('purchase_order', 'Purchase orders', PurchaseOrder::class);
 
         // Budgets (X6): purchase orders are checked against the purchases budget account, when one is set.
         BudgetControl::source(PurchaseOrder::class, fn ($po) => [app(Settings::class)->get('finance.budget_purchase_account'), (string) $po->getAttribute('total')]);

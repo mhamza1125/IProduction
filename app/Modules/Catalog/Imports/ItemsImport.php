@@ -33,6 +33,11 @@ class ItemsImport extends BaseImportType
         return 'catalog';
     }
 
+    public function customFieldEntity(): ?string
+    {
+        return 'item';
+    }
+
     public function columns(): array
     {
         return ['code' => 'Item code (matches existing items)', 'name' => 'Name', 'type' => 'raw_material, semi_finished or finished_good', 'unit' => 'Stock unit symbol, e.g. pcs',

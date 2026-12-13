@@ -11,7 +11,8 @@
                 <x-textarea :label="__('Notes')" wire:model="notes" rows="2" class="lg:col-span-3" />
                 <x-checkbox wire:model="prices_include_tax" :label="__('Prices include tax')" :help="__('The tax is worked back out of the line amounts.')" />
             </div>
-        </x-card>
+                    <x-custom-fields.inputs entity="invoice" class="mt-4" />
+</x-card>
         @if ($customer_id)
             <x-card :title="__('Dispatched, not yet invoiced')" :padding="false">
                 <x-table :empty="__('Nothing dispatched is waiting to be invoiced.')">

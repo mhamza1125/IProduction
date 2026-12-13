@@ -56,7 +56,7 @@
                     <x-people::detail :label="__('Payment terms')" :value="$inv->payment_terms" />
                     <x-people::detail :label="__('Notes')" :value="$inv->notes" />
                     @if ($inv->cancel_reason) <x-people::detail :label="__('Cancel reason')" :value="$inv->cancel_reason" /> @endif
-                </dl>
+                <x-custom-fields.details :model="$invoice" /></dl>
             </x-card>
             <x-card :title="__('Shipping details')" :description="__('Printed on the commercial invoice. Can be completed after posting.')">
                 @if (! $inv->isCancelled())

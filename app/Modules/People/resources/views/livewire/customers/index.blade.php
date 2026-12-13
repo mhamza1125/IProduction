@@ -18,6 +18,7 @@
                     <option value="{{ $code }}">{{ $code }}</option>
                 @endforeach
             </select>
+            <x-custom-fields.filters entity="customer" />
         </x-table.toolbar>
 
         <x-table :empty="__('No customers found.')">
@@ -28,7 +29,8 @@
                 <x-table.th sortable="country" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('Country') }}</x-table.th>
                 <x-table.th>{{ __('Contact') }}</x-table.th>
                 <x-table.th>{{ __('Status') }}</x-table.th>
-            </x-slot:head>
+            <x-custom-fields.heads entity="customer" /></x-slot:head>
+            @php(app(\App\Modules\Core\Services\CustomFields::class)->prime($customers))
             @foreach ($customers as $c)
                 <tr wire:key="c-{{ $c->id }}" class="hover:bg-hover">
                     <x-table.td class="font-mono"><a href="{{ route('people.customers.show', $c) }}" wire:navigate class="text-link hover:underline">{{ $c->code }}</a></x-table.td>
@@ -37,7 +39,7 @@
                     <x-table.td>{{ $c->country }}</x-table.td>
                     <x-table.td class="text-subtle">{{ collect([$c->email, $c->phone])->filter()->implode(' · ') }}</x-table.td>
                     <x-table.td><x-status :status="$c->is_active ? 'active' : 'inactive'" /></x-table.td>
-                </tr>
+                <x-custom-fields.cells entity="customer" :model="$c" /></tr>
             @endforeach
         </x-table>
         @if ($customers->hasPages())

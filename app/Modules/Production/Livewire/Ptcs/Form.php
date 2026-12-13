@@ -12,6 +12,7 @@ use App\Modules\Sales\Models\SalesOrder;
 use App\Modules\Sales\Models\SalesOrderLine;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
+use App\Support\Livewire\WithCustomFields;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
@@ -19,6 +20,8 @@ use Livewire\Component;
 
 class Form extends Component
 {
+    use WithCustomFields;
+
     #[Locked]
     public ?Ptc $ptc = null;
 
@@ -46,8 +49,14 @@ class Form extends Component
 
     public string $notes = '';
 
+    public function customFieldEntity(): string
+    {
+        return 'ptc';
+    }
+
     public function mount(?Ptc $ptc = null): void
     {
+        $this->mountCustomFields($ptc?->exists ? $ptc : null);
         if ($ptc?->exists) {
             abort_unless($ptc->isDraft(), 403, 'Only drafts can be edited.');
             $this->ptc = $ptc;
@@ -79,6 +88,7 @@ class Form extends Component
     public function save(Ptcs $ptcs): void
     {
         $this->authorize($this->ptc ? 'ptcs.edit' : 'ptcs.create');
+        $this->validateCustomFields();
         $data = $this->validate([
             'item_variant_id' => ['required', 'exists:item_variants,id'],
             'planned_qty' => ['required', 'numeric', 'gt:0'],
@@ -99,6 +109,7 @@ class Form extends Component
 
             return;
         }
+        $this->saveCustomFields($ptc);
         session()->flash('toast', "{$ptc->number} saved.");
         $this->redirectRoute('production.ptcs.show', $ptc, navigate: true);
     }

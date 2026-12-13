@@ -2,6 +2,10 @@
 
 namespace App\Modules\People;
 
+use App\Modules\Core\Services\CustomFields;
+use App\Modules\People\Models\Customer;
+use App\Modules\People\Models\Employee;
+use App\Modules\People\Models\Vendor;
 use App\Support\Imports\MasterImports;
 use App\Support\Modules\DocumentType;
 use App\Support\Modules\ModuleServiceProvider;
@@ -22,6 +26,10 @@ class PeopleServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        // Custom fields (Y1).
+        CustomFields::register('customer', 'Customers', Customer::class);
+        CustomFields::register('vendor', 'Vendors', Vendor::class);
+        CustomFields::register('employee', 'Employees', Employee::class);
 
         MasterImports::register(Imports\CustomersImport::class);
         MasterImports::register(Imports\VendorsImport::class);

@@ -2,6 +2,7 @@
 
 namespace App\Support\Livewire;
 
+use App\Modules\Core\Services\CustomFields;
 use App\Support\Format;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -16,6 +17,10 @@ use Livewire\Component;
 abstract class DocumentList extends Component
 {
     use WithDataTable, WithExport;
+
+    /** @var array<string, mixed> custom field filters (Y1), for lists that implement HasCustomFieldList */
+    #[Url(as: 'cf', except: [])]
+    public array $cf = [];
 
     #[Url(except: '')]
     public string $status = '';
@@ -52,6 +57,11 @@ abstract class DocumentList extends Component
      */
     protected function searchUsing(Builder $query, string $like): void {}
 
+    public function updatedCf(): void
+    {
+        $this->resetPage();
+    }
+
     protected function searchPlaceholder(): string
     {
         return 'Search number, customer…';
@@ -81,7 +91,13 @@ abstract class DocumentList extends Component
             });
         }
 
-        return $this->applyDateRange($query, $this->dateColumn());
+        $query = $this->applyDateRange($query, $this->dateColumn());
+
+        if ($this instanceof HasCustomFieldList) {
+            app(CustomFields::class)->filter($query, $this->customFieldEntity(), $this->cf);
+        }
+
+        return $query;
     }
 
     protected function exportPermission(): string
@@ -115,6 +131,7 @@ abstract class DocumentList extends Component
             'create' => $this->createRoute(),
             'dateColumn' => $this->dateColumn(),
             'searchPlaceholder' => $this->searchPlaceholder(),
+            'cfEntity' => $this instanceof HasCustomFieldList ? $this->customFieldEntity() : null,
         ])->title($this->title());
     }
 }

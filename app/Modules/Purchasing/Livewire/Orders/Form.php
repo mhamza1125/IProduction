@@ -10,6 +10,7 @@ use App\Modules\Purchasing\Models\PurchaseOrder;
 use App\Modules\Purchasing\Services\PurchaseOrders;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
+use App\Support\Livewire\WithCustomFields;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
@@ -17,6 +18,8 @@ use Livewire\Component;
 
 class Form extends Component
 {
+    use WithCustomFields;
+
     #[Locked]
     public ?PurchaseOrder $order = null;
 
@@ -33,8 +36,14 @@ class Form extends Component
     /** @var list<array{item_variant_id: int|string|null, stage_id: int|string|null, description: string, quantity: string, unit_id: int|string|null, rate: string, expected_date: string|null}> */
     public array $lines = [];
 
+    public function customFieldEntity(): string
+    {
+        return 'purchase_order';
+    }
+
     public function mount(?PurchaseOrder $order = null): void
     {
+        $this->mountCustomFields($order?->exists ? $order : null);
         if ($order?->exists) {
             abort_unless($order->isDraft(), 403, 'Only drafts can be edited.');
             $this->order = $order;
@@ -89,6 +98,7 @@ class Form extends Component
     public function save(PurchaseOrders $orders): void
     {
         $this->authorize($this->order ? 'purchase_orders.edit' : 'purchase_orders.create');
+        $this->validateCustomFields();
 
         $data = $this->validate([
             'vendor_id' => ['required', Rule::exists('vendors', 'id')->where('is_active', true)->whereNull('deleted_at')],
@@ -130,6 +140,7 @@ class Form extends Component
             return;
         }
 
+        $this->saveCustomFields($order);
         session()->flash('toast', "{$order->number} saved.");
         $this->redirectRoute('purchasing.orders.show', $order, navigate: true);
     }

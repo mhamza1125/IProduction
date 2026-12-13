@@ -111,7 +111,7 @@
                     <x-people::detail :label="__('Tracking number')" :value="$d->tracking_number" />
                     <x-people::detail :label="__('Notes')" :value="$d->notes" />
                     @if ($d->cancel_reason) <x-people::detail :label="__('Cancel reason')" :value="$d->cancel_reason" /> @endif
-                </dl>
+                <x-custom-fields.details :model="$delivery" /></dl>
             </x-card>
             <x-card :title="__('Linked documents')">
                 <ul class="space-y-1 text-sm">

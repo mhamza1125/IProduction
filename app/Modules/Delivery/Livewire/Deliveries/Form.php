@@ -7,6 +7,7 @@ use App\Modules\Delivery\Services\Deliveries;
 use App\Modules\People\Models\Customer;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
+use App\Support\Livewire\WithCustomFields;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
@@ -17,6 +18,8 @@ use Livewire\Component;
  */
 class Form extends Component
 {
+    use WithCustomFields;
+
     #[Locked]
     public ?Delivery $delivery = null;
 
@@ -41,8 +44,14 @@ class Form extends Component
     /** @var array<int, string> sales order line id => reason for delivering more than ordered */
     public array $overReasons = [];
 
+    public function customFieldEntity(): string
+    {
+        return 'delivery';
+    }
+
     public function mount(?Delivery $delivery = null): void
     {
+        $this->mountCustomFields($delivery?->exists ? $delivery : null);
         if ($delivery?->exists) {
             abort_unless($delivery->isDraft(), 403, 'Only drafts can be edited.');
             $this->delivery = $delivery;
@@ -81,6 +90,7 @@ class Form extends Component
     public function save(Deliveries $deliveries): void
     {
         $this->authorize($this->delivery ? 'deliveries.edit' : 'deliveries.create');
+        $this->validateCustomFields();
         $this->validate([
             'customer_id' => ['required', 'exists:customers,id'],
             'delivery_date' => ['required', 'date'],
@@ -105,6 +115,7 @@ class Form extends Component
 
             return;
         }
+        $this->saveCustomFields($delivery);
         session()->flash('toast', "{$delivery->number} saved.");
         $this->redirectRoute('delivery.deliveries.show', $delivery, navigate: true);
     }
