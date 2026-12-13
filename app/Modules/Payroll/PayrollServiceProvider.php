@@ -3,6 +3,8 @@
 namespace App\Modules\Payroll;
 
 use App\Modules\Finance\Services\Payables;
+use App\Modules\Payroll\Attendance\SpreadsheetDriver;
+use App\Modules\Payroll\Attendance\ZktecoLogDriver;
 use App\Modules\Payroll\Models\AttendanceSummary;
 use App\Modules\Payroll\Models\EmployeeLoan;
 use App\Modules\Payroll\Models\FinalSettlement;
@@ -11,6 +13,7 @@ use App\Modules\Payroll\Models\PayrollLine;
 use App\Modules\Payroll\Models\SalaryAdvance;
 use App\Modules\Payroll\Printing\PayslipTemplate;
 use App\Modules\Payroll\Services\Attendance;
+use App\Modules\Payroll\Services\AttendanceDevices;
 use App\Modules\Payroll\Services\Leave;
 use App\Modules\Payroll\Services\LoansAndAdvances;
 use App\Modules\Payroll\Services\Payrolls;
@@ -50,6 +53,12 @@ class PayrollServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        if ($this->app->runningInConsole()) {
+            $this->commands([Console\ImportAttendance::class]);
+        }
+        // Attendance device drivers (Y4).
+        AttendanceDevices::driver(SpreadsheetDriver::class);
+        AttendanceDevices::driver(ZktecoLogDriver::class);
         // Print templates (Y2).
         PrintTemplates::register(PayslipTemplate::class);
 
@@ -82,6 +91,7 @@ class PayrollServiceProvider extends ModuleServiceProvider
     {
         return [
             new PermissionSet('attendance', 'Attendance', ['view', 'create', 'edit', 'export'], 'HR'),
+            new PermissionSet('attendance_devices', 'Attendance devices and punches (edit = correct punches, with a reason)', ['view', 'create', 'edit', 'export'], 'HR'),
             new PermissionSet('loans', 'Employee loans', [...PermissionSet::DOCUMENT, 'override'], 'HR'),
             new PermissionSet('advances', 'Salary advances', PermissionSet::DOCUMENT, 'HR'),
             new PermissionSet('payroll', 'Payroll', [...PermissionSet::DOCUMENT, 'override'], 'HR'),
@@ -117,6 +127,8 @@ class PayrollServiceProvider extends ModuleServiceProvider
             new NavItem('Taxes & Contributions', 'payroll.statutory', 'scale', 'payroll_statutory.view', 'HR', 716),
             new NavItem('Leave', 'payroll.leave.index', 'calendar', 'leave.view', 'HR', 702, 'payroll.leave.*'),
             new NavItem('Final Settlements', 'payroll.settlements.index', 'briefcase', 'final_settlements.view', 'HR', 735, 'payroll.settlements.*'),
+            new NavItem('Attendance Devices', 'payroll.devices', 'clock', 'attendance_devices.view', 'HR', 701),
+            new NavItem('Daily Attendance', 'payroll.attendance-days', 'calendar', 'attendance_devices.view', 'HR', 703),
             new NavItem('Bank File Layouts', 'payroll.bank-files', 'banknotes', 'bank_file_templates.view', 'HR', 740),
             new NavItem('Loans', 'payroll.loans.index', 'briefcase', 'loans.view', 'HR', 720, 'payroll.loans.*'),
             new NavItem('Salary Advances', 'payroll.advances.index', 'currency', 'advances.view', 'HR', 730, 'payroll.advances.*'),

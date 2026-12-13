@@ -92,6 +92,7 @@ return [
 
         'HR' => [
             'allow' => [
+                'attendance_devices.view', 'attendance_devices.create', 'attendance_devices.edit', 'attendance_devices.export',
                 ...$on(['employees', 'attendance', 'wage_work', 'loans', 'advances', 'leave', 'final_settlements'], $documentWork),
                 'leave_types.view', 'leave_types.create', 'leave_types.edit',
                 'bank_file_templates.view', 'bank_file_templates.create', 'bank_file_templates.edit', 'bank_file_templates.delete',

@@ -5,6 +5,7 @@ use App\Modules\Payroll\Http\PrintController;
 use App\Modules\Payroll\Livewire\Advances;
 use App\Modules\Payroll\Livewire\AttendanceGrid;
 use App\Modules\Payroll\Livewire\BankFiles;
+use App\Modules\Payroll\Livewire\Devices\Index;
 use App\Modules\Payroll\Livewire\Leave;
 use App\Modules\Payroll\Livewire\Loans;
 use App\Modules\Payroll\Livewire\Policies;
@@ -22,6 +23,8 @@ Route::middleware('auth')->prefix('hr')->name('payroll.')->group(function () {
     Route::get('payroll/{run}/bank-advice', [BankTransferController::class, 'advice'])->middleware('can:payroll.print')->name('runs.bank-advice');
     Route::get('payroll/{run}/cash-sheet', [BankTransferController::class, 'cash'])->middleware('can:payroll.print')->name('runs.cash-sheet');
     Route::get('payroll/{run}/bank-file/{template}', [BankTransferController::class, 'file'])->middleware(['can:payroll.export', 'throttle:exports'])->name('runs.bank-file');
+    Route::get('attendance-devices', Index::class)->middleware('can:attendance_devices.view')->name('devices');
+    Route::get('attendance-days', App\Modules\Payroll\Livewire\AttendanceDays\Index::class)->middleware('can:attendance_devices.view')->name('attendance-days');
     Route::get('bank-files', BankFiles\Index::class)->middleware('can:bank_file_templates.view')->name('bank-files');
     Route::get('payroll/{run}/slip/{line}', [PrintController::class, 'slip'])->middleware('can:payroll.print')->name('runs.slip');
 

@@ -33,6 +33,8 @@ Schedule::command('housekeeping:run')
 
 // Pay rates whose effective date has come become the employees' current rate (P23).
 Schedule::command('salaries:sync')->dailyAt('00:05')->onOneServer()->withoutOverlapping();
+// Attendance device files dropped in a device's folder (Y4).
+Schedule::command('attendance:import')->hourly()->onOneServer()->withoutOverlapping();
 
 // Cheques coming due in the next 3 days (P25).
 Schedule::command('cheques:remind')->dailyAt('08:10')->onOneServer()->withoutOverlapping();

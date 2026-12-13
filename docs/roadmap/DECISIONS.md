@@ -276,3 +276,10 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **The approval notice is sent when a draft is created** because the system has no separate "submit" step. It is **opt-in** (off until a user chooses in-app, email or digest), because the bell already counts documents awaiting each user's approval. Turning it on for everyone would add a notification for every draft.
 - **The service worker never caches HTML or data**, only built assets and icons, so a lost phone holds no business data offline. There are no push notifications, because they need an outside push service, against the offline/standalone rule.
 - **The phone has its own idle timeout** (default 30 minutes): phones are lost more easily than office desks. Livewire requests from `/m` pages are recognised by their referrer.
+
+## Y4 – Attendance-device import
+- **ZKTeco support reads the terminal's attendance log file (`attlog.dat`)** instead of talking to the device over its network protocol. The file format is the same across ZKTeco-compatible models, works fully offline, and can be dropped in a folder for the hourly import. The UDP/TCP protocol differs by firmware and cannot be tested without hardware. A network driver can be added later behind the same `AttendanceDriver` interface.
+- **Punches are append-only**, with a unique key on device, user number and time: a re-import adds nothing, and corrections void or add with a reason, so the original record stays.
+- **Daily attendance is recomputed from punches, never typed**, and the monthly attendance is updated only by an explicit "Apply to month". The existing monthly grid and payroll keep working for companies without devices, and a posted month cannot change.
+- **The scheduled-import folder is a name under `storage/app/attendance`**, not a free server path: a user with device settings cannot make the import read arbitrary files, whose content could otherwise show up in the error messages.
+- **A day with one punch counts as present but is flagged** "missing punch" for HR to correct, rather than counting as absent: a missing clock-out is usually forgotten, not absence.
