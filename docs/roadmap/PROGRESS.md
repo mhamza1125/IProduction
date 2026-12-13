@@ -201,3 +201,9 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 - Built: budget versions per fiscal year (one active, copy to revise); lines per leaf GL account and optional dimension values with 12 monthly amounts; grid entry with spread; Excel/CSV import (type Budget lines) with dry run; Budget vs actual report (month and YTD budget, actual, difference, %, ledger drill-down, print/Excel); budget check setting off / warn / require approval (`budgets.override`) on expenses, expense payments and purchase orders (purchases account chosen); generic `beforePost` workflow hook and workflow warnings.
 - Deferred: commitments (open POs) in the check; foreign-currency budgets; group subtotals; unbudgeted accounts in the report; charts.
 - Tests: 516 passed (incl. form harness); Larastan 0; Pint passed.
+
+### Y1 Custom fields: done (core; some deferred)
+- Already existed: nothing for custom fields; reused master import (dry run), WithExport / DocumentList, activity log, sensitive-data permissions.
+- Built: field definitions per entity (8 types, choices, required, default, help, order, active, list column, restriction to a sensitive-data permission) on Settings › Custom fields; entities registered by their modules (items, customers, vendors, employees, sales orders, purchase orders, invoices, deliveries, PTCs); typed indexed value table; form inputs, detail views, list filters and columns, exports, `cf_` import columns with validation; change log; `displayAll()` for Y2 templates.
+- Deferred: range filters; fields on document lines; per-user list columns.
+- Tests: 522 passed (incl. form harness); Larastan 0; Pint passed.
