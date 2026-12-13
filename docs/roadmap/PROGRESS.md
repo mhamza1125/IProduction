@@ -38,7 +38,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 | X6 | Phase 6: budgets and budget vs actual | done (core; some deferred) | 00ebaac |
 | Y1 | Phase 7: custom fields | done (core; some deferred) | 6ad095d |
 | Y2 | Phase 7: print template designer | done (core; some deferred) | d85fa9f |
-| Y3 | Phase 7: mobile approvals and owner dashboard | todo | |
+| Y3 | Phase 7: mobile approvals and owner dashboard | done (core; some deferred) | 871cf3b |
 | Y4 | Phase 7: generic attendance-device import | todo | |
 
 ## Details per feature
@@ -213,3 +213,9 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 - Built: template types registered by modules (invoice with export shipping fields, proforma, delivery note, packing list, purchase order, goods receipt, payment voucher, payslip); templates as normalised data (paper, orientation, font size, logo position, header/footer, fields, custom fields, column choice and order, totals, terms, signatures) rendered by one escaped view; several templates per type with one default, chosen from the print button, standard layout kept; designer with live preview on sample data; JSON export/import.
 - Deferred: template picker on packing list and payslip buttons (default template applies); extra fonts and per-template logos; repeating table headers.
 - Tests: full suite 524 passed + 3 failing checks (form harness, demo screens, translatable text) fixed in Y2 files and re-run green; Larastan 0; Pint passed.
+
+### Y3 Mobile approvals and owner dashboard: done (core; some deferred)
+- Already existed: approvals inbox and bell, X3 levels, DocumentWorkflow, desktop dashboard, notification preferences (P15), idle timeout (P16).
+- Built: `/m` phone area (`mobile.view`) with owner dashboard (sales, receipts, payments, cash/bank, AR/AP, overdue customers, cheques due this week, production output, approvals waiting; each permission-checked with drill-down), approvals list and document page (key figures, lines, attachments, levels) with Approve / Reject-with-reason via the same workflow; `DocumentWorkflow::reject()`; opt-in approval notices (in-app/email/digest); manifest + service worker caching static assets only; phone idle timeout setting.
+- Deferred: push notifications (outside service); offline queues; charts; designed app icon.
+- Tests: 532 passed (incl. form harness); Larastan 0; Pint passed.
