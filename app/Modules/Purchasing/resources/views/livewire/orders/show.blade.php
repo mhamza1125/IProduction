@@ -22,7 +22,9 @@
             @can('purchase_orders.cancel') <x-button variant="ghost" x-on:click="ask = 'short'">{{ __('Close short') }}</x-button> @endcan
         @endif
         @if (! $order->isDraft())
-            @can('purchase_orders.print') <a href="{{ route('purchasing.orders.print', $order) }}" target="_blank" class="inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-sm font-medium text-muted hover:bg-hover"><x-icon name="printer" class="size-4" /> {{ __('Print') }}</a> @endcan
+            @can('purchase_orders.print')
+                <x-print-button :url="route('purchasing.orders.print', $order)" type="purchase_order" />
+            @endcan
         @endif
 
         <div x-show="ask" x-cloak class="mt-2 flex w-full flex-wrap items-end gap-2 rounded-md bg-sunken p-3">

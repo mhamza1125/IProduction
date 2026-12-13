@@ -8,6 +8,7 @@ use App\Modules\Delivery\Models\DeliveryReturn;
 use App\Modules\Delivery\Models\Invoice;
 use App\Modules\Delivery\Services\Packing;
 use App\Support\Printing\Printer;
+use App\Support\Printing\Templates\PrintTemplates;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -17,6 +18,11 @@ class PrintController
     {
         abort_if($delivery->isDraft() || $delivery->isCancelled(), 403, 'Allocate the delivery before printing it.');
 
+        // A designed print template (Y2), when chosen or set as the default.
+        if ($designed = app(PrintTemplates::class)->respond($request, 'delivery', $delivery)) {
+            return $designed;
+        }
+
         return $printer->respond($request, 'delivery::print.delivery', ['delivery' => $delivery->load(['customer', 'lines.variant.item.stockUnit', 'lines.orderLine.order', 'lines.allocations.lot'])], $delivery->number);
     }
 
@@ -24,6 +30,11 @@ class PrintController
     {
         abort_if($delivery->isDraft() || $delivery->isCancelled(), 403, 'Allocate the delivery before printing its packing list.');
         $delivery->load(['customer', 'packingList.cartons.lines.deliveryLine.variant.item', 'packingList.cartons.lines.deliveryLine.orderLine.order']);
+
+        // A designed print template (Y2), when chosen or set as the default.
+        if ($designed = app(PrintTemplates::class)->respond($request, 'packing_list', $delivery)) {
+            return $designed;
+        }
 
         return $printer->respond($request, 'delivery::print.packing', [
             'delivery' => $delivery,
@@ -34,6 +45,11 @@ class PrintController
     public function invoice(Request $request, Invoice $invoice, Printer $printer): Response
     {
         abort_if($invoice->isDraft(), 403, 'Approve the invoice before printing it.');
+
+        // A designed print template (Y2), when chosen or set as the default.
+        if ($designed = app(PrintTemplates::class)->respond($request, 'invoice', $invoice)) {
+            return $designed;
+        }
 
         return $printer->respond($request, 'delivery::print.invoice', ['invoice' => $invoice->load(['customer', 'lines.variant.item.stockUnit', 'lines.orderLine.order', 'lines.deliveryLine.delivery'])], $invoice->number);
     }

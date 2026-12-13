@@ -8,6 +8,7 @@ use App\Modules\Finance\Models\GlAccount;
 use App\Modules\Finance\Models\Journal;
 use App\Modules\Finance\Models\JournalLine;
 use App\Modules\Finance\Models\MoneyAccount;
+use App\Modules\Finance\Printing\PaymentVoucherTemplate;
 use App\Modules\Finance\Services\JournalEntry;
 use App\Modules\Finance\Services\JournalPoster;
 use App\Modules\Finance\Services\Ledgers;
@@ -30,6 +31,7 @@ use App\Support\Modules\DocumentType;
 use App\Support\Modules\ModuleServiceProvider;
 use App\Support\Modules\NavItem;
 use App\Support\Modules\PermissionSet;
+use App\Support\Printing\Templates\PrintTemplates;
 use App\Support\Regional\Regional;
 use Carbon\CarbonInterface;
 
@@ -61,6 +63,8 @@ class FinanceServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        // Print templates (Y2).
+        PrintTemplates::register(PaymentVoucherTemplate::class);
 
         // Approval limits (X3) compare amounts in base currency at the document date's rate.
         ApprovalLimits::convertUsing(function (string $amount, string $currency, CarbonInterface $date): ?string {

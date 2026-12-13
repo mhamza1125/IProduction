@@ -35,7 +35,7 @@
         <x-button variant="ghost" x-on:click="ask = 'cancel'">{{ __('Cancel document') }}</x-button>
     @endif
     @if ($printRoute && $user->can("$key.print"))
-        <a href="{{ $printRoute }}" target="_blank" class="inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-sm font-medium text-muted hover:bg-hover"><x-icon name="printer" class="size-4" /> {{ __('Print') }}</a>
+        <x-print-button :url="$printRoute" :type="$document->documentType()" />
     @endif
 
     <div x-show="ask" x-cloak class="mt-2 flex w-full flex-wrap items-end gap-2 rounded-md bg-sunken p-3">

@@ -5,6 +5,9 @@ namespace App\Modules\Delivery;
 use App\Modules\Core\Services\CustomFields;
 use App\Modules\Delivery\Models\Delivery;
 use App\Modules\Delivery\Models\Invoice;
+use App\Modules\Delivery\Printing\DeliveryNoteTemplate;
+use App\Modules\Delivery\Printing\InvoiceTemplate;
+use App\Modules\Delivery\Printing\PackingListTemplate;
 use App\Modules\Delivery\Services\CreditNotes;
 use App\Modules\Delivery\Services\Deliveries;
 use App\Modules\Delivery\Services\DeliveryReturns;
@@ -16,6 +19,7 @@ use App\Support\Modules\DocumentType;
 use App\Support\Modules\ModuleServiceProvider;
 use App\Support\Modules\NavItem;
 use App\Support\Modules\PermissionSet;
+use App\Support\Printing\Templates\PrintTemplates;
 
 /**
  * Delivery and billing (specification, Module 9): deliveries, packing lists,
@@ -50,6 +54,10 @@ class DeliveryServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        // Print templates (Y2).
+        PrintTemplates::register(InvoiceTemplate::class);
+        PrintTemplates::register(DeliveryNoteTemplate::class);
+        PrintTemplates::register(PackingListTemplate::class);
         // Custom fields (Y1).
         CustomFields::register('invoice', 'Invoices', Invoice::class);
         CustomFields::register('delivery', 'Deliveries', Delivery::class);

@@ -12,6 +12,7 @@ use App\Modules\Purchasing\Models\QualityInspection;
 use App\Modules\Purchasing\Services\QualityInspections;
 use App\Modules\Sales\Models\SalesOrder;
 use App\Modules\Sales\Models\SalesOrderLine;
+use App\Modules\Sales\Printing\ProformaTemplate;
 use App\Modules\Sales\Services\CreditControl;
 use App\Modules\Sales\Services\Planning;
 use App\Modules\Sales\Services\ReceiptReservations;
@@ -21,6 +22,7 @@ use App\Support\Modules\DocumentType;
 use App\Support\Modules\ModuleServiceProvider;
 use App\Support\Modules\NavItem;
 use App\Support\Modules\PermissionSet;
+use App\Support\Printing\Templates\PrintTemplates;
 
 /**
  * Sales (Module 5, later Module 9): sales orders and planning.
@@ -55,6 +57,8 @@ class SalesServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        // Print templates (Y2).
+        PrintTemplates::register(ProformaTemplate::class);
         // Custom fields (Y1).
         CustomFields::register('sales_order', 'Sales orders', SalesOrder::class);
 

@@ -91,6 +91,7 @@ class CoreServiceProvider extends ModuleServiceProvider
             new PermissionSet('stages', 'Production stages', ['view', 'create', 'edit', 'delete'], 'Settings', 'production'),
             new PermissionSet('lookups', 'Lookups', ['view', 'create', 'edit', 'delete'], 'Settings'),
             new PermissionSet('custom_fields', 'Custom fields', ['view', 'edit'], 'Settings'),
+            new PermissionSet('print_templates', 'Print templates', ['view', 'edit'], 'Settings'),
             new PermissionSet('audit_log', 'Audit log', ['view', 'export'], 'Settings'),
             // Master-data import (P13); each type also needs its own create/edit permission.
             new PermissionSet('imports', 'Data import', ['view', 'create'], 'Settings'),

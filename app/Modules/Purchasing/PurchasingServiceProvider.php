@@ -13,12 +13,15 @@ use App\Modules\Purchasing\Models\LandedCost;
 use App\Modules\Purchasing\Models\PurchaseOrder;
 use App\Modules\Purchasing\Models\PurchaseOrderLine;
 use App\Modules\Purchasing\Models\VendorBill;
+use App\Modules\Purchasing\Printing\GoodsReceiptTemplate;
+use App\Modules\Purchasing\Printing\PurchaseOrderTemplate;
 use App\Modules\Purchasing\Services\PurchaseOrders;
 use App\Modules\Purchasing\Services\Tolerance;
 use App\Support\Modules\DocumentType;
 use App\Support\Modules\ModuleServiceProvider;
 use App\Support\Modules\NavItem;
 use App\Support\Modules\PermissionSet;
+use App\Support\Printing\Templates\PrintTemplates;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -48,6 +51,9 @@ class PurchasingServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        // Print templates (Y2).
+        PrintTemplates::register(PurchaseOrderTemplate::class);
+        PrintTemplates::register(GoodsReceiptTemplate::class);
         // Custom fields (Y1).
         CustomFields::register('purchase_order', 'Purchase orders', PurchaseOrder::class);
 

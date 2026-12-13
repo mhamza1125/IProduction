@@ -6,6 +6,7 @@ use App\Modules\Core\Services\Settings;
 use App\Modules\Sales\Models\Quotation;
 use App\Modules\Sales\Models\SalesOrder;
 use App\Support\Printing\Printer;
+use App\Support\Printing\Templates\PrintTemplates;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -26,6 +27,11 @@ class PrintController
     public function proforma(Request $request, SalesOrder $order, Printer $printer, Settings $settings): Response
     {
         abort_if($order->isCancelled(), 403, 'A cancelled order has no proforma invoice.');
+
+        // A designed print template (Y2), when chosen or set as the default.
+        if ($designed = app(PrintTemplates::class)->respond($request, 'proforma', $order)) {
+            return $designed;
+        }
 
         return $printer->respond($request, 'sales::print.proforma', [
             'order' => $order->load(['customer', 'lines.variant.item.stockUnit']),

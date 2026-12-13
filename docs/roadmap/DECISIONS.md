@@ -263,3 +263,9 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **Values live outside the record**, so the document lock does not block them. Like the export shipping fields, custom fields stay editable on approved documents and have no accounting effect.
 - **A restricted field reuses the sensitive-data permissions** (cost, profit, salary, bank balance) instead of a new permission per field, so access follows the roles already set up.
 - **The key and type cannot change once values exist**: stored values would no longer match. A new field replaces it, and the old one is made inactive.
+
+## Y2 – Print templates
+- **Settings, not markup**: a template is a validated settings array rendered by one escaped Blade view. A template language (Blade, Twig, Mustache) would be more flexible, but even a sandboxed one is an injection and maintenance risk. The fixed set of options covers the layouts customers usually ask for.
+- **The built-in printouts stay** and are used whenever no template is chosen or set as default. Existing installs print exactly as before, and the standard layout is always one click away.
+- **Each module describes its own documents** (`TemplateType`), so adding a document type to the designer needs no change to the designer itself.
+- **The export file is plain JSON** with a format marker and version. Importing re-validates everything, and the imported template is never made the default automatically.

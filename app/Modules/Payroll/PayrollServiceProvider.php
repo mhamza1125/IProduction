@@ -9,6 +9,7 @@ use App\Modules\Payroll\Models\FinalSettlement;
 use App\Modules\Payroll\Models\LeaveRequest;
 use App\Modules\Payroll\Models\PayrollLine;
 use App\Modules\Payroll\Models\SalaryAdvance;
+use App\Modules\Payroll\Printing\PayslipTemplate;
 use App\Modules\Payroll\Services\Attendance;
 use App\Modules\Payroll\Services\Leave;
 use App\Modules\Payroll\Services\LoansAndAdvances;
@@ -20,6 +21,7 @@ use App\Support\Modules\DocumentType;
 use App\Support\Modules\ModuleServiceProvider;
 use App\Support\Modules\NavItem;
 use App\Support\Modules\PermissionSet;
+use App\Support\Printing\Templates\PrintTemplates;
 
 /**
  * Attendance and payroll (specification, Module 11).
@@ -48,6 +50,8 @@ class PayrollServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        // Print templates (Y2).
+        PrintTemplates::register(PayslipTemplate::class);
 
         // Payments to an employee can be allocated to posted payroll lines.
         Payables::register('payroll.lines', fn ($payee) => $payee instanceof Employee

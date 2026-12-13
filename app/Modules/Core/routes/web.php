@@ -3,6 +3,7 @@
 use App\Modules\Core\Http\AttachmentController;
 use App\Modules\Core\Http\ImportTemplateController;
 use App\Modules\Core\Http\LabelController;
+use App\Modules\Core\Http\PrintTemplateController;
 use App\Modules\Core\Http\SupportBundleController;
 use App\Modules\Core\Livewire\AuditLog;
 use App\Modules\Core\Livewire\Currencies;
@@ -38,6 +39,9 @@ Route::middleware('auth')->name('core.')->group(function () {
         Route::get('company', Settings\Company::class)->middleware('can:settings.view')->name('settings.company');
         Route::get('approvals', Settings\Approvals::class)->middleware('can:settings.view')->name('settings.approvals');
         Route::get('custom-fields', Settings\CustomFields::class)->middleware('can:custom_fields.view')->name('settings.custom-fields');
+        Route::get('print-templates', Settings\PrintTemplates::class)->middleware('can:print_templates.view')->name('settings.print-templates');
+        Route::get('print-templates/preview', [PrintTemplateController::class, 'preview'])->middleware('can:print_templates.view')->name('print-templates.preview');
+        Route::get('print-templates/{template}/export', [PrintTemplateController::class, 'export'])->middleware('can:print_templates.view')->name('print-templates.export');
         Route::get('period-lock', Settings\PeriodLock::class)->middleware('can:settings.view')->name('settings.period-lock');
         Route::get('payroll', Settings\Payroll::class)->middleware(['module:payroll', 'can:settings.view'])->name('settings.payroll');
         Route::get('system', Settings\SystemHealth::class)->middleware('can:system.view')->name('system.health');

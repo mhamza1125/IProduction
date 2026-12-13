@@ -4,6 +4,7 @@
         'core.settings.company' => 'Company',
         'core.settings.approvals' => 'Approvals',
         'core.settings.custom-fields' => 'Custom fields',
+        'core.settings.print-templates' => 'Print templates',
         'core.settings.period-lock' => 'Period lock',
         'core.settings.modules' => 'Modules',
         'core.settings.email' => 'Email',

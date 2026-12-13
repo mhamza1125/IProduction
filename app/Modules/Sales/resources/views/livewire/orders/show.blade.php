@@ -43,7 +43,9 @@
             @can('sales_orders.print') <a href="{{ route('sales.orders.print', $order) }}" target="_blank" class="inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-sm font-medium text-muted hover:bg-hover"><x-icon name="printer" class="size-4" /> {{ __('Print') }}</a> @endcan
         @endif
         @if (! $order->isCancelled())
-            @can('sales_orders.print') <a href="{{ route('sales.orders.proforma', $order) }}" target="_blank" class="inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-sm font-medium text-muted hover:bg-hover"><x-icon name="printer" class="size-4" /> {{ __('Proforma invoice') }}</a> @endcan
+            @can('sales_orders.print')
+                <x-print-button :url="route('sales.orders.proforma', $order)" type="proforma" :label="__('Proforma invoice')" />
+            @endcan
         @endif
         <div x-show="ask" x-cloak class="mt-2 flex w-full flex-wrap items-end gap-2 rounded-md bg-sunken p-3">
             <x-input :label="__('Reason')" wire:model="reason" class="min-w-64 flex-1" />
