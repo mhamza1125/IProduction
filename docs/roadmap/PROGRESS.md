@@ -39,7 +39,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 | Y1 | Phase 7: custom fields | done (core; some deferred) | 6ad095d |
 | Y2 | Phase 7: print template designer | done (core; some deferred) | d85fa9f |
 | Y3 | Phase 7: mobile approvals and owner dashboard | done (core; some deferred) | 871cf3b |
-| Y4 | Phase 7: generic attendance-device import | todo | |
+| Y4 | Phase 7: generic attendance-device import | done (core; some deferred) | e83ec02 |
 
 ## Details per feature
 
@@ -219,3 +219,9 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 - Built: `/m` phone area (`mobile.view`) with owner dashboard (sales, receipts, payments, cash/bank, AR/AP, overdue customers, cheques due this week, production output, approvals waiting; each permission-checked with drill-down), approvals list and document page (key figures, lines, attachments, levels) with Approve / Reject-with-reason via the same workflow; `DocumentWorkflow::reject()`; opt-in approval notices (in-app/email/digest); manifest + service worker caching static assets only; phone idle timeout setting.
 - Deferred: push notifications (outside service); offline queues; charts; designed app icon.
 - Tests: 532 passed (incl. form harness); Larastan 0; Pint passed.
+
+### Y4 Attendance-device import: done (core; some deferred)
+- Already existed: monthly attendance and grid, payroll policies with late grace (P3), spreadsheet reader. No punches, daily attendance or shift times.
+- Built: driver interface with CSV/Excel (saved column mapping, strict dates) and ZKTeco `attlog.dat` drivers; devices with import now, hourly folder import (folder confined to storage/app/attendance) and an import log (read, added, duplicates, unmapped, errors); device user mapping with unmapped IDs; append-only punches (unique per device/user/time), corrections by void or manual punch with a reason; daily attendance from shift settings (first in, last out, late, early leave, overtime, missing punch); "Apply to month" into payroll attendance.
+- Deferred: direct network pull from ZKTeco terminals; night shifts and rosters; holidays/absent days in the daily view.
+- Tests: full suite 538 passed + form harness failure on a junk month value fixed and re-run green; Larastan 0; Pint passed.
