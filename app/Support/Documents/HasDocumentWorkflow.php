@@ -3,6 +3,7 @@
 namespace App\Support\Documents;
 
 use App\Models\User;
+use App\Modules\Core\Services\ApprovalNotices;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
@@ -45,6 +46,13 @@ trait HasDocumentWorkflow
             // New documents start as drafts (the database default), known to the model right away.
             if ($document->getAttribute('status') === null) {
                 $document->setAttribute('status', DocumentStatus::DRAFT);
+            }
+        });
+
+        // Y3: the users who can approve a new draft are told it is waiting.
+        static::created(function (self $document) {
+            if (auth()->id() !== null && app(Approvals::class)->required($document->documentType())) {
+                app(ApprovalNotices::class)->notify($document);
             }
         });
 

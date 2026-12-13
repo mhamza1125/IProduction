@@ -27,6 +27,8 @@ class Security extends Component
 
     public string $idle_minutes = '120';
 
+    public string $mobile_idle_minutes = '30';
+
     public bool $require_2fa = false;
 
     public string $require_2fa_permissions = '';
@@ -51,6 +53,7 @@ class Security extends Component
             'lockout_attempts' => ['required', 'integer', 'between:0,1000'],
             'lockout_minutes' => ['required', 'integer', 'between:1,10080'],
             'idle_minutes' => ['required', 'integer', 'between:5,1440'],
+            'mobile_idle_minutes' => ['required', 'integer', 'between:5,1440'],
             'require_2fa' => ['boolean'],
             'require_2fa_permissions' => [Rule::requiredIf($this->require_2fa), 'nullable', 'string', 'max:1000', 'regex:/^[a-z0-9_.*,\s]*$/'],
         ], ['require_2fa_permissions.regex' => __('Use permission names separated by commas; * matches anything (e.g. users.*, *.approve).')]);

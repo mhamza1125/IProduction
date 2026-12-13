@@ -13,6 +13,7 @@
                 <x-input :label="__('Lock an account after this many wrong passwords')" type="number" min="0" max="1000" wire:model="lockout_attempts" :help="__('0 never locks. Administrators are alerted when an account locks.')" />
                 <x-input :label="__('Lock for (minutes)')" type="number" min="1" max="10080" wire:model="lockout_minutes" />
                 <x-input :label="__('Sign out after idle (minutes)')" type="number" min="5" max="1440" wire:model="idle_minutes" />
+                <x-input :label="__('On the phone area (minutes)')" type="number" min="5" max="1440" wire:model="mobile_idle_minutes" />
             </div>
         </x-card>
 

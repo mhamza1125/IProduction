@@ -4,6 +4,7 @@ namespace App\Support\Documents;
 
 use App\Models\User;
 use App\Modules\Core\Notifications\DocumentReturned;
+use App\Modules\Core\Services\ApprovalNotices;
 use App\Modules\Core\Services\NotificationPreferences;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
@@ -83,6 +84,7 @@ class DocumentWorkflow
                 $levels = ['level' => $given['step']['level'], 'of' => $given['of']];
                 if (! $given['final']) {
                     $this->log($doc, 'approved', $levels + ['label' => $given['step']['label'], 'pending' => true]);
+                    app(ApprovalNotices::class)->notify($doc);
 
                     return;
                 }
@@ -138,6 +140,32 @@ class DocumentWorkflow
             if ($creator && $creator->id !== auth()->id()) {
                 $url = method_exists($doc, 'showUrl') ? $doc->showUrl() : null;
                 app(NotificationPreferences::class)->send([$creator], new DocumentReturned((string) $doc->getAttribute('number'), $reason, $url), 'document_returned');
+            }
+        });
+    }
+
+    /**
+     * An approver turns a draft down (Y3): it stays a draft for its creator to
+     * fix or cancel, approvals given so far are voided, and the creator is told why.
+     *
+     * @template T of Model&Document
+     *
+     * @param  T  $document
+     * @return T
+     */
+    public function reject(Model&Document $document, string $reason): Model&Document
+    {
+        $this->requireReason($reason);
+
+        return $this->transition($document, function (Model&Document $doc) use ($reason) {
+            $this->expectStatus($doc, [DocumentStatus::DRAFT], 'rejected');
+            SeparationOfDuties::assertNotCreator($doc->getAttribute('created_by'), (string) $doc->getAttribute('number'));
+            $this->limits->void($doc, 'Rejected: '.$reason);
+            $this->log($doc, 'rejected', ['reason' => $reason]);
+            $creator = $doc->getAttribute('created_by') ? User::query()->find($doc->getAttribute('created_by')) : null;
+            if ($creator && $creator->id !== auth()->id()) {
+                $url = method_exists($doc, 'showUrl') ? $doc->showUrl() : null;
+                app(NotificationPreferences::class)->send([$creator], new DocumentReturned((string) $doc->getAttribute('number'), __('Rejected: :reason', ['reason' => $reason]), $url), 'document_returned');
             }
         });
     }

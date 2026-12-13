@@ -11,6 +11,9 @@ use App\Modules\Core\Livewire\Imports;
 use App\Modules\Core\Livewire\Inbox;
 use App\Modules\Core\Livewire\Labels;
 use App\Modules\Core\Livewire\Lookups;
+use App\Modules\Core\Livewire\Mobile\Approval;
+use App\Modules\Core\Livewire\Mobile\Approvals;
+use App\Modules\Core\Livewire\Mobile\Home;
 use App\Modules\Core\Livewire\Roles;
 use App\Modules\Core\Livewire\Settings;
 use App\Modules\Core\Livewire\Setup;
@@ -18,6 +21,13 @@ use App\Modules\Core\Livewire\Stages;
 use App\Modules\Core\Livewire\Units;
 use App\Modules\Core\Livewire\Users;
 use Illuminate\Support\Facades\Route;
+
+// Phone area (Y3): owner dashboard and approvals.
+Route::middleware(['auth', 'can:mobile.view'])->prefix('m')->name('mobile.')->group(function () {
+    Route::get('/', Home::class)->name('home');
+    Route::get('approvals', Approvals::class)->name('approvals');
+    Route::get('approvals/{type}/{id}', Approval::class)->whereNumber('id')->name('approval');
+});
 
 Route::middleware('auth')->name('core.')->group(function () {
     Route::get('attachments/{attachment}', AttachmentController::class)->name('attachments.download');

@@ -269,3 +269,10 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **The built-in printouts stay** and are used whenever no template is chosen or set as default. Existing installs print exactly as before, and the standard layout is always one click away.
 - **Each module describes its own documents** (`TemplateType`), so adding a document type to the designer needs no change to the designer itself.
 - **The export file is plain JSON** with a format marker and version. Importing re-validates everything, and the imported template is never made the default automatically.
+
+## Y3 – Mobile approvals and owner dashboard
+- **A separate light layout at `/m` that reuses the desktop services**, instead of making every desktop screen responsive or building a native app. The approval screen calls the same `DocumentWorkflow`, so there is no second set of approval rules.
+- **Reject keeps the document as a draft** (and voids partial approvals), rather than cancelling it: the creator can fix and resubmit, and cancelling stays a deliberate act with its own permission.
+- **The approval notice is sent when a draft is created** because the system has no separate "submit" step. It is **opt-in** (off until a user chooses in-app, email or digest), because the bell already counts documents awaiting each user's approval. Turning it on for everyone would add a notification for every draft.
+- **The service worker never caches HTML or data**, only built assets and icons, so a lost phone holds no business data offline. There are no push notifications, because they need an outside push service, against the offline/standalone rule.
+- **The phone has its own idle timeout** (default 30 minutes): phones are lost more easily than office desks. Livewire requests from `/m` pages are recognised by their referrer.

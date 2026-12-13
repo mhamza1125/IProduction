@@ -3,6 +3,7 @@
 namespace App\Modules\Core\Services;
 
 use App\Models\User;
+use App\Modules\Core\Notifications\ApprovalRequested;
 use App\Modules\Core\Notifications\DocumentReturned;
 use App\Modules\Core\Notifications\QueuedMail;
 use App\Modules\Core\Notifications\SystemAlert;
@@ -19,11 +20,20 @@ class NotificationPreferences
 {
     public const CHANNELS = ['in_app' => 'In the app', 'email' => 'Email only', 'both' => 'App and email', 'digest' => 'App + daily email summary', 'off' => 'Off'];
 
+    /**
+     * Types that are off until the user turns them on (Y3: the bell already
+     * counts documents awaiting approval, so a notice per draft is opt-in).
+     *
+     * @var array<string, string>
+     */
+    public const DEFAULT_CHANNELS = ['approval_requested' => 'off'];
+
     /** type => description (keyed registry: modules add their types). */
     /** @var array<string, string> */
     private static array $types = [
         'system_alerts' => 'System alerts (backups, failed jobs, scheduled tasks)',
-        'document_returned' => 'A document of mine was returned to draft',
+        'document_returned' => 'A document of mine was returned to draft or rejected',
+        'approval_requested' => 'A document waits for my approval',
     ];
 
     /** type => notification class (used by the daily digest). */
@@ -31,6 +41,7 @@ class NotificationPreferences
     private static array $classes = [
         'system_alerts' => SystemAlert::class,
         'document_returned' => DocumentReturned::class,
+        'approval_requested' => ApprovalRequested::class,
     ];
 
     /** @param  class-string<Notification>  $class */
@@ -61,7 +72,7 @@ class NotificationPreferences
     {
         $channel = DB::table('notification_preferences')->where('user_id', $user->id)->where('type', $type)->value('channel');
 
-        return is_string($channel) && isset(self::CHANNELS[$channel]) ? $channel : 'in_app';
+        return is_string($channel) && isset(self::CHANNELS[$channel]) ? $channel : (self::DEFAULT_CHANNELS[$type] ?? 'in_app');
     }
 
     public function set(User $user, string $type, string $channel): void

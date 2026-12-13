@@ -25,6 +25,8 @@ class SecurityPolicy
         'security.lockout_minutes' => 15,
         // Sign out after this many idle minutes.
         'security.idle_minutes' => 120,
+        // The phone area (/m, Y3) signs out sooner: phones are lost more often than desks.
+        'security.mobile_idle_minutes' => 30,
         // Users holding any of these permissions must turn on two-factor sign-in.
         'security.require_2fa' => false,
         'security.require_2fa_permissions' => 'settings.edit, users.*, roles.*, *.approve, *.post, credit.override',

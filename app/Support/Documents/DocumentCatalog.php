@@ -42,6 +42,18 @@ class DocumentCatalog
         return $this->classes = $found;
     }
 
+    /** @return class-string<Model&Document>|null the model of a document type key (e.g. "purchase_order") */
+    public function classFor(string $documentType): ?string
+    {
+        foreach ($this->classes() as $class) {
+            if ((new $class)->documentType() === $documentType) {
+                return $class;
+            }
+        }
+
+        return null;
+    }
+
     /** URL of the screen that shows $document, or null if none is found. */
     public function url(Model&Document $document): ?string
     {
