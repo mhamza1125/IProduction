@@ -5,6 +5,57 @@ Each feature has a plan in `plans/Pxx.md`, its own commit, and an entry in `PROG
 
 **Final state:** all 449 tests pass (3,731 assertions), including the form-submission harness (every action of every screen). Larastan level 6: 0 errors. Pint: passed. `composer audit`: no advisories (Laravel 13.46).
 
+## Update: Phase 7 (Y1–Y4), product maturity
+
+**Current state:** 539 tests (4,640+ assertions). The last full run had one failure, in the form-submission harness, caused by a junk month value on the daily attendance screen. It was fixed and the harness re-run green; the other 538 passed. Larastan level 6: 0 errors. Pint: passed. Six new migrations.
+
+| # | Feature | Status | Commit |
+|---|---|---|---|
+| Y1 | Custom fields | done, some deferred | 6ad095d |
+| Y2 | Print template designer | done, some deferred | d85fa9f |
+| Y3 | Mobile approvals and owner dashboard | done, some deferred | 871cf3b |
+| Y4 | Attendance-device import | done, some deferred | e83ec02 |
+
+**Blocked:** none. Before each feature, existing code was checked and reused. PROGRESS.md lists what existed for each one.
+
+**What each adds:**
+
+- **Y1 Custom fields** (Settings › Custom fields):
+  - 8 field types on items, customers, vendors, employees, sales and purchase orders, invoices, deliveries and PTCs;
+  - shown on forms, detail pages, list filters and columns, exports, master imports (`cf_` columns) and print templates;
+  - changes are logged; a field can be made inactive or restricted to a sensitive-data permission;
+  - storage is typed and indexed (DECISIONS).
+- **Y2 Print templates** (Settings › Print templates):
+  - layouts kept as validated data for 8 document types (paper, logo position, header/footer, fields, custom fields, column order, terms, signatures), rendered by one escaped view, so templates cannot inject code;
+  - default or chosen template when printing; the standard layout is unchanged when no template is used;
+  - live preview on sample data; JSON export and import.
+- **Y3 Phone area** (`/m`, `mobile.view`):
+  - owner dashboard: sales, receipts, payments, cash and bank, AR/AP, overdue customers, cheques due, production output, approvals waiting;
+  - approve, or reject with a reason, through the same workflow as the desktop;
+  - opt-in approval notices;
+  - installable as a PWA whose service worker caches only static assets;
+  - its own idle timeout.
+- **Y4 Attendance devices**:
+  - CSV/Excel (column mapping) and ZKTeco `attlog.dat` drivers;
+  - user mapping, duplicate-free imports, corrections with a reason that keep the original punch;
+  - daily attendance (late, early leave, overtime, missing punch) from the shift settings, rolled into payroll's monthly attendance;
+  - "Import now", an hourly folder import, and an import log.
+
+**Deferred in this round:**
+
+- **Y1:** range filters; fields on document lines.
+- **Y2:** template picker on the packing-list and payslip buttons (the default template already applies there); extra fonts.
+- **Y3:** push notifications (they need an outside service); offline queues.
+- **Y4:** live network pull from ZKTeco terminals; night shifts and rosters.
+
+**Review first (this round):**
+
+1. **The approval workflow gained hooks:** `reject()`, and approval notices on draft creation. Notices are **off by default** per user, because the bell already counts waiting documents. Turn them on in notification preferences.
+2. **`/m` needs the new `mobile.view` permission.** Managers have it through `*.view`. Grant it to other roles that should use the phone area.
+3. **Shift times** (HR › Attendance Devices › Shift) default to 09:00–17:00. Set them before applying device attendance to a month. "Apply to month" overwrites days present, late and overtime in that month's attendance.
+4. **The scheduled attendance import** reads only folders under `storage/app/attendance/<name>`. Create those folders, and point the device software or USB copies there.
+5. **The PWA icon** is a plain generated colour square. Replace `public/icons/app-*.png` with your logo.
+
 ## Update: Tier 1 (P23–P26) and Phase 6 (X1–X6)
 
 **Current state:** all 516 tests pass (4,403 assertions), including the form-submission harness. Larastan level 6: 0 errors. Pint: passed. Twelve new migrations, none edited after commit.
