@@ -37,7 +37,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 | X5 | Phase 6: quality inspection on goods receipts | done (core; some deferred) | 037df1e |
 | X6 | Phase 6: budgets and budget vs actual | done (core; some deferred) | 00ebaac |
 | Y1 | Phase 7: custom fields | done (core; some deferred) | 6ad095d |
-| Y2 | Phase 7: print template designer | todo | |
+| Y2 | Phase 7: print template designer | done (core; some deferred) | d85fa9f |
 | Y3 | Phase 7: mobile approvals and owner dashboard | todo | |
 | Y4 | Phase 7: generic attendance-device import | todo | |
 
@@ -207,3 +207,9 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 - Built: field definitions per entity (8 types, choices, required, default, help, order, active, list column, restriction to a sensitive-data permission) on Settings › Custom fields; entities registered by their modules (items, customers, vendors, employees, sales orders, purchase orders, invoices, deliveries, PTCs); typed indexed value table; form inputs, detail views, list filters and columns, exports, `cf_` import columns with validation; change log; `displayAll()` for Y2 templates.
 - Deferred: range filters; fields on document lines; per-user list columns.
 - Tests: 522 passed (incl. form harness); Larastan 0; Pint passed.
+
+### Y2 Print template designer: done (core; some deferred)
+- Already existed: Printer (print + dompdf), hand-written printouts, export trade terms, Y1 custom fields.
+- Built: template types registered by modules (invoice with export shipping fields, proforma, delivery note, packing list, purchase order, goods receipt, payment voucher, payslip); templates as normalised data (paper, orientation, font size, logo position, header/footer, fields, custom fields, column choice and order, totals, terms, signatures) rendered by one escaped view; several templates per type with one default, chosen from the print button, standard layout kept; designer with live preview on sample data; JSON export/import.
+- Deferred: template picker on packing list and payslip buttons (default template applies); extra fonts and per-template logos; repeating table headers.
+- Tests: full suite 524 passed + 3 failing checks (form harness, demo screens, translatable text) fixed in Y2 files and re-run green; Larastan 0; Pint passed.
