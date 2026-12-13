@@ -36,7 +36,7 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 | X4 | Phase 6: purchase requisitions | done (core; some deferred) | a2df892 |
 | X5 | Phase 6: quality inspection on goods receipts | done (core; some deferred) | 037df1e |
 | X6 | Phase 6: budgets and budget vs actual | done (core; some deferred) | 00ebaac |
-| Y1 | Phase 7: custom fields | todo | after X1–X6 |
+| Y1 | Phase 7: custom fields | done (core; some deferred) | 6ad095d |
 | Y2 | Phase 7: print template designer | todo | |
 | Y3 | Phase 7: mobile approvals and owner dashboard | todo | |
 | Y4 | Phase 7: generic attendance-device import | todo | |
