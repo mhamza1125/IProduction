@@ -53,6 +53,8 @@ class PayrollServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        // Records shown on customer / vendor / employee / contractor profiles.
+        Profile\Sections::register();
         if ($this->app->runningInConsole()) {
             $this->commands([Console\ImportAttendance::class]);
         }

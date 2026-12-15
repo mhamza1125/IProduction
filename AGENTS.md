@@ -72,6 +72,7 @@ app/Modules/Inventory/
 - Hooks between modules (e.g. `PostStockAdjustment::afterStock('finance.journal', ...)`) and usage checks (`Model::whenUsed('module.key', ...)`) are keyed so repeated boots don't register twice.
 - Lock rows you are about to change based on their current value (`lockForUpdate()` inside a transaction): stock balances, sequences, lots whose cost changes.
 - Add `LogsActivity` to models whose changes people will ask about later.
+- Records that belong to a customer, vendor, employee or contractor appear on their profile through `App\Support\Profiles\ProfileSections::register()` (the module's `Profile\Sections`, with the view permission and, for pay or cost, an amount permission). New modules register their own sections.
 - Company-specific values (name, tax numbers, tolerances, lock date) come from `App\Modules\Core\Services\Settings`, not config or constants.
 - Unknown or "none" values are NULL, never 0. A master record used in a transaction can only be deactivated, not deleted. Inactive records cannot be picked in new documents.
 

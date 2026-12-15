@@ -63,6 +63,8 @@ class ProductionServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        // Records shown on customer / vendor / employee / contractor profiles.
+        Profile\Sections::register();
         // Custom fields (Y1).
         CustomFields::register('ptc', 'PTCs', Ptc::class);
 

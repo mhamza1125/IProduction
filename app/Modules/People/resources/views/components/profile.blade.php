@@ -28,6 +28,9 @@
 
             {{ $slot }}
 
+            {{-- Records from every module, by section (permission-checked), loaded after the page. --}}
+            <livewire:people::profile-tabs :type="$resource === 'customers' ? 'customer' : ($resource === 'vendors' ? 'vendor' : ($resource === 'employees' ? 'employee' : 'contractor'))" :profile-id="$record->getKey()" :key="'tabs-'.$resource.'-'.$record->getKey()" />
+
             <x-card :title="__('Attachments')">
                 <livewire:core::shared.attachments :model="$record" :key="'att-'.$record->id" />
             </x-card>

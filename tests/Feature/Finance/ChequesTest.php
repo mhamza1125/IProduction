@@ -134,7 +134,7 @@ it('tracks issued cheques and reverses the payment when one is cancelled', funct
     $vendor = Vendor::factory()->create();
     $bill = $moves->postExpense(approver(DocumentWorkflow::class)->approve($moves->saveExpense(null, ['expense_date' => '2026-11-05', 'expense_account_id' => GlAccount::system('utilities')->id, 'vendor_id' => $vendor->id, 'amount' => '25000'])));
     $payment = Payment::query()->create(['number' => 'PAY-T-1', 'payment_date' => '2026-11-06', 'payee_kind' => 'vendor', 'payee_type' => $vendor->getMorphClass(), 'payee_id' => $vendor->id,
-        'money_account_id' => $this->bank->id, 'amount' => '25000', 'cheque_no' => '9001', 'cheque_date' => '2026-12-15']);
+        'money_account_id' => $this->bank->id, 'amount' => '25000', 'cheque_no' => '9001', 'cheque_date' => now()->addMonth()->toDateString()]); // post-dated: after today
     app(PostPayment::class)(approver(DocumentWorkflow::class)->approve($payment), [['allocatable' => $bill, 'amount' => '25000']]);
 
     $cheque = Cheque::query()->sole();

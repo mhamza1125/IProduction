@@ -51,6 +51,8 @@ class PurchasingServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        // Records shown on customer / vendor / employee / contractor profiles.
+        Profile\Sections::register();
         // Print templates (Y2).
         PrintTemplates::register(PurchaseOrderTemplate::class);
         PrintTemplates::register(GoodsReceiptTemplate::class);

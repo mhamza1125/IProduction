@@ -26,6 +26,8 @@ class PeopleServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        // Records shown on customer / vendor / employee / contractor profiles.
+        Profile\Sections::register();
         // Custom fields (Y1).
         CustomFields::register('customer', 'Customers', Customer::class);
         CustomFields::register('vendor', 'Vendors', Vendor::class);

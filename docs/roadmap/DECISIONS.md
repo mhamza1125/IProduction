@@ -283,3 +283,10 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **Daily attendance is recomputed from punches, never typed**, and the monthly attendance is updated only by an explicit "Apply to month". The existing monthly grid and payroll keep working for companies without devices, and a posted month cannot change.
 - **The scheduled-import folder is a name under `storage/app/attendance`**, not a free server path: a user with device settings cannot make the import read arbitrary files, whose content could otherwise show up in the error messages.
 - **A day with one punch counts as present but is flagged** "missing punch" for HR to correct, rather than counting as absent: a missing clock-out is usually forgotten, not absence.
+
+## Profile history (customer / vendor / employee / contractor)
+- **Sections registered by each module**, not a profile page that queries every table, so modules stay independent and a new module adds its records with one registration.
+- **Built on the existing profile pages, not a new combined person table**: the records and indexes already exist, and the `party_id` already groups roles of one business.
+- **The timeline is built from dated documents, not the change history**: the change history records which system user made a change, and users are not linked to employees.
+- **Totals are per currency and leave out cancelled and draft documents**, which are still listed. A combined figure across currencies would need exchange rates that customer documents deliberately do not use.
+- **Loaded after the page, last 12 months by default**: long-serving workers and busy customers can have thousands of rows.
