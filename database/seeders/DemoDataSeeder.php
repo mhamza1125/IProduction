@@ -10,9 +10,12 @@ use App\Modules\Catalog\Models\ProductionRoute;
 use App\Modules\Catalog\Services\BomService;
 use App\Modules\Catalog\Services\VariantGenerator;
 use App\Modules\Core\Console\SyncPermissions;
+use App\Modules\Core\Models\ApprovalLevel;
+use App\Modules\Core\Models\CustomField;
 use App\Modules\Core\Models\Lookup;
 use App\Modules\Core\Models\Stage;
 use App\Modules\Core\Models\Unit;
+use App\Modules\Core\Services\CustomFields;
 use App\Modules\Core\Services\DocumentNumber;
 use App\Modules\Core\Services\Settings;
 use App\Modules\Delivery\Models\Delivery;
@@ -23,21 +26,34 @@ use App\Modules\Delivery\Services\DeliveryReturns;
 use App\Modules\Delivery\Services\Invoices;
 use App\Modules\Delivery\Services\Packing;
 use App\Modules\Finance\Actions\PostPayment;
+use App\Modules\Finance\Models\Asset;
+use App\Modules\Finance\Models\BudgetLine;
+use App\Modules\Finance\Models\Dimension;
+use App\Modules\Finance\Models\DimensionValue;
 use App\Modules\Finance\Models\GlAccount;
 use App\Modules\Finance\Models\MoneyAccount;
 use App\Modules\Finance\Models\Payment;
+use App\Modules\Finance\Services\Budgets;
+use App\Modules\Finance\Services\Dimensions;
+use App\Modules\Finance\Services\ExchangeRates;
 use App\Modules\Finance\Services\MoneyAccounts;
 use App\Modules\Finance\Services\MoneyMovements;
 use App\Modules\Finance\Services\Receipts;
 use App\Modules\Inventory\Actions\PostStockAdjustment;
 use App\Modules\Inventory\Models\Location;
 use App\Modules\Inventory\Models\StockAdjustment;
+use App\Modules\Payroll\Models\AttendanceDevice;
+use App\Modules\Payroll\Models\BankFileTemplate;
 use App\Modules\Payroll\Models\LeaveType;
 use App\Modules\Payroll\Models\PayrollLine;
 use App\Modules\Payroll\Services\Attendance;
+use App\Modules\Payroll\Services\AttendanceDevices;
 use App\Modules\Payroll\Services\Leave;
 use App\Modules\Payroll\Services\LoansAndAdvances;
 use App\Modules\Payroll\Services\Payrolls;
+use App\Modules\Payroll\Services\ProvidentFund;
+use App\Modules\Payroll\Services\Settlements;
+use App\Modules\Payroll\Services\Statutory;
 use App\Modules\People\Models\Contractor;
 use App\Modules\People\Models\Customer;
 use App\Modules\People\Models\Employee;
@@ -58,14 +74,20 @@ use App\Modules\Purchasing\Actions\PostVendorBill;
 use App\Modules\Purchasing\Models\GoodsReceipt;
 use App\Modules\Purchasing\Models\PurchaseOrder;
 use App\Modules\Purchasing\Models\PurchaseReturn;
+use App\Modules\Purchasing\Models\QualityInspection;
 use App\Modules\Purchasing\Models\VendorBill;
+use App\Modules\Purchasing\Services\DebitNotes;
 use App\Modules\Purchasing\Services\LandedCosts;
 use App\Modules\Purchasing\Services\PurchaseOrders;
+use App\Modules\Purchasing\Services\PurchaseRequisitions;
+use App\Modules\Purchasing\Services\QualityInspections;
 use App\Modules\Sales\Models\SalesOrder;
+use App\Modules\Sales\Services\Quotations;
 use App\Modules\Sales\Services\SalesOrders;
 use App\Support\Decimal;
 use App\Support\Documents\Document;
 use App\Support\Documents\DocumentWorkflow;
+use App\Support\Printing\Templates\PrintTemplates;
 use App\Support\Regional\PackField;
 use Carbon\Carbon;
 use Closure;
@@ -169,6 +191,7 @@ class DemoDataSeeder extends Seeder
             $this->seedDeliveries();
             $this->seedFinance();
             $this->seedPayroll();
+            $this->seedExtras();
         });
 
         $this->command?->info('Demo data loaded. Every demo user has the password: '.self::PASSWORD);
@@ -753,6 +776,154 @@ class DemoDataSeeder extends Seeder
         app(Attendance::class)->saveMonth($november, [$this->employees['cutter']->id => ['working_days' => '26', 'late_hours' => '2'],
             $this->employees['helper']->id => ['working_days' => '25', 'days_present' => '20']]);
         $payrolls->create($november, null, null);
+    }
+
+    /**
+     * One example of every feature added after the first demo company, so each
+     * screen has something to show: quotations, exchange rates, dimensions,
+     * fixed assets, a debit note, a post-dated cheque, payroll tax tables,
+     * provident fund, bank file layout, approval limits, requisitions, quality
+     * inspection, a budget, custom fields, a print template, an attendance
+     * device and a draft final settlement. All through the modules' services.
+     */
+    private function seedExtras(): void
+    {
+        $date = fn (string $d) => Carbon::parse($d);
+
+        // Quotations (P12): one sent to a buyer, one still a draft.
+        $quotes = app(Quotations::class);
+        $quotes->send($quotes->save(null, ['customer_id' => $this->customers['northfield']->id, 'quote_date' => '2026-11-10', 'valid_until' => '2026-12-31', 'terms' => 'FOB Karachi, 30 days'],
+            [['item_variant_id' => $this->variants['football']->id, 'quantity' => '2000', 'unit_price' => '7.20'], ['item_variant_id' => $this->variants['keeper']->id, 'quantity' => '500', 'unit_price' => '9.50']]));
+        $quotes->save(null, ['customer_id' => $this->customers['gulf']->id, 'quote_date' => '2026-11-20', 'valid_until' => '2027-01-15'],
+            [['item_variant_id' => $this->variants['football']->id, 'quantity' => '1000', 'unit_price' => '7.00']]);
+
+        // Reference exchange rates (P8); FX accounting itself stays off.
+        foreach (['USD' => '279.50', 'EUR' => '302.10', 'GBP' => '355.40', 'AED' => '76.10'] as $currency => $rate) {
+            app(ExchangeRates::class)->set($currency, $date('2026-11-01'), $rate);
+        }
+
+        // Cost centres (P11).
+        $dimension = Dimension::query()->create(['slot' => 1, 'name' => 'Department', 'is_active' => true]);
+        foreach (['PROD' => 'Production', 'ADMIN' => 'Administration', 'SALES' => 'Sales and export'] as $code => $name) {
+            DimensionValue::query()->create(['dimension_id' => $dimension->id, 'code' => $code, 'name' => $name, 'is_active' => true]);
+        }
+        app(Dimensions::class)->flush();
+
+        // A machine on the asset register, depreciating from December 2026: run Depreciation (Assets > Run depreciation)
+        // for 2026-12 to see the journal. No month is posted here, so the seeded books stay as the reports expect.
+        Asset::query()->create(['code' => $this->numbers->next('asset'), 'name' => 'Juki stitching machine (6 heads)', 'category' => 'Machinery',
+            'purchase_date' => '2026-11-25', 'value' => '450000', 'salvage_value' => '30000', 'useful_life_months' => 60, 'depreciation_start' => '2026-12-01',
+            'location' => 'Stitching hall', 'status' => 'in_use']);
+
+        // A debit note to a vendor for short supply on a posted bill (P10).
+        $bill = VendorBill::query()->where('vendor_id', $this->vendors['trims']->id)->whereNotNull('posted_at')->firstOrFail();
+        $notes = app(DebitNotes::class);
+        $notes->post($this->approve($notes->save(null, ['vendor_id' => $this->vendors['trims']->id, 'vendor_bill_id' => $bill->id, 'note_date' => '2026-10-15',
+            'reason' => 'Short supply: 20 thread cones'], [['description' => '20 thread cones not delivered', 'amount' => '4400']])));
+
+        // A post-dated cheque from a local customer, kept in hand until it can be deposited (P25).
+        $receipts = app(Receipts::class);
+        $receipts->post($this->approve($receipts->save(null, ['receipt_date' => '2026-11-25', 'customer_id' => $this->customers['lahore']->id, 'amount' => '250000',
+            'money_account_id' => $this->money['pkr']->id, 'reference' => 'Advance for December order', 'cheque_no' => '00451278', 'cheque_bank' => 'HBL Main Branch',
+            'cheque_date' => '2026-12-28', 'cheque_in_hand' => true], [], [])));
+
+        // Payroll income tax slabs and EOBI (P24): loaded from the country pack; the switches stay off until HR turns them on.
+        app(Statutory::class)->loadCountryDefaults();
+
+        // Provident fund members (X1); the fund itself is switched on in Taxes & Contributions.
+        app(ProvidentFund::class)->setMembers([$this->employees['supervisor']->id => 'PF-001', $this->employees['clerk']->id => 'PF-002'], $date('2026-07-01'));
+
+        // Bank details and a salary transfer file layout (X2).
+        foreach (['supervisor' => '0101234567', 'cutter' => '0101234568', 'clerk' => '0101234569', 'storekeeper' => '0101234570'] as $key => $account) {
+            $this->employees[$key]->update(['bank_name' => 'Meezan Bank', 'bank_branch' => 'Sialkot Cantt', 'bank_account_title' => $this->employees[$key]->name,
+                'iban' => self::iban('MEZN', '00'.$account.'0001'), 'bank_account_number' => $account]);
+        }
+        BankFileTemplate::query()->create(['name' => 'Meezan bulk salary (CSV)', 'bank_match' => 'Meezan', 'format' => 'csv', 'delimiter' => ',',
+            'include_header' => true, 'date_format' => 'd/m/Y', 'amount_decimals' => 2, 'decimal_mark' => '.', 'narration' => 'Salary {month}', 'is_active' => true,
+            'columns' => [['field' => 'serial', 'header' => 'Sr'], ['field' => 'account_title', 'header' => 'Beneficiary'], ['field' => 'iban', 'header' => 'IBAN'],
+                ['field' => 'amount', 'header' => 'Amount'], ['field' => 'payment_date', 'header' => 'Value date'], ['field' => 'narration', 'header' => 'Narration']]]);
+
+        // Approval limit (X3): purchase orders above 1,000,000 also need a director.
+        ApprovalLevel::query()->create(['document_type' => 'purchase_order', 'min_amount' => '1000000', 'permission' => 'high_value_documents.approve', 'label' => 'Director approval']);
+
+        // Purchase requisitions (X4): one approved and ordered, one waiting for approval.
+        $requisitions = app(PurchaseRequisitions::class);
+        $pcs = Unit::query()->where('symbol', 'pcs')->value('id');
+        $dept = Lookup::query()->where('type', 'department')->where('name', 'Production')->value('id');
+        $req = $this->approve($requisitions->saveDraft(null, ['requisition_date' => '2026-11-12', 'required_date' => '2026-11-25', 'department_id' => $dept, 'reason' => 'Bladders for the December football order'],
+            [['item_variant_id' => $this->variants['bladder']->id, 'quantity' => '300', 'unit_id' => $pcs, 'estimated_rate' => '95', 'preferred_vendor_id' => $this->vendors['balls']->id]]));
+        $requisitions->convert([['line_id' => $req->lines()->firstOrFail()->id, 'vendor_id' => $this->vendors['balls']->id, 'quantity' => '300', 'rate' => '96']], '2026-11-13');
+        $requisitions->saveDraft(null, ['requisition_date' => '2026-11-26', 'department_id' => $dept, 'reason' => 'Stitching thread running low'],
+            [['item_variant_id' => $this->variants['thread']->id, 'quantity' => '120', 'unit_id' => $pcs, 'estimated_rate' => '220', 'preferred_vendor_id' => $this->vendors['trims']->id]]);
+
+        // Quality inspection on receipt (X5): thread is inspected; one receipt inspected (part rejected, sent back), one waiting.
+        $this->items['thread']->update(['inspection_required' => true]);
+        $inspections = app(QualityInspections::class);
+        $this->receiveGoods($this->purchaseOrder('trims', '2026-11-14', [['thread', '100', 'pcs', '220']]), '2026-11-18', [['100', '100', '0']]);
+        $inspection = QualityInspection::query()->latest('id')->firstOrFail();
+        $inspections->record($inspection, ['inspected_on' => '2026-11-19', 'sample_size' => '20', 'accepted_qty' => '92', 'rejected_qty' => '8',
+            'rejection_reasons' => [Lookup::query()->where('type', 'rejection_reason')->value('id')], 'remarks' => 'Colour off on 8 cones', 'return' => true]);
+        $this->receiveGoods($this->purchaseOrder('trims', '2026-11-24', [['thread', '60', 'pcs', '220']]), '2026-11-28', [['60', '60', '0']]);
+
+        // Budget for the fiscal year (X6), by month.
+        $budgets = app(Budgets::class);
+        $budget = $budgets->create('FY-DEMO', 'Original budget', $date('2026-11-01'));
+        $months = fn (string $amount) => array_fill_keys(BudgetLine::MONTHS, $amount);
+        $budgets->saveLine($budget, GlAccount::system('rent')->id, null, null, $months('150000'));
+        $budgets->saveLine($budget, GlAccount::system('utilities')->id, null, null, $months('45000'));
+        $budgets->saveLine($budget, GlAccount::system('other_expenses')->id, null, null, $months('10000'));
+
+        // Custom fields (Y1) on customers and items, with values.
+        $region = CustomField::query()->create(['entity' => 'customer', 'key' => 'sales_region', 'label' => 'Sales region', 'type' => 'choice',
+            'options' => ['North America', 'Europe', 'UK', 'Middle East', 'Domestic'], 'show_in_list' => true, 'sort_order' => 10, 'is_active' => true]);
+        CustomField::query()->create(['entity' => 'item', 'key' => 'leather_grade', 'label' => 'Leather grade', 'type' => 'choice',
+            'options' => ['A', 'B', 'C'], 'sort_order' => 10, 'is_active' => true]);
+        $fields = app(CustomFields::class);
+        $fields->forget();
+        foreach (['northfield' => 'North America', 'rheinland' => 'Europe', 'albion' => 'UK', 'gulf' => 'Middle East', 'lahore' => 'Domestic'] as $key => $value) {
+            $fields->save($this->customers[$key], [$region->key => $value]);
+        }
+        $fields->save($this->items['leather'], ['leather_grade' => 'A']);
+
+        // A print template (Y2) for invoices; the standard layout stays the default.
+        app(PrintTemplates::class)->save(null, 'invoice', 'Compact export invoice', [
+            'paper' => 'a4', 'logo' => 'right', 'header_text' => 'Exporters of sports goods since 1998', 'fields' => ['date', 'due_date', 'currency', 'incoterm', 'port_of_loading', 'port_of_discharge'],
+            'columns' => ['sku', 'description', 'hs_code', 'quantity', 'price', 'amount'], 'terms' => 'Payment by TT within 30 days of the bill of lading date.',
+            'signatures' => ['Prepared by', 'For the company']], false);
+
+        // An attendance device (Y4) with a week of punches; user 9 is not mapped yet.
+        $device = AttendanceDevice::query()->create(['name' => 'Main gate (ZKTeco)', 'driver' => 'zkteco_log', 'is_active' => true]);
+        $log = '';
+        foreach (['2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05', '2026-11-06'] as $i => $day) {
+            $log .= "     1\t{$day} 08:5".$i.":00\t1\t0\t1\t0\n     1\t{$day} 17:".(40 + $i).":00\t1\t1\t1\t0\n";
+            $log .= "     2\t{$day} 09:".(5 * $i).":00\t1\t0\t1\t0\n".($i === 3 ? '' : "     2\t{$day} 17:02:00\t1\t1\t1\t0\n");
+            $log .= "     9\t{$day} 08:59:00\t1\t0\t1\t0\n";
+        }
+        $file = tempnam(sys_get_temp_dir(), 'demo-attlog');
+        file_put_contents($file, $log);
+        $devices = app(AttendanceDevices::class);
+        $devices->import($device, $file, 'attlog.dat');
+        @unlink($file);
+        foreach (['1' => 'supervisor', '2' => 'cutter'] as $user => $employee) {
+            $devices->map($device->users()->where('device_user_id', $user)->firstOrFail(), $this->employees[$employee]->id);
+        }
+
+        // A draft final settlement for an employee leaving at the end of November (P26).
+        app(Settlements::class)->save(null, ['employee_id' => $this->employees['storekeeper']->id, 'exit_date' => '2026-11-30',
+            'exit_reason' => 'resignation', 'notes' => 'Moving to Lahore']);
+    }
+
+    /** A valid Pakistani IBAN for demo data (check digits by ISO 7064 mod 97). */
+    private static function iban(string $bank, string $account): string
+    {
+        $bban = $bank.str_pad($account, 16, '0', STR_PAD_LEFT);
+        $digits = preg_replace_callback('/[A-Z]/', fn ($m) => (string) (ord($m[0]) - 55), $bban.'PK00');
+        $mod = 0;
+        foreach (str_split((string) $digits) as $d) {
+            $mod = ($mod * 10 + (int) $d) % 97;
+        }
+
+        return 'PK'.str_pad((string) (98 - $mod), 2, '0', STR_PAD_LEFT).$bban;
     }
 
     /**

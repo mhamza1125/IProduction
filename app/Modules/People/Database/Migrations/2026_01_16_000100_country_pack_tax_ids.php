@@ -24,6 +24,12 @@ return new class extends Migration
                     DB::table($table)->where('id', $row->id)->update(['tax_ids' => json_encode($ids)]);
                 }
             }
+            // Drop a column's unique index first: MySQL does it implicitly, SQLite refuses to drop an indexed column.
+            foreach ($columns as $column) {
+                if (Schema::hasIndex($table, "{$table}_{$column}_unique")) {
+                    Schema::table($table, fn (Blueprint $t) => $t->dropUnique("{$table}_{$column}_unique"));
+                }
+            }
             Schema::table($table, fn (Blueprint $t) => $t->dropColumn($columns));
         }
     }
