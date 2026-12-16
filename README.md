@@ -77,7 +77,7 @@ Every document is posted through the real services, so stock and the books agree
 
 It also adds one user per role (`manager@demo.test`, `sales@demo.test`, `purchase@demo.test`, `store@demo.test`, `production@demo.test`, `accountant@demo.test`, `hr@demo.test`), all with the password `Demo@12345`. It refuses to run in production and does nothing if the demo data is already there.
 
-Project guide with a walkthrough of every area: open `docs/guide/index.html` in a browser.
+User guide for every role (one self-contained file, works offline): open `docs/guide/index.html` in a browser.
 
 Presenting the system to a customer: `docs/presenting/index.html` is a timed run-sheet (what to say, what to click, what to cover, with a checklist), written against the demo company.
 
