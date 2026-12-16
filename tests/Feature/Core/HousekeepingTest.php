@@ -88,6 +88,10 @@ it('removes old failed jobs and expired sessions', function () {
 
 it('removes temporary upload and export files past their hours', function () {
     Storage::fake('local');
+    // The export temp folder is real on disk: use an empty one so leftovers from other runs don't count.
+    $exports = sys_get_temp_dir().'/hk-excel-'.uniqid();
+    File::ensureDirectoryExists($exports);
+    config(['excel.temporary_files.local_path' => $exports]);
     $dir = Storage::disk('local')->path('livewire-tmp');
     File::ensureDirectoryExists($dir);
     File::put($dir.'/old.tmp', 'x');
