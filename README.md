@@ -3,25 +3,32 @@
 Manufacturing ERP: accounts, orders, purchasing, production, BOMs and inventory.
 Built with Laravel 13, Livewire 4, Alpine.js and Tailwind CSS 4 on MySQL 8.
 
-> **Status:** built phase by phase from the Manufacturing ERP Build Specification.
-> Done: 1 Foundation, 2 Settings and people, 3 Catalog, 4 Inventory, 5 Finance core, 6 Purchasing, 7 Sales and planning, 8 Production, 9 Delivery and billing, 10 Remaining finance, 11 Payroll, 12 Costing and reporting, 13 Go-live (opening balances, cutover report, go-live lock, backup restore test; see `docs/GO-LIVE.md`).
-> Since then: fixes and additions from the audit of November 2026 (`docs/AUDIT_2026-11-24.md`).
+> **Status (December 2026):** version 1.0.0 plus unreleased work (see `CHANGELOG.md`).
+> - **Built from the Manufacturing ERP Build Specification:** all 13 phases, from foundation to go-live (`docs/GO-LIVE.md`). Then fixes from the November 2026 audit (`docs/AUDIT_2026-11-24.md`).
+> - **Roadmap:** P1–P19, P23–P26, X1–X6 and Y1–Y4 (`docs/roadmap/SUMMARY.md`).
+> - **Since then:**
+>   - profile history for customers, vendors, employees and contractors;
+>   - the integrity audit of December 2026 (`docs/AUDIT_2026-12-17.md`);
+>   - the user guide and walkthrough videos.
+> - **Tests:** 573 tests pass on MySQL 8, including the form-submission harness. Larastan level 6 and Pint are clean.
 
 ## What's included
 
 | Area | Details |
 |---|---|
-| Sales | Customers (each in their own currency), sales orders, proforma invoices, planning (reserve stock, buy or make), deliveries with packing lists, commercial invoices with export details (HS code, origin, Incoterms, ports, BL/AWB, FI and GD numbers, REX statement), returns and credit notes. |
-| Purchasing | Vendors, purchase orders, goods receipts with rejections and over-receipt tolerance, vendor bills (printable), purchase returns, landed costs (freight, delivery, duty and other charges added to the goods' cost). |
+| Sales | Customers (each in their own currency, with a credit limit and credit control), quotations with revisions that convert to orders, sales orders, proforma invoices, planning (reserve stock, buy or make), deliveries with packing lists, commercial invoices with export details (HS code, origin, Incoterms, ports, BL/AWB, FI and GD numbers, REX statement), returns and credit notes. |
+| Purchasing | Vendors, purchase requisitions converting to orders, purchase orders with approval levels by amount, goods receipts with rejections and over-receipt tolerance, quality inspections, vendor bills (printable), debit notes, purchase returns, landed costs (freight, delivery, duty and other charges added to the goods' cost). |
 | Production | PTCs (Product Travel Cards) following each batch through its route of stages, material issue and reconciliation, rejections with reasons, contractor jobs, material processing, piece work for wage employees and contractors (owed once approved), and individual piece rates per worker, stage and item with effective dates. |
 | Inventory | Stock ledger by item, stage, status, location and lot; FIFO lot costing; reservations; counts and adjustments; lot traceability. |
-| Finance | Double-entry journals posted automatically, cash and bank accounts in any currency, receipts, payments, currency conversions (PKR typed in as received), transfers, expenses, journal vouchers, ledgers and statements, fixed assets with straight-line depreciation. |
-| Payroll | Attendance, salaried and piece-rate staff, overtime, loans, advances, fines, payslips. |
-| Reports | 35 reports with print, PDF, Excel and CSV: trial balance, P&L, balance sheet (current / non-current), cash flow statement, sales tax summary, receivables and payables, stock valuation, production, wastage and yield, order cost and customer profitability. |
+| Finance | Double-entry journals posted automatically, cash and bank accounts in any currency, receipts, payments, cheques (including post-dated), currency conversions (PKR typed in as received), transfers, expenses, journal vouchers, ledgers and statements, bank reconciliation with statement import, a tax engine (codes, groups, withholding), optional exchange rates with month-end revaluation, dimensions (cost centres), budgets, fixed assets with straight-line depreciation. |
+| Payroll | Salaried, piece-rate and daily-wage staff, salary history, attendance (manual or from attendance devices such as ZKTeco), leave with balances, payroll policies, overtime, income tax and contributions (EOBI, social security), provident fund, loans, advances, fines, final settlements, payslips, bank transfer files and advice letters. |
+| People | One profile per customer, vendor, employee or contractor, with every linked document in tabs and totals per currency. |
+| Reports | 50 reports with print, PDF, Excel and CSV: trial balance, P&L (also by dimension), balance sheet (current / non-current), cash flow statement, budget vs actual, tax summaries and returns, receivables and payables, stock valuation, production, wastage and yield, order cost, customer profitability, lot trace, payroll tax, contributions and provident fund. |
 | Control | Roles and permissions per action, approvals per document type (nobody approves what they created, Super Admin included), an inbox of what is waiting for your approval, period lock, posted documents never edited (reversals, returns and credit notes instead), history on every document, audit log, two-factor sign-in. |
+| Setup | First-run setup checklist, country packs (Pakistan, Generic), module editions, document numbering, approvals, custom fields, print-template designer, barcode labels, master-data import, opening balances. |
 | Operations | Nightly backups with a restore test and an optional second copy on another disk, alerts in the app when a backup or background job fails, health check at `/up` (database and storage), security headers, go-live import of opening balances, demo company for training. |
-| Standalone | No email, cloud or third-party service and no CDN: everything runs and is stored on your own server, and works without an internet connection. Passwords are reset by an administrator (Settings › Users). |
-| UI | Light, Dim and Dark themes, mobile layout, keyboard shortcuts, Excel/CSV export on every list. |
+| Standalone | No cloud or third-party service and no CDN: everything runs and is stored on your own server, and works without an internet connection. Email is optional (an SMTP server in Settings › Email) and off by default; notifications appear in the app. Passwords are reset by an administrator (Settings › Users). |
+| UI | Light, Dim and Dark themes, a phone area (`/m`) for the owner dashboard and approvals, keyboard shortcuts, Excel/CSV export on every list, a built-in user guide with videos. |
 
 ## Requirements
 
@@ -71,13 +78,18 @@ It adds:
 - running and finished PTCs, and a contractor job;
 - deliveries, invoices, receipts, a return and a credit note;
 - expenses, transfers and a currency conversion;
-- a posted October payroll and a draft November one.
+- a posted October payroll and a draft November one;
+- quotations, requisitions, quality inspections (one rejected, one pending), a debit note and a post-dated cheque;
+- exchange rates, a department dimension, a budget, a fixed asset, custom fields and a second invoice layout;
+- statutory tables and provident fund members, employee bank details with a bank file layout, an approval level for large purchase orders, an attendance-device import and a draft final settlement.
 
 Every document is posted through the real services, so stock and the books agree.
 
 It also adds one user per role (`manager@demo.test`, `sales@demo.test`, `purchase@demo.test`, `store@demo.test`, `production@demo.test`, `accountant@demo.test`, `hr@demo.test`), all with the password `Demo@12345`. It refuses to run in production and does nothing if the demo data is already there.
 
-User guide for every role (one self-contained file, works offline): open `docs/guide/index.html` in a browser.
+User guides:
+- **In the app:** the Guide button in the top bar and on the sign-in page opens `public/guide/index.html`, with screenshots and walkthrough videos.
+- **Offline:** `docs/guide/index.html` is one self-contained file with the screenshots embedded, which can be opened or shared without the app.
 
 Presenting the system to a customer: `docs/presenting/index.html` is a timed run-sheet (what to say, what to click, what to cover, with a checklist), written against the demo company.
 
@@ -96,7 +108,7 @@ composer check    # code style + static analysis + tests (same as CI)
 
 ## Deploying a copy for a customer
 
-Each customer gets their own deployment and database. Use a VPS (managed with Laravel Forge, Ploi or similar), not shared hosting: the app needs queue workers, Redis and a scheduler.
+Each customer gets their own deployment and database. A VPS (managed with Laravel Forge, Ploi or similar) is recommended: the app runs queue workers, Redis and a scheduler. Shared hosting works for a demo (see the end of this section).
 
 1. Create the database and a `.env` from `.env.example` with `APP_ENV=production`, `APP_DEBUG=false`, the customer's `APP_URL`, and:
    ```
@@ -124,21 +136,37 @@ Each customer gets their own deployment and database. Use a VPS (managed with La
 
 Updates: pull, then repeat step 2 and `php artisan horizon:terminate`.
 
+**Shared hosting** (the demo runs on Hostinger, in `public_html`):
+- Set `APP_ENV=production`, `APP_DEBUG=false` and `QUEUE_CONNECTION=database`, and add the `schedule:run` cron entry in the control panel.
+- Build the assets on your own computer (`npm ci && npm run build`) and upload `public/build`.
+- Hosts like this disable `proc_open` and install without the development tools, so tests cannot run there. Run them locally or rely on CI.
+- `.env` must set `DB_CONNECTION=mysql`: without it Laravel falls back to SQLite, which IProduction does not support.
+
 ## Project structure
 
 ```
 app/
   Models/User.php
-  Modules/
-    Core/                 users, roles, settings, currencies, document numbers (reference module)
+  Modules/                one folder per business area (see AGENTS.md for each module's scope)
+    Core/                 users, roles, settings, numbering, approvals, imports, labels, custom fields,
+                          print templates, phone area (reference module: copy its patterns)
+    People/ Catalog/ Inventory/ Purchasing/ Sales/ Production/ Delivery/
+    Finance/ Payroll/ Reports/ Opening/
   Support/
     Decimal.php           exact money/quantity maths
-    Livewire/WithDataTable.php
-    Modules/              module base class, registry, NavItem
+    Dates.php             checks dates that arrive as text
+    Database/Atomic.php   retry wrapper for saves that take a number
+    Documents/            document workflow (approve, post, cancel, delete draft), period lock
+    Livewire/             WithDataTable, FriendlyErrors
+    Modules/              module base class, registry, NavItem, DocumentType
+    Profiles/ Regional/ Security/ Printing/ Exports/ Imports/ Housekeeping/ Licensing/ Barcodes/ Monitoring/
+database/seeders/         base data and DemoDataSeeder
+docs/                     go-live, security, licensing, audits, roadmap (plans, progress, decisions), guides
+public/guide/             in-app user guide and videos
 resources/views/
   components/             Blade UI kit
-  layouts/                app shell and sign-in layout
-  auth/                   sign-in, password reset, 2FA pages
+  layouts/                app shell, sign-in and phone layouts
+tests/                    Pest feature and unit tests (MySQL), fixtures
 ```
 
 See [AGENTS.md](AGENTS.md) for coding conventions and the data rules every module must follow.

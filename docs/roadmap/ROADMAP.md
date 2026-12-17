@@ -37,7 +37,7 @@ Security patterns from PUMORA are built into these prompts. They are marked **[f
 | | P19 | Performance at scale | M | Factories generate a lot of stock movements |
 | 5 Later / on demand | P20 | REST API v1 **[from PUMORA]** | L | When integrations are requested |
 | | P21 | Multiple plants/branches within one company | L | Only if buyers have several factories |
-| | P22 | Product documentation | M | Needed before the first sale |
+| | P22 | Product documentation (**partly done**: user guides and videos in `public/guide` and `docs/guide`; administrator and accountant guides not written) | M | Needed before the first sale |
 
 ---
 
@@ -398,6 +398,8 @@ Task: write the documentation a buyer and their staff need.
 
 Put everything in docs/ as Markdown, organized by audience.
 ```
+
+**Status (December 2026):** item 1 is done as HTML guides with screenshots and videos (`public/guide/index.html` in the app, `docs/guide/index.html` offline). Items 2–4 are open. Parts of item 2 exist in `README.md` (install, deploy), `docs/GO-LIVE.md` (go-live, backups), `docs/LICENSING.md` and `docs/SECURITY.md`. Parts of item 3 exist as the posting map in the specification, summarised in `AGENTS.md`.
 
 ---
 

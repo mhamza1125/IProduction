@@ -35,6 +35,8 @@ IProduction is installed per company. It runs on the company's own server, with 
 | Attachments | Files are stored on the private disk under random names. They are downloaded only through a route that checks the user can view the record they belong to. Laravel's signed local-file route is switched off. | `AttachmentController`, `config/filesystems.php` | `SecurityTest`, `AttachmentsTest` |
 | Sensitive data | Cost (`cost.view`), salary and rates (`salary.view`), profit (`profit.view`) and bank balances (`bank_balance.view`) have their own permissions. Screens, exports, prints and reports all respect them (reports declare extra permissions). | Livewire `exportColumns()`, print views, report definitions | `SecurityTest`, `ProductionScreensTest`, report tests |
 | Separation of duties | The creator of a document can never approve it when its type needs approval (Super Admin included). | `SeparationOfDuties`, `DocumentWorkflow` | workflow tests |
+| Admin role protected | Admin passes every permission check, so only an Admin may give or remove the Admin role, or edit, unlock or deactivate an Admin's account. A user who only holds `users.edit` cannot. | `Users\Form`, `Users\Index` | `IntegrityFixesTest` |
+| Numbers never trusted from the browser | Document numbers and codes are assigned on the server when saving, never posted by a form, and a saved document's number cannot change. | `DocumentNumber`, `HasDocumentWorkflow` | `NumberingSafetyTest` |
 | Module switches | A switched-off module's routes, menus, reports and permissions are unavailable. | `EnsureModuleEnabled`, `AppServiceProvider` gate | `ModulesTest` |
 
 ## Browser protection
