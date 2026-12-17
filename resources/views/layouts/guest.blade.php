@@ -23,6 +23,12 @@
 
             {{ $slot }}
         </div>
+
+        <p class="mt-4 text-center text-sm">
+            <a href="{{ asset('guide/index.html') }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-link hover:underline">
+                <x-icon name="book-open" class="size-4" /> {{ __('User guide and videos') }}
+            </a>
+        </p>
     </div>
 </body>
 </html>

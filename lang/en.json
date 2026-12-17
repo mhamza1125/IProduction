@@ -2519,5 +2519,7 @@
     "Your role requires two-factor sign-in. Turn it on below to continue.": "Your role requires two-factor sign-in. Turn it on below to continue.",
     "Your role requires two-factor sign-in. Turn it on to use the rest of the system.": "Your role requires two-factor sign-in. Turn it on to use the rest of the system.",
     "{month} and {run} are filled in.": "{month} and {run} are filled in.",
-    "− Payments not on the statement": "− Payments not on the statement"
+    "− Payments not on the statement": "− Payments not on the statement",
+    "Guide": "Guide",
+    "User guide and videos": "User guide and videos"
 }

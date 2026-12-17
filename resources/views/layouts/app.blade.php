@@ -62,6 +62,13 @@
             </button>
 
             <div class="ms-auto flex items-center gap-1">
+                {{-- User guide and videos: static pages in public/guide, opened in a new tab. --}}
+                <a href="{{ asset('guide/index.html') }}" target="_blank" rel="noopener" title="{{ __('User guide and videos') }}"
+                   class="flex items-center gap-1.5 rounded-md px-2 py-2 text-sm text-subtle hover:bg-hover hover:text-fg">
+                    <x-icon name="book-open" />
+                    <span class="hidden sm:inline">{{ __('Guide') }}</span>
+                </a>
+
                 <livewire:core::inbox.bell />
 
                 {{-- Theme: light, dim, dark or follow the system (resources/js/theme.js). --}}
