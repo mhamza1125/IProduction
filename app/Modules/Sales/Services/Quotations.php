@@ -8,6 +8,7 @@ use App\Modules\People\Models\Customer;
 use App\Modules\Sales\Models\Quotation;
 use App\Modules\Sales\Models\SalesOrder;
 use App\Modules\Sales\Models\SalesOrderLine;
+use App\Support\Database\Atomic;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
 use Carbon\Carbon;
@@ -44,7 +45,7 @@ class Quotations
             throw new DocumentException('The quotation must be valid until its date or later.');
         }
 
-        return DB::transaction(function () use ($quote, $header, $lines, $customer, $date, $valid) {
+        return Atomic::save(function () use ($quote, $header, $lines, $customer, $date, $valid) {
             $quote ??= new Quotation(['number' => $this->numbers->next('quotation', $date), 'revision' => 0, 'created_by' => auth()->id()]);
             $quote->fill(['customer_id' => $customer->id, 'currency_code' => $customer->currency_code, 'quote_date' => $date->format('Y-m-d'),
                 'valid_until' => $valid->format('Y-m-d'), 'terms' => $header['terms'] ?? null ?: null, 'notes' => $header['notes'] ?? null ?: null, 'status' => 'draft'])->save();
@@ -63,7 +64,7 @@ class Quotations
             $quote->forceFill(['total' => $total])->save();
 
             return $quote;
-        });
+        }, retry: $quote === null);
     }
 
     public function send(Quotation $quote): Quotation

@@ -3,6 +3,7 @@
 namespace App\Modules\Core\Livewire\Users;
 
 use App\Models\User;
+use App\Modules\Core\Console\SyncPermissions;
 use App\Support\Format;
 use App\Support\Livewire\WithDataTable;
 use App\Support\Livewire\WithExport;
@@ -38,6 +39,11 @@ class Index extends Component
 
         if ($user->is(auth()->user())) {
             $this->dispatch('toast', type: 'error', message: __('You cannot deactivate your own account.'));
+
+            return;
+        }
+        if ($user->hasRole(SyncPermissions::ADMIN) && ! auth()->user()?->hasRole(SyncPermissions::ADMIN)) {
+            $this->dispatch('toast', type: 'error', message: __('Only an administrator can deactivate an administrator.'));
 
             return;
         }

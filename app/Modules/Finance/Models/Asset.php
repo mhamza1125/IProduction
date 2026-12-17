@@ -3,6 +3,7 @@
 namespace App\Modules\Finance\Models;
 
 use App\Modules\People\Models\Employee;
+use App\Support\Documents\DocumentException;
 use App\Support\Models\Attachable;
 use App\Support\Models\HasAttachmentsAndNotes;
 use Illuminate\Database\Eloquent\Model;
@@ -59,6 +60,17 @@ class Asset extends Model implements Attachable
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()->logOnly(['code', 'name', 'category', 'value', 'location', 'assigned_employee_id', 'status'])->logOnlyDirty()->useLogName('masters');
+    }
+
+    protected static function booted(): void
+    {
+        // Posted depreciation stays in the books: removing the asset would hide it from the register
+        // while the journals remain. Dispose of it (status) instead.
+        static::deleting(function (self $asset) {
+            if ($asset->depreciations()->exists()) {
+                throw new DocumentException("{$asset->code} has posted depreciation and cannot be removed. Set its status to disposed instead.");
+            }
+        });
     }
 
     /** @return HasMany<AssetDepreciation, $this> */

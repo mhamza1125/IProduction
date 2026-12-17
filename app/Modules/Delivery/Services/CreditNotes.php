@@ -12,12 +12,12 @@ use App\Modules\Finance\Services\JournalEntry;
 use App\Modules\Finance\Services\JournalPoster;
 use App\Modules\Finance\Services\TaxEngine;
 use App\Modules\People\Models\Customer;
+use App\Support\Database\Atomic;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
 use App\Support\Documents\DocumentWorkflow;
 use Brick\Math\RoundingMode;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Credit notes (specification, Module 9): reduce what the customer owes in
@@ -64,7 +64,7 @@ class CreditNotes
             throw new DocumentException('That return is from another customer.');
         }
 
-        return DB::transaction(function () use ($note, $header, $lines, $customer, $invoice, $return) {
+        return Atomic::save(function () use ($note, $header, $lines, $customer, $invoice, $return) {
             $note ??= new CreditNote(['number' => $this->numbers->next('credit_note', Carbon::parse($header['credit_date'])), 'created_by' => auth()->id()]);
             $note->fill([
                 'customer_id' => $customer->id, 'currency_code' => $invoice->currency_code ?? $customer->currency_code,
@@ -107,7 +107,7 @@ class CreditNotes
             $note->forceFill(['subtotal' => $sub, 'tax_total' => $tax, 'total' => Decimal::add($sub, $tax)])->save();
 
             return $note;
-        });
+        }, retry: $note === null);
     }
 
     public function post(CreditNote $note, ?string $overrideReason = null): CreditNote
@@ -128,15 +128,16 @@ class CreditNotes
             }
             $entry->credit('accounts_receivable', $n->total, $n->customer);
             $this->journals->post($entry);
-        }, $overrideReason);
 
-        if ($note->invoice_id) {
-            $invoice = Invoice::query()->findOrFail($note->invoice_id);
-            $amount = Decimal::compare($note->total, $invoice->balance()) < 0 ? $note->total : $invoice->balance();
-            if (Decimal::compare($amount, '0') > 0) {
-                $this->invoices->allocate($invoice, $note, $amount, $note->credit_date);
+            // Set it against its invoice in the same transaction, so the note is never posted but unapplied.
+            if ($n->invoice_id) {
+                $invoice = Invoice::query()->lockForUpdate()->findOrFail($n->invoice_id);
+                $amount = Decimal::compare($n->total, $invoice->balance()) < 0 ? $n->total : $invoice->balance();
+                if (Decimal::compare($amount, '0') > 0) {
+                    $this->invoices->allocate($invoice, $n, $amount, $n->credit_date);
+                }
             }
-        }
+        }, $overrideReason);
 
         return $note;
     }

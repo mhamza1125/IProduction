@@ -73,9 +73,10 @@ class Show extends Component
     {
         $this->authorize('contractor_jobs.delete');
         abort_unless($this->job->isDraft(), 403);
-        $this->job->lines()->delete();
-        $this->job->materials()->delete();
-        $this->job->delete();
+        app(DocumentWorkflow::class)->deleteDraft($this->job, function ($d) {
+            $d->lines()->delete();
+            $d->materials()->delete();
+        });
         session()->flash('toast', __('Draft deleted.'));
         $this->redirectRoute('production.jobs.index', navigate: true);
     }

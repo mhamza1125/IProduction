@@ -117,13 +117,21 @@ class Rejections
             }
         }
 
-        return DB::transaction(fn () => RejectionDecision::query()->create([
-            'number' => $this->numbers->next('rejection_decision', Carbon::parse($data['decision_date'] ?? now())),
-            'rejection_id' => $rejection->id, 'decision_date' => $data['decision_date'] ?? now()->toDateString(), 'decision' => $decision,
-            'quantity' => $qty, 'target_ptc_id' => $decision === 'rework' ? $data['target_ptc_id'] : null,
-            'target_stage_id' => $decision === 'rework' ? $data['target_stage_id'] : null,
-            'amount' => $decision === 'recover' ? $data['amount'] : null, 'reason' => $data['reason'], 'created_by' => auth()->id(),
-        ]));
+        return DB::transaction(function () use ($rejection, $decision, $qty, $data) {
+            // Check again under a lock: two decisions saved at once must not decide more than was rejected.
+            $locked = Rejection::query()->lockForUpdate()->findOrFail($rejection->id);
+            if ($qty !== null && $decision !== 'recover' && Decimal::compare($qty, $this->open($locked)) > 0) {
+                throw new DocumentException('Only '.$this->open($locked).' pieces are still undecided.');
+            }
+
+            return RejectionDecision::query()->create([
+                'number' => $this->numbers->next('rejection_decision', Carbon::parse($data['decision_date'] ?? now())),
+                'rejection_id' => $rejection->id, 'decision_date' => $data['decision_date'] ?? now()->toDateString(), 'decision' => $decision,
+                'quantity' => $qty, 'target_ptc_id' => $decision === 'rework' ? $data['target_ptc_id'] : null,
+                'target_stage_id' => $decision === 'rework' ? $data['target_stage_id'] : null,
+                'amount' => $decision === 'recover' ? $data['amount'] : null, 'reason' => $data['reason'], 'created_by' => auth()->id(),
+            ]);
+        });
     }
 
     /** Quantity not yet covered by a live (non-cancelled) stock decision. */

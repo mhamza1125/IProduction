@@ -17,6 +17,7 @@ use App\Modules\People\Models\Employee;
 use App\Modules\People\Models\SalaryRevision;
 use App\Modules\People\Services\SalaryHistory;
 use App\Modules\Production\Services\WageWorks;
+use App\Support\Database\Atomic;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
 use App\Support\Documents\DocumentWorkflow;
@@ -62,7 +63,7 @@ class Payrolls
     {
         $month = $month->copy()->startOfMonth();
 
-        return DB::transaction(function () use ($month, $departmentId, $employeeType, $notes) {
+        return Atomic::save(function () use ($month, $departmentId, $employeeType, $notes) {
             $run = PayrollRun::query()->create([
                 'number' => $this->numbers->next('payroll', $month), 'month' => $month->format('Y-m-d'),
                 'department_id' => $departmentId, 'employee_type' => $employeeType, 'notes' => $notes, 'created_by' => auth()->id(),

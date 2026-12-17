@@ -69,7 +69,7 @@ trait EditsPayrollRules
         return [
             'day_basis' => ['required', Rule::in(array_keys(PayrollPolicy::DAY_BASIS))],
             'salary_day_basis' => ['required', 'integer', 'between:1,31'],
-            'daily_hours' => ['required', 'numeric', 'gt:0', 'max:24'],
+            'daily_hours' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:24'],
             'deduct_unpaid_days' => ['boolean'],
             'deduct_late_hours' => ['boolean'],
             'late_method' => ['required', Rule::in(array_keys(PayrollPolicy::LATE_METHODS))],

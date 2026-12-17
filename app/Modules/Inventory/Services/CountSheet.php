@@ -6,10 +6,10 @@ use App\Modules\Core\Services\DocumentNumber;
 use App\Modules\Inventory\Models\StockAdjustment;
 use App\Modules\Inventory\Models\StockBalance;
 use App\Modules\Inventory\Models\StockStatus;
+use App\Support\Database\Atomic;
 use App\Support\Decimal;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Physical count: lists system quantities for a location, takes the counted
@@ -39,7 +39,7 @@ class CountSheet
      */
     public function toAdjustment(int $locationId, array $counted, CarbonInterface $date, ?int $reasonId, ?string $notes = null): ?StockAdjustment
     {
-        return DB::transaction(function () use ($locationId, $counted, $date, $reasonId, $notes) {
+        return Atomic::save(function () use ($locationId, $counted, $date, $reasonId, $notes) {
             $balances = StockBalance::query()->where('location_id', $locationId)->whereIn('id', array_keys($counted))->get()->keyBy('id');
             $lines = [];
 

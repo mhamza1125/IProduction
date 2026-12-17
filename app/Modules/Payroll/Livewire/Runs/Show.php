@@ -11,6 +11,7 @@ use App\Modules\Payroll\Services\Payrolls;
 use App\Support\Decimal;
 use App\Support\Documents\Document;
 use App\Support\Documents\DocumentException;
+use App\Support\Documents\DocumentWorkflow;
 use App\Support\Livewire\HandlesDocumentActions;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Model;
@@ -101,8 +102,7 @@ class Show extends Component
     {
         $this->authorize('payroll.delete');
         abort_unless($this->run->isDraft(), 403);
-        $this->run->lines()->each(fn ($l) => $l->delete());
-        $this->run->delete();
+        app(DocumentWorkflow::class)->deleteDraft($this->run, fn ($d) => $d->lines()->each(fn ($l) => $l->delete()));
         session()->flash('toast', __('Draft payroll deleted.'));
         $this->redirectRoute('payroll.runs.index', navigate: true);
     }

@@ -6,6 +6,7 @@ use App\Modules\Core\Models\Currency;
 use App\Modules\Delivery\Models\Invoice;
 use App\Modules\Finance\Models\TaxRule;
 use App\Modules\People\Models\Customer;
+use App\Support\Database\Atomic;
 use App\Support\Livewire\WithCustomFields;
 use App\Support\Regional\Regional;
 use Illuminate\Contracts\View\View;
@@ -133,8 +134,13 @@ class Form extends Component
 
         $data = array_map(fn ($v) => $v === '' ? null : $v, $data);
 
-        $customer = $this->customer ?? new Customer;
-        $customer->fill($data + ['tax_ids' => Regional::cleanFields($taxFields, $this->tax_ids)])->save();
+        // A fresh model per attempt: a retry after a duplicate code must not reuse the code the failed attempt took.
+        $customer = Atomic::save(function () use ($data, $taxFields) {
+            $customer = $this->customer ?? new Customer;
+            $customer->fill($data + ['tax_ids' => Regional::cleanFields($taxFields, $this->tax_ids)])->save();
+
+            return $customer;
+        }, retry: $this->customer === null);
 
         $this->saveCustomFields($customer);
         session()->flash('toast', $this->customer ? 'Customer updated.' : "Customer {$customer->code} created.");

@@ -12,6 +12,7 @@ use App\Modules\Finance\Models\MoneyAccount;
 use App\Modules\Finance\Models\Transfer;
 use App\Modules\People\Models\Employee;
 use App\Modules\People\Models\Vendor;
+use App\Support\Database\Atomic;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
 use App\Support\Documents\DocumentWorkflow;
@@ -20,7 +21,6 @@ use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Currency conversions, transfers, expenses and journal vouchers
@@ -56,7 +56,7 @@ class MoneyMovements
             throw new DocumentException('Deductions cannot be negative.');
         }
 
-        return DB::transaction(function () use ($doc, $data, $deductions) {
+        return Atomic::save(function () use ($doc, $data, $deductions) {
             $doc ??= new CurrencyConversion(['number' => $this->numbers->next('currency_conversion', Carbon::parse($data['conversion_date'])), 'created_by' => auth()->id()]);
             $doc->fill([
                 'conversion_date' => $data['conversion_date'], 'from_account_id' => $data['from_account_id'], 'from_amount' => Decimal::round((string) $data['from_amount']),
@@ -66,7 +66,7 @@ class MoneyMovements
             ])->save();
 
             return $doc;
-        });
+        }, retry: $doc === null);
     }
 
     /**
@@ -112,13 +112,13 @@ class MoneyMovements
         }
         $this->assertPositive((string) $data['amount'], 'The amount');
 
-        return DB::transaction(function () use ($doc, $data) {
+        return Atomic::save(function () use ($doc, $data) {
             $doc ??= new Transfer(['number' => $this->numbers->next('transfer', Carbon::parse($data['transfer_date'])), 'created_by' => auth()->id()]);
             $doc->fill(['transfer_date' => $data['transfer_date'], 'from_account_id' => $data['from_account_id'], 'to_account_id' => $data['to_account_id'],
                 'amount' => Decimal::round((string) $data['amount']), 'reference' => $data['reference'] ?? null ?: null, 'notes' => $data['notes'] ?? null ?: null])->save();
 
             return $doc;
-        });
+        }, retry: $doc === null);
     }
 
     /** Dr destination account, Cr source account. */
@@ -152,13 +152,13 @@ class MoneyMovements
         }
         $this->assertPositive((string) $data['amount'], 'The amount');
 
-        return DB::transaction(function () use ($doc, $data, $paidFrom, $vendor) {
+        return Atomic::save(function () use ($doc, $data, $paidFrom, $vendor) {
             $doc ??= new Expense(['number' => $this->numbers->next('expense', Carbon::parse($data['expense_date'])), 'created_by' => auth()->id()]);
             $doc->fill(['expense_date' => $data['expense_date'], 'expense_account_id' => $data['expense_account_id'], 'money_account_id' => $paidFrom,
                 'vendor_id' => $vendor, 'amount' => Decimal::round((string) $data['amount']), 'reference' => $data['reference'] ?? null ?: null, 'notes' => $data['notes'] ?? null ?: null])->save();
 
             return $doc;
-        });
+        }, retry: $doc === null);
     }
 
     /** Paid now: Dr Expense, Cr cash/bank. Payable: Dr Expense, Cr Accounts Payable (vendor). */
@@ -239,7 +239,7 @@ class MoneyMovements
             }
         }
 
-        return DB::transaction(function () use ($doc, $header, $rows, $debits, $currency) {
+        return Atomic::save(function () use ($doc, $header, $rows, $debits, $currency) {
             $doc ??= new JournalVoucher(['number' => $this->numbers->next('journal_voucher', Carbon::parse($header['voucher_date'])), 'created_by' => auth()->id()]);
             $doc->fill(['voucher_date' => $header['voucher_date'], 'currency_code' => $currency, 'description' => $header['description']])->save();
             $doc->lines()->delete();
@@ -249,7 +249,7 @@ class MoneyMovements
             $doc->forceFill(['total' => $debits])->save();
 
             return $doc;
-        });
+        }, retry: $doc === null);
     }
 
     /** Posts the voucher as one balanced journal (JournalPoster refuses an unbalanced one). */

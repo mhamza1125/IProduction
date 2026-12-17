@@ -9,6 +9,7 @@ use App\Modules\Payroll\Models\LeaveAdjustment;
 use App\Modules\Payroll\Models\LeaveRequest;
 use App\Modules\Payroll\Models\LeaveType;
 use App\Modules\People\Models\Employee;
+use App\Support\Database\Atomic;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
 use App\Support\Documents\DocumentStatus;
@@ -17,7 +18,6 @@ use Brick\Math\RoundingMode;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Leave (P26). Balances are worked out, never stored:
@@ -136,13 +136,13 @@ class Leave
             throw new DocumentException("{$employee->name} already has leave {$overlap} in these dates.");
         }
 
-        return DB::transaction(function () use ($request, $employee, $type, $from, $to, $days, $data) {
+        return Atomic::save(function () use ($request, $employee, $type, $from, $to, $days, $data) {
             $request ??= new LeaveRequest(['number' => $this->numbers->next('leave_request', $from), 'created_by' => auth()->id()]);
             $request->fill(['employee_id' => $employee->id, 'leave_type_id' => $type->id, 'from_date' => $from->toDateString(), 'to_date' => $to->toDateString(),
                 'days' => $days, 'reason' => trim((string) ($data['reason'] ?? '')) ?: null])->save();
 
             return $request;
-        });
+        }, retry: $request === null);
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Finance;
 
+use App\Modules\Core\Models\Lookup;
 use App\Modules\Core\Services\NotificationPreferences;
 use App\Modules\Finance\Models\Expense;
 use App\Modules\Finance\Models\GlAccount;
@@ -34,6 +35,7 @@ use App\Support\Modules\PermissionSet;
 use App\Support\Printing\Templates\PrintTemplates;
 use App\Support\Regional\Regional;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Finance: chart of accounts, cash and bank accounts, journals and ledgers.
@@ -101,6 +103,17 @@ class FinanceServiceProvider extends ModuleServiceProvider
         }
         GlAccount::whenUsed('finance.glaccount', fn (GlAccount $a) => JournalLine::query()->where('gl_account_id', $a->id)->exists() || MoneyAccount::query()->where('gl_account_id', $a->id)->exists());
         MoneyAccount::whenUsed('finance.moneyaccount', fn (MoneyAccount $a) => JournalLine::query()->where('money_account_id', $a->id)->exists());
+        // Drafts and setup reference accounts too: a head used by any of them cannot be deleted (it would break their pages).
+        GlAccount::whenUsed('finance.glaccount.refs', fn (GlAccount $a) => GlAccount::withTrashed()->where('parent_id', $a->id)->exists()
+            || DB::table('expenses')->where('expense_account_id', $a->id)->exists()
+            || DB::table('payments')->where('expense_account_id', $a->id)->exists()
+            || DB::table('receipt_deductions')->where('gl_account_id', $a->id)->exists()
+            || DB::table('journal_voucher_lines')->where('gl_account_id', $a->id)->exists()
+            || DB::table('currency_conversions')->where('deduction_account_id', $a->id)->exists()
+            || DB::table('tax_codes')->where('gl_account_id', $a->id)->exists()
+            || DB::table('budget_lines')->where('gl_account_id', $a->id)->exists());
+        Customer::whenUsed('finance.receipts', fn (Customer $c) => DB::table('receipts')->where('customer_id', $c->id)->exists());
+        Lookup::whenUsed('finance.lookup', fn (Lookup $l) => DB::table('payments')->where('payment_method_id', $l->id)->exists());
 
         // Posting map: Stock Adjustment — Dr or Cr Inventory, against Stock Adjustment Loss or gain.
         // Expenses recorded as payable to a vendor are settled by payments.
@@ -156,14 +169,14 @@ class FinanceServiceProvider extends ModuleServiceProvider
     public function documentTypes(): array
     {
         return [
-            new DocumentType('journal', 'Journal (automatic)', 'JNL', approvable: false),
-            new DocumentType('payment', 'Payment', 'PAY'),
-            new DocumentType('receipt', 'Customer Receipt', 'RCV'),
-            new DocumentType('currency_conversion', 'Currency Conversion', 'CNV'),
-            new DocumentType('transfer', 'Transfer', 'TRF'),
-            new DocumentType('expense', 'Expense', 'EXP'),
-            new DocumentType('journal_voucher', 'Journal Voucher', 'JV'),
-            new DocumentType('asset', 'Asset code', 'AST', approvable: false, yearFormat: 'none'),
+            new DocumentType('journal', 'Journal (automatic)', 'JNL', approvable: false, table: 'journals'),
+            new DocumentType('payment', 'Payment', 'PAY', table: 'payments'),
+            new DocumentType('receipt', 'Customer Receipt', 'RCV', table: 'receipts'),
+            new DocumentType('currency_conversion', 'Currency Conversion', 'CNV', table: 'currency_conversions'),
+            new DocumentType('transfer', 'Transfer', 'TRF', table: 'transfers'),
+            new DocumentType('expense', 'Expense', 'EXP', table: 'expenses'),
+            new DocumentType('journal_voucher', 'Journal Voucher', 'JV', table: 'journal_vouchers'),
+            new DocumentType('asset', 'Asset code', 'AST', approvable: false, yearFormat: 'none', table: 'assets', column: 'code'),
         ];
     }
 

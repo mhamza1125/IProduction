@@ -6,10 +6,10 @@ use App\Modules\Core\Services\DocumentNumber;
 use App\Modules\Finance\Models\Asset;
 use App\Modules\Finance\Services\Depreciation;
 use App\Modules\People\Models\Employee;
+use App\Support\Database\Atomic;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -90,14 +90,14 @@ class Form extends Component
         }
         $data = array_map(fn ($v) => $v === '' ? null : $v, $data);
 
-        $asset = DB::transaction(function () use ($data, $numbers) {
+        $asset = Atomic::save(function () use ($data, $numbers) {
             $data['code'] ??= $this->asset->code ?? $numbers->next('asset');
 
             $asset = $this->asset ?? new Asset;
             $asset->fill($data)->save();
 
             return $asset;
-        });
+        }, retry: $this->asset === null);
         session()->flash('toast', "{$asset->code} saved.");
         $this->redirectRoute('finance.assets.edit', $asset, navigate: true);
     }

@@ -5,6 +5,7 @@ namespace App\Modules\People\Livewire\Vendors;
 use App\Modules\Finance\Models\TaxRule;
 use App\Modules\People\Models\Contractor;
 use App\Modules\People\Models\Vendor;
+use App\Support\Database\Atomic;
 use App\Support\Livewire\WithCustomFields;
 use App\Support\Regional\Regional;
 use Illuminate\Contracts\View\View;
@@ -104,13 +105,18 @@ class Form extends Component
         unset($data['linked_contractor_id']);
         $data = array_map(fn ($v) => $v === '' ? null : $v, $data);
 
-        $vendor = $this->vendor ?? new Vendor;
+        // A fresh model per attempt: a retry after a duplicate code must not reuse the code the failed attempt took.
+        $vendor = Atomic::save(function () use ($data, $taxFields, $link) {
+            $vendor = $this->vendor ?? new Vendor;
 
-        if (! $vendor->exists && $link) {
-            $data['party_id'] = Contractor::query()->findOrFail($link)->party_id;
-        }
+            if (! $vendor->exists && $link) {
+                $data['party_id'] = Contractor::query()->findOrFail($link)->party_id;
+            }
 
-        $vendor->fill($data + ['tax_ids' => Regional::cleanFields($taxFields, $this->tax_ids)])->save();
+            $vendor->fill($data + ['tax_ids' => Regional::cleanFields($taxFields, $this->tax_ids)])->save();
+
+            return $vendor;
+        }, retry: $this->vendor === null);
 
         $this->saveCustomFields($vendor);
         session()->flash('toast', $this->vendor ? 'Vendor updated.' : "Vendor {$vendor->code} created.");

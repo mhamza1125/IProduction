@@ -2,6 +2,7 @@
 
 namespace App\Modules\People;
 
+use App\Modules\Core\Models\Lookup;
 use App\Modules\Core\Services\CustomFields;
 use App\Modules\People\Models\Customer;
 use App\Modules\People\Models\Employee;
@@ -11,6 +12,7 @@ use App\Support\Modules\DocumentType;
 use App\Support\Modules\ModuleServiceProvider;
 use App\Support\Modules\NavItem;
 use App\Support\Modules\PermissionSet;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Customers, vendors, employees and contractors (Module 2). Each has its own
@@ -28,6 +30,9 @@ class PeopleServiceProvider extends ModuleServiceProvider
         parent::boot();
         // Records shown on customer / vendor / employee / contractor profiles.
         Profile\Sections::register();
+
+        Lookup::whenUsed('people.lookup', fn (Lookup $l) => DB::table('employees')
+            ->where(fn ($q) => $q->where('department_id', $l->id)->orWhere('designation_id', $l->id)->orWhere('payment_method_id', $l->id))->exists());
         // Custom fields (Y1).
         CustomFields::register('customer', 'Customers', Customer::class);
         CustomFields::register('vendor', 'Vendors', Vendor::class);
@@ -55,10 +60,10 @@ class PeopleServiceProvider extends ModuleServiceProvider
     public function documentTypes(): array
     {
         return [
-            new DocumentType('customer', 'Customer code', 'CUS', approvable: false, yearFormat: 'none'),
-            new DocumentType('vendor', 'Vendor code', 'VEN', approvable: false, yearFormat: 'none'),
-            new DocumentType('employee', 'Employee code', 'EMP', approvable: false, yearFormat: 'none'),
-            new DocumentType('contractor', 'Contractor code', 'CON', approvable: false, yearFormat: 'none'),
+            new DocumentType('customer', 'Customer code', 'CUS', approvable: false, yearFormat: 'none', table: 'customers', column: 'code'),
+            new DocumentType('vendor', 'Vendor code', 'VEN', approvable: false, yearFormat: 'none', table: 'vendors', column: 'code'),
+            new DocumentType('employee', 'Employee code', 'EMP', approvable: false, yearFormat: 'none', table: 'employees', column: 'code'),
+            new DocumentType('contractor', 'Contractor code', 'CON', approvable: false, yearFormat: 'none', table: 'contractors', column: 'code'),
         ];
     }
 

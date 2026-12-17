@@ -16,6 +16,7 @@ use App\Modules\Finance\Services\JournalPoster;
 use App\Modules\Finance\Services\TaxEngine;
 use App\Modules\People\Models\Customer;
 use App\Modules\Sales\Services\OrderProgress;
+use App\Support\Database\Atomic;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
 use App\Support\Documents\DocumentWorkflow;
@@ -122,7 +123,7 @@ class Invoices
         }
         $customer = Customer::query()->findOrFail($header['customer_id']);
 
-        return DB::transaction(function () use ($invoice, $header, $lines, $customer) {
+        return Atomic::save(function () use ($invoice, $header, $lines, $customer) {
             $available = $this->uninvoiced($customer, $invoice?->id)->keyBy('id');
             $currency = null;
             $rows = [];
@@ -200,15 +201,17 @@ class Invoices
                 $line = $invoice->lines()->create($r);
                 $this->taxes->record($line, $taxDetail[$k] ?? []);
             }
-            $subtotal = Decimal::sum(array_column($rows, 'gross'));
             $discounts = Decimal::sum(array_map(fn ($r) => $r['discount'] ?? '0', $rows));
             $tax = Decimal::sum(array_column($rows, 'tax_amount'));
+            // Subtotal before tax, so Subtotal − Discount + Tax = Total also with tax-inclusive prices
+            // (where the entered amounts already contain the tax). Without inclusive tax it equals the gross.
+            $subtotal = Decimal::add(Decimal::sum(array_column($rows, 'amount')), $discounts);
             // Total = net amounts + tax (with inclusive prices this equals the entered amounts).
             $invoice->forceFill(['subtotal' => $subtotal, 'discount_total' => $discounts, 'tax_total' => $tax,
                 'total' => Decimal::add(Decimal::sum(array_column($rows, 'amount')), $tax)])->save();
 
             return $invoice;
-        });
+        }, retry: $invoice === null);
     }
 
     /**
@@ -292,6 +295,8 @@ class Invoices
                 throw new DocumentException("Allocate between 0 and the invoice balance ({$invoice->balance()}).");
             }
             if ($source instanceof CreditNote) {
+                // Lock the note too: two invoices locked by two users must not both spend the same credit.
+                $source = CreditNote::query()->lockForUpdate()->findOrFail($source->getKey());
                 if ($source->customer_id !== $invoice->customer_id || $source->currency_code !== $invoice->currency_code) {
                     throw new DocumentException('The credit note is for another customer or currency.');
                 }

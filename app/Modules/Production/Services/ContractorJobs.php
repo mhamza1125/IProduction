@@ -18,6 +18,7 @@ use App\Modules\Production\Models\ContractorJobLine;
 use App\Modules\Production\Models\ContractorJobTransaction;
 use App\Modules\Sales\Models\SalesOrderLine;
 use App\Modules\Sales\Services\SupplyLinks;
+use App\Support\Database\Atomic;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
 use App\Support\Documents\DocumentWorkflow;
@@ -75,7 +76,7 @@ class ContractorJobs
             }
         }
 
-        return DB::transaction(function () use ($job, $header, $lines, $materials) {
+        return Atomic::save(function () use ($job, $header, $lines, $materials) {
             $job ??= new ContractorJob(['number' => $this->numbers->next('contractor_job', Carbon::parse($header['job_date'])), 'created_by' => auth()->id()]);
             $job->fill([
                 'contractor_id' => $header['contractor_id'], 'sales_order_line_id' => $header['sales_order_line_id'] ?? null ?: null,
@@ -94,7 +95,7 @@ class ContractorJobs
             }
 
             return $job;
-        });
+        }, retry: $job === null);
     }
 
     public function approve(ContractorJob $job): ContractorJob

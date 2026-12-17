@@ -143,11 +143,15 @@ class BankReconciliations
     /** Matches every statement line that has one clear candidate. Returns how many were matched. */
     public function autoMatch(MoneyAccount $account): int
     {
-        $book = $this->openBookLines($account);
         $taken = [];
         $count = 0;
-        DB::transaction(function () use ($account, $book, &$taken, &$count) {
+        DB::transaction(function () use ($account, &$taken, &$count) {
+            // One match run at a time per account, reading the open lines under the lock.
+            MoneyAccount::query()->whereKey($account->id)->lockForUpdate()->first();
+            // Book lines grouped by signed amount: each statement line only looks at lines of its own amount.
+            $byAmount = $this->openBookLines($account)->groupBy(fn (JournalLine $j) => Decimal::round(Decimal::sub($j->debit, $j->credit)));
             foreach ($this->openStatementLines($account) as $line) {
+                $book = $byAmount->get(Decimal::round((string) $line->amount), collect());
                 $candidates = $this->suggestions($line, $book)->reject(fn ($j) => isset($taken[$j->id]))->values();
                 if ($candidates->isEmpty()) {
                     continue;
@@ -177,17 +181,21 @@ class BankReconciliations
         if ($statementLineIds === [] || $journalLineIds === []) {
             throw new DocumentException('Choose statement lines and book entries to match.');
         }
-        $statement = $this->openStatementLines($account)->whereIn('id', $statementLineIds);
-        $book = $this->openBookLines($account)->whereIn('id', $journalLineIds);
-        if ($statement->count() !== count(array_unique($statementLineIds)) || $book->count() !== count(array_unique($journalLineIds))) {
-            throw new DocumentException('A chosen line is already matched or belongs to another account.');
-        }
-        $a = Decimal::sum($statement->pluck('amount'));
-        $b = Decimal::sum($book->map(fn ($j) => Decimal::sub($j->debit, $j->credit)));
-        if (Decimal::compare($a, $b) !== 0) {
-            throw new DocumentException("The statement lines total {$a} and the book entries {$b}: they must be equal.");
-        }
-        DB::transaction(fn () => $this->link($statement->pluck('id')->all(), $book->pluck('id')->all()));
+        DB::transaction(function () use ($account, $statementLineIds, $journalLineIds) {
+            // One match at a time per account, checked under the lock, so a line is never matched twice.
+            MoneyAccount::query()->whereKey($account->id)->lockForUpdate()->first();
+            $statement = $this->openStatementLines($account)->whereIn('id', $statementLineIds);
+            $book = $this->openBookLines($account)->whereIn('id', $journalLineIds);
+            if ($statement->count() !== count(array_unique($statementLineIds)) || $book->count() !== count(array_unique($journalLineIds))) {
+                throw new DocumentException('A chosen line is already matched or belongs to another account.');
+            }
+            $a = Decimal::sum($statement->pluck('amount'));
+            $b = Decimal::sum($book->map(fn ($j) => Decimal::sub($j->debit, $j->credit)));
+            if (Decimal::compare($a, $b) !== 0) {
+                throw new DocumentException("The statement lines total {$a} and the book entries {$b}: they must be equal.");
+            }
+            $this->link($statement->pluck('id')->all(), $book->pluck('id')->all());
+        });
     }
 
     public function unmatch(string $group): void
@@ -204,11 +212,12 @@ class BankReconciliations
     /** Books a statement line that is not in the books yet (e.g. bank charges, profit) and matches it. */
     public function createEntry(BankStatementLine $line, GlAccount $head, ?string $memo = null): void
     {
-        if ($line->isMatched()) {
-            throw new DocumentException('This statement line is already matched.');
-        }
-        $money = MoneyAccount::query()->findOrFail($line->money_account_id);
-        DB::transaction(function () use ($line, $head, $memo, $money) {
+        DB::transaction(function () use ($line, $head, $memo) {
+            // Lock the account and check again: two clicks must not book the same bank line twice.
+            $money = MoneyAccount::query()->lockForUpdate()->findOrFail($line->money_account_id);
+            if ($line->isMatched()) {
+                throw new DocumentException('This statement line is already matched.');
+            }
             $amount = ltrim((string) $line->amount, '-');
             $entry = new JournalEntry($line->line_date, $money->currency_code, mb_substr('Bank statement: '.($memo ?: $line->description ?: $line->reference ?: 'entry'), 0, 500), $line);
             Decimal::isNegative((string) $line->amount)

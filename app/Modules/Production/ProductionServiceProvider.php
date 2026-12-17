@@ -34,6 +34,7 @@ use App\Support\Modules\DocumentType;
 use App\Support\Modules\ModuleServiceProvider;
 use App\Support\Modules\NavItem;
 use App\Support\Modules\PermissionSet;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Production (specification, Modules 7 and 8): PTCs, child and merged PTCs,
@@ -88,6 +89,9 @@ class ProductionServiceProvider extends ModuleServiceProvider
         Employee::whenUsed('production.employee', fn (Employee $e) => PtcTransaction::query()->where('employee_id', $e->id)->exists() || WageWork::query()->where('employee_id', $e->id)->exists());
         Contractor::whenUsed('production.contractor', fn (Contractor $c) => ContractorJob::query()->where('contractor_id', $c->id)->exists()
             || PtcTransaction::query()->where('contractor_id', $c->id)->exists() || MaterialProcess::query()->where('contractor_id', $c->id)->exists());
+        ItemVariant::whenUsed('production.variant.materials', fn (ItemVariant $v) => DB::table('ptc_materials')->where('item_variant_id', $v->id)->exists()
+            || DB::table('contractor_job_materials')->where('item_variant_id', $v->id)->exists());
+        Item::whenUsed('production.item.rates', fn (Item $i) => DB::table('worker_rates')->where('item_id', $i->id)->exists());
 
         // Landed cost on a material lot: PTCs still holding that material take their share.
         LandedCosts::afterLotCost('production.held_material', fn (int $lotId, string $perUnit, LandedCost $doc) => app(PtcCosting::class)
@@ -118,11 +122,11 @@ class ProductionServiceProvider extends ModuleServiceProvider
     public function documentTypes(): array
     {
         return [
-            new DocumentType('ptc', 'PTC', 'PTC'),
-            new DocumentType('contractor_job', 'Contractor Job', 'CJ'),
-            new DocumentType('material_process', 'Material Processing', 'MP'),
-            new DocumentType('rejection', 'Rejection', 'REJ', approvable: false),
-            new DocumentType('rejection_decision', 'Rejection Decision', 'RD'),
+            new DocumentType('ptc', 'PTC', 'PTC', table: 'ptcs'),
+            new DocumentType('contractor_job', 'Contractor Job', 'CJ', table: 'contractor_jobs'),
+            new DocumentType('material_process', 'Material Processing', 'MP', table: 'material_processes'),
+            new DocumentType('rejection', 'Rejection', 'REJ', approvable: false, table: 'rejections'),
+            new DocumentType('rejection_decision', 'Rejection Decision', 'RD', table: 'rejection_decisions'),
         ];
     }
 

@@ -57,6 +57,7 @@ class FriendlyErrors
             1406 => 'This could not be saved: a text is longer than its field allows. Shorten it and try again.',
             1264, 1690 => 'This could not be saved: a number is larger than its field allows. Check the amounts and quantities.',
             1062 => 'This could not be saved: a record with the same code or number already exists.',
+            1213, 1205 => 'Another user was saving at the same moment, so nothing was saved. Please try again.',
             1451 => 'This cannot be removed: other records use it. Deactivate it instead.',
             1452 => 'This could not be saved: a selected record no longer exists. Reload the page and choose again.',
             1366, 1292 => 'This could not be saved: a value is in the wrong format. Check dates and numbers.',

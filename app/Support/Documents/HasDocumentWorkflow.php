@@ -57,6 +57,10 @@ trait HasDocumentWorkflow
         });
 
         static::updating(function (self $document) {
+            // The number is assigned once, on the server, when the document is created; it never changes.
+            if ($document->isDirty('number') && $document->getOriginal('number') !== null) {
+                throw new DocumentException("{$document->getOriginal('number')}: a document number cannot be changed.");
+            }
             if ($document->getOriginal('status') === DocumentStatus::DRAFT || $document->getOriginal('status') === null) {
                 return;
             }

@@ -13,6 +13,7 @@ use App\Modules\People\Models\Vendor;
 use App\Modules\Purchasing\Models\DebitNote;
 use App\Modules\Purchasing\Models\PurchaseReturn;
 use App\Modules\Purchasing\Models\VendorBill;
+use App\Support\Database\Atomic;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
 use App\Support\Documents\DocumentWorkflow;
@@ -62,7 +63,7 @@ class DebitNotes
         }
         $date = Carbon::parse($header['note_date']);
 
-        return DB::transaction(function () use ($note, $header, $lines, $vendor, $bill, $return, $date) {
+        return Atomic::save(function () use ($note, $header, $lines, $vendor, $bill, $return, $date) {
             $note ??= new DebitNote(['number' => $this->numbers->next('debit_note', $date), 'created_by' => auth()->id()]);
             $note->fill(['vendor_id' => $vendor->id, 'vendor_bill_id' => $bill?->id, 'purchase_return_id' => $return?->id, 'note_date' => $date->format('Y-m-d'),
                 'reason' => trim((string) $header['reason']), 'notes' => $header['notes'] ?? null ?: null])->save();
@@ -92,7 +93,7 @@ class DebitNotes
             $note->forceFill(['subtotal' => $sub, 'tax_total' => $tax, 'total' => Decimal::add($sub, $tax)])->save();
 
             return $note;
-        });
+        }, retry: $note === null);
     }
 
     public function post(DebitNote $note, ?string $overrideReason = null): DebitNote

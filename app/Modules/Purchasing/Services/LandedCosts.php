@@ -14,6 +14,7 @@ use App\Modules\Purchasing\Models\GoodsReceipt;
 use App\Modules\Purchasing\Models\GoodsReceiptLine;
 use App\Modules\Purchasing\Models\LandedCost;
 use App\Modules\Purchasing\Models\LandedCostAllocation;
+use App\Support\Database\Atomic;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
 use App\Support\Documents\DocumentWorkflow;
@@ -21,7 +22,6 @@ use Brick\Math\RoundingMode;
 use Carbon\Carbon;
 use Closure;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Landed cost: additional purchase charges added to the goods' cost.
@@ -96,7 +96,7 @@ class LandedCosts
             throw new DocumentException('Landed costs can only be added to posted goods receipts.');
         }
 
-        return DB::transaction(function () use ($doc, $header, $charges, $receiptIds) {
+        return Atomic::save(function () use ($doc, $header, $charges, $receiptIds) {
             $date = Carbon::parse($header['cost_date']);
             $doc ??= new LandedCost(['number' => $this->numbers->next('landed_cost', $date)]);
             $doc->fill([
@@ -111,7 +111,7 @@ class LandedCosts
             $doc->receipts()->sync($receiptIds);
 
             return $doc;
-        });
+        }, retry: $doc === null);
     }
 
     public function post(LandedCost $doc, ?string $overrideReason = null): LandedCost

@@ -75,6 +75,20 @@ class Form extends Component
             return;
         }
 
+        // Admin can do everything, so only an Admin may give or remove it, or change an Admin's account.
+        if (! auth()->user()?->hasRole(SyncPermissions::ADMIN)) {
+            if ($this->user?->hasRole(SyncPermissions::ADMIN)) {
+                $this->addError('roles', __('Only an administrator can change an administrator\'s account.'));
+
+                return;
+            }
+            if (in_array(SyncPermissions::ADMIN, $data['roles'], true)) {
+                $this->addError('roles', __('Only an administrator can give the Admin role.'));
+
+                return;
+            }
+        }
+
         if ($editingSelf && $this->user->hasRole(SyncPermissions::ADMIN) && ! in_array(SyncPermissions::ADMIN, $data['roles'], true)) {
             $this->addError('roles', __('You cannot remove the Admin role from yourself.'));
 
@@ -124,6 +138,7 @@ class Form extends Component
     {
         $this->authorize('users.edit');
         abort_if($this->user === null, 404);
+        abort_if($this->user->hasRole(SyncPermissions::ADMIN) && ! auth()->user()?->hasRole(SyncPermissions::ADMIN), 403);
         $lockout->unlock($this->user);
         $this->user->refresh();
         $this->dispatch('toast', message: __('Account unlocked.'));
@@ -132,7 +147,9 @@ class Form extends Component
     public function render(): View
     {
         return view('core::livewire.users.form', [
-            'allRoles' => Role::query()->orderBy('name')->pluck('name'),
+            // Only an Admin is offered the Admin role (save() enforces it too).
+            'allRoles' => Role::query()->orderBy('name')
+                ->when(! auth()->user()?->hasRole(SyncPermissions::ADMIN), fn ($q) => $q->where('name', '!=', SyncPermissions::ADMIN))->pluck('name'),
         ])->title($this->user ? 'Edit user' : 'New user');
     }
 }

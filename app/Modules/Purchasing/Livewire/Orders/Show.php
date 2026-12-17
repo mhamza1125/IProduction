@@ -13,6 +13,7 @@ use App\Support\Documents\DocumentException;
 use App\Support\Documents\DocumentWorkflow;
 use App\Support\Documents\WorkflowWarnings;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
@@ -80,9 +81,10 @@ class Show extends Component
         $this->authorize('purchase_orders.delete');
         abort_unless($this->order->isDraft(), 403);
         $linked = $this->order->lines()->whereNotNull('requisition_line_id')->pluck('requisition_line_id');
-        $this->order->lines()->delete();
-        $this->order->delete();
-        app(PurchaseRequisitions::class)->refreshLines($linked);
+        DB::transaction(function () use ($linked) {
+            app(DocumentWorkflow::class)->deleteDraft($this->order, fn ($o) => $o->lines()->delete());
+            app(PurchaseRequisitions::class)->refreshLines($linked);
+        });
         session()->flash('toast', __('Draft deleted.'));
         $this->redirectRoute('purchasing.orders.index', navigate: true);
     }

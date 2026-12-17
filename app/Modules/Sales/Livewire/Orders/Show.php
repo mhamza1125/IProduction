@@ -86,8 +86,7 @@ class Show extends Component
     {
         $this->authorize('sales_orders.delete');
         abort_unless($this->order->isDraft(), 403);
-        $this->order->lines()->delete();
-        $this->order->delete();
+        app(SalesOrders::class)->deleteDraft($this->order);
         session()->flash('toast', __('Draft deleted.'));
         $this->redirectRoute('sales.orders.index', navigate: true);
     }

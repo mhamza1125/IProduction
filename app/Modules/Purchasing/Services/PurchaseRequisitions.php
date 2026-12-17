@@ -10,6 +10,7 @@ use App\Modules\Purchasing\Models\PurchaseOrder;
 use App\Modules\Purchasing\Models\PurchaseOrderLine;
 use App\Modules\Purchasing\Models\PurchaseRequisition;
 use App\Modules\Purchasing\Models\PurchaseRequisitionLine;
+use App\Support\Database\Atomic;
 use App\Support\Decimal;
 use App\Support\Documents\ApprovalLimits;
 use App\Support\Documents\DocumentException;
@@ -49,7 +50,7 @@ class PurchaseRequisitions
             throw new DocumentException('Add at least one item.');
         }
 
-        return DB::transaction(function () use ($requisition, $header, $lines) {
+        return Atomic::save(function () use ($requisition, $header, $lines) {
             $requisition ??= new PurchaseRequisition([
                 'number' => $this->numbers->next('purchase_requisition', Carbon::parse($header['requisition_date'])),
                 'created_by' => auth()->id(),
@@ -76,7 +77,7 @@ class PurchaseRequisitions
             $requisition->forceFill(['estimated_total' => $total])->save();
 
             return $requisition;
-        });
+        }, retry: $requisition === null);
     }
 
     /** An approver turns the draft down; the reason is logged and shown. */

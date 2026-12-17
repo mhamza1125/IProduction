@@ -13,13 +13,13 @@ use App\Modules\Inventory\Services\StockSource;
 use App\Modules\Production\Models\MaterialProcess;
 use App\Modules\Production\Models\MaterialProcessLine;
 use App\Modules\Production\Services\ProductionAccounting;
+use App\Support\Database\Atomic;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
 use App\Support\Documents\DocumentWorkflow;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Material Processing (specification, Module 8): material converted into
@@ -63,7 +63,7 @@ class PostMaterialProcess
             throw new DocumentException('Choose the employee or contractor.');
         }
 
-        return DB::transaction(function () use ($process, $header, $inputs, $outputs, $losses) {
+        return Atomic::save(function () use ($process, $header, $inputs, $outputs, $losses) {
             $process ??= new MaterialProcess(['number' => $this->numbers->next('material_process', Carbon::parse($header['process_date'])), 'created_by' => auth()->id()]);
             $type = $header['worker_type'] ?? null ?: null;
             $process->fill([
@@ -90,7 +90,7 @@ class PostMaterialProcess
             }
 
             return $process;
-        });
+        }, retry: $process === null);
     }
 
     public function __invoke(MaterialProcess $process, ?string $overrideReason = null): MaterialProcess

@@ -6,6 +6,7 @@ use App\Modules\Payroll\Models\LeaveRequest;
 use App\Modules\Payroll\Models\LeaveType;
 use App\Modules\Payroll\Services\Leave;
 use App\Modules\People\Models\Employee;
+use App\Support\Dates;
 use App\Support\Documents\DocumentException;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -73,7 +74,7 @@ class Form extends Component
         $employee = $this->employee_id ? Employee::query()->find($this->employee_id) : null;
         $type = $this->leave_type_id ? LeaveType::query()->find($this->leave_type_id) : null;
         $balance = null;
-        if ($employee && $type && $this->from_date && preg_match('/^\d{4}-\d{2}-\d{2}$/', $this->from_date)) {
+        if ($employee && $type && Dates::isYmd($this->from_date)) {
             $balance = $leave->balance($employee, $type, $leave->yearOf(Carbon::parse($this->from_date)));
         }
 
