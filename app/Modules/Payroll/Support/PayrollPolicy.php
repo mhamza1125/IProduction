@@ -5,6 +5,7 @@ namespace App\Modules\Payroll\Support;
 use App\Modules\Core\Services\Settings;
 use App\Modules\Payroll\Models\PayrollPolicy as PolicyModel;
 use App\Modules\People\Services\SalaryHistory;
+use App\Support\Decimal;
 
 /**
  * The rules one payroll line is calculated with. The company default comes
@@ -97,7 +98,8 @@ final readonly class PayrollPolicy
             id: $id, name: $name,
             dayBasis: in_array($v['dayBasis'] ?? null, array_keys(self::DAY_BASIS), true) ? $v['dayBasis'] : 'fixed',
             salaryDayBasis: max(1, (int) ($v['salaryDayBasis'] ?? 30)),
-            dailyHours: (string) ($v['dailyHours'] ?? '8'),
+            // Never zero: the hourly rate divides by it (a policy saved as 0.00 falls back to 8, like the day basis to 1).
+            dailyHours: is_numeric($v['dailyHours'] ?? null) && Decimal::compare((string) $v['dailyHours'], '0') > 0 ? (string) $v['dailyHours'] : '8',
             deductUnpaidDays: (bool) ($v['deductUnpaidDays'] ?? true),
             deductLateHours: (bool) ($v['deductLateHours'] ?? true),
             lateMethod: in_array($v['lateMethod'] ?? null, array_keys(self::LATE_METHODS), true) ? $v['lateMethod'] : 'hourly',

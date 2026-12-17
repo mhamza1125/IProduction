@@ -74,6 +74,8 @@ class CatalogServiceProvider extends ModuleServiceProvider
         Lookup::whenUsed('catalog.lookup', fn (Lookup $l) => $l->type === 'item_category' && Item::withTrashed()->where('category_id', $l->id)->exists());
         Item::whenUsed('catalog.item', fn (Item $i) => BomLine::query()->where('component_item_id', $i->id)->exists() || $i->boms()->exists());
         ItemVariant::whenUsed('catalog.itemvariant', fn (ItemVariant $v) => BomLine::query()->where('component_variant_id', $v->id)->exists());
+        // An item is in use when any of its variants is: every module's variant checks then protect the item too.
+        Item::whenUsed('catalog.item.variants', fn (Item $i) => $i->variants()->withTrashed()->get()->contains(fn (ItemVariant $v) => $v->isInUse()));
     }
 
     public function permissions(): array
@@ -89,7 +91,7 @@ class CatalogServiceProvider extends ModuleServiceProvider
     public function documentTypes(): array
     {
         return [
-            new DocumentType('item', 'Item code', 'ITM', approvable: false, yearFormat: 'none'),
+            new DocumentType('item', 'Item code', 'ITM', approvable: false, yearFormat: 'none', table: 'items', column: 'code'),
         ];
     }
 

@@ -12,10 +12,10 @@ use App\Modules\Purchasing\Models\PurchaseOrder;
 use App\Modules\Purchasing\Models\PurchaseOrderLine;
 use App\Modules\Purchasing\Services\Tolerance;
 use App\Support\Barcodes\ScanLookup;
+use App\Support\Database\Atomic;
 use App\Support\Decimal;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
@@ -163,7 +163,7 @@ class Form extends Component
             return;
         }
 
-        $receipt = DB::transaction(function () use ($order, $rows) {
+        $receipt = Atomic::save(function () use ($order, $rows) {
             $receipt = $this->receipt ?? new GoodsReceipt([
                 'number' => app(DocumentNumber::class)->next('goods_receipt', Carbon::parse($this->receipt_date)),
                 'purchase_order_id' => $order->id,
@@ -180,7 +180,7 @@ class Form extends Component
             $receipt->lines()->createMany($rows);
 
             return $receipt;
-        });
+        }, retry: $this->receipt === null);
 
         session()->flash('toast', "{$receipt->number} saved as draft.");
         $this->redirectRoute('purchasing.receipts.show', $receipt, navigate: true);

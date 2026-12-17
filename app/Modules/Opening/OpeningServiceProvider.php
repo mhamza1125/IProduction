@@ -46,7 +46,7 @@ class OpeningServiceProvider extends ModuleServiceProvider
 
     public function documentTypes(): array
     {
-        return [new DocumentType('opening_batch', 'Opening document', 'OPN')];
+        return [new DocumentType('opening_batch', 'Opening document', 'OPN', table: 'opening_batches')];
     }
 
     public function navigation(): array

@@ -10,6 +10,7 @@ use App\Modules\Sales\Services\Planning;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
 use Illuminate\Contracts\View\View;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -99,7 +100,7 @@ class Index extends Component
         $this->validate([
             'purchase.*.quantity' => ['nullable', 'numeric', 'min:0'],
             'purchase.*.rate' => ['nullable', 'numeric', 'min:0'],
-            'purchase.*.vendor_id' => ['nullable', 'exists:vendors,id'],
+            'purchase.*.vendor_id' => ['nullable', Rule::exists('vendors', 'id')->where('is_active', true)->whereNull('deleted_at')],
         ]);
 
         $rows = [];

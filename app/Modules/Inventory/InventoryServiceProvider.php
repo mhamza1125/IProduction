@@ -21,6 +21,7 @@ use App\Support\Modules\DocumentType;
 use App\Support\Modules\ModuleServiceProvider;
 use App\Support\Modules\NavItem;
 use App\Support\Modules\PermissionSet;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Inventory (Module 4): locations, lots, the stock movement ledger,
@@ -80,6 +81,7 @@ class InventoryServiceProvider extends ModuleServiceProvider
         Stage::whenUsed('inventory.stage', fn (Stage $s) => StockMovement::query()->where('stage_id', $s->id)->exists());
         Contractor::whenUsed('inventory.contractor', fn (Contractor $c) => StockMovement::query()->whereIn('location_id', Location::query()->where('contractor_id', $c->id)->select('id'))->exists());
         Lookup::whenUsed('inventory.lookup', fn (Lookup $l) => $l->type === 'adjustment_reason' && StockAdjustment::query()->where('reason_id', $l->id)->exists());
+        ItemVariant::whenUsed('inventory.adjustment_lines', fn (ItemVariant $v) => DB::table('stock_adjustment_lines')->where('item_variant_id', $v->id)->exists());
     }
 
     public function permissions(): array
@@ -97,8 +99,8 @@ class InventoryServiceProvider extends ModuleServiceProvider
     public function documentTypes(): array
     {
         return [
-            new DocumentType('stock_adjustment', 'Stock Adjustment', 'ADJ'),
-            new DocumentType('lot', 'Lot number', 'LOT', approvable: false),
+            new DocumentType('stock_adjustment', 'Stock Adjustment', 'ADJ', table: 'stock_adjustments'),
+            new DocumentType('lot', 'Lot number', 'LOT', approvable: false, table: 'lots', column: 'lot_number'),
         ];
     }
 

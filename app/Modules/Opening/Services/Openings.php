@@ -5,10 +5,10 @@ namespace App\Modules\Opening\Services;
 use App\Modules\Core\Services\DocumentNumber;
 use App\Modules\Core\Services\Settings;
 use App\Modules\Opening\Models\OpeningBatch;
+use App\Support\Database\Atomic;
 use App\Support\Documents\DocumentException;
 use App\Support\Documents\DocumentWorkflow;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 
 /**
@@ -57,7 +57,7 @@ class Openings
             throw new DocumentException('Missing columns: '.implode(', ', $missing).'. Download the template for this type.');
         }
 
-        return DB::transaction(function () use ($type, $handler, $rows, $hash, $fileName, $date, $notes) {
+        return Atomic::save(function () use ($type, $handler, $rows, $hash, $fileName, $date, $notes) {
             $batch = OpeningBatch::query()->create([
                 'number' => $this->numbers->next('opening_batch', Carbon::parse($date)), 'type' => $type, 'batch_date' => $date,
                 'file_name' => $fileName, 'file_hash' => $hash, 'notes' => $notes, 'created_by' => auth()->id(),

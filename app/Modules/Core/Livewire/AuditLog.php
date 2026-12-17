@@ -8,6 +8,7 @@ use App\Support\Livewire\WithDataTable;
 use App\Support\Livewire\WithExport;
 use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Cache;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -83,7 +84,8 @@ class AuditLog extends Component
         return view('core::livewire.audit-log', [
             'activities' => $this->applySorting($this->query(), 'created_at', 'desc')->orderByDesc('id')->paginate($this->perPage),
             'users' => User::query()->orderBy('name')->pluck('name', 'id'),
-            'events' => Activity::query()->whereNotNull('event')->distinct()->orderBy('event')->pluck('event'),
+            // The filter's event list scans the whole log: build it at most every 10 minutes, not on every click.
+            'events' => Cache::remember('audit-log.events', 600, fn () => Activity::query()->whereNotNull('event')->distinct()->orderBy('event')->pluck('event')),
         ]);
     }
 }

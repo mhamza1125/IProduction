@@ -7,9 +7,9 @@ use App\Modules\Core\Models\Lookup;
 use App\Modules\Core\Models\Unit;
 use App\Modules\Core\Services\DocumentNumber;
 use App\Modules\Finance\Models\TaxRule;
+use App\Support\Database\Atomic;
 use App\Support\Livewire\WithCustomFields;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -176,7 +176,7 @@ class Form extends Component
             unset($data['stock_unit_id']);
         }
 
-        $item = DB::transaction(function () use ($data) {
+        $item = Atomic::save(function () use ($data) {
             $item = $this->item ?? new Item;
 
             if (! $item->exists && blank($data['code'])) {
@@ -190,7 +190,7 @@ class Form extends Component
             $item->fill($data)->save();
 
             return $item;
-        });
+        }, retry: $this->item === null);
 
         $this->saveCustomFields($item);
         session()->flash('toast', $this->item ? 'Item updated.' : "Item {$item->code} created.");

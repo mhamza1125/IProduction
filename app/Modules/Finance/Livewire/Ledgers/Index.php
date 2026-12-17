@@ -7,6 +7,7 @@ use App\Modules\Finance\Models\GlAccount;
 use App\Modules\Finance\Models\JournalLine;
 use App\Modules\Finance\Models\MoneyAccount;
 use App\Modules\Finance\Services\LedgerSubjects;
+use App\Support\Dates;
 use App\Support\Documents\Reference;
 use App\Support\Exports\ArrayExport;
 use App\Support\Format;
@@ -81,7 +82,7 @@ class Index extends Component
 
     private function date(string $value): ?Carbon
     {
-        return preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) ? Carbon::parse($value) : null;
+        return Dates::isYmd($value) ? Carbon::parse($value) : null;
     }
 
     public function export(string $format = 'xlsx'): BinaryFileResponse

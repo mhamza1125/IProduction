@@ -13,11 +13,11 @@ use App\Modules\Finance\Services\TaxEngine;
 use App\Modules\People\Models\Contractor;
 use App\Modules\People\Models\Employee;
 use App\Modules\People\Models\Vendor;
+use App\Support\Database\Atomic;
 use App\Support\Decimal;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
@@ -154,10 +154,11 @@ class Form extends Component
         $planned = [];
         $allocated = '0';
         foreach ($this->allocations as $key => $value) {
-            if (! is_numeric($value) || Decimal::compare($value, '0') <= 0) {
+            // Keys are "type:id"; anything else did not come from this screen.
+            if (! is_numeric($value) || Decimal::compare($value, '0') <= 0 || preg_match('/^[^:]+:\d+$/', (string) $key) !== 1) {
                 continue;
             }
-            [$type, $id] = explode(':', $key);
+            [$type, $id] = explode(':', (string) $key);
             $planned[] = ['type' => $type, 'id' => (int) $id, 'amount' => Decimal::round($value)];
             $allocated = Decimal::add($allocated, $value);
         }
@@ -176,7 +177,7 @@ class Form extends Component
             $withholding = app(TaxEngine::class)->withholding($whtCode, (string) $data['amount']);
         }
 
-        $payment = DB::transaction(function () use ($data, $payee, $planned, $whtCode, $withholding) {
+        $payment = Atomic::save(function () use ($data, $payee, $planned, $whtCode, $withholding) {
             $payment = $this->payment ?? new Payment(['number' => app(DocumentNumber::class)->next('payment', Carbon::parse($data['payment_date'])), 'created_by' => auth()->id()]);
             $payment->fill([
                 'payment_date' => $data['payment_date'],
@@ -197,7 +198,7 @@ class Form extends Component
             ])->save();
 
             return $payment;
-        });
+        }, retry: $this->payment === null);
 
         session()->flash('toast', "{$payment->number} saved as draft.");
         $this->redirectRoute('finance.payments.show', $payment, navigate: true);

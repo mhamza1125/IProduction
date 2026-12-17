@@ -9,6 +9,7 @@ use App\Modules\Finance\Models\Receipt;
 use App\Modules\Finance\Models\ReceiptAllocation;
 use App\Modules\Finance\Models\TaxCode;
 use App\Modules\People\Models\Customer;
+use App\Support\Database\Atomic;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
 use App\Support\Documents\DocumentWorkflow;
@@ -52,6 +53,9 @@ class Receipts
             throw new DocumentException("{$receipt->number} is {$receipt->status} and cannot be edited.");
         }
         $customer = Customer::query()->findOrFail($header['customer_id']);
+        if (! $customer->is_active && ($receipt === null || $receipt->customer_id !== $customer->id)) {
+            throw new DocumentException("{$customer->name} is inactive and cannot be picked for a new receipt.");
+        }
         // A cheque kept in hand goes to the Cheques in Hand account until it clears (P25).
         $chequeNo = trim((string) ($header['cheque_no'] ?? ''));
         if ($chequeNo !== '' && ! empty($header['cheque_in_hand'])) {
@@ -94,7 +98,7 @@ class Receipts
             throw new DocumentException('Allocations exceed the amount cleared.');
         }
 
-        return DB::transaction(function () use ($receipt, $header, $customer, $amount, $net, $deductions, $allocations, $chequeNo) {
+        return Atomic::save(function () use ($receipt, $header, $customer, $amount, $net, $deductions, $allocations, $chequeNo) {
             $receipt ??= new Receipt(['number' => $this->numbers->next('receipt', Carbon::parse($header['receipt_date'])), 'created_by' => auth()->id()]);
             $receipt->fill([
                 'receipt_date' => $header['receipt_date'], 'customer_id' => $customer->id, 'currency_code' => $customer->currency_code,
@@ -111,7 +115,7 @@ class Receipts
             }
 
             return $receipt;
-        });
+        }, retry: $receipt === null);
     }
 
     public function post(Receipt $receipt, ?string $overrideReason = null): Receipt

@@ -4,6 +4,7 @@ namespace App\Modules\Finance\Livewire;
 
 use App\Modules\Finance\Models\Journal;
 use App\Support\Documents\Document;
+use App\Support\Documents\DocumentWorkflow;
 use App\Support\Livewire\HandlesDocumentActions;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Model;
@@ -62,10 +63,11 @@ abstract class DocumentShow extends Component
         $doc = $this->model();
         $this->authorize($doc->permissionKey().'.delete');
         abort_unless($doc->getAttribute('status') === 'draft', 403);
-        if (method_exists($doc, 'lines')) {
-            $doc->lines()->delete();
-        }
-        $doc->delete();
+        app(DocumentWorkflow::class)->deleteDraft($doc, function ($d) {
+            if (method_exists($d, 'lines')) {
+                $d->lines()->delete();
+            }
+        });
         session()->flash('toast', __('Draft deleted.'));
         $this->redirectRoute($this->indexRoute(), navigate: true);
     }

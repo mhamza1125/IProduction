@@ -20,6 +20,7 @@ use App\Support\Modules\ModuleServiceProvider;
 use App\Support\Modules\NavItem;
 use App\Support\Modules\PermissionSet;
 use App\Support\Printing\Templates\PrintTemplates;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Delivery and billing (specification, Module 9): deliveries, packing lists,
@@ -66,6 +67,8 @@ class DeliveryServiceProvider extends ModuleServiceProvider
 
         Customer::whenUsed('delivery.customer', fn (Customer $c) => Invoice::query()->where('customer_id', $c->id)->exists()
             || Delivery::query()->where('customer_id', $c->id)->exists());
+        Customer::whenUsed('delivery.customer.notes', fn (Customer $c) => DB::table('credit_notes')->where('customer_id', $c->id)->exists()
+            || DB::table('delivery_returns')->where('customer_id', $c->id)->exists());
 
         // Customer receipts can be allocated to posted invoices.
         Receivables::register('delivery.invoices', fn ($customer) => $customer instanceof Customer
@@ -87,10 +90,10 @@ class DeliveryServiceProvider extends ModuleServiceProvider
     public function documentTypes(): array
     {
         return [
-            new DocumentType('delivery', 'Delivery', 'DN', approvable: false),
-            new DocumentType('invoice', 'Invoice', 'INV'),
-            new DocumentType('delivery_return', 'Delivery Return', 'DR'),
-            new DocumentType('credit_note', 'Credit Note', 'CN'),
+            new DocumentType('delivery', 'Delivery', 'DN', approvable: false, table: 'deliveries'),
+            new DocumentType('invoice', 'Invoice', 'INV', table: 'invoices'),
+            new DocumentType('delivery_return', 'Delivery Return', 'DR', table: 'delivery_returns'),
+            new DocumentType('credit_note', 'Credit Note', 'CN', table: 'credit_notes'),
         ];
     }
 

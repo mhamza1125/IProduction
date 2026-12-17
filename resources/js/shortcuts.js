@@ -5,7 +5,11 @@ document.addEventListener('keydown', (event) => {
     const mod = event.ctrlKey || event.metaKey;
 
     if (mod && event.key.toLowerCase() === 's') {
-        const form = document.querySelector('form[data-save-shortcut]');
+        // Only a form the user can see: a closed dialog's form stays in the page, hidden.
+        // An open dialog's form wins over the page's own form behind it.
+        const visible = [...document.querySelectorAll('form[data-save-shortcut]')]
+            .filter((f) => f.getClientRects().length > 0);
+        const form = visible.find((f) => f.closest('[role="dialog"]')) ?? visible[0];
         if (form) {
             event.preventDefault();
             form.requestSubmit();
@@ -17,7 +21,8 @@ document.addEventListener('keydown', (event) => {
         || document.activeElement?.isContentEditable;
 
     if (event.key === '/' && !typing) {
-        const search = document.querySelector('[data-search-shortcut]');
+        const search = [...document.querySelectorAll('[data-search-shortcut]')]
+            .find((s) => s.getClientRects().length > 0);
         if (search) {
             event.preventDefault();
             search.focus();

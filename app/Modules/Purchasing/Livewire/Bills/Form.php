@@ -9,10 +9,10 @@ use App\Modules\People\Models\Vendor;
 use App\Modules\Purchasing\Models\GoodsReceipt;
 use App\Modules\Purchasing\Models\GoodsReceiptLine;
 use App\Modules\Purchasing\Models\VendorBill;
+use App\Support\Database\Atomic;
 use App\Support\Decimal;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
@@ -149,7 +149,7 @@ class Form extends Component
 
         $total = Decimal::sub(Decimal::add(Decimal::add($goods, $data['tax_amount']), $data['charges_amount']), $data['deductions_amount']);
 
-        $bill = DB::transaction(function () use ($data, $lines, $goods, $total, $groupId, $taxDetail, $taxes) {
+        $bill = Atomic::save(function () use ($data, $lines, $goods, $total, $groupId, $taxDetail, $taxes) {
             $bill = $this->bill ?? new VendorBill(['number' => app(DocumentNumber::class)->next('vendor_bill', Carbon::parse($data['bill_date'])), 'created_by' => auth()->id()]);
             $bill->fill([
                 'vendor_id' => $data['vendor_id'], 'vendor_invoice_number' => $data['vendor_invoice_number'],
@@ -162,7 +162,7 @@ class Form extends Component
             $taxes->record($bill, $taxDetail);
 
             return $bill;
-        });
+        }, retry: $this->bill === null);
 
         session()->flash('toast', "{$bill->number} saved as draft.");
         $this->redirectRoute('purchasing.bills.show', $bill, navigate: true);

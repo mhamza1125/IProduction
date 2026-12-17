@@ -2,6 +2,7 @@
 
 namespace App\Modules\Payroll;
 
+use App\Modules\Core\Models\Lookup;
 use App\Modules\Finance\Services\Payables;
 use App\Modules\Payroll\Attendance\SpreadsheetDriver;
 use App\Modules\Payroll\Attendance\ZktecoLogDriver;
@@ -25,6 +26,7 @@ use App\Support\Modules\ModuleServiceProvider;
 use App\Support\Modules\NavItem;
 use App\Support\Modules\PermissionSet;
 use App\Support\Printing\Templates\PrintTemplates;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Attendance and payroll (specification, Module 11).
@@ -87,6 +89,7 @@ class PayrollServiceProvider extends ModuleServiceProvider
         SalaryRevision::whenUsed('payroll.lines', fn (SalaryRevision $r) => PayrollLine::query()->where('employee_id', $r->employee_id)
             ->whereNotNull('posted_key')->whereDate('month', '>=', $r->effective_from->copy()->startOfMonth())
             ->whereHas('run', fn ($q) => $q->where('posted_at', '>=', $r->created_at))->exists());
+        Lookup::whenUsed('payroll.lookup', fn (Lookup $l) => DB::table('payroll_runs')->where('department_id', $l->id)->exists());
     }
 
     public function permissions(): array
@@ -112,11 +115,11 @@ class PayrollServiceProvider extends ModuleServiceProvider
     public function documentTypes(): array
     {
         return [
-            new DocumentType('payroll', 'Payroll', 'PRL'),
-            new DocumentType('employee_loan', 'Employee Loan', 'LN'),
-            new DocumentType('salary_advance', 'Salary Advance', 'ADV'),
-            new DocumentType('leave_request', 'Leave Request', 'LV'),
-            new DocumentType('final_settlement', 'Final Settlement', 'FS'),
+            new DocumentType('payroll', 'Payroll', 'PRL', table: 'payroll_runs'),
+            new DocumentType('employee_loan', 'Employee Loan', 'LN', table: 'employee_loans'),
+            new DocumentType('salary_advance', 'Salary Advance', 'ADV', table: 'salary_advances'),
+            new DocumentType('leave_request', 'Leave Request', 'LV', table: 'leave_requests'),
+            new DocumentType('final_settlement', 'Final Settlement', 'FS', table: 'final_settlements'),
         ];
     }
 

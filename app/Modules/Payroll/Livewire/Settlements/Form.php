@@ -5,6 +5,7 @@ namespace App\Modules\Payroll\Livewire\Settlements;
 use App\Modules\Payroll\Models\FinalSettlement;
 use App\Modules\Payroll\Services\Settlements;
 use App\Modules\People\Models\Employee;
+use App\Support\Dates;
 use App\Support\Documents\DocumentException;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -102,7 +103,7 @@ class Form extends Component
     {
         $preview = null;
         $employee = $this->employee_id ? Employee::query()->find($this->employee_id) : null;
-        if ($employee && $this->exit_date && preg_match('/^\d{4}-\d{2}-\d{2}$/', $this->exit_date)) {
+        if ($employee && Dates::isYmd($this->exit_date)) {
             try {
                 $preview = $settlements->calculate($employee, Carbon::parse($this->exit_date), is_numeric($this->notice_short_days) ? (string) $this->notice_short_days : '0',
                     array_values(array_map(fn ($m) => ['kind' => (string) ($m['kind'] ?? 'addition'), 'description' => (string) ($m['description'] ?? ''), 'amount' => (string) $m['amount']],

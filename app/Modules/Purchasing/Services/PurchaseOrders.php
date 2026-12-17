@@ -5,8 +5,10 @@ namespace App\Modules\Purchasing\Services;
 use App\Modules\Catalog\Models\ItemVariant;
 use App\Modules\Core\Services\DocumentNumber;
 use App\Modules\Core\Services\UnitConverter;
+use App\Modules\People\Models\Vendor;
 use App\Modules\Purchasing\Models\PurchaseOrder;
 use App\Modules\Purchasing\Models\PurchaseOrderLine;
+use App\Support\Database\Atomic;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
 use App\Support\Documents\DocumentWorkflow;
@@ -38,8 +40,13 @@ class PurchaseOrders
         if ($order && ! $order->isDraft()) {
             throw new DocumentException("{$order->number} is not a draft.");
         }
+        // Inactive vendors cannot be picked in new orders (a draft keeps the vendor it has).
+        if (($order === null || (int) $order->vendor_id !== (int) $header['vendor_id'])
+            && ! Vendor::query()->whereKey($header['vendor_id'])->where('is_active', true)->exists()) {
+            throw new DocumentException('Choose an active vendor.');
+        }
 
-        return DB::transaction(function () use ($order, $header, $lines) {
+        return Atomic::save(function () use ($order, $header, $lines) {
             $order ??= new PurchaseOrder([
                 'number' => $this->numbers->next('purchase_order', Carbon::parse($header['order_date'])),
                 'created_by' => auth()->id(),
@@ -80,7 +87,7 @@ class PurchaseOrders
             app(PurchaseRequisitions::class)->refreshLines([...$linked, ...array_column($lines, 'requisition_line_id')]);
 
             return $order;
-        });
+        }, retry: $order === null);
     }
 
     public function markSent(PurchaseOrder $order): void

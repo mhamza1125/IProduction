@@ -12,9 +12,9 @@ use App\Modules\Inventory\Models\StockAdjustment;
 use App\Modules\Inventory\Models\StockBalance;
 use App\Modules\Inventory\Models\StockStatus;
 use App\Support\Barcodes\ScanLookup;
+use App\Support\Database\Atomic;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -127,7 +127,7 @@ class Form extends Component
             }
         }
 
-        $adjustment = DB::transaction(function () use ($data) {
+        $adjustment = Atomic::save(function () use ($data) {
             $adjustment = $this->adjustment ?? new StockAdjustment([
                 'number' => app(DocumentNumber::class)->next('stock_adjustment', Carbon::parse($data['adjustment_date'])),
                 'created_by' => auth()->id(),
@@ -149,7 +149,7 @@ class Form extends Component
             }
 
             return $adjustment;
-        });
+        }, retry: $this->adjustment === null);
 
         session()->flash('toast', "{$adjustment->number} saved as draft.");
         $this->redirectRoute('inventory.adjustments.show', $adjustment, navigate: true);

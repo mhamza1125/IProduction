@@ -3,6 +3,7 @@
 namespace App\Modules\Sales\Services;
 
 use App\Modules\Catalog\Models\ItemVariant;
+use App\Modules\Catalog\Models\ProductionRoute;
 use App\Modules\Catalog\Services\BomExplosion;
 use App\Modules\Inventory\Models\Reservation;
 use App\Modules\Inventory\Services\StockLedger;
@@ -80,6 +81,15 @@ class Planning
             ->count();
     }
 
+    /** Only lines of open orders (not drafts, cancelled or closed ones, nor rejected-stock sales) are planned. */
+    private function assertPlannable(SalesOrderLine $line): void
+    {
+        $order = $line->order()->first();
+        if ($order === null || ! in_array($order->status, SalesOrder::OPEN, true) || $order->sells_rejected_stock) {
+            throw new DocumentException('This order line is not open for planning.');
+        }
+    }
+
     /**
      * Open lines (something left to deliver) of open orders, due first, with
      * everything picture() needs loaded in a fixed number of queries.
@@ -154,6 +164,8 @@ class Planning
      */
     public function reserveFree(SalesOrderLine $line): string
     {
+        $this->assertPlannable($line);
+
         return DB::transaction(function () use ($line) {
             $this->stock->lockVariant($line->item_variant_id);
             $picture = $this->picture($line);
@@ -176,6 +188,7 @@ class Planning
      */
     public function savePlan(SalesOrderLine $line, string $buy, string $make, string $contractor, ?int $routeId): void
     {
+        $this->assertPlannable($line);
         $picture = $this->picture($line);
         $uncovered = Decimal::sub($picture['required'], $picture['reserved'], 4);
         $sum = Decimal::add(Decimal::add($buy, $make, 4), $contractor, 4);
@@ -200,6 +213,9 @@ class Planning
         }
         if (Decimal::compare($make, '0') > 0 && $routeId === null) {
             throw new DocumentException('Choose the route for the quantity to make.');
+        }
+        if ($routeId !== null && ! ProductionRoute::query()->whereKey($routeId)->where('item_id', $item->id)->where('is_active', true)->exists()) {
+            throw new DocumentException("Choose an active route of {$item->code}.");
         }
 
         $line->update(['plan_buy' => $buy, 'plan_make' => $make, 'plan_contractor' => $contractor, 'route_id' => $routeId]);
@@ -279,6 +295,7 @@ class Planning
      */
     public function createPurchaseOrders(SalesOrderLine $line, array $rows): array
     {
+        $this->assertPlannable($line);
         $rows = array_values(array_filter($rows, fn ($r) => Decimal::compare($r['quantity'], '0') > 0));
         if ($rows === []) {
             throw new DocumentException('Nothing to order.');

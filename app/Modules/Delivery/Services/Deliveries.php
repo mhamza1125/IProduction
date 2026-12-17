@@ -20,6 +20,7 @@ use App\Modules\Sales\Models\SalesOrder;
 use App\Modules\Sales\Models\SalesOrderLine;
 use App\Modules\Sales\Services\CreditControl;
 use App\Modules\Sales\Services\OrderProgress;
+use App\Support\Database\Atomic;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
 use App\Support\Documents\DocumentWorkflow;
@@ -93,7 +94,7 @@ class Deliveries
         }
         $customer = Customer::query()->findOrFail($header['customer_id']);
 
-        return DB::transaction(function () use ($delivery, $header, $lines, $customer) {
+        return Atomic::save(function () use ($delivery, $header, $lines, $customer) {
             $orderLines = SalesOrderLine::query()->with('order')->whereIn('id', array_column($lines, 'sales_order_line_id'))->lockForUpdate()->get()->keyBy('id');
             $currency = null;
 
@@ -136,7 +137,7 @@ class Deliveries
             }
 
             return $delivery;
-        });
+        }, retry: $delivery === null);
     }
 
     /**

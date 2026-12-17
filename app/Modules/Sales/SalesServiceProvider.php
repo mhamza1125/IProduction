@@ -23,6 +23,7 @@ use App\Support\Modules\ModuleServiceProvider;
 use App\Support\Modules\NavItem;
 use App\Support\Modules\PermissionSet;
 use App\Support\Printing\Templates\PrintTemplates;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Sales (Module 5, later Module 9): sales orders and planning.
@@ -67,6 +68,8 @@ class SalesServiceProvider extends ModuleServiceProvider
         Customer::whenUsed('sales.orders', fn (Customer $c) => SalesOrder::query()->where('customer_id', $c->id)->exists());
         ItemVariant::whenUsed('sales.lines', fn (ItemVariant $v) => SalesOrderLine::query()->where('item_variant_id', $v->id)->exists());
         Item::whenUsed('sales.lines', fn (Item $i) => SalesOrderLine::query()->whereIn('item_variant_id', $i->variants()->withTrashed()->select('id'))->exists());
+        Customer::whenUsed('sales.quotations', fn (Customer $c) => DB::table('quotations')->where('customer_id', $c->id)->exists());
+        ItemVariant::whenUsed('sales.quotation_lines', fn (ItemVariant $v) => DB::table('quotation_lines')->where('item_variant_id', $v->id)->exists());
 
         if ($this->app->runningInConsole()) {
             $this->commands([Console\ExpireQuotations::class]);
@@ -97,7 +100,7 @@ class SalesServiceProvider extends ModuleServiceProvider
 
     public function documentTypes(): array
     {
-        return [new DocumentType('sales_order', 'Sales Order', 'SO'), new DocumentType('quotation', 'Quotation', 'QT')];
+        return [new DocumentType('sales_order', 'Sales Order', 'SO', table: 'sales_orders'), new DocumentType('quotation', 'Quotation', 'QT', table: 'quotations')];
     }
 
     public function navigation(): array

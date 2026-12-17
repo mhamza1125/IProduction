@@ -68,11 +68,15 @@ class Packing
 
     public function removeCarton(Carton $carton): void
     {
-        $list = PackingList::query()->with('delivery')->findOrFail($carton->packing_list_id);
-        if ($list->delivery->status !== 'allocated') {
-            throw new DocumentException('Cartons can only be removed before packing is complete.');
-        }
-        $carton->delete();
+        DB::transaction(function () use ($carton) {
+            // Lock the delivery as complete() does, so a removal cannot slip in after packing is completed.
+            $list = PackingList::query()->findOrFail($carton->packing_list_id);
+            $delivery = Delivery::query()->lockForUpdate()->findOrFail($list->delivery_id);
+            if ($delivery->status !== 'allocated') {
+                throw new DocumentException('Cartons can only be removed before packing is complete.');
+            }
+            $carton->delete();
+        });
     }
 
     public function complete(Delivery $delivery): void

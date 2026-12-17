@@ -22,6 +22,8 @@ class MoneyAccounts
     {
         return DB::transaction(function () use ($attributes) {
             $parent = GlAccount::system(($attributes['currency_code'] ?? base_currency()) === base_currency() ? ($attributes['type'] === MoneyAccount::CASH ? 'cash' : 'banks') : 'foreign_currency_accounts');
+            // Lock the parent so two accounts created at once cannot both take the same child code.
+            GlAccount::query()->whereKey($parent->id)->lockForUpdate()->first();
 
             $gl = GlAccount::query()->create([
                 'code' => $this->nextChildCode($parent),
@@ -55,8 +57,10 @@ class MoneyAccounts
 
     private function nextChildCode(GlAccount $parent): string
     {
-        $codes = GlAccount::withTrashed()->where('code', 'like', $parent->code.'-%')->pluck('code');
-        $max = $codes->map(fn ($c) => (int) substr((string) $c, strlen($parent->code) + 1))->max() ?? 0;
+        // A locking read sees codes committed after this transaction began; only "PARENT-<digits>" counts.
+        $codes = GlAccount::withTrashed()->where('code', 'like', addcslashes($parent->code, '\\%_').'-%')->lockForUpdate()->pluck('code');
+        $pattern = '/^'.preg_quote($parent->code, '/').'-(\\d+)$/';
+        $max = $codes->map(fn ($c) => preg_match($pattern, (string) $c, $m) === 1 ? (int) $m[1] : 0)->max() ?? 0;
 
         return $parent->code.'-'.str_pad((string) ($max + 1), 2, '0', STR_PAD_LEFT);
     }

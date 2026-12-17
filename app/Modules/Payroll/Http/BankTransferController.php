@@ -6,6 +6,7 @@ use App\Modules\Finance\Models\MoneyAccount;
 use App\Modules\Payroll\Models\BankFileTemplate;
 use App\Modules\Payroll\Models\PayrollRun;
 use App\Modules\Payroll\Services\BankTransfers;
+use App\Support\Dates;
 use App\Support\Decimal;
 use App\Support\Exports\RowsExport;
 use App\Support\Printing\Printer;
@@ -28,7 +29,7 @@ class BankTransferController
     {
         $date = (string) $request->query('date', '');
 
-        return preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) ? Carbon::parse($date) : now();
+        return Dates::isYmd($date) ? Carbon::parse($date) : now();
     }
 
     private function debitAccount(Request $request): ?MoneyAccount

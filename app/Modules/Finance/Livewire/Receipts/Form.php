@@ -94,7 +94,9 @@ class Form extends Component
     {
         $this->authorize($this->receipt ? 'receipts.edit' : 'receipts.create');
         $this->validate([
-            'customer_id' => ['required', 'exists:customers,id'],
+            // Only active customers in new receipts; a draft keeps the customer it already has.
+            'customer_id' => ['required', Rule::exists('customers', 'id')->whereNull('deleted_at')
+                ->where(fn ($q) => $q->where('is_active', true)->orWhere('id', $this->receipt?->customer_id))],
             'receipt_date' => ['required', 'date'],
             'amount' => ['required', 'numeric', 'gt:0'],
             'money_account_id' => [Rule::requiredIf(! $this->cheque_in_hand), 'nullable', 'exists:money_accounts,id'],
@@ -109,8 +111,9 @@ class Form extends Component
         ]);
         $alloc = [];
         foreach ($this->allocations as $key => $amount) {
-            if ($amount !== '' && (float) $amount > 0) {
-                [$type, $id] = explode(':', $key);
+            // Keys are "type:id"; anything else did not come from this screen.
+            if (is_numeric($amount) && Decimal::compare((string) $amount, '0') > 0 && preg_match('/^[^:]+:\d+$/', (string) $key) === 1) {
+                [$type, $id] = explode(':', (string) $key);
                 $alloc[] = ['type' => $type, 'id' => (int) $id, 'amount' => (string) $amount];
             }
         }

@@ -5,6 +5,7 @@ namespace App\Modules\Production\Livewire\Processes;
 use App\Modules\Production\Actions\PostMaterialProcess;
 use App\Modules\Production\Models\MaterialProcess;
 use App\Support\Documents\Document;
+use App\Support\Documents\DocumentWorkflow;
 use App\Support\Livewire\HandlesDocumentActions;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Model;
@@ -44,8 +45,7 @@ class Show extends Component
     {
         $this->authorize('material_processes.delete');
         abort_unless($this->process->isDraft(), 403);
-        $this->process->lines()->delete();
-        $this->process->delete();
+        app(DocumentWorkflow::class)->deleteDraft($this->process, fn ($d) => $d->lines()->delete());
         session()->flash('toast', __('Draft deleted.'));
         $this->redirectRoute('production.processes.index', navigate: true);
     }

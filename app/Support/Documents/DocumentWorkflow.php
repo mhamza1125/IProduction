@@ -239,6 +239,29 @@ class DocumentWorkflow
     }
 
     /**
+     * Deletes a draft and its children in one transaction, with the document locked and its
+     * status checked under the lock (another user may have approved it since the page loaded).
+     *
+     * @template T of Model&Document
+     *
+     * @param  T  $document
+     * @param  (Closure(T): mixed)|null  $children  removes lines and other child rows
+     */
+    public function deleteDraft(Model&Document $document, ?Closure $children = null): void
+    {
+        DB::transaction(function () use ($document, $children) {
+            $locked = $document->newQuery()->lockForUpdate()->findOrFail($document->getKey());
+            if ($locked->getAttribute('status') !== DocumentStatus::DRAFT) {
+                throw new DocumentException("{$locked->getAttribute('number')} is no longer a draft and cannot be deleted.");
+            }
+            if ($children !== null) {
+                $children($locked);
+            }
+            $locked->delete();
+        });
+    }
+
+    /**
      * Locks the document row, re-reads it, and runs $change in a transaction.
      *
      * @template T of Model&Document

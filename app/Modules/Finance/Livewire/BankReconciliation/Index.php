@@ -7,6 +7,7 @@ use App\Modules\Finance\Models\BankStatementLine;
 use App\Modules\Finance\Models\GlAccount;
 use App\Modules\Finance\Models\MoneyAccount;
 use App\Modules\Finance\Services\BankReconciliations;
+use App\Support\Dates;
 use App\Support\Documents\DocumentException;
 use App\Support\Security\Throttle;
 use Carbon\Carbon;
@@ -171,7 +172,7 @@ class Index extends Component
     public function render(BankReconciliations $service): View
     {
         $account = $this->accountId ? MoneyAccount::query()->find($this->accountId) : null;
-        $date = preg_match('/^\d{4}-\d{2}-\d{2}$/', $this->as_of) ? Carbon::parse($this->as_of) : now();
+        $date = Dates::isYmd($this->as_of) ? Carbon::parse($this->as_of) : now();
 
         return view('finance::livewire.bank-reconciliation.index', [
             'accounts' => MoneyAccount::query()->where('is_active', true)->orderBy('name')->get()->mapWithKeys(fn ($a) => [$a->id => $a->name.' ('.$a->currency_code.')']),

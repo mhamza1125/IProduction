@@ -9,9 +9,11 @@ use App\Modules\Inventory\Models\StockMovement;
 use App\Modules\Inventory\Services\StockLedger;
 use App\Modules\People\Models\Customer;
 use App\Modules\Purchasing\Models\PurchaseOrderLine;
+use App\Modules\Sales\Models\QuotationLine;
 use App\Modules\Sales\Models\SalesOrder;
 use App\Modules\Sales\Models\SalesOrderLine;
 use App\Modules\Sales\Models\SupplyAllocation;
+use App\Support\Database\Atomic;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
 use App\Support\Documents\DocumentWorkflow;
@@ -49,7 +51,7 @@ class SalesOrders
             }
         }
 
-        return DB::transaction(function () use ($order, $header, $lines) {
+        return Atomic::save(function () use ($order, $header, $lines) {
             $customer = Customer::query()->findOrFail($header['customer_id']);
             $isNew = $order === null;
 
@@ -109,9 +111,11 @@ class SalesOrders
             }
 
             $order->forceFill(['total' => $total])->save();
+            // Lines from a quotation that were changed or removed give the quotation back its open quantity.
+            $this->syncQuotationLines($existing->pluck('quotation_line_id')->all());
 
             return $order;
-        });
+        }, retry: $order === null);
     }
 
     public function hasActivity(SalesOrderLine $line): bool
@@ -135,6 +139,7 @@ class SalesOrders
 
         DB::transaction(function () use ($order, $reason) {
             $this->releaseAll($order, "Order cancelled: {$reason}");
+            $quotationLines = $order->lines()->pluck('quotation_line_id')->all();
 
             if (in_array($order->status, ['draft', 'approved'], true)) {
                 $this->workflow->cancel($order, $reason);
@@ -143,9 +148,39 @@ class SalesOrders
                     ->forceFill(['status' => 'cancelled', 'cancelled_by' => auth()->id(), 'cancelled_at' => now(), 'cancel_reason' => $reason])->save();
                 activity('documents')->performedOn($order)->event('cancelled')->withProperties(['reason' => $reason])->log('Cancelled');
             }
+            $this->syncQuotationLines($quotationLines);
         });
 
         $order->refresh();
+    }
+
+    /** Deletes a draft order and its lines; a quotation it came from can be ordered again. */
+    public function deleteDraft(SalesOrder $order): void
+    {
+        DB::transaction(function () use ($order) {
+            $quotationLines = $order->lines()->pluck('quotation_line_id')->all();
+            $this->workflow->deleteDraft($order, fn (SalesOrder $o) => $o->lines()->delete());
+            $this->syncQuotationLines($quotationLines);
+        });
+    }
+
+    /**
+     * Sets each quotation line's ordered quantity to what live (not cancelled) orders still hold,
+     * so deleting, cancelling or reducing an order frees the quotation to be ordered again.
+     *
+     * @param  list<int|null>  $quotationLineIds
+     */
+    public function syncQuotationLines(array $quotationLineIds): void
+    {
+        $ids = array_values(array_unique(array_filter($quotationLineIds)));
+        if ($ids === []) {
+            return;
+        }
+        foreach (QuotationLine::query()->whereIn('id', $ids)->lockForUpdate()->get() as $line) {
+            $ordered = Decimal::sum(SalesOrderLine::query()->where('quotation_line_id', $line->id)
+                ->whereHas('order', fn ($q) => $q->where('status', '!=', 'cancelled'))->pluck('quantity'), 4);
+            $line->forceFill(['ordered_qty' => $ordered])->save();
+        }
     }
 
     /**

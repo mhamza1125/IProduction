@@ -17,6 +17,7 @@ use App\Modules\Inventory\Services\StockSource;
 use App\Modules\Production\Models\Rejection;
 use App\Modules\Production\Services\Rejections;
 use App\Modules\Sales\Services\OrderProgress;
+use App\Support\Database\Atomic;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
 use App\Support\Documents\DocumentWorkflow;
@@ -65,7 +66,7 @@ class DeliveryReturns
             throw new DocumentException("Return between 0 and the {$left} delivered from this lot that has not come back.");
         }
 
-        return DB::transaction(function () use ($return, $data, $line, $lotId) {
+        return Atomic::save(function () use ($return, $data, $line, $lotId) {
             $return ??= new DeliveryReturn(['number' => $this->numbers->next('delivery_return', Carbon::parse($data['return_date'])), 'created_by' => auth()->id()]);
             $return->fill([
                 'customer_id' => $line->delivery->customer_id, 'delivery_line_id' => $line->id, 'lot_id' => $lotId,
@@ -75,7 +76,7 @@ class DeliveryReturns
             ])->save();
 
             return $return;
-        });
+        }, retry: $return === null);
     }
 
     public function post(DeliveryReturn $return, ?string $overrideReason = null): DeliveryReturn

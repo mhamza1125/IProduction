@@ -5,6 +5,7 @@ namespace App\Modules\People\Livewire\Contractors;
 use App\Modules\Core\Models\Stage;
 use App\Modules\People\Models\Contractor;
 use App\Modules\People\Models\Vendor;
+use App\Support\Database\Atomic;
 use App\Support\Regional\Regional;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
@@ -77,13 +78,18 @@ class Form extends Component
         $data = array_map(fn ($v) => $v === '' ? null : $v, $data);
         $data['work_types'] = array_values(array_unique($data['work_types']));
 
-        $contractor = $this->contractor ?? new Contractor;
+        // A fresh model per attempt: a retry after a duplicate code must not reuse the code the failed attempt took.
+        $contractor = Atomic::save(function () use ($data, $taxFields, $link) {
+            $contractor = $this->contractor ?? new Contractor;
 
-        if (! $contractor->exists && $link) {
-            $data['party_id'] = Vendor::query()->findOrFail($link)->party_id;
-        }
+            if (! $contractor->exists && $link) {
+                $data['party_id'] = Vendor::query()->findOrFail($link)->party_id;
+            }
 
-        $contractor->fill($data + ['tax_ids' => Regional::cleanFields($taxFields, $this->tax_ids)])->save();
+            $contractor->fill($data + ['tax_ids' => Regional::cleanFields($taxFields, $this->tax_ids)])->save();
+
+            return $contractor;
+        }, retry: $this->contractor === null);
 
         session()->flash('toast', $this->contractor ? 'Contractor updated.' : "Contractor {$contractor->code} created.");
         $this->redirectRoute('people.contractors.show', $contractor, navigate: true);

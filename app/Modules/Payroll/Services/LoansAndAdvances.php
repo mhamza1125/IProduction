@@ -12,6 +12,7 @@ use App\Modules\Payroll\Models\LoanInstallmentChange;
 use App\Modules\Payroll\Models\PayrollLine;
 use App\Modules\Payroll\Models\SalaryAdvance;
 use App\Modules\People\Models\Employee;
+use App\Support\Database\Atomic;
 use App\Support\Decimal;
 use App\Support\Documents\Document;
 use App\Support\Documents\DocumentException;
@@ -21,7 +22,6 @@ use Brick\Math\RoundingMode;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Employee loans and salary advances (specification, Module 11).
@@ -65,13 +65,13 @@ class LoansAndAdvances
             }
         }
 
-        return DB::transaction(function () use ($loan, $data, $amount, $installment, $isPf) {
+        return Atomic::save(function () use ($loan, $data, $amount, $installment, $isPf) {
             $loan ??= new EmployeeLoan(['number' => $this->numbers->next('employee_loan', Carbon::parse($data['loan_date'])), 'created_by' => auth()->id()]);
             $loan->fill(['employee_id' => $data['employee_id'], 'loan_date' => $data['loan_date'], 'amount' => $amount, 'money_account_id' => $data['money_account_id'],
                 'installment' => $installment, 'is_pf_loan' => $isPf, 'start_month' => Carbon::parse($data['start_month'])->startOfMonth()->format('Y-m-d'), 'notes' => $data['notes'] ?? null ?: null])->save();
 
             return $loan;
-        });
+        }, retry: $loan === null);
     }
 
     public function postLoan(EmployeeLoan $loan, ?string $overrideReason = null): EmployeeLoan
@@ -136,13 +136,13 @@ class LoansAndAdvances
         }
         $this->assertActiveEmployee((int) $data['employee_id']);
 
-        return DB::transaction(function () use ($advance, $data, $amount) {
+        return Atomic::save(function () use ($advance, $data, $amount) {
             $advance ??= new SalaryAdvance(['number' => $this->numbers->next('salary_advance', Carbon::parse($data['advance_date'])), 'created_by' => auth()->id()]);
             $advance->fill(['employee_id' => $data['employee_id'], 'advance_date' => $data['advance_date'], 'amount' => $amount, 'money_account_id' => $data['money_account_id'],
                 'salary_month' => Carbon::parse($data['salary_month'])->startOfMonth()->format('Y-m-d'), 'notes' => $data['notes'] ?? null ?: null])->save();
 
             return $advance;
-        });
+        }, retry: $advance === null);
     }
 
     public function postAdvance(SalaryAdvance $advance, ?string $overrideReason = null): SalaryAdvance

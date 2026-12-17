@@ -224,6 +224,8 @@ class PtcTransactions
             throw new DocumentException('Give the rejection reason.');
         }
         $this->run($ptc, $date, function (Ptc $ptc) use ($stage, $quantity, $reason, $date, $foundBy) {
+            // Re-read under lock: the stage was loaded before the PTC lock, and its counts may have moved since.
+            $stage = PtcStage::query()->lockForUpdate()->findOrFail($stage->id);
             $source = new StockSource($ptc, $date, salesOrderLineId: $ptc->sales_order_line_id, notes: $reason);
             foreach ($this->stock->allocate($ptc->item_variant_id, $quantity, $stage->stage_id, StockStatus::AVAILABLE, null, null, $ptc->output_lot_id) as $a) {
                 $this->stock->transfer($a['bucket'], $a['bucket']->with(StockStatus::REJECTED), $a['quantity'], $source);
@@ -310,6 +312,7 @@ class PtcTransactions
             throw new DocumentException('Give the reason for skipping.');
         }
         $this->run($ptc, $date, function (Ptc $ptc) use ($stage, $reason, $date) {
+            $stage = PtcStage::query()->lockForUpdate()->findOrFail($stage->id);
             if (Decimal::compare($stage->issued_qty, '0') > 0) {
                 throw new DocumentException('Work has already been issued at this stage.');
             }

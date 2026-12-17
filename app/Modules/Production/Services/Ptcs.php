@@ -17,6 +17,7 @@ use App\Modules\Production\Models\PtcStage;
 use App\Modules\Production\Models\PtcTransaction;
 use App\Modules\Sales\Models\SalesOrderLine;
 use App\Modules\Sales\Services\SupplyLinks;
+use App\Support\Database\Atomic;
 use App\Support\Decimal;
 use App\Support\Documents\Document;
 use App\Support\Documents\DocumentException;
@@ -86,7 +87,7 @@ class Ptcs
             }
         }
 
-        return DB::transaction(function () use ($ptc, $data, $start, $end) {
+        return Atomic::save(function () use ($ptc, $data, $start, $end) {
             $ptc ??= new Ptc(['number' => $this->numbers->next('ptc', Carbon::parse($data['start_date'])), 'created_by' => auth()->id()]);
             $ptc->fill([
                 'item_variant_id' => $data['item_variant_id'],
@@ -104,7 +105,7 @@ class Ptcs
             ])->save();
 
             return $ptc;
-        });
+        }, retry: $ptc === null);
     }
 
     /** A child PTC for part of the parent's work or demand; same order line. */

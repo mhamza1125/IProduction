@@ -7,6 +7,7 @@ use App\Modules\Delivery\Models\Invoice;
 use App\Modules\Delivery\Services\Invoices;
 use App\Support\Documents\Document;
 use App\Support\Documents\DocumentException;
+use App\Support\Documents\DocumentWorkflow;
 use App\Support\Livewire\HandlesDocumentActions;
 use App\Support\Regional\Regional;
 use Illuminate\Contracts\View\View;
@@ -76,8 +77,7 @@ class Show extends Component
     {
         $this->authorize('invoices.delete');
         abort_unless($this->invoice->isDraft(), 403);
-        $this->invoice->lines()->delete();
-        $this->invoice->delete();
+        app(DocumentWorkflow::class)->deleteDraft($this->invoice, fn ($d) => $d->lines()->delete());
         session()->flash('toast', __('Draft deleted.'));
         $this->redirectRoute('delivery.invoices.index', navigate: true);
     }

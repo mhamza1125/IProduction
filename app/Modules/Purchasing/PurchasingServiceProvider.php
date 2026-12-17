@@ -4,6 +4,7 @@ namespace App\Modules\Purchasing;
 
 use App\Modules\Catalog\Models\Item;
 use App\Modules\Catalog\Models\ItemVariant;
+use App\Modules\Core\Models\Lookup;
 use App\Modules\Core\Services\CustomFields;
 use App\Modules\Core\Services\Settings;
 use App\Modules\Finance\Services\BudgetControl;
@@ -23,6 +24,7 @@ use App\Support\Modules\NavItem;
 use App\Support\Modules\PermissionSet;
 use App\Support\Printing\Templates\PrintTemplates;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Purchasing (Module 6): purchase orders, goods receipts, vendor bills and
@@ -64,6 +66,10 @@ class PurchasingServiceProvider extends ModuleServiceProvider
         Vendor::whenUsed('purchasing.orders', fn (Vendor $v) => PurchaseOrder::query()->where('vendor_id', $v->id)->exists());
         ItemVariant::whenUsed('purchasing.lines', fn (ItemVariant $v) => PurchaseOrderLine::query()->where('item_variant_id', $v->id)->exists());
         Item::whenUsed('purchasing.lines', fn (Item $i) => PurchaseOrderLine::query()->whereIn('item_variant_id', $i->variants()->withTrashed()->select('id'))->exists());
+        ItemVariant::whenUsed('purchasing.other_lines', fn (ItemVariant $v) => DB::table('purchase_requisition_lines')->where('item_variant_id', $v->id)->exists()
+            || DB::table('quality_inspections')->where('item_variant_id', $v->id)->exists());
+        Lookup::whenUsed('purchasing.lookup', fn (Lookup $l) => DB::table('purchase_requisitions')->where('department_id', $l->id)->exists()
+            || DB::table('goods_receipt_lines')->where('reject_reason_id', $l->id)->exists());
 
         Payables::register('purchasing.landed_costs', fn (Model $payee) => $payee instanceof Vendor
             ? LandedCost::query()->where('vendor_id', $payee->id)->whereNull('money_account_id')->whereNotNull('posted_at')->whereColumn('paid_amount', '<', 'total')->orderBy('cost_date')->get()
@@ -90,13 +96,13 @@ class PurchasingServiceProvider extends ModuleServiceProvider
     public function documentTypes(): array
     {
         return [
-            new DocumentType('purchase_requisition', 'Purchase Requisition', 'REQ'),
-            new DocumentType('purchase_order', 'Purchase Order', 'PO'),
-            new DocumentType('goods_receipt', 'Goods Receipt', 'GRN'),
-            new DocumentType('vendor_bill', 'Vendor Bill', 'BILL'),
-            new DocumentType('purchase_return', 'Purchase Return', 'PR'),
-            new DocumentType('debit_note', 'Debit Note', 'DBN'),
-            new DocumentType('landed_cost', 'Landed Cost', 'LC'),
+            new DocumentType('purchase_requisition', 'Purchase Requisition', 'REQ', table: 'purchase_requisitions'),
+            new DocumentType('purchase_order', 'Purchase Order', 'PO', table: 'purchase_orders'),
+            new DocumentType('goods_receipt', 'Goods Receipt', 'GRN', table: 'goods_receipts'),
+            new DocumentType('vendor_bill', 'Vendor Bill', 'BILL', table: 'vendor_bills'),
+            new DocumentType('purchase_return', 'Purchase Return', 'PR', table: 'purchase_returns'),
+            new DocumentType('debit_note', 'Debit Note', 'DBN', table: 'debit_notes'),
+            new DocumentType('landed_cost', 'Landed Cost', 'LC', table: 'landed_costs'),
         ];
     }
 

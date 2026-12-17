@@ -2,6 +2,7 @@
 
 namespace App\Modules\Reports\Support;
 
+use App\Support\Dates;
 use App\Support\Decimal;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
@@ -76,7 +77,38 @@ abstract class Report
      */
     final public function rows(array $filters): Collection
     {
-        return collect($this->build($filters))->values();
+        return collect($this->build($this->clean($filters)))->values();
+    }
+
+    /**
+     * Filter values come from the address bar: a date that is not a real Y-m-d date, a number
+     * that is not numeric, an option not offered or an array falls back to the filter's default,
+     * so a tampered link shows the report instead of an error page.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array<string, string|null>
+     */
+    public function clean(array $filters): array
+    {
+        $out = [];
+        foreach ($filters as $key => $value) {
+            $out[$key] = is_scalar($value) ? (string) $value : null;
+        }
+        foreach ($this->filters() as $f) {
+            $value = $out[$f->key] ?? null;
+            if ($value === null || $value === '') {
+                continue;
+            }
+            $valid = match ($f->type) {
+                'date' => Dates::isYmd($value),
+                'number' => is_numeric($value),
+                'select' => $f->options === [] || array_key_exists($value, $f->options),
+                default => true,
+            };
+            $out[$f->key] = $valid ? mb_substr($value, 0, 200) : $f->default;
+        }
+
+        return $out;
     }
 
     /** A note printed under the report (e.g. "direct cost only"). */

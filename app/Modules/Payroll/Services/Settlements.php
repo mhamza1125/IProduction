@@ -16,6 +16,7 @@ use App\Modules\People\Models\Employee;
 use App\Modules\People\Models\SalaryRevision;
 use App\Modules\People\Services\EmployeeExits;
 use App\Modules\People\Services\SalaryHistory;
+use App\Support\Database\Atomic;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
 use App\Support\Documents\DocumentWorkflow;
@@ -181,13 +182,13 @@ class Settlements
         $exit = Carbon::parse($data['exit_date'])->startOfDay();
         $result = $this->calculate($employee, $exit, (string) (($data['notice_short_days'] ?? '') ?: '0'), $manual);
 
-        return DB::transaction(function () use ($settlement, $employee, $exit, $data, $result) {
+        return Atomic::save(function () use ($settlement, $employee, $exit, $data, $result) {
             $settlement ??= new FinalSettlement(['number' => $this->numbers->next('final_settlement', $exit), 'created_by' => auth()->id()]);
             $settlement->fill($result + ['employee_id' => $employee->id, 'exit_date' => $exit->toDateString(), 'exit_reason' => $data['exit_reason'],
                 'notes' => trim((string) ($data['notes'] ?? '')) ?: null])->save();
 
             return $settlement;
-        });
+        }, retry: $settlement === null);
     }
 
     public function post(FinalSettlement $settlement, ?string $overrideReason = null): FinalSettlement

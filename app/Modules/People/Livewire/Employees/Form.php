@@ -6,12 +6,12 @@ use App\Modules\Core\Models\Lookup;
 use App\Modules\People\Models\Employee;
 use App\Modules\People\Models\SalaryRevision;
 use App\Modules\People\Services\SalaryHistory;
+use App\Support\Database\Atomic;
 use App\Support\Decimal;
 use App\Support\Livewire\WithCustomFields;
 use App\Support\Regional\Regional;
 use App\Support\Validation\Iban;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -143,7 +143,7 @@ class Form extends Component
             unset($data[$field]);
         }
 
-        $employee = DB::transaction(function () use ($data, $taxFields, $rates) {
+        $employee = Atomic::save(function () use ($data, $taxFields, $rates) {
             $employee = $this->employee ?? new Employee;
             $employee->fill($data + ['tax_ids' => Regional::cleanFields($taxFields, $this->tax_ids)])->save();
             // The first rate starts on the joining date; one added later (e.g. after a type change) this month.
@@ -153,7 +153,7 @@ class Form extends Component
             }
 
             return $employee;
-        });
+        }, retry: $this->employee === null);
 
         $this->saveCustomFields($employee);
         session()->flash('toast', $this->employee ? 'Employee updated.' : "Employee {$employee->code} created.");

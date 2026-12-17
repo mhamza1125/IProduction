@@ -7,6 +7,7 @@ use App\Modules\Inventory\Models\StockAdjustment;
 use App\Modules\Inventory\Models\StockMovement;
 use App\Modules\Inventory\Models\StockStatus;
 use App\Support\Documents\Document;
+use App\Support\Documents\DocumentWorkflow;
 use App\Support\Livewire\HandlesDocumentActions;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Model;
@@ -46,8 +47,7 @@ class Show extends Component
     {
         $this->authorize('stock_adjustments.delete');
         abort_unless($this->adjustment->isDraft(), 403);
-        $this->adjustment->lines()->delete();
-        $this->adjustment->delete();
+        app(DocumentWorkflow::class)->deleteDraft($this->adjustment, fn ($d) => $d->lines()->delete());
 
         session()->flash('toast', __('Draft deleted.'));
         $this->redirectRoute('inventory.adjustments.index', navigate: true);

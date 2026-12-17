@@ -6,11 +6,11 @@ use App\Modules\Core\Services\DocumentNumber;
 use App\Modules\Inventory\Models\StockBalance;
 use App\Modules\Purchasing\Models\GoodsReceipt;
 use App\Modules\Purchasing\Models\PurchaseReturn;
+use App\Support\Database\Atomic;
 use App\Support\Decimal;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -101,7 +101,7 @@ class Form extends Component
             return;
         }
 
-        $return = DB::transaction(function () use ($receipt, $data, $lines) {
+        $return = Atomic::save(function () use ($receipt, $data, $lines) {
             $return = PurchaseReturn::query()->create([
                 'number' => app(DocumentNumber::class)->next('purchase_return', Carbon::parse($data['return_date'])),
                 'vendor_id' => $receipt->vendor_id, 'goods_receipt_id' => $receipt->id, 'return_date' => $data['return_date'],
