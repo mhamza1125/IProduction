@@ -6,7 +6,7 @@ The current state of IProduction: what is built, what is open, and what a live i
 
 - **Version:** 1.0.0 plus unreleased work (`CHANGELOG.md`).
 - **Tests:** 573 tests pass on MySQL 8, including the form-submission harness. Larastan level 6 and Pint are clean. CI (`.github/workflows/ci.yml`) runs the same checks on every push.
-- **Branches:** `main` is the stable line. Work happens on a feature branch and reaches `main` through a pull request (see "Git workflow" in `AGENTS.md`).
+- **Branches:** `main` is the stable line; `claude/development` is the development branch (it replaced `claude/charming-ride-15y0ti` in December 2026). Work reaches `main` through a pull request, then both point at the same commit (see "Git workflow" in `AGENTS.md`).
 - **Installations:** one demo installation on shared hosting. There are no customer installations yet.
 
 ## What is built

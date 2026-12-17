@@ -143,7 +143,8 @@ app/Modules/Inventory/
 
 ## Git workflow
 
-- `main` is the stable line. Work on a branch made from the latest `main`, one branch per piece of work, named for it (for example `claude/report-sql-paging`). `main` is updated through pull requests merged with a merge commit (no squash, no rebase). Never push directly to `main`, force-push, or rewrite pushed history.
+- `main` is the stable line; `claude/development` is the development branch. Start each session by bringing it up to date with `main` (`git fetch origin` and merge `origin/main` into it). A larger piece of work may use a short-lived branch made from `claude/development` and named for the work (for example `claude/report-sql-paging`).
+- `main` is updated only through pull requests from `claude/development`, merged with a merge commit (no squash, no rebase). Afterwards, fast-forward `claude/development` to `main` so both point at the same commit. Never push directly to `main`, force-push, or rewrite pushed history.
 - Before merging: Pint, Larastan, the full suite and `--group=forms` green on MySQL. CI (`.github/workflows/ci.yml`) runs Pint, Larastan and the suite on MySQL 8 for every push.
 - Never commit secrets: `.env`, real licence keys (only the test pair in `tests/Fixtures/license` is in the repo), database dumps or customer data.
 - Large media in `public/videos` is git-ignored; the guide's videos live in `public/guide/videos`.
