@@ -12,7 +12,7 @@ use App\Support\Documents\DocumentException;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
-use Livewire\Exceptions\PropertyNotFoundException;
+use Livewire\Exceptions\PublicPropertyNotFoundException;
 use Livewire\Livewire;
 use Tests\Fixtures\TestDocument;
 
@@ -32,6 +32,18 @@ function dbError(int $code, string $state = '23000'): QueryException
     return $code === 1062
         ? new UniqueConstraintViolationException('mysql', 'insert into x', [], $pdo)
         : new QueryException('mysql', 'insert into x', [], $pdo);
+}
+
+/** Calls $save and returns what it threw (null if nothing), so the caller's counter is not hidden in an arrow fn. */
+function thrown(Closure $save): ?Throwable
+{
+    try {
+        $save();
+    } catch (Throwable $e) {
+        return $e;
+    }
+
+    return null;
 }
 
 /** Runs $test outside RefreshDatabase's transaction, as a real request does. */
@@ -79,7 +91,7 @@ it('never goes back below a used number when "next number" is set too low in Set
 
     expect(app(DocumentNumber::class)->preview('customer'))->toBe('CUS-0004')
         ->and(Customer::factory()->create()->code)->toBe('CUS-0004');
-    Livewire::test(Numbering::class)->call('edit', 'customer')->assertSet('next_number', 4);
+    Livewire::test(Numbering::class)->call('edit', 'customer')->assertSet('next_number', 5); // CUS-0004 is used now
 });
 
 it('counts soft-deleted records, so a deleted number is never handed out again', function () {
@@ -92,7 +104,7 @@ it('does not let the browser send a number: create forms have no number field to
     $this->actingAs(admin());
 
     Livewire::test(OrderForm::class)->set('number', 'SO-26-0001');
-})->throws(PropertyNotFoundException::class);
+})->throws(PublicPropertyNotFoundException::class);
 
 it('never changes a saved document number', function () {
     $doc = TestDocument::query()->create(['number' => 'TD-26-0001', 'document_date' => '2026-11-05']);
@@ -115,20 +127,22 @@ describe('Atomic::save', function () {
     it('runs the whole save again on a duplicate key and stops after 3 attempts', function () {
         outsideTransaction(function () {
             $attempts = 0;
+            $e = thrown(function () use (&$attempts) {
+                Atomic::save(function () use (&$attempts) {
+                    $attempts++;
+                    throw dbError(1062);
+                });
+            });
 
-            expect(fn () => Atomic::save(function () use (&$attempts) {
-                $attempts++;
-                throw dbError(1062);
-            }))->toThrow(DocumentException::class, 'already used');
-
-            expect($attempts)->toBe(3);
+            expect($e)->toBeInstanceOf(DocumentException::class)
+                ->and($e->getMessage())->toContain('already used')
+                ->and($attempts)->toBe(3);
         });
     });
 
     it('succeeds when a retry gets a fresh number', function () {
         outsideTransaction(function () {
             $attempts = 0;
-
             $result = Atomic::save(function () use (&$attempts) {
                 if (++$attempts < 3) {
                     throw dbError(1062);
@@ -144,47 +158,54 @@ describe('Atomic::save', function () {
     it('retries a deadlock with a plain message at the end', function () {
         outsideTransaction(function () {
             $attempts = 0;
+            $e = thrown(function () use (&$attempts) {
+                Atomic::save(function () use (&$attempts) {
+                    $attempts++;
+                    throw dbError(1213, '40001');
+                });
+            });
 
-            expect(fn () => Atomic::save(function () use (&$attempts) {
-                $attempts++;
-                throw dbError(1213, '40001');
-            }))->toThrow(DocumentException::class, 'Another user was saving');
-
-            expect($attempts)->toBe(3);
+            expect($e)->toBeInstanceOf(DocumentException::class)
+                ->and($e->getMessage())->toContain('Another user was saving')
+                ->and($attempts)->toBe(3);
         });
     });
 
     it('does not retry or hide any other error', function () {
         outsideTransaction(function () {
             $attempts = 0;
+            $e = thrown(function () use (&$attempts) {
+                Atomic::save(function () use (&$attempts) {
+                    $attempts++;
+                    throw dbError(1452);
+                });
+            });
+            expect($e)->toBeInstanceOf(QueryException::class)->and($attempts)->toBe(1);
 
-            expect(fn () => Atomic::save(function () use (&$attempts) {
-                $attempts++;
-                throw dbError(1452);
-            }))->toThrow(QueryException::class);
-            expect($attempts)->toBe(1);
-
-            expect(fn () => Atomic::save(function () {
-                throw new RuntimeException('a real bug');
-            }))->toThrow(RuntimeException::class, 'a real bug');
+            $e = thrown(fn () => Atomic::save(fn () => throw new RuntimeException('a real bug')));
+            expect($e)->toBeInstanceOf(RuntimeException::class)->and($e->getMessage())->toBe('a real bug');
         });
     });
 
     it('does not retry an edit of an existing record, nor inside a caller\'s transaction', function () {
         outsideTransaction(function () {
             $attempts = 0;
-            expect(fn () => Atomic::save(function () use (&$attempts) {
-                $attempts++;
-                throw dbError(1062);
-            }, retry: false))->toThrow(UniqueConstraintViolationException::class);
-            expect($attempts)->toBe(1);
+            $e = thrown(function () use (&$attempts) {
+                Atomic::save(function () use (&$attempts) {
+                    $attempts++;
+                    throw dbError(1062);
+                }, retry: false);
+            });
+            expect($e)->toBeInstanceOf(UniqueConstraintViolationException::class)->and($attempts)->toBe(1);
         });
 
         $attempts = 0; // RefreshDatabase's transaction is the caller's here
-        expect(fn () => Atomic::save(function () use (&$attempts) {
-            $attempts++;
-            throw dbError(1062);
-        }))->toThrow(UniqueConstraintViolationException::class);
-        expect($attempts)->toBe(1);
+        $e = thrown(function () use (&$attempts) {
+            Atomic::save(function () use (&$attempts) {
+                $attempts++;
+                throw dbError(1062);
+            });
+        });
+        expect($e)->toBeInstanceOf(UniqueConstraintViolationException::class)->and($attempts)->toBe(1);
     });
 });

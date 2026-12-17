@@ -109,7 +109,7 @@ final readonly class PayrollPolicy
             overtimeMultiplier: (string) ($v['overtimeMultiplier'] ?? '1'),
             restDayMultiplier: (string) ($v['restDayMultiplier'] ?? '1'),
             holidayMultiplier: (string) ($v['holidayMultiplier'] ?? '1'),
-            netRounding: array_key_exists((string) ($v['netRounding'] ?? '0'), self::ROUNDING) ? (string) $v['netRounding'] : '0',
+            netRounding: array_key_exists((string) ($v['netRounding'] ?? '0'), self::ROUNDING) ? (string) ($v['netRounding'] ?? '0') : '0',
             negativeNet: in_array($v['negativeNet'] ?? null, array_keys(self::NEGATIVE_NET), true) ? $v['negativeNet'] : 'carry_forward',
             loanPriority: in_array($v['loanPriority'] ?? null, array_keys(self::LOAN_PRIORITY), true) ? $v['loanPriority'] : 'loan_first',
             increaseTiming: in_array($v['increaseTiming'] ?? null, array_keys(SalaryHistory::TIMING), true) ? $v['increaseTiming'] : 'next_month',
