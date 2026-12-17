@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
  * Performance regression guards (P19). Timings depend on the machine, so these
  * check what makes pages slow as data grows: the number of queries must not
  * grow with the number of rows, and the SQL shortcuts must agree with the
- * business rules they replace. Timings at volume: docs/roadmap/plans/P19.md.
+ * business rules they replace. Timings at volume: php artisan perf:seed / perf:measure (docs/STATUS.md).
  */
 
 beforeEach(function () {

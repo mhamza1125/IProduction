@@ -22,7 +22,7 @@ php artisan iproduction:install --db-host=127.0.0.1 --db-database=iproduction --
 
 The installer writes `.env` only if it does not exist (app key generated, production mode), checks the server, refuses to run on a database that already has users (use `--force` only if you know why), migrates, seeds the base data, syncs permissions and creates the first administrator (a password is generated and printed if `--admin-password` is not given). It prints the **installation id**. Then set up the scheduler cron entry and the queue worker (docs/GO-LIVE.md).
 
-A web setup screen is not included: installation is a one-time server task done by whoever installs the server (see DECISIONS.md, P4).
+A web setup screen is not included: installation is a one-time server task done by whoever installs the server (see `docs/DECISIONS.md`, P4).
 
 ## 3. Issue a licence
 

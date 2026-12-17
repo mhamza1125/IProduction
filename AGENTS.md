@@ -4,7 +4,17 @@ Manufacturing ERP for one company per deployment (each customer gets their own c
 Base currency is PKR. Customer documents stay in the customer's currency with no exchange rate; only a Currency Conversion creates PKR value (see Data rules).
 The system is standalone: no cloud or third-party service, no CDN. Every asset is built or stored locally so it works offline. Notifications appear in the app (the bell). Email is the one exception: **optional** SMTP (Settings › Email, roadmap P15), off unless an administrator enters a server; never make anything depend on it.
 
-Read next, as needed: `docs/roadmap/SUMMARY.md` (current state, what was built, what is left), `docs/roadmap/DECISIONS.md` (why things are the way they are), `docs/GO-LIVE.md`, `docs/SECURITY.md`, `docs/LICENSING.md`.
+Read next, as needed: `docs/STATUS.md` (what is built, what is open, what a live install needs), `docs/DECISIONS.md` (why things are the way they are), `docs/GO-LIVE.md`, `docs/SECURITY.md`, `docs/LICENSING.md`.
+
+## How to work in this codebase
+
+- IProduction is a product resold to many manufacturing companies: favour settings over hard-coded values (currency, timezone, date format, tax rates, payroll rules, names).
+- Investigate first: read the module's services, models, migrations and tests before changing them, and confirm that classes named in a request exist.
+- For a feature or anything that changes business behaviour, plan first (current state, design, files, migrations, settings, permissions, risks, open questions) and get approval. Bug fixes that change no behaviour can go ahead.
+- Reuse the building blocks named in this file (Decimal, StockLedger, JournalPoster, DocumentWorkflow, DocumentNumber, Printer, exports, WithDataTable, the registries); never build a parallel one.
+- Every new permission goes in the module's `permissions()` and `config/roles.php`, enforced on the route and in the Livewire action. New models log activity; new settings are audited.
+- Installations exist: change the schema with a new migration, never by editing one that has run.
+- Finish with the quality gate (Pint, Larastan, the full suite and `--group=forms` on MySQL) and a summary: what changed, new settings, new permissions, follow-ups. Record a questionable design choice in `docs/DECISIONS.md` and update `docs/STATUS.md` when something is built or left open.
 
 ## Stack
 
@@ -127,12 +137,13 @@ app/Modules/Inventory/
 
 - `APP_ENV=production` and `APP_DEBUG=false` on every live install. With `APP_ENV=testing` the app loads the test-fixture migrations (`tests/Fixtures/migrations`, a `test_documents` table) and production-only guards are off (destructive artisan commands, the demo seeder). With `local`, `DemoDataSeeder` runs.
 - **VPS (recommended):** Redis, Horizon under Supervisor, cron `* * * * * php artisan schedule:run`. Steps in `README.md`.
-- **Shared hosting (the demo runs on Hostinger, `public_html`):** `proc_open` is disabled and dev dependencies are not installed, so `composer check`/Pest cannot run there; never run tests on a live server. Build assets locally (`npm run build`) and upload `public/build`; use `QUEUE_CONNECTION=database` with the cron entry; deploy with `git pull`, `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force`, `php artisan permissions:sync`, `php artisan optimize:clear && php artisan optimize`.
+- **Shared hosting** (fine for a demo): `proc_open` is disabled and dev dependencies are not installed, so `composer check`/Pest cannot run there; never run tests on a live server. Build assets locally (`npm run build`) and upload `public/build`; use `QUEUE_CONNECTION=database` with the cron entry; deploy with `git pull`, `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force`, `php artisan permissions:sync`, `php artisan optimize:clear && php artisan optimize`.
 - MySQL only: SQLite is not supported (money would be floats; reports use MySQL functions). Laravel falls back to SQLite when `DB_CONNECTION` is missing from `.env`, which shows up as `Connection: sqlite` errors.
 - One-click demo sign-in: `DEMO_LOGIN=true` (signs in `ADMIN_EMAIL`); keep it false on customer installs.
 
 ## Git workflow
 
-- Development happens on a `claude/…` branch; `main` is updated through pull requests merged with a merge commit (no squash, no rebase), then the branch is fast-forwarded to `main` so both point at the same commit. Never push directly to `main`, force-push, or rewrite pushed history.
-- Before merging: Pint, Larastan, the full suite and `--group=forms` green on MySQL. CI (`.github/workflows`) runs the same on MySQL 8 for every push.
+- `main` is the stable line. Work on a branch made from the latest `main`, one branch per piece of work, named for it (for example `claude/report-sql-paging`). `main` is updated through pull requests merged with a merge commit (no squash, no rebase). Never push directly to `main`, force-push, or rewrite pushed history.
+- Before merging: Pint, Larastan, the full suite and `--group=forms` green on MySQL. CI (`.github/workflows/ci.yml`) runs Pint, Larastan and the suite on MySQL 8 for every push.
+- Never commit secrets: `.env`, real licence keys (only the test pair in `tests/Fixtures/license` is in the repo), database dumps or customer data.
 - Large media in `public/videos` is git-ignored; the guide's videos live in `public/guide/videos`.

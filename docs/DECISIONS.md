@@ -1,10 +1,6 @@
-# Decisions made without the product owner
+# Design decisions
 
-Each entry: feature, choice, alternatives considered, reason. Where a choice can be switched off, the setting is named.
-
-## Setup
-
-- **Roadmap file location.** The roadmap file was not in the repository root but in the session's uploads; it was copied from there to `docs/roadmap/ROADMAP.md`. Alternative: stop and ask. Reason: the content is the same; the instruction's intent (keep it under `docs/roadmap/`) is met.
+Why things are built the way they are, per feature: the choice, the alternatives considered and the reason. Where a choice can be switched off, the setting is named. Read before changing a feature; add an entry when a new feature makes a choice someone could question later.
 
 ## P1 Regional settings and country pack
 
@@ -174,9 +170,6 @@ Each entry: feature, choice, alternatives considered, reason. Where a choice can
 - **Planning shows 50 open lines per page**, due first. Thousands of rows in one page are unusable anyway.
 - **Performance tests count queries, not milliseconds.** Timings vary by machine and would make CI flaky; query counts that do not grow with data catch the N+1 regressions that caused the slow pages.
 - The old `stock_movements(lot_id)` index is **replaced** by `(lot_id, movement_date)`, not kept alongside it: same left prefix, one less index to maintain on the largest table.
-
-## Phase 6 instructions
-- **"Implement X1–X8"**: the message defines X1–X6 only (section "X1–X6", "when X1–X6 are done"). X7 and X8 do not exist, so X1–X6 are implemented; any missing items can be added later.
 
 ## P23 – Salary history and daily wages (Tier 1)
 - **History lives in People** (`salary_revisions`), the module that owns employees; Payroll reads it through `SalaryHistory` and registers the "used by a posted payroll" check, so no module writes another's tables.
