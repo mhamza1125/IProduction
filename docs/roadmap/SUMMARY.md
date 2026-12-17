@@ -1,6 +1,45 @@
 # Roadmap run: summary
 
-Branch `roadmap` (from `main`). Scope: Phases 1–4 (P1–P19); Phase 5 (P20–P22) was skipped as instructed.
+## Current state (17 December 2026): start here in a new session
+
+**Branches:**
+- `main` and `claude/charming-ride-15y0ti` point at the same commit.
+- The `roadmap` branch named below was merged and no longer exists.
+- Work continues on the `claude/…` branch and reaches `main` through pull requests; the git workflow is in `AGENTS.md`.
+
+**Health:** 573 tests pass on MySQL 8, including the form-submission harness. Larastan level 6 and Pint are clean. CI runs the same checks on every push.
+
+**Done:**
+- the specification phases 1–13 (`README.md`);
+- roadmap P1–P19, P23–P26, X1–X6 and Y1–Y4 (this file);
+- then, in this order:
+  1. **Profile history** (`plans/PROFILE-HISTORY.md`): document tabs on every customer, vendor, employee and contractor profile, through `ProfileSections::register()`.
+  2. **Sign-in robustness:** expired sign-in, demo sign-in and sign-out pages return to the sign-in page with a message. A GET on a POST-only address redirects (`bootstrap/app.php`).
+  3. **Demo company** (`DemoDataSeeder::seedExtras()`): the demo now covers every module.
+  4. **User guides:**
+     - **in the app:** `public/guide`, opened from the Guide button, with videos;
+     - **offline:** `docs/guide/index.html`, one self-contained file.
+  5. **Integrity audit** (`docs/AUDIT_2026-12-17.md`): numbering is highest + 1 under a lock with a retry, plus locks, crash fixes, usage checks and the Admin-role rule.
+
+**Left to do:**
+- **Performance items** from the integrity audit (section 5 of that file): report paging, the FX backfill job, ledger paging, Alpine order grids, approval counts, 4-decimal checks and the dashboard cache.
+- **Deferred items** listed per feature below (`PROGRESS.md` has every "Deferred" line).
+- **Roadmap P20** (REST API) and **P21** (multiple plants), on demand.
+- **Roadmap P22** (product documentation) is partly done: the user guides and videos exist; installation and administration manuals do not.
+
+**Before a customer goes live:**
+- **Tax rates:** check the pack's tax rates with a tax adviser.
+- **Licence keys:** generate real ones (`docs/LICENSING.md`).
+- **Environment:** set `APP_ENV=production` (the demo site on Hostinger ran as `testing`).
+- **Go-live:** follow `docs/GO-LIVE.md`.
+
+**Resolved since the list below:**
+- review item 4 (the optional email exception);
+- review item 5 (the conventions added to `AGENTS.md`).
+
+---
+
+Branch `roadmap` (from `main`, since merged). Scope: Phases 1–4 (P1–P19); Phase 5 (P20–P22) was skipped as instructed.
 Each feature has a plan in `plans/Pxx.md`, its own commit, and an entry in `PROGRESS.md` (what was built, deferred, test results). Every choice made without you is in `DECISIONS.md`.
 
 **Final state:** all 449 tests pass (3,731 assertions), including the form-submission harness (every action of every screen). Larastan level 6: 0 errors. Pint: passed. `composer audit`: no advisories (Laravel 13.46).
@@ -213,7 +252,7 @@ The suite grew from 322 tests (after P1) to 449. Existing tests were never skipp
 ## Trying it
 
 ```bash
-git checkout roadmap && composer install && npm ci && npm run build
+git checkout main && composer install && npm ci && npm run build   # the roadmap branch is merged
 php artisan migrate && php artisan permissions:sync
 php artisan db:seed && php artisan db:seed --class=DemoDataSeeder   # demo company
 composer test

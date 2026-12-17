@@ -5,11 +5,12 @@ Use this list to move a customer from their old system to IProduction. Follow it
 ## 1. Before cut-over
 
 - [ ] **Server.**
-  - Production `.env`: `APP_ENV=production`, `APP_DEBUG=false`, mail, Redis and Horizon.
+  - Production `.env`: `APP_ENV=production` (never `testing` or `local`), `APP_DEBUG=false`, `DB_CONNECTION=mysql`, and Redis and Horizon on a VPS (`QUEUE_CONNECTION=database` plus the cron entry on shared hosting). Mail only if the customer wants the optional email.
   - Run `php artisan migrate --force`, `php artisan permissions:sync` and `php artisan optimize`.
 - [ ] **Company settings.** Check the name, tax numbers, currencies, tolerances, numbering prefixes and approval switches.
 - [ ] **Master data.**
   - Load or enter customers, vendors, contractors, employees, items with variants, stages, routes, BOMs, locations, cash and bank accounts, and GL accounts.
+  - Codes from the old system (`CUS-0150`, `EMP-0042`) can be imported as they are. New automatic codes continue after the highest one in the same format, so there is no need to change Settings › Numbering.
   - Opening files refer to these masters by their codes, SKUs and names. A row whose master record is missing is an error.
 - [ ] **Users and roles.**
   - Give each person only the role they need.

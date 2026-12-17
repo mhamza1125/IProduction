@@ -225,3 +225,45 @@ This file and `DECISIONS.md` are the working memory of the autonomous run: they 
 - Built: driver interface with CSV/Excel (saved column mapping, strict dates) and ZKTeco `attlog.dat` drivers; devices with import now, hourly folder import (folder confined to storage/app/attendance) and an import log (read, added, duplicates, unmapped, errors); device user mapping with unmapped IDs; append-only punches (unique per device/user/time), corrections by void or manual punch with a reason; daily attendance from shift settings (first in, last out, late, early leave, overtime, missing punch); "Apply to month" into payroll attendance.
 - Deferred: direct network pull from ZKTeco terminals; night shifts and rosters; holidays/absent days in the daily view.
 - Tests: full suite 538 passed + form harness failure on a junk month value fixed and re-run green; Larastan 0; Pint passed.
+
+## After the roadmap (December 2026)
+
+### Profile history: done
+- Already existed: profile pages for customers, vendors, employees and contractors (`people::components.profile`), the party link between roles, `DocumentCatalog` URLs.
+- Built:
+  - `App\Support\Profiles` (`ProfileSection`, the `ProfileSections` registry, `ProfileHistory`, `ProfileRows`);
+  - a lazy `ProfileTabs` component (overview, activity timeline, one tab per section; 3 months, 12 months, 3 years or all time);
+  - section classes in Sales, Delivery, Purchasing, Finance, Payroll, Production and People.
+  - Amounts need the section's amount permission; totals are per currency and leave out cancelled documents.
+- Plan and decisions: `plans/PROFILE-HISTORY.md`, `DECISIONS.md`.
+- Tests: `tests/Feature/People/ProfileHistoryTest.php`.
+
+### Sign-in robustness: done
+- Built (`bootstrap/app.php`):
+  - a GET to a POST-only address redirects to the dashboard or the sign-in page, instead of "Method Not Allowed";
+  - a 419 on sign-in, demo sign-in or 2FA returns to the sign-in page with "Your session expired. Please sign in again.";
+  - a 419 on sign-out completes the sign-out.
+- Tests: `tests/Feature/Foundation/AuthRoutesTest.php`.
+
+### Demo company for every module: done
+- Built: `DemoDataSeeder::seedExtras()`, covering quotations, exchange rates, a dimension, an asset (depreciating from December 2026, nothing posted), a debit note, a post-dated cheque, statutory tables, provident fund members, IBANs and a bank file layout, a purchase-order approval level, requisitions, quality inspections, a budget, custom fields, a print template, an attendance-device import and a draft final settlement.
+- Also: the tax-ID migration drops unique indexes before dropping columns, so it also works on SQLite.
+
+### User guides: done
+- `public/guide` (in the app, with videos; added on `main`) and `docs/guide/index.html` (offline, one file, rewritten for the current screens).
+
+### Integrity audit: done (some items left open)
+- Report: `docs/AUDIT_2026-12-17.md`.
+- Built:
+  - numbering is highest + 1 under a lock (`DocumentNumber`, `DocumentType::$table`);
+  - `Atomic::save()` retries new records on a duplicate key or deadlock;
+  - numbers are immutable;
+  - locks on credit notes, rejections, PTC stages, bank matching, packing and draft deletes (`DocumentWorkflow::deleteDraft`);
+  - `Report::clean()` and `Dates::isYmd()`;
+  - usage checks for drafts and setup;
+  - the Admin-role rule;
+  - invoice subtotal before tax;
+  - unique bank-match indexes;
+  - Ctrl+S on visible forms only.
+- Deferred: the performance items in section 5 of the report.
+- Tests: full suite 573 passed; forms harness passed; Larastan 0; Pint passed.

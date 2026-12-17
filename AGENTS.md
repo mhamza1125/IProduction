@@ -2,7 +2,9 @@
 
 Manufacturing ERP for one company per deployment (each customer gets their own copy and database).
 Base currency is PKR. Customer documents stay in the customer's currency with no exchange rate; only a Currency Conversion creates PKR value (see Data rules).
-The system is standalone: no email, no cloud or third-party service, no CDN. Every asset is built or stored locally so it works offline.
+The system is standalone: no cloud or third-party service, no CDN. Every asset is built or stored locally so it works offline. Notifications appear in the app (the bell). Email is the one exception: **optional** SMTP (Settings › Email, roadmap P15), off unless an administrator enters a server; never make anything depend on it.
+
+Read next, as needed: `docs/roadmap/SUMMARY.md` (current state, what was built, what is left), `docs/roadmap/DECISIONS.md` (why things are the way they are), `docs/GO-LIVE.md`, `docs/SECURITY.md`, `docs/LICENSING.md`.
 
 ## Stack
 
@@ -10,7 +12,7 @@ The system is standalone: no email, no cloud or third-party service, no CDN. Eve
 - Livewire 4 (class-based components) + Alpine.js (bundled with Livewire) + Tailwind CSS 4, built with Vite
 - Fortify (login, 2FA; registration and email password reset are off: an administrator sets passwords), Spatie Permission, Spatie Activitylog
 - brick/math via `App\Support\Decimal` for every money/quantity calculation
-- Horizon + Redis for queues in production; the database driver locally
+- Horizon + Redis for queues on a VPS; the database driver locally and on shared hosting
 - Pest 4, Larastan (level 6), Pint
 
 No admin-panel framework (no Filament/Nova). UI is our own Blade components in `resources/views/components`.
@@ -25,9 +27,11 @@ composer lint       # fix code style
 php artisan permissions:sync   # after adding permissions to a module
 ```
 
+Other artisan commands: `db:backup`, `db:verify-backup` (restore test), `stock:rebuild-balances`, `assets:depreciate`, `fx:revalue`, `cheques:remind`, `quotations:expire`, `salaries:sync`, `attendance:import`, `housekeeping:run`, `notifications:digest`, `system:monitor`, `perf:seed` / `perf:measure` (performance work on a copy), `lang:catalog`, `iproduction:install`, `iproduction:check`, `iproduction:update`, `license:install`, `license:show`. Most run from the scheduler (`routes/console.php`), so a server needs the `schedule:run` cron entry.
+
 ## Modules
 
-Every business area is a module in `app/Modules/{Name}`:
+Every business area is a module in `app/Modules/{Name}`. The twelve modules: **Core** (users, roles, settings, numbering, approvals inbox, imports, labels, custom fields, print templates, phone area `/m`), **People** (customers, vendors, employees, contractors, profiles), **Catalog** (items, variants, attributes, routes, BOMs), **Inventory** (stock ledger, lots, reservations, adjustments, locations), **Purchasing** (requisitions, POs, goods receipts, quality inspections, vendor bills, debit notes, returns, landed costs), **Sales** (quotations, sales orders, planning), **Production** (PTCs, contractor jobs, material processing, rejections, piece work, worker rates), **Delivery** (deliveries and packing, invoices, delivery returns, credit notes), **Finance** (accounts, receipts, payments, cheques, conversions, transfers, expenses, vouchers, ledgers, bank reconciliation, taxes, exchange rates, dimensions, assets, budgets), **Payroll** (attendance and devices, leave, payroll runs and policies, taxes and contributions, provident fund, loans, advances, final settlements, bank files), **Reports** (report definitions, dashboards), **Opening** (go-live opening balances). Layout of one module:
 
 ```
 app/Modules/Inventory/
@@ -42,7 +46,8 @@ app/Modules/Inventory/
 
 - Register the provider in `bootstrap/providers.php` and its seeder in `DatabaseSeeder`.
 - Declare permissions in `permissions()` as `PermissionSet` objects: names are `{resource}.{action}` (e.g. `sales_orders.approve`). Actions: view, create, edit, delete, approve, post, cancel, print, export, override. Sensitive data has its own: `cost.view`, `profit.view`, `salary.view`, `bank_balance.view`. Run `php artisan permissions:sync` after changes; it also grants new permissions to the default roles in `config/roles.php`.
-- Declare document types in `documentTypes()` (key, label, number prefix); they appear in Settings > Numbering and Approvals.
+- Declare document types in `documentTypes()` (key, label, number prefix, and `table:`/`column:` where its numbers are stored); they appear in Settings > Numbering and Approvals.
+- Modules can be switched off per installation (Settings › Modules; editions Trading, Manufacturing, Manufacturing + Payroll). Check `modules()->enabled('production')` before offering a feature of another module; Core, People, Catalog, Inventory, Finance, Reports and Opening are always on.
 - Declare sidebar links in `navigation()` with `NavItem`; links are hidden from users without the permission.
 - Protect routes with `->middleware('can:...')` **and** call `$this->authorize()` in every Livewire action that changes data.
 - Modules talk to each other through service classes or events, never by writing to another module's tables directly.
@@ -53,7 +58,7 @@ app/Modules/Inventory/
 - **Money and quantities:** `DECIMAL` columns (money `decimal(18,2)`, quantity `decimal(18,4)`, unit cost and unit price `decimal(18,4)`; specification: money 2, quantity 4, unit cost 4 decimals). Do the maths with `App\Support\Decimal`. Never use PHP floats.
 - **Foreign currency:** customer documents, ledgers and receipts stay in the customer's currency; no exchange rate is used. Only a Currency Conversion creates PKR value (PKR received is typed in). Cost entries are always PKR.
 - **Document numbers and codes** (`SO-26-0001`, `CUS-0001`): **never COUNT + 1. Numbers come from the central helper, highest + 1, under a lock, assigned on save.** That is `App\Modules\Core\Services\DocumentNumber::next($type, $date)`, called inside the same transaction that creates the record. It locks the counter and never issues a number at or below the highest one already stored in the type's table (declare `table:`/`column:` on the module's `DocumentType`), so codes typed by hand, imports and a "next number" set too low can't cause a repeat. Never derive numbers from auto-increment IDs, row counts or a value posted by the form (create forms have no number field; a saved document's number can't change). Wrap the save in `App\Support\Database\Atomic::save(fn, retry: $model === null)`, which re-runs a new record's whole save on a duplicate key or deadlock, up to 3 times, then shows a plain message. Don't use it for posting. Gaps after a delete are fine; reuse is not.
-- **Document lifecycle:** Draft → Approved → Posted, or Cancelled while nothing is posted. Document models implement `App\Support\Documents\Document`, use `HasDocumentWorkflow`, and add columns with `$table->documentWorkflow()`. Anything after Draft is locked by the model itself. `created_by` is stamped on create, and **the creator can never approve their own document** when its type needs approval (Super Admin included): `DocumentWorkflow::approve()` checks it through `SeparationOfDuties`. The same applies to BOMs and piece work. Documents created inside an approved batch (opening imports) use `approveAsPartOf()`. Delete a draft with `DocumentWorkflow::deleteDraft($doc, fn ($d) => $d->lines()->delete())`: one transaction, document locked, still-draft checked under the lock. Hide the Approve button from the creator (`SeparationOfDuties::blocks($doc)`); approvers find drafts in the Inbox (`ApprovalInbox`; other modules add queues with `ApprovalInbox::register()`). In tests, approve as a second user: `approver(DocumentWorkflow::class)->approve($doc)`.
+- **Document lifecycle:** Draft → Approved → Posted, or Cancelled while nothing is posted. Document models implement `App\Support\Documents\Document`, use `HasDocumentWorkflow`, and add columns with `$table->documentWorkflow()`. Anything after Draft is locked by the model itself. `created_by` is stamped on create, and **the creator can never approve their own document** when its type needs approval (Super Admin included): `DocumentWorkflow::approve()` checks it through `SeparationOfDuties`. The same applies to BOMs and piece work. Documents created inside an approved batch (opening imports) use `approveAsPartOf()`. Delete a draft with `DocumentWorkflow::deleteDraft($doc, fn ($d) => $d->lines()->delete())`: one transaction, document locked, still-draft checked under the lock. Hide the Approve button from the creator (`SeparationOfDuties::blocks($doc)`); approvers find drafts in the Inbox (`ApprovalInbox`; other modules add queues with `app(ApprovalInbox::class)->register()`). In tests, approve as a second user: `approver(DocumentWorkflow::class)->approve($doc)`.
 - **Posting** goes through `App\Support\Documents\DocumentWorkflow::post($doc, fn ($locked) => ...effects...)`: one transaction, document row locked, double-post safe, approval setting and period lock enforced. Business actions live in action classes (`PostGoodsReceipt`) that call it; Livewire components stay thin.
 - Posted mistakes are fixed with a reversal, return, credit note or adjustment, never an update or delete. Cancel, override, reversal and adjustment always need a reason (logged).
 - **Stock is a ledger:** only `App\Modules\Inventory\Services\StockLedger` writes stock. Every change is an append-only `stock_movements` row plus the matching `stock_balances` update in the same transaction (`php artisan stock:rebuild-balances` recomputes balances). Use `createLot()` for every inbound source, `receive()`, `remove()`, `transfer()` (status/stage/location change keeping lot and cost), `allocate()/issue()` (picked lot, else the demand's reserved lots, else FIFO; never another demand's reservation), `reserve()/release()/reallocate()`. Shortages throw `DocumentException`, so the whole document rolls back. Statuses: available, in_production, rejected, returned; only available stock can be issued or reserved.
@@ -75,6 +80,16 @@ app/Modules/Inventory/
 - Records that belong to a customer, vendor, employee or contractor appear on their profile through `App\Support\Profiles\ProfileSections::register()` (the module's `Profile\Sections`, with the view permission and, for pay or cost, an amount permission). New modules register their own sections.
 - Company-specific values (name, tax numbers, tolerances, lock date) come from `App\Modules\Core\Services\Settings`, not config or constants.
 - Unknown or "none" values are NULL, never 0. A master record used in a transaction can only be deactivated, not deleted. Inactive records cannot be picked in new documents.
+
+## Platform conventions
+
+- **Registries** (keyed, registered in a module provider's `boot()`): `ProfileSections::register()` (profile tabs), `app(ApprovalInbox::class)->register()` (approval queues), `Receivables::register()` (documents a receipt can pay), `Housekeeping::rule()` (retention), `Labels::entity()` (label printing), `ScanLookup::register()` (barcode scan), `MasterImports::register()` (Settings › Import Data), `NotificationPreferences::register()`, `CustomFields::register()` (entities with custom fields), `PrintTemplates::register()` (designable printouts), `Model::whenUsed()` (usage checks). Add to a registry; never special-case another module in a shared screen.
+- **Regional:** company currency, timezone (applied at boot), date and number formats and tax-ID fields come from Settings › Company and the country pack (`app/Support/Regional`, Pakistan and Generic). Use `base_currency()`, never a literal `'PKR'` in code (`tests/Unit/NoHardcodedRegionTest.php`). Tax rates in `app/Support/Regional/Packs/data/PK-taxes.json` are starting values a tax adviser must check.
+- **Translations:** English text is the key: wrap user-facing text in `__()` / `@lang`; strings live in `lang/en.json` (`php artisan lang:catalog`). `tests/Unit/TranslatableTextTest.php` catches new unwrapped text.
+- **Security (docs/SECURITY.md):** a nonce-based Content Security Policy is enforced for scripts: no inline event handlers (`onclick=` and the like) in new code, and any `<script>` needs `nonce="{{ Vite::cspNonce() }}"` (Alpine `x-on:` is fine; inline styles are allowed). Heavy or sensitive actions call `App\Support\Security\Throttle::hit('name', $target)` (exports, reports, imports). Only an Admin may give or remove the Admin role or change an Admin's account (Admin passes every permission check).
+- **Input from the browser:** check text dates with `App\Support\Dates::isYmd()` before `Carbon::parse()`; report filters are cleaned centrally by `Report::clean()` (invalid values fall back to the filter's default); keys built by a screen (`"type:id"`) are checked with a pattern before `explode()`.
+- **Deleting:** a record used anywhere, including by drafts and setup (quotations, receipts, expense heads, tax codes, departments), can only be deactivated: register a `whenUsed()` check for every table that points at it. An item counts as in use when any of its variants is. Assets with posted depreciation cannot be deleted.
+- **Licensing:** an offline Ed25519 licence (`docs/LICENSING.md`); without one the app runs unrestricted but refuses signed updates. Only a test key pair is in the repo (`tests/Fixtures/license`).
 
 ## UI conventions
 
@@ -107,3 +122,17 @@ app/Modules/Inventory/
 - `tests/Feature/Foundation/FormSubmissionTest.php` (group `forms`) submits every action of every screen on the demo company as loaded, cleared, with junk, too-large numbers and too-long text, and fails on any server error. Run it after changing forms: `vendor/bin/pest --group=forms`.
 - If a test run stops silently, run `PAO_DISABLE=1 vendor/bin/pest` to see the real error (laravel/pao reformats output for AI agents and can hide fatal errors).
 - Every module ships tests for its permissions, its validation and its posting rules.
+
+## Deployment and environment
+
+- `APP_ENV=production` and `APP_DEBUG=false` on every live install. With `APP_ENV=testing` the app loads the test-fixture migrations (`tests/Fixtures/migrations`, a `test_documents` table) and production-only guards are off (destructive artisan commands, the demo seeder). With `local`, `DemoDataSeeder` runs.
+- **VPS (recommended):** Redis, Horizon under Supervisor, cron `* * * * * php artisan schedule:run`. Steps in `README.md`.
+- **Shared hosting (the demo runs on Hostinger, `public_html`):** `proc_open` is disabled and dev dependencies are not installed, so `composer check`/Pest cannot run there; never run tests on a live server. Build assets locally (`npm run build`) and upload `public/build`; use `QUEUE_CONNECTION=database` with the cron entry; deploy with `git pull`, `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force`, `php artisan permissions:sync`, `php artisan optimize:clear && php artisan optimize`.
+- MySQL only: SQLite is not supported (money would be floats; reports use MySQL functions). Laravel falls back to SQLite when `DB_CONNECTION` is missing from `.env`, which shows up as `Connection: sqlite` errors.
+- One-click demo sign-in: `DEMO_LOGIN=true` (signs in `ADMIN_EMAIL`); keep it false on customer installs.
+
+## Git workflow
+
+- Development happens on a `claude/…` branch; `main` is updated through pull requests merged with a merge commit (no squash, no rebase), then the branch is fast-forwarded to `main` so both point at the same commit. Never push directly to `main`, force-push, or rewrite pushed history.
+- Before merging: Pint, Larastan, the full suite and `--group=forms` green on MySQL. CI (`.github/workflows`) runs the same on MySQL 8 for every push.
+- Large media in `public/videos` is git-ignored; the guide's videos live in `public/guide/videos`.
