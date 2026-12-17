@@ -3,14 +3,7 @@
 Manufacturing ERP: accounts, orders, purchasing, production, BOMs and inventory.
 Built with Laravel 13, Livewire 4, Alpine.js and Tailwind CSS 4 on MySQL 8.
 
-> **Status (December 2026):** version 1.0.0 plus unreleased work (see `CHANGELOG.md`).
-> - **Built from the Manufacturing ERP Build Specification:** all 13 phases, from foundation to go-live (`docs/GO-LIVE.md`). Then fixes from the November 2026 audit (`docs/AUDIT_2026-11-24.md`).
-> - **Roadmap:** P1–P19, P23–P26, X1–X6 and Y1–Y4 (`docs/roadmap/SUMMARY.md`).
-> - **Since then:**
->   - profile history for customers, vendors, employees and contractors;
->   - the integrity audit of December 2026 (`docs/AUDIT_2026-12-17.md`);
->   - the user guide and walkthrough videos.
-> - **Tests:** 573 tests pass on MySQL 8, including the form-submission harness. Larastan level 6 and Pint are clean.
+> **Status (December 2026):** version 1.0.0 plus unreleased work (see `CHANGELOG.md`). All phases of the build specification and the roadmap through Y4 are built. 573 tests pass on MySQL 8. What is built, what is open and what a live installation needs: `docs/STATUS.md`.
 
 ## What's included
 
@@ -87,9 +80,7 @@ Every document is posted through the real services, so stock and the books agree
 
 It also adds one user per role (`manager@demo.test`, `sales@demo.test`, `purchase@demo.test`, `store@demo.test`, `production@demo.test`, `accountant@demo.test`, `hr@demo.test`), all with the password `Demo@12345`. It refuses to run in production and does nothing if the demo data is already there.
 
-User guides:
-- **In the app:** the Guide button in the top bar and on the sign-in page opens `public/guide/index.html`, with screenshots and walkthrough videos.
-- **Offline:** `docs/guide/index.html` is one self-contained file with the screenshots embedded, which can be opened or shared without the app.
+User guide: the Guide button in the top bar and on the sign-in page opens `public/guide/index.html`, with screenshots and walkthrough videos. It is static, so it also opens straight from the folder. `tools/mp4_faststart.py` prepares new videos for it, so they start playing before they finish downloading.
 
 Presenting the system to a customer: `docs/presenting/index.html` is a timed run-sheet (what to say, what to click, what to cover, with a checklist), written against the demo company.
 
@@ -136,7 +127,7 @@ Each customer gets their own deployment and database. A VPS (managed with Larave
 
 Updates: pull, then repeat step 2 and `php artisan horizon:terminate`.
 
-**Shared hosting** (the demo runs on Hostinger, in `public_html`):
+**Shared hosting** (fine for a demo):
 - Set `APP_ENV=production`, `APP_DEBUG=false` and `QUEUE_CONNECTION=database`, and add the `schedule:run` cron entry in the control panel.
 - Build the assets on your own computer (`npm ci && npm run build`) and upload `public/build`.
 - Hosts like this disable `proc_open` and install without the development tools, so tests cannot run there. Run them locally or rely on CI.
@@ -161,8 +152,9 @@ app/
     Modules/              module base class, registry, NavItem, DocumentType
     Profiles/ Regional/ Security/ Printing/ Exports/ Imports/ Housekeeping/ Licensing/ Barcodes/ Monitoring/
 database/seeders/         base data and DemoDataSeeder
-docs/                     go-live, security, licensing, audits, roadmap (plans, progress, decisions), guides
+docs/                     STATUS (state and open work), DECISIONS, GO-LIVE, SECURITY, LICENSING, presenting/ (demo run-sheet)
 public/guide/             in-app user guide and videos
+tools/                    licence key and update-package tools, video preparation
 resources/views/
   components/             Blade UI kit
   layouts/                app shell, sign-in and phone layouts
