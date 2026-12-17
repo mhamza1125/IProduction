@@ -25,6 +25,13 @@
 .vid:hover .play,.vid:focus-visible .play{transform:scale(1.08)}
 .vid .ov.pic{background:rgba(0,0,0,.08)}.vid:hover .ov.pic{background:rgba(0,0,0,.18)}
 .vid .dur{position:absolute;right:10px;bottom:10px;font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:6px;background:rgba(0,0,0,.72);color:#fff}
+.langs{display:inline-flex;align-items:center;gap:4px;margin-top:16px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.langs span{font-size:14px;color:var(--muted);padding:0 8px 0 6px}
+.langs button{font-family:inherit;font-size:15px;font-weight:500;min-height:36px;padding:0 14px;border:0;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer}
+.langs button:hover{color:var(--ink)}
+.langs button[aria-pressed=true]{background:var(--green);color:#fff}
+.langs small{font-size:12px;opacity:.8;margin-left:4px}
+.vid .lang{position:absolute;left:10px;bottom:10px;font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:6px;background:rgba(0,0,0,.72);color:#fff}
 .vid .vt{font-weight:600;font-size:16px;text-shadow:0 1px 4px rgba(0,0,0,.5)}
 .vid .vd{font-size:13px;opacity:.85}
 .vid[disabled]{cursor:default}.vid[disabled] .play{background:rgba(255,255,255,.25)}.vid[disabled] .play svg{color:#fff}
@@ -274,18 +281,25 @@ dialog button{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:ma
 </article>
 
 <!-- ============================ VIDEOS ============================ -->
-<!-- Videos live in public/guide/videos/ with a .webp poster each (a frame of the video).
-     A video is fetched only when its play button is pressed. A slot without data-src shows "Coming soon".
+<!-- Videos live in public/guide/videos/ in two languages: {key}_EN.mp4 and {key}_URDU.mp4, one shared
+     poster {key}.webp, and optional English subtitles {key}_EN.vtt / {key}_URDU.vtt (data-captions).
+     A slot holds no player until its play button is pressed, so nothing downloads before that.
      Keep MP4s "fast start" (index at the front) so playback begins at once: python tools/mp4_faststart.py file.mp4 -->
 <article class="chapter" id="videos" data-t="Videos" hidden>
   <aside class="toc"></aside>
   <div class="body">
-    <header><h2>Video walkthroughs</h2><p>Short videos about IProduction. Each one loads only when you press play, so this page stays fast.</p></header>
+    <header><h2>Video walkthroughs</h2><p>Short videos about IProduction, in English or Urdu. Each one loads only when you press play, so this page stays fast.</p>
+      <div class="langs" role="group" aria-label="Video language">
+        <span>Watch in</span>
+        <button type="button" data-lang="en" aria-pressed="true">English</button>
+        <button type="button" data-lang="ur" aria-pressed="false" lang="ur">اردو <small lang="en">Urdu</small></button>
+      </div>
+    </header>
 
     <section id="v-explainer" data-s="Video: IProduction explained">
       <h3>IProduction explained</h3>
       <div class="vids">
-        <button type="button" class="vid wide" data-src="videos/IPRODUCTION_1_CLIENT_EXPLAINER_EN.mp4" data-poster="videos/IPRODUCTION_1_CLIENT_EXPLAINER_EN.webp" data-title="IProduction explained" data-desc="1:46"></button>
+        <div class="vslot" data-key="IPRODUCTION_1_CLIENT_EXPLAINER" data-shape="wide" data-title="IProduction explained" data-dur-en="1:46" data-dur-ur="2:06" data-captions></div>
         <div class="vcap"><b>IProduction explained.</b> Follows a customer order through IProduction, from the moment it comes in.</div>
       </div>
     </section>
@@ -294,9 +308,9 @@ dialog button{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:ma
       <h3>Short clips</h3>
       <p class="muted">Vertical videos, made to watch on a phone.</p>
       <div class="vrow">
-        <div class="vids"><button type="button" class="vid tall" data-src="videos/IPRODUCTION_3_SOCIAL_REEL_EN.mp4" data-poster="videos/IPRODUCTION_3_SOCIAL_REEL_EN.webp" data-title="Still chasing orders?" data-desc="0:28"></button><div class="vcap"><b>Still chasing orders?</b><span>Where is order 5? Is the leather in? Which file is right?</span></div></div>
-        <div class="vids"><button type="button" class="vid tall" data-src="videos/IPRODUCTION_4_OLD_WAY_VS_NEW_EN.mp4" data-poster="videos/IPRODUCTION_4_OLD_WAY_VS_NEW_EN.webp" data-title="The old way vs IProduction" data-desc="0:36"></button><div class="vcap"><b>The old way vs IProduction</b><span>The old way of running the floor, side by side with IProduction.</span></div></div>
-        <div class="vids"><button type="button" class="vid tall" data-src="videos/IPRODUCTION_2_FIVE_QUESTIONS_EN.mp4" data-poster="videos/IPRODUCTION_2_FIVE_QUESTIONS_EN.webp" data-title="Five questions every owner asks" data-desc="0:45"></button><div class="vcap"><b>Five questions every owner asks</b><span>The questions an owner asks before lunch.</span></div></div>
+        <div class="vids"><div class="vslot" data-key="IPRODUCTION_3_SOCIAL_REEL" data-shape="tall" data-title="Still chasing orders?" data-dur-en="0:28" data-dur-ur="0:28"></div><div class="vcap"><b>Still chasing orders?</b><span>Where is order 5? Is the leather in? Which file is right?</span></div></div>
+        <div class="vids"><div class="vslot" data-key="IPRODUCTION_4_OLD_WAY_VS_NEW" data-shape="tall" data-title="The old way vs IProduction" data-dur-en="0:36" data-dur-ur="0:38"></div><div class="vcap"><b>The old way vs IProduction</b><span>The old way of running the floor, side by side with IProduction.</span></div></div>
+        <div class="vids"><div class="vslot" data-key="IPRODUCTION_2_FIVE_QUESTIONS" data-shape="tall" data-title="Five questions every owner asks" data-dur-en="0:45" data-dur-ur="0:44"></div><div class="vcap"><b>Five questions every owner asks</b><span>The questions an owner asks before lunch.</span></div></div>
       </div>
     </section>
   </div>
@@ -1033,27 +1047,37 @@ document.addEventListener('click',e=>{if(!e.target.closest('.search'))res.hidden
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();q.focus()}});
 
 
-/* videos: a poster button until played; the file is fetched only on click */
+/* videos: a poster button until played; the file is fetched only on click.
+   Each slot has an English and an Urdu file and one shared poster; English is the default. */
 const PLAY='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5Z"/></svg>';
-document.querySelectorAll('.vid').forEach(b=>{
-  const src=b.dataset.src,title=b.dataset.title||'Video';
-  b.innerHTML=(b.dataset.poster?`<img src="${b.dataset.poster}" alt="" loading="lazy" decoding="async">`:'')+
-    (src&&b.dataset.poster
-      ? `<span class="ov pic"><span class="play">${PLAY}</span></span>`+(b.dataset.desc?`<span class="dur">${esc(b.dataset.desc)}</span>`:'')
-      : `<span class="ov"><span class="play">${PLAY}</span><span class="vt">${esc(title)}</span><span class="vd">${src?esc(b.dataset.desc||''):'Coming soon'}</span></span>`);
-  if(!src){b.disabled=true;b.setAttribute('aria-label',title+', coming soon');return}
-  b.setAttribute('aria-label','Play video: '+title);
+const LANGS={en:{file:'EN',name:'English'},ur:{file:'URDU',name:'Urdu'}};
+let vlang='en';
+function renderSlot(slot){
+  const k=slot.dataset.key,L=LANGS[vlang],title=slot.dataset.title||'Video';
+  const src=`videos/${k}_${L.file}.mp4`,poster=`videos/${k}.webp`,dur=slot.dataset['dur'+(vlang==='en'?'En':'Ur')]||'';
+  const b=document.createElement('button');b.type='button';b.className='vid '+(slot.dataset.shape||'wide');
+  b.innerHTML=`<img src="${poster}" alt="" loading="lazy" decoding="async"><span class="ov pic"><span class="play">${PLAY}</span></span>`+
+    `<span class="lang">${L.name}</span>`+(dur?`<span class="dur">${esc(dur)}</span>`:'');
+  b.setAttribute('aria-label',`Play video: ${title} (${L.name})`);
   b.addEventListener('click',()=>{
     const v=document.createElement('video');
-    v.src=src;v.controls=true;v.autoplay=true;v.playsInline=true;v.preload='auto';
-    if(b.dataset.poster)v.poster=b.dataset.poster;
-    v.setAttribute('aria-label',title);
+    v.src=src;v.controls=true;v.autoplay=true;v.playsInline=true;v.preload='auto';v.poster=poster;
+    v.setAttribute('aria-label',`${title} (${L.name})`);
+    if('captions' in slot.dataset){const t=document.createElement('track');t.kind='subtitles';t.srclang='en';t.label='English subtitles';t.src=`videos/${k}_${L.file}.vtt`;v.append(t)}
     v.addEventListener('play',()=>document.querySelectorAll('.vid video').forEach(o=>{if(o!==v)o.pause()}));
     const box=document.createElement('div');box.className=b.className;box.style.cursor='default';
     v.addEventListener('error',()=>{box.innerHTML=`<span class="ov"><span class="vt">${esc(title)}</span><span class="vd">This video could not be loaded.</span></span>`});
     box.append(v);b.replaceWith(box);v.focus();
   },{once:true});
-});
+  slot.replaceChildren(b);
+}
+function setVideoLang(l){
+  vlang=LANGS[l]?l:'en';
+  document.querySelectorAll('.langs button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.lang===vlang)));
+  document.querySelectorAll('.vslot').forEach(renderSlot); // also stops anything playing
+}
+document.querySelectorAll('.langs button').forEach(x=>x.addEventListener('click',()=>{if(x.dataset.lang!==vlang)setVideoLang(x.dataset.lang)}));
+setVideoLang('en');
 /* leaving the Videos chapter pauses whatever is playing */
 addEventListener('hashchange',()=>document.querySelectorAll('.vid video').forEach(v=>{if(v.closest('.chapter').hidden)v.pause()}));
 
