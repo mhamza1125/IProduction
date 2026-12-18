@@ -56,18 +56,18 @@
 @layer base {
     :root {
         color-scheme: light;
-        --ui-page: #f7f9fc;            /* app background */
+        --ui-page: #f3f5f8;            /* app background */
         --ui-topbar: #0f1f3d;          /* top bar: the one dark strip */
         --ui-topbar-fg: #cdd7e8;
         --ui-topbar-hover: #24375c;
-        --ui-chrome: #eef2f8;          /* sidebar, phone navigation */
+        --ui-chrome: #ffffff;          /* sidebar, phone navigation */
         --ui-surface: #ffffff;         /* cards, tables, inputs */
-        --ui-sunken: #f1f4f9;          /* table heads, card footers, disabled fields */
+        --ui-sunken: #f7f8fa;          /* table heads, card footers, disabled fields */
         --ui-raised: #ffffff;          /* menus, modals, toasts (plus shadow and ring) */
-        --ui-hover: #e3e9f2;           /* hovered rows and menu items */
-        --ui-selected: #d6e2f8;        /* active nav item, selected row */
+        --ui-hover: #eceff4;           /* hovered rows and menu items */
+        --ui-selected: #e1eafb;        /* active nav item, selected row */
         --ui-selected-fg: #14357f;
-        --ui-line: #d8dee7;            /* dividers and card borders */
+        --ui-line: #dde2ea;            /* dividers and card borders */
         --ui-line-strong: #7d8ba0;     /* input, select and checkbox edges */
         --ui-fg: #111827;              /* main text */
         --ui-muted: #3f4d63;           /* secondary text, table cells */

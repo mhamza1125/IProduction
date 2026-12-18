@@ -7,6 +7,7 @@
 <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
     // Set the theme before the page paints, so it never flashes (same rules as resources/js/theme.js).
     (() => {
+        if ('alwaysLight' in document.documentElement.dataset) return; // sign-in pages
         let saved = null;
         try { saved = localStorage.getItem('theme'); } catch (e) {}
         // "dim" was a third theme until December 2026; it now means dark.

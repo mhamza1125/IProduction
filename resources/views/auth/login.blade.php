@@ -6,12 +6,10 @@
         <x-input :label="__('Email or username')" name="login" :value="old('login')" required autofocus autocomplete="username" />
         <x-input :label="__('Password')" name="password" type="password" required autocomplete="current-password" />
 
-        <div class="flex items-center justify-between">
-            <x-checkbox name="remember" :label="__('Remember me')" />
-            <span class="text-sm text-subtle">{{ __('Forgot your password? Ask an administrator.') }}</span>
-        </div>
+        <x-checkbox name="remember" :label="__('Remember me')" />
 
         <x-button type="submit" class="w-full">{{ __('Sign in') }}</x-button>
+        <p class="text-sm text-subtle">{{ __('Forgot your password? Ask an administrator.') }}</p>
     </form>
 
     @if (config('iproduction.demo_login.enabled'))

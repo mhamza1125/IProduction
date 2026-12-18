@@ -24,7 +24,7 @@ export function currentTheme() {
 }
 
 export function applyTheme(theme = currentTheme()) {
-    document.documentElement.classList.toggle('dark', theme === 'dark');
+    document.documentElement.classList.toggle('dark', theme === 'dark' && !('alwaysLight' in document.documentElement.dataset));
     window.dispatchEvent(new CustomEvent('theme-changed', { detail: theme }));
 }
 
