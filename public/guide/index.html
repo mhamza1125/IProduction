@@ -1,245 +1,331 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IProduction user guide</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<script>try{var t=localStorage.getItem('theme');if(t==='light')document.documentElement.dataset.theme='light';else if(t==='dark'||t==='dim')document.documentElement.dataset.theme='dark'}catch(e){}</script>
-<meta name="claude:search" content="The end-user guide for IProduction, a manufacturing ERP: how to sign in, read the dashboard, use each module, follow everyday workflows from order to cash, purchase to pay, production and payroll, run reports and manage settings. It is a tabbed handbook with a chapter bar, a search box, collapsible sections and annotated screenshots. Also called a user manual, help centre or product documentation.">
-<meta name="claude:viewport-fit-sides" content="cover">
+<script>
+function setTheme(v){
+  var d=document.documentElement.dataset;delete d.theme;delete d.dim;
+  if(v==='light')d.theme='light';else if(v==='dark'||v==='dim')d.theme='dark';
+  if(v==='dim')d.dim='';
+}
+try{setTheme(localStorage.getItem('theme'))}catch(e){}
+</script>
 <style>
 :root{color-scheme:light dark;
-  --bg:light-dark(#ffffff,#0f1513);--ink:light-dark(#14201d,#e7eeeb);--muted:light-dark(#4b5b57,#a9b8b3);
-  --line:light-dark(#dfe6e3,#26312e);--soft:light-dark(#f3f7f5,#16201d);--card:light-dark(#ffffff,#141c1a);
-  --green:#00463c;--green2:light-dark(#00594c,#7fd3b9);--lime:#e6f5c8;--coral:light-dark(#c8402a,#ff8f7c);
-  --link:light-dark(#00664f,#8fe0c6);--tip:light-dark(#eef8de,#1b2a1a);--warn:light-dark(#fff1ee,#2a1a17);
-  --hero:#00463c;--heroink:#ffffff}
-:root[data-theme=light]{color-scheme:light}
-/* videos: nothing downloads until a video is played */
-.vids{display:grid;gap:18px}
-.vrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:840px}
-.vid{position:relative;display:block;width:100%;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0b1311;padding:0;cursor:pointer;color:#fff;font:inherit;text-align:left}
-.vid.wide{aspect-ratio:16/9;max-width:960px}.vid.tall{aspect-ratio:9/16}
-.vid img,.vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;border:0;border-radius:0;box-shadow:none}
-.vid video{object-fit:contain;background:#000}
-.vid .ov{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:10px;padding:16px;text-align:center;background:linear-gradient(180deg,rgba(0,70,60,.35),rgba(0,0,0,.65))}
-.vid .play{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center;box-shadow:0 6px 24px rgba(0,0,0,.35);transition:transform .15s}
-.vid .play svg{width:26px;height:26px;margin-left:4px;color:#00463c}
-.vid:hover .play,.vid:focus-visible .play{transform:scale(1.08)}
-.vid .ov.pic{background:rgba(0,0,0,.08)}.vid:hover .ov.pic{background:rgba(0,0,0,.18)}
-.vid .dur{position:absolute;right:10px;bottom:10px;font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:6px;background:rgba(0,0,0,.72);color:#fff}
-.langs{display:inline-flex;align-items:center;gap:4px;margin-top:16px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
-.langs span{font-size:14px;color:var(--muted);padding:0 8px 0 6px}
-.langs button{font-family:inherit;font-size:15px;font-weight:500;min-height:36px;padding:0 14px;border:0;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer}
-.langs button:hover{color:var(--ink)}
-.langs button[aria-pressed=true]{background:var(--green);color:#fff}
-.langs small{font-size:12px;opacity:.8;margin-left:4px}
-.vid .lang{position:absolute;left:10px;bottom:10px;font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:6px;background:rgba(0,0,0,.72);color:#fff}
-.vid .vt{font-weight:600;font-size:16px;text-shadow:0 1px 4px rgba(0,0,0,.5)}
-.vid .vd{font-size:13px;opacity:.85}
-.vid[disabled]{cursor:default}.vid[disabled] .play{background:rgba(255,255,255,.25)}.vid[disabled] .play svg{color:#fff}
-.vcap{display:grid;gap:2px;font-size:14.5px;line-height:1.45;color:var(--muted)}.vcap b{color:var(--ink)}
-@media(max-width:700px){.vrow{grid-template-columns:minmax(0,1fr);max-width:340px}}:root[data-theme=dark]{color-scheme:dark}
+  --bg:light-dark(#ffffff,#0f1513);--ink:light-dark(#14201d,#e7eeeb);--text:light-dark(#2c3b37,#cdd8d4);--muted:light-dark(#4f5f5b,#a3b2ad);
+  --line:light-dark(#dfe6e3,#27332f);--soft:light-dark(#f3f7f5,#17211e);--card:light-dark(#ffffff,#141c1a);
+  --green:#00594c;--accent:light-dark(#00594c,#7fd3b9);--coral:light-dark(#c8402a,#ff8f7c);--link:light-dark(#00664f,#8fe0c6);
+  --tip:light-dark(#eef8de,#1b2a1a);--warn:light-dark(#fff1ee,#2a1a17);--badge:light-dark(#dff1ea,#12392f);
+  --nav:light-dark(#ffffff,#0a231e);--navink:light-dark(#2c3b37,#d3e5df);--navmuted:light-dark(#4f5f5b,#8fb3a9);--navhover:light-dark(#f0f5f3,#0d453c);
+  --navon:light-dark(#dff1ea,#e6f5c8);--navonink:light-dark(#00463c,#0b3029);--navhead:light-dark(#14201d,#ffffff);--navlogo:light-dark(#00594c,#0f6354);--navline:var(--line);
+  --side:284px;--bar:60px;--sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Dim: the softer dark theme, as in the app */
+:root[data-dim]{--bg:#26302d;--ink:#eef4f1;--text:#d5dfdb;--muted:#b0beb9;--line:#42504b;--soft:#303c38;--card:#2c3734;--badge:#1f4a3e;--tip:#34452f;--warn:#4a322c;--nav:#1d2623;--navhover:#2e3a36}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:118px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-h1,h2,h3,h4{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+[hidden]{display:none!important}
+html{scroll-padding-top:calc(var(--bar) + 20px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--sans)}
+h1,h2,h3{color:var(--ink);line-height:1.2;margin:0;text-wrap:balance}
+p,ul,ol,figure,dl{margin:0}
+ul,ol{padding-left:1.25em}li+li{margin-top:6px}
+b{color:var(--ink)}
 a{color:var(--link);text-underline-offset:2px}
+button,input{font:inherit}
 :focus-visible{outline:2px solid var(--coral);outline-offset:2px;border-radius:4px}
-.wrap{max-width:1240px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-kbd{font:600 .82em ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:.05em .4em;background:var(--card)}
-code{font:.9em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:.05em .35em;overflow-wrap:anywhere}
-
-/* compact header */
-.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
-.toprow{display:flex;align-items:center;gap:20px;padding-block:10px}
-.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-size:16px;white-space:nowrap;flex:none}
-.brand svg{width:30px;height:30px;padding:5px;border-radius:8px;background:var(--green);color:#fff;flex:none}
-.brand b{font-weight:700}
-.back{margin-left:auto;flex:none;font-size:14.5px;font-weight:500;text-decoration:none;white-space:nowrap;padding:8px 12px;border-radius:8px}
-.back:hover{background:var(--soft)}
-.search{position:relative;flex:1;max-width:520px}
-.search input{width:100%;font:15px ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:9px 40px 9px 40px;border-radius:9px;border:1px solid var(--line);background:var(--soft);color:var(--ink);min-height:40px}.search input:focus{background:var(--card);border-color:var(--green2);outline:0}
-.search .k{position:absolute;right:10px;top:9px;color:var(--muted)}
-.search svg{position:absolute;left:13px;top:11px;width:18px;height:18px;color:var(--muted)}
-.results{position:absolute;z-index:30;left:0;right:0;top:46px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.25);max-height:60vh;overflow:auto;padding:6px}
-.results a{display:block;padding:10px 12px;border-radius:8px;text-decoration:none;color:var(--ink)}
-.results a:hover,.results a:focus{background:var(--soft)}
-.results b{display:block;font-weight:600}
-.results span{font-size:13.5px;color:var(--muted)}
-.results p{margin:8px 12px;color:var(--muted);font-size:14px}
-
-/* chapter bar */
-body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:21}
-.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:thin;padding-block:0 8px}
-.tabs a{flex:none;display:flex;align-items:center;min-height:36px;padding:0 12px;border-radius:8px;text-decoration:none;color:var(--muted);font-weight:500;font-size:15px;white-space:nowrap}
-.tabs a:hover{color:var(--ink);background:var(--soft)}
-.tabs a[aria-current=page]{background:var(--green);color:#fff}
-
-/* chapters */
-main{padding-block:28px 72px}
-.chapter{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px}
-.chapter[hidden]{display:none!important}
-.toc{position:sticky;top:124px;align-self:start;font-size:14.5px}
-.toc b{display:block;font:600 13px ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--muted);margin-bottom:8px}
-.toc ol{list-style:none;margin:0;padding:0;display:grid;gap:1px;border-left:2px solid var(--line)}
-.toc a{display:block;padding:5px 12px;margin-left:-2px;border-left:2px solid transparent;color:var(--muted);text-decoration:none}
-.toc a:hover{color:var(--ink);border-left-color:var(--muted)}
-.body{display:grid;gap:52px}
-.body>header h2{font-size:clamp(30px,4vw,44px);line-height:1.05}
-.body>header p{font-size:18px;color:var(--muted);max-width:62ch;margin:12px 0 0}
-section{display:grid;gap:16px}
-section>h3{font-size:24px}
-h4{font-size:18px}
-p,ul,ol{margin:0}
-.prose,section>p,section>ul,section>ol{max-width:70ch}
-ul,ol{padding-left:1.25em}li+li{margin-top:5px}
+kbd{font:600 .82em var(--sans);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:.05em .45em;background:var(--card)}
+code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:.05em .35em;overflow-wrap:anywhere}
 .muted{color:var(--muted)}
 
-figure{margin:0;display:grid;gap:8px}
-figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 10px 30px rgba(0,30,25,.08);cursor:zoom-in;background:#fff}
-figure.narrow img{max-width:640px}
-figure.phone img{max-width:300px}
+/* side menu: every topic, always in the same place */
+.side{position:fixed;inset:0 auto 0 0;width:var(--side);background:var(--nav);color:var(--navink);overflow-y:auto;border-right:1px solid var(--navline);padding:14px 12px 32px;z-index:30;scrollbar-width:thin;scrollbar-color:var(--navmuted) transparent}
+.side :focus-visible{outline-color:var(--navhead)}
+.brand{display:flex;align-items:center;gap:10px;color:var(--navhead);text-decoration:none;font-size:16px;padding:2px 8px 14px}
+.brand b{color:inherit}
+.brand svg{width:32px;height:32px;padding:6px;border-radius:8px;background:var(--navlogo);color:#fff;flex:none}
+.grp{display:flex;width:100%;align-items:center;justify-content:space-between;background:none;border:0;border-radius:7px;color:var(--navhead);font-size:15px;font-weight:600;text-align:left;padding:8px 10px;margin-top:6px;cursor:pointer}
+.grp:hover{background:var(--navhover)}
+.grp::after{content:"";width:7px;height:7px;margin:0 4px 3px 8px;border:solid var(--navmuted);border-width:0 2px 2px 0;transform:rotate(45deg);flex:none}
+.grp[aria-expanded=false]::after{transform:rotate(-45deg);margin-bottom:0}
+.side ul{list-style:none;padding:0;margin:0 0 4px}
+.side li{margin:0}
+.side li a{display:block;color:var(--navink);text-decoration:none;font-size:14.5px;line-height:1.35;padding:6px 10px 6px 20px;border-radius:7px}
+.side li a:hover{background:var(--navhover);color:var(--navhead)}
+.side li a[aria-current=page]{background:var(--navon);color:var(--navonink);font-weight:600}
+
+/* top bar */
+.page{margin-left:var(--side)}
+.bar{position:sticky;top:0;z-index:20;height:var(--bar);display:flex;align-items:center;gap:14px;padding:0 clamp(16px,2.6vw,44px);background:var(--bg);border-bottom:1px solid var(--line)}
+.burger{display:none;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
+.search{position:relative;flex:1;max-width:620px}
+.search input{width:100%;min-height:40px;padding:8px 40px;border-radius:9px;border:1px solid light-dark(#84948f,#5d6f69);background:var(--card);color:var(--ink);font-size:15px}
+.search input::placeholder{color:var(--muted);opacity:1}
+.search>svg{position:absolute;left:13px;top:11px;width:18px;height:18px;color:var(--muted)}
+.search .k{position:absolute;right:10px;top:8px;color:var(--muted)}
+.results{position:absolute;left:0;right:0;top:46px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.25);max-height:70vh;overflow:auto;padding:6px}
+.results a{display:block;padding:9px 12px;border-radius:8px;text-decoration:none;color:var(--ink)}
+.results a:hover,.results a:focus{background:var(--soft)}
+.results b{display:block;font-weight:600}.results span{font-size:13.5px;color:var(--muted)}
+.results p{margin:8px 12px;color:var(--muted);font-size:14px}
+.look{margin-left:auto;flex:none;display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:9px;background:var(--soft)}
+.look button{min-height:34px;padding:0 12px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:14px;cursor:pointer}
+.look button:hover{color:var(--ink)}.look button[aria-pressed=true]{background:var(--green);color:#fff;font-weight:600}
+.side .look{margin:0 4px 8px}.side .look button{flex:1}
+.back{flex:none;font-size:14.5px;font-weight:600;text-decoration:none;white-space:nowrap;padding:8px 12px;border-radius:8px}
+.back:hover{background:var(--soft)}
+
+/* a topic fills the width: instructions on the left, their screenshots beside them */
+main{padding:28px clamp(16px,2.6vw,44px) 56px;max-width:1720px;container-type:inline-size}
+.topic{display:grid;gap:20px}
+.head{display:grid;gap:6px}
+.crumb{font-size:14px;color:var(--muted)}
+.head h2{font-size:clamp(26px,2.4vw,34px);letter-spacing:-.012em}
+.lead{font-size:17px;color:var(--muted);max-width:75ch}
+.cols{display:grid;gap:26px}
+.txt,.shots{display:grid;gap:18px;align-content:start}
+.txt>p,.txt>ul,.txt>ol{max-width:78ch}
+.txt h3{font-size:18px;margin-top:6px}
+@container(min-width:1000px){
+  .cols.two{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(28px,3vw,52px);align-items:start}
+  .cols.notes{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+  .shots.stick{position:sticky;top:calc(var(--bar) + 20px)}
+}
+
+figure{display:grid;gap:8px}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 26px -10px rgba(0,30,25,.22);cursor:zoom-in;background:var(--soft)}
+figure.narrow img{max-width:640px}figure.phone img{max-width:300px}
 figcaption{font-size:14.5px;color:var(--muted);max-width:75ch}
-figcaption b{color:var(--ink)}
 
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:6px;align-content:start}
-.card h4{font-size:17px}
-.card p{font-size:15px;color:var(--muted)}
-a.card{text-decoration:none;color:inherit}a.card:hover{border-color:var(--green2)}
-.card .go{font-size:14px;color:var(--link);font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:grid;gap:6px;align-content:start}
+.txt .card h3,.card h3{font-size:17px;margin:0}
+.card p{font-size:15px}
+a.card{text-decoration:none;color:inherit}a.card:hover{border-color:var(--accent);background:var(--soft)}
+.rules{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+.rules .card{padding:22px 24px;gap:12px}.rules .card p{font-size:16px}
 
-.tip,.warn,.note{border-radius:10px;padding:14px 16px;max-width:75ch;font-size:15.5px}
-.tip{background:var(--tip)}.warn{background:var(--warn)}.note{background:var(--soft)}
-.tip b:first-child,.warn b:first-child,.note b:first-child{display:block;margin-bottom:2px}
+.tip,.warn,.note,.effect{border-radius:10px;padding:14px 16px;font-size:15.5px;max-width:82ch}
+.tip{background:var(--tip)}.warn{background:var(--warn)}.note{background:var(--soft)}.effect{background:var(--badge)}
+.tip>b:first-child,.warn>b:first-child,.note>b:first-child{display:block;margin-bottom:2px}
 
-/* lifecycle */
-.flow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:18px;border-radius:12px;background:var(--soft)}
-.st{font:600 15px ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:8px 14px;border-radius:8px;background:var(--card);border:1.5px solid var(--line)}
-.st.ok{border-color:var(--green2);color:var(--green2)}
-.st.bad{border-style:dashed;border-color:var(--coral);color:var(--coral)}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.st{font-weight:600;font-size:15px;color:var(--ink);padding:6px 12px;border-radius:8px;background:var(--card);border:1.5px solid var(--line)}
+.st.ok{border-color:var(--accent);color:var(--accent)}.st.bad{border-style:dashed;border-color:var(--coral);color:var(--coral)}
 .arr{color:var(--muted)}
 
-/* steps */
-.steps{list-style:none;padding:0;margin:0;display:grid;gap:14px;counter-reset:s;max-width:75ch}
-.steps>li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;margin:0}
-.steps>li::before{counter-increment:s;content:counter(s);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#fff;font:600 14px ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin-top:-2px}
+.steps{list-style:none;padding:0;display:grid;gap:16px;counter-reset:s}
+.steps>li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;margin:0}
+.steps>li::before{counter-increment:s;content:counter(s);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--bg);font-weight:600;font-size:14px;margin-top:-1px}
 .where{font-size:14px;color:var(--muted)}
-.where b{color:var(--ink);font-weight:600}
-.effect{border-left:3px solid var(--green2);padding:4px 0 4px 14px;font-size:15px;color:var(--muted);max-width:75ch}
-.effect b{color:var(--ink)}
-
-details{border:1px solid var(--line);border-radius:12px;background:var(--card)}
-details+details{margin-top:-4px}
-summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;padding:16px 18px;min-height:56px}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"";margin-left:auto;flex:none;width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s}
-details[open]>summary::after{transform:rotate(-135deg)}
-summary h4{font-size:18px}
-summary span{font-size:14.5px;color:var(--muted)}
-summary .t{display:grid;gap:2px}
-details>.in{padding:4px 18px 20px;display:grid;gap:16px}
-.acts{display:flex;gap:8px;flex-wrap:wrap}
-.acts button{font:500 14px ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.acts button:hover{background:var(--soft)}
+.where b{display:inline-block;font-weight:600;color:var(--accent);background:var(--badge);border-radius:6px;padding:1px 8px;margin:3px 0}
+.who{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--muted)}
+.who span{border:1px solid var(--line);border-radius:6px;padding:1px 9px;color:var(--text);background:var(--card)}
 
 .tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
-table{border-collapse:collapse;width:100%;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.5}
 th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font:600 13.5px ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--muted);background:var(--soft)}
+th{font-size:13.5px;font-weight:600;color:var(--muted);background:var(--soft)}
 tr:last-child td{border-bottom:0}
-td:first-child{font-weight:500}
-.menu{font-weight:600;white-space:nowrap}
+td:first-child{font-weight:600;color:var(--ink)}
 
-.pn{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:22px}
-.pn a{display:grid;gap:2px;text-decoration:none;padding:12px 16px;border:1px solid var(--line);border-radius:10px;min-width:200px}
-.pn a:hover{border-color:var(--green2)}
-.pn span{font-size:13px;color:var(--muted)}.pn b{color:var(--ink)}
-.pn .nx{margin-left:auto;text-align:right}
+.fold{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:10px 16px;align-items:start}
+details{border:1px solid var(--line);border-radius:10px;background:var(--card)}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;padding:13px 16px;min-height:52px;border-radius:10px}
+summary:hover{background:var(--soft)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";margin-left:auto;flex:none;width:8px;height:8px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg)}
+details[open]>summary::after{transform:rotate(-135deg)}
+.txt summary h3{font-size:16px;margin:0}summary span{font-size:14px;color:var(--muted)}
+details>.in{padding:2px 16px 16px}
 
-dl.gl{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:12px 24px;margin:0;max-width:85ch}
-dl.gl dt{font-weight:600}dl.gl dd{margin:0;color:var(--muted)}
+dl.gl{columns:2 420px;column-gap:44px}
+dl.gl div{break-inside:avoid;padding:9px 0;border-bottom:1px solid var(--line)}
+dl.gl dt{font-weight:600;color:var(--ink)}dl.gl dd{margin:0}
 
-footer{border-top:1px solid var(--line);padding-block:24px;color:var(--muted);font-size:14px}
+/* start page */
+.home{display:grid;gap:34px}
+.home .head h2{font-size:clamp(28px,2.8vw,40px);letter-spacing:-.018em}
+.home h3{font-size:20px}
+.block{display:grid;gap:14px}
+.first{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;list-style:none;padding:0;counter-reset:f}
+.first li{margin:0;counter-increment:f}
+.first a{display:grid;grid-template-columns:30px minmax(0,1fr);gap:2px 12px;height:100%;align-content:start;background:var(--badge);border-radius:12px;padding:16px;text-decoration:none;color:var(--text);font-size:14.5px;line-height:1.45}
+.first a::before{content:counter(f);grid-row:span 2;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--bg);font-weight:600;font-size:14px}
+.first b{font-size:16px}.first a:hover b{text-decoration:underline;text-underline-offset:3px}
+.jobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.job{border:1px solid var(--line);border-radius:12px;padding:18px 20px;background:var(--card)}
+.job h4{margin:0 0 8px;font-size:17px;color:var(--ink)}
+.job ul{list-style:none;padding:0}.job li{margin:0}
+.job a{display:block;padding:5px 0;text-decoration:none}.job a:hover{text-decoration:underline}
+.path{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;list-style:none;padding:0}
+.path li{margin:0}
+.path a{display:grid;gap:2px;height:100%;align-content:start;padding:14px 18px 14px 26px;background:var(--soft);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%,14px 50%);text-decoration:none;color:var(--text);font-size:14px;line-height:1.4}
+.path a:hover{background:var(--badge)}
+.path b{font-size:15.5px}
+.path a:focus-visible{clip-path:none}
+@container(max-width:1000px){.path{grid-template-columns:minmax(0,1fr)}.path a{clip-path:none;border-radius:10px;padding:12px 16px}}
+
+@container(min-width:1000px){.rules{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .topic>.txt>.steps{display:block;columns:2;column-gap:52px;max-width:none}.topic>.txt>.steps>li{break-inside:avoid;margin-bottom:16px}
+  .jobs{grid-template-columns:repeat(3,minmax(0,1fr))}.home .lead{max-width:none}}
+
+/* videos: nothing downloads until a video is played */
+.langs{display:inline-flex;align-items:center;gap:4px;justify-self:start;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.langs span{font-size:14px;color:var(--muted);padding:0 8px 0 6px}
+.langs button{font-size:15px;font-weight:500;min-height:36px;padding:0 14px;border:0;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer}
+.langs button:hover{color:var(--ink)}.langs button[aria-pressed=true]{background:var(--green);color:#fff}
+.langs small{font-size:12px;margin-left:4px}
+.vgrid{display:grid;gap:28px}
+.vids{display:grid;gap:12px;align-content:start}
+.vrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.vgrid h3{font-size:18px;margin-bottom:12px}.vgrid p.muted{display:none}
+@container(min-width:1000px){.vgrid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+@container(max-width:560px){.vrow{grid-template-columns:minmax(0,1fr);max-width:340px}}
+.vid{position:relative;display:block;width:100%;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0b1311;padding:0;cursor:pointer;color:#fff;text-align:left}
+.vid.wide{aspect-ratio:16/9}.vid.tall{aspect-ratio:9/16}
+.vid img,.vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.vid video{object-fit:contain;background:#000}
+.vid .ov{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:10px;padding:16px;text-align:center;background:rgba(0,0,0,.55)}
+.vid .ov.pic{background:rgba(0,0,0,.08)}.vid:hover .ov.pic{background:rgba(0,0,0,.18)}
+.vid .play{width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.vid .play svg{width:25px;height:25px;margin-left:4px;color:#00463c}
+.vid .dur,.vid .lang{position:absolute;bottom:10px;font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:6px;background:rgba(0,0,0,.72)}
+.vid .dur{right:10px}.vid .lang{left:10px}
+.vid .vt{font-weight:600}.vid .vd{font-size:13px}
+.vcap{display:grid;gap:2px;font-size:14.5px;line-height:1.45;color:var(--muted)}
+
+.pn{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:36px;padding-top:20px}
+.pn:empty{display:none}
+.pn a{display:grid;text-decoration:none;padding:10px 16px;border:1px solid var(--line);border-radius:10px;min-width:200px}
+.pn a:hover{border-color:var(--accent)}
+.pn span{font-size:13px;color:var(--muted)}.pn .nx{margin-left:auto;text-align:right}
+footer{border-top:1px solid var(--line);padding:18px clamp(16px,2.6vw,44px);color:var(--muted);font-size:14px}
 
 dialog{border:0;padding:0;background:transparent;max-width:96vw;max-height:94vh}
-dialog::backdrop{background:rgba(5,15,12,.82)}
+dialog::backdrop{background:rgba(5,15,12,.85)}
 dialog img{display:block;max-width:96vw;max-height:88vh;width:auto;height:auto;border-radius:8px}
 dialog p{color:#fff;font-size:14px;margin:8px 4px 0;max-width:90ch}
-dialog button{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#14201d;font-size:22px;cursor:pointer}
+dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#14201d;font-size:22px;cursor:pointer}
+.shade{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.5);border:0}
 
-@media(max-width:900px){
-  html{scroll-padding-top:176px}
-  .toprow{flex-wrap:wrap;gap:8px 12px}
-  .search{order:3;flex-basis:100%;max-width:none}
-  .chapter{grid-template-columns:minmax(0,1fr);gap:20px}
-  .toc{position:static}
-  .toc ol{display:flex;flex-wrap:wrap;gap:6px;border:0}
-  .toc a{border:1px solid var(--line);border-radius:999px;margin:0;padding:6px 12px}
+@media(max-width:960px){
+  .side{transform:translateX(-100%);visibility:hidden;transition:transform .18s,visibility .18s;width:min(300px,86vw)}
+  .side.open{transform:none;visibility:visible}
+  .page{margin-left:0}.burger{display:inline-flex}
+  .search .k{display:none}.search input{padding-right:12px}
 }
-@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack tr:last-child{border-bottom:0}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:calc(8em + 14px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600;color:var(--muted)}.stack td:empty{display:none}dl.gl{grid-template-columns:minmax(0,1fr)}dl.gl dd{margin-bottom:8px}}
-@media(prefers-reduced-motion:reduce){summary::after,.vid .play{transition:none}}
+@media(max-width:640px){
+  .back{display:none}
+  table{font-size:14.5px}.stack thead{display:none}.stack tr{display:block;padding:10px 14px;border-bottom:1px solid var(--line)}.stack tr:last-child{border-bottom:0}.stack td{display:block;border:0;padding:2px 0}.stack td:empty{display:none}
+}
+@media(prefers-reduced-motion:reduce){.side{transition:none}}
+@media print{.side,.bar,.pn,.shade{display:none!important}.page{margin:0}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-
-<header class="top">
-  <div class="wrap toprow">
-    <a class="brand" href="#overview" aria-label="IProduction user guide, overview">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 6.04A8.97 8.97 0 0 0 6 3.75c-1.05 0-2.06.18-3 .51v14.25A9 9 0 0 1 6 18c2.3 0 4.4.87 6 2.29m0-14.25a8.97 8.97 0 0 1 6-2.29c1.05 0 2.06.18 3 .51v14.25A9 9 0 0 0 18 18a8.97 8.97 0 0 0-6 2.29m0-14.25v14.25"/></svg>
-      <span><b>IProduction</b> user guide</span>
-    </a>
-    <div class="search" role="search">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Search the guide, e.g. payroll, cheque, approve" autocomplete="off" aria-label="Search the guide" aria-controls="results">
-      <kbd class="k" aria-hidden="true">/</kbd>
-      <div id="results" class="results" hidden></div>
-    </div>
-    <a class="back" href="../">Open IProduction <span aria-hidden="true">&rarr;</span></a>
-  </div>
-  <nav class="wrap tabs" id="tabs" aria-label="Chapters"></nav>
-</header>
-
-<main class="wrap">
-
-<!-- ============================ OVERVIEW ============================ -->
-<article class="chapter" id="overview" data-t="Overview">
-  <aside class="toc"></aside>
-  <div class="body">
-    <header><h2>IProduction in five minutes</h2><p>What the system does, the few rules everything follows, and where each job lives. Read this first; it is all most people need to get going.</p></header>
-    <figure><img decoding="async" loading="lazy" src="img/dashboard.webp" width="1280" height="1000" alt="The IProduction dashboard with tiles for open orders, late orders, stock shortages, production by stage, pending approvals, cash and bank, receivables and payables."><figcaption><b>The dashboard</b> is the first screen after signing in: open and late orders, stock shortages, production by stage, approvals waiting, cash and bank, receivables and payables.</figcaption></figure>
-
-    <section id="what" data-s="What IProduction does">
-      <h3>What it does</h3>
-      <p>IProduction runs a manufacturer that makes goods to order, often for export customers. One installation serves one company. Everything the business does is recorded as a <b>document</b>: a sales order, a goods receipt, a production card, a delivery, an invoice, a payment, a payroll. When a document is posted, IProduction updates stock and the accounts for you.</p>
-      <div class="grid">
-        <a class="card" href="#sales"><h4>Sales</h4><p>Customers, quotations, sales orders, planning, deliveries, invoices, returns and credit notes.</p></a>
-        <a class="card" href="#purchasing"><h4>Purchasing</h4><p>Vendors, requisitions, purchase orders, goods receipts, quality inspections, vendor bills, debit notes, returns and landed costs.</p></a>
-        <a class="card" href="#production"><h4>Production</h4><p>PTCs (production cards), contractor jobs, material processing, rejections, piece work and worker rates.</p></a>
-        <a class="card" href="#inventory"><h4>Inventory</h4><p>Stock by item, stage, status, location and lot; movements, reservations, counts and adjustments.</p></a>
-        <a class="card" href="#catalog"><h4>Catalog</h4><p>Items, variants, attributes, production routes and bills of materials (BOMs).</p></a>
-        <a class="card" href="#finance"><h4>Finance</h4><p>Cash and bank, receipts, payments, cheques, conversions, expenses, vouchers, ledgers, taxes, assets and budgets.</p></a>
-        <a class="card" href="#hr"><h4>HR and payroll</h4><p>Employees, attendance, leave, payroll, loans, advances, final settlements and contractors.</p></a>
-        <a class="card" href="#reports-list"><h4>Reports</h4><p>Over 50 reports from trial balance to order cost, stock valuation and lot tracing.</p></a>
+</head>
+<body>
+<nav class="side" id="side" aria-label="Guide topics">
+<a class="brand" href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 6.04A8.97 8.97 0 0 0 6 3.75c-1.05 0-2.06.18-3 .51v14.25A9 9 0 0 1 6 18c2.3 0 4.4.87 6 2.29m0-14.25a8.97 8.97 0 0 1 6-2.29c1.05 0 2.06.18 3 .51v14.25A9 9 0 0 0 18 18a8.97 8.97 0 0 0-6 2.29m0-14.25v14.25"/></svg><span><b>IProduction</b> guide</span></a>
+<div><button class="grp" type="button" aria-expanded="true" aria-controls="g0">Start</button><ul id="g0"><li><a href="#home">Start here</a></li><li><a href="#videos">Videos</a></li><li><a href="#what">What IProduction does</a></li><li><a href="#rules">Four rules to know</a></li><li><a href="#roles">Who does what</a></li></ul></div>
+<div><button class="grp" type="button" aria-expanded="true" aria-controls="g1">Learn the screens</button><ul id="g1"><li><a href="#signin">Sign in</a></li><li><a href="#layout">Find your way around</a></li><li><a href="#tiles">The dashboard</a></li><li><a href="#inbox">Inbox and approvals</a></li><li><a href="#lists">Lists: search and filter</a></li><li><a href="#docpage">Document pages</a></li><li><a href="#forms">Fill in a form</a></li><li><a href="#profile">Your profile and password</a></li><li><a href="#mobile">Phone view and dark theme</a></li></ul></div>
+<div><button class="grp" type="button" aria-expanded="true" aria-controls="g2">Do a task</button><ul id="g2"><li><a href="#wf-o2c">Sell: order to payment</a></li><li><a href="#wf-p2p">Buy: order to payment</a></li><li><a href="#wf-ptc">Make a batch</a></li><li><a href="#wf-payroll">Run monthly payroll</a></li><li><a href="#wf-returns">Customer return or credit</a></li><li><a href="#wf-cheques">Handle cheques</a></li><li><a href="#wf-convert">Convert foreign currency</a></li><li><a href="#wf-count">Count and correct stock</a></li><li><a href="#wf-exit">An employee leaves</a></li><li><a href="#wf-month">Close the month</a></li></ul></div>
+<div><button class="grp" type="button" aria-expanded="true" aria-controls="g3">Every screen, by menu</button><ul id="g3"><li><a href="#sales">Sales</a></li><li><a href="#purchasing">Purchasing</a></li><li><a href="#production">Production</a></li><li><a href="#inventory">Inventory</a></li><li><a href="#catalog">Catalog</a></li><li><a href="#finance">Finance</a></li><li><a href="#hr">HR and payroll</a></li><li><a href="#profiles">Customer and staff profiles</a></li></ul></div>
+<div><button class="grp" type="button" aria-expanded="true" aria-controls="g4">Create, change, correct</button><ul id="g4"><li><a href="#r-two">Two kinds of records</a></li><li><a href="#r-actions">Edit, approve, post, cancel</a></li><li><a href="#r-fix">Correct a posted mistake</a></li><li><a href="#r-trace">Attachments and history</a></li><li><a href="#r-import">Import, export and print</a></li></ul></div>
+<div><button class="grp" type="button" aria-expanded="true" aria-controls="g5">Reports</button><ul id="g5"><li><a href="#r-use">Run a report</a></li><li><a href="#reports-list">All reports</a></li><li><a href="#calc">How figures are worked out</a></li></ul></div>
+<div><button class="grp" type="button" aria-expanded="true" aria-controls="g6">For administrators</button><ul id="g6"><li><a href="#a-setup">First-time setup</a></li><li><a href="#a-company">Company settings</a></li><li><a href="#a-users">Users and roles</a></li><li><a href="#a-lists">Lists used in forms</a></li><li><a href="#a-golive">Opening balances</a></li></ul></div>
+<div><button class="grp" type="button" aria-expanded="true" aria-controls="g7">Help</button><ul id="g7"><li><a href="#faq">Common questions</a></li><li><a href="#glossary">Glossary</a></li></ul></div>
+</nav>
+<button class="shade" id="shade" type="button" aria-label="Close menu" hidden></button>
+<div class="page">
+<div class="bar">
+<button class="burger" id="burger" type="button" aria-controls="side" aria-expanded="false">Menu</button>
+<div class="search" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="What do you need? e.g. payroll, cheque, approve" autocomplete="off" aria-label="Search the guide" aria-controls="results"><kbd class="k" aria-hidden="true">/</kbd><div id="results" class="results" hidden></div></div>
+<div class="look" id="look" role="group" aria-label="Theme"><button type="button" value="light">Light</button><button type="button" value="dim">Dim</button><button type="button" value="dark">Dark</button></div>
+<a class="back" href="../">Open IProduction <span aria-hidden="true">&rarr;</span></a>
+</div>
+<main>
+<section class="home" id="home" data-s="Start here: choose your job">
+<div class="head"><h2>IProduction user guide</h2><p class="lead">New here? Follow the four steps. Otherwise choose your job below, or type what you need in the search box above.</p></div>
+<div class="block"><h3>First time here</h3><ol class="first">
+<li><a href="#videos"><b>Watch the overview</b><span>One order from start to finish, in English or Urdu.</span></a></li>
+<li><a href="#signin"><b>Sign in</b><span>With the address and password your company gave you.</span></a></li>
+<li><a href="#layout"><b>Find your way around</b><span>The sidebar, the top bar and the parts of every screen.</span></a></li>
+<li><a href="#rules"><b>Learn the four rules</b><span>Why documents lock, and who may approve them.</span></a></li>
+</ol></div>
+<div class="block"><h3>What is your job?</h3><div class="jobs">
+<div class="job"><h4>Sales</h4><ul><li><a href="#wf-o2c">Take an order through to payment</a></li><li><a href="#wf-returns">Handle a return or credit note</a></li><li><a href="#profiles">Look up a customer</a></li><li><a href="#sales">Every Sales screen</a></li></ul></div>
+<div class="job"><h4>Purchase and store</h4><ul><li><a href="#wf-p2p">Buy, receive and pay for materials</a></li><li><a href="#wf-count">Count and correct stock</a></li><li><a href="#purchasing">Every Purchasing screen</a></li><li><a href="#inventory">Every Inventory screen</a></li></ul></div>
+<div class="job"><h4>Production</h4><ul><li><a href="#wf-ptc">Run a batch through its stages</a></li><li><a href="#catalog">Items, routes and bills of materials</a></li><li><a href="#production">Every Production screen</a></li><li><a href="#inbox">Approve work</a></li></ul></div>
+<div class="job"><h4>Accounts</h4><ul><li><a href="#wf-cheques">Handle cheques</a></li><li><a href="#wf-convert">Convert foreign currency to rupees</a></li><li><a href="#wf-month">Close the month</a></li><li><a href="#finance">Every Finance screen</a></li></ul></div>
+<div class="job"><h4>HR and payroll</h4><ul><li><a href="#wf-payroll">Run monthly payroll</a></li><li><a href="#wf-exit">Settle an employee who leaves</a></li><li><a href="#hr">Every HR screen</a></li><li><a href="#r-use">Run a report</a></li></ul></div>
+<div class="job"><h4>Manager or administrator</h4><ul><li><a href="#inbox">Approve documents</a></li><li><a href="#reports-list">Find a report</a></li><li><a href="#a-setup">Set the company up</a></li><li><a href="#a-users">Add users and roles</a></li></ul></div>
+</div></div>
+<div class="block"><h3>A typical order from start to finish</h3><ol class="path">
+<li><a href="#sales"><b>Quote and take the order</b><span>Sales › Quotations, Sales Orders</span></a></li>
+<li><a href="#wf-o2c"><b>Plan supply</b><span>Sales › Planning. Reserve free stock, buy, or make.</span></a></li>
+<li><a href="#wf-p2p"><b>Buy materials</b><span>Purchasing. Requisition, purchase order, goods receipt, inspection.</span></a></li>
+<li><a href="#wf-ptc"><b>Make the goods</b><span>Production › PTCs. A PTC follows the batch through its stages.</span></a></li>
+<li><a href="#wf-o2c"><b>Pack and dispatch</b><span>Sales › Deliveries</span></a></li>
+<li><a href="#wf-o2c"><b>Invoice and collect</b><span>Sales › Invoices, Finance › Receipts</span></a></li>
+</ol></div>
+</section>
+<!-- Videos live in public/guide/videos/ in two languages: {key}_EN.mp4 and {key}_URDU.mp4, one shared
+     poster {key}.webp, and optional English subtitles {key}_EN.vtt / {key}_URDU.vtt (data-captions).
+     A slot holds no player until its play button is pressed, so nothing downloads before that.
+     Keep MP4s "fast start" (index at the front) so playback begins at once: python tools/mp4_faststart.py file.mp4 -->
+<section class="topic" id="videos" data-s="Videos in English and Urdu" hidden>
+<div class="head"><p class="crumb">Start</p><h2>Videos</h2><p class="lead">Short videos about IProduction, in English or Urdu. Each one loads only when you press play.</p></div>
+<div class="langs" role="group" aria-label="Video language">
+        <span>Watch in</span>
+        <button type="button" data-lang="en" aria-pressed="true">English</button>
+        <button type="button" data-lang="ur" aria-pressed="false" lang="ur">اردو <small lang="en">Urdu</small></button>
       </div>
-    </section>
-
-    <section id="rules" data-s="Four rules everything follows">
-      <h3>Four rules everything follows</h3>
-      <h4>1. Every document has the same life</h4>
-      <div class="flow" role="img" aria-label="Draft, then Approved, then Posted. Cancelled is possible while nothing is posted.">
+<div class="vgrid">
+<div id="v-explainer"><h3>IProduction explained</h3>
+      <div class="vids">
+        <div class="vslot" data-key="IPRODUCTION_1_CLIENT_EXPLAINER" data-shape="wide" data-title="IProduction explained" data-dur-en="1:46" data-dur-ur="2:06" data-captions></div>
+        <div class="vcap"><b>IProduction explained.</b> Follows a customer order through IProduction, from the moment it comes in.</div>
+      </div></div>
+<div id="v-short"><h3>Short clips</h3>
+      <p class="muted">Vertical videos, made to watch on a phone.</p>
+      <div class="vrow">
+        <div class="vids"><div class="vslot" data-key="IPRODUCTION_3_SOCIAL_REEL" data-shape="tall" data-title="Still chasing orders?" data-dur-en="0:28" data-dur-ur="0:28"></div><div class="vcap"><b>Still chasing orders?</b><span>Where is order 5? Is the leather in? Which file is right?</span></div></div>
+        <div class="vids"><div class="vslot" data-key="IPRODUCTION_4_OLD_WAY_VS_NEW" data-shape="tall" data-title="The old way vs IProduction" data-dur-en="0:36" data-dur-ur="0:38"></div><div class="vcap"><b>The old way vs IProduction</b><span>The old way of running the floor, side by side with IProduction.</span></div></div>
+        <div class="vids"><div class="vslot" data-key="IPRODUCTION_2_FIVE_QUESTIONS" data-shape="tall" data-title="Five questions every owner asks" data-dur-en="0:45" data-dur-ur="0:44"></div><div class="vcap"><b>Five questions every owner asks</b><span>The questions an owner asks before lunch.</span></div></div>
+      </div></div>
+</div>
+</section>
+<section class="topic" id="what" data-s="What it does What IProduction does" hidden>
+<div class="head"><p class="crumb">Start</p><h2>What IProduction does</h2></div>
+<div class="cols two"><div class="txt">
+<p>IProduction runs a manufacturer that makes goods to order, often for export customers. One installation serves one company. Everything the business does is recorded as a <b>document</b>: a sales order, a goods receipt, a production card, a delivery, an invoice, a payment, a payroll. When a document is posted, IProduction updates stock and the accounts for you.</p>
+<div class="grid">
+        <a class="card" href="#sales"><h3>Sales</h3><p>Customers, quotations, sales orders, planning, deliveries, invoices, returns and credit notes.</p></a>
+        <a class="card" href="#purchasing"><h3>Purchasing</h3><p>Vendors, requisitions, purchase orders, goods receipts, quality inspections, vendor bills, debit notes, returns and landed costs.</p></a>
+        <a class="card" href="#production"><h3>Production</h3><p>PTCs (production cards), contractor jobs, material processing, rejections, piece work and worker rates.</p></a>
+        <a class="card" href="#inventory"><h3>Inventory</h3><p>Stock by item, stage, status, location and lot; movements, reservations, counts and adjustments.</p></a>
+        <a class="card" href="#catalog"><h3>Catalog</h3><p>Items, variants, attributes, production routes and bills of materials (BOMs).</p></a>
+        <a class="card" href="#finance"><h3>Finance</h3><p>Cash and bank, receipts, payments, cheques, conversions, expenses, vouchers, ledgers, taxes, assets and budgets.</p></a>
+        <a class="card" href="#hr"><h3>HR and payroll</h3><p>Employees, attendance, leave, payroll, loans, advances, final settlements and contractors.</p></a>
+        <a class="card" href="#reports-list"><h3>Reports</h3><p>Over 50 reports from trial balance to order cost, stock valuation and lot tracing.</p></a>
+      </div>
+</div><div class="shots">
+<figure><img decoding="async" loading="lazy" src="img/dashboard.webp" width="1280" height="1000" alt="The IProduction dashboard with tiles for open orders, late orders, stock shortages, production by stage, pending approvals, cash and bank, receivables and payables."><figcaption><b>The dashboard</b> is the first screen after signing in: open and late orders, stock shortages, production by stage, approvals waiting, cash and bank, receivables and payables.</figcaption></figure>
+</div></div>
+</section>
+<section class="topic" id="rules" data-s="Four rules everything follows Four rules everything follows" hidden>
+<div class="head"><p class="crumb">Start</p><h2>Four rules to know</h2></div>
+<div class="grid rules"><div class="card"><h3>1. Every document has the same life</h3><div class="flow" role="img" aria-label="Draft, then Approved, then Posted. Cancelled is possible while nothing is posted.">
         <span class="st">Draft</span><span class="arr">→</span><span class="st">Approved</span><span class="arr">→</span><span class="st ok">Posted</span><span class="arr">or</span><span class="st bad">Cancelled</span>
-      </div>
-      <p>A draft can be changed freely. Approving locks it. Posting applies its effects to stock and accounts. Some documents show their progress instead of "Posted", such as <i>Partly Received</i>, <i>Packed</i>, <i>Dispatched</i> or <i>Partly Paid</i>.</p>
-      <h4>2. Someone else approves your work</h4>
-      <p>Where a document type needs approval, the person who created it can never approve it, administrators included. Instead of an Approve button you see <i>Awaiting approval by another user</i>. Approvers find waiting documents in the <a href="#inbox">Inbox</a>.</p>
-      <h4>3. Posted documents are never edited</h4>
-      <p>A posted mistake is corrected with a new document: a return, a credit note, a debit note, a stock adjustment or a journal voucher. Cancelling, returning to draft and overriding always ask for a reason, which is kept in the document's history.</p>
-      <h4>4. Customers keep their own currency</h4>
-      <p>A USD customer's orders, invoices, receipts and ledger stay in USD. Rupee value appears when you record a <a href="#wf-convert">currency conversion</a> and type the PKR the bank actually credited. Costs are always in PKR.</p>
-    </section>
-
-    <section id="roles" data-s="Who does what: roles">
-      <h3>Who does what</h3>
-      <p>What you see depends on your role. Menu links, buttons and pages you have no permission for are hidden. Cost, profit, salary and bank balance figures each need their own permission.</p>
-      <div class="tw"><table class="stack">
+      </div><p>A draft can be changed freely. Approving locks it. Posting applies its effects to stock and accounts. Some documents show their progress instead of "Posted", such as <i>Partly Received</i>, <i>Packed</i>, <i>Dispatched</i> or <i>Partly Paid</i>.</p></div><div class="card"><h3>2. Someone else approves your work</h3><p>Where a document type needs approval, the person who created it can never approve it, administrators included. Instead of an Approve button you see <i>Awaiting approval by another user</i>. Approvers find waiting documents in the <a href="#inbox">Inbox</a>.</p></div><div class="card"><h3>3. Posted documents are never edited</h3><p>A posted mistake is corrected with a new document: a return, a credit note, a debit note, a stock adjustment or a journal voucher. Cancelling, returning to draft and overriding always ask for a reason, which is kept in the document's history.</p></div><div class="card"><h3>4. Customers keep their own currency</h3><p>A USD customer's orders, invoices, receipts and ledger stay in USD. Rupee value appears when you record a <a href="#wf-convert">currency conversion</a> and type the PKR the bank actually credited. Costs are always in PKR.</p></div></div>
+</section>
+<section class="topic" id="roles" data-s="Who does what: roles" hidden>
+<div class="head"><p class="crumb">Start</p><h2>Who does what</h2></div>
+<div class="txt">
+<p>What you see depends on your role. Menu links, buttons and pages you have no permission for are hidden. Cost, profit, salary and bank balance figures each need their own permission.</p>
+<div class="tw"><table class="stack">
         <thead><tr><th>Role</th><th>Usually works on</th></tr></thead>
         <tbody>
           <tr><td>Super Admin</td><td>Everything, including users, roles and settings.</td></tr>
@@ -252,166 +338,39 @@ dialog button{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:ma
           <tr><td>HR</td><td>Employees, attendance, leave, loans, advances, payroll and final settlements.</td></tr>
         </tbody>
       </table></div>
-      <p class="muted">These are the starting roles. Your administrator can change them in <a href="#a-users">Settings › Roles</a>.</p>
-    </section>
-
-    <section id="journey" data-s="A typical order from start to finish">
-      <h3>A typical order from start to finish</h3>
-      <ol class="steps">
-        <li><div><b>Quote and take the order.</b> <span class="muted">Sales › Quotations, Sales Orders</span></div></li>
-        <li><div><b>Plan supply.</b> Reserve free stock, buy, or make. <span class="muted">Sales › Planning</span></div></li>
-        <li><div><b>Buy materials.</b> Requisition, purchase order, goods receipt, inspection. <span class="muted">Purchasing</span></div></li>
-        <li><div><b>Make the goods.</b> A PTC follows the batch through its stages. <span class="muted">Production › PTCs</span></div></li>
-        <li><div><b>Pack and dispatch.</b> <span class="muted">Sales › Deliveries</span></div></li>
-        <li><div><b>Invoice and collect.</b> <span class="muted">Sales › Invoices, Finance › Receipts</span></div></li>
-      </ol>
-      <p>Each step is explained in <a href="#wf-o2c">Common workflows › Order to cash</a>.</p>
-    </section>
-
-    <section id="next" data-s="Where to go next">
-      <h3>Where to go next</h3>
-      <div class="grid">
-        <a class="card" href="#basics"><h4>New to the screens?</h4><p>Sign in, find your way around and learn the shortcuts.</p><span class="go">Getting started →</span></a>
-        <a class="card" href="#videos"><h4>Prefer to watch?</h4><p>Short video walkthroughs of the main screens.</p><span class="go">Videos →</span></a>
-        <a class="card" href="#workflows"><h4>Need to do a task?</h4><p>Step-by-step instructions for the jobs people do every day.</p><span class="go">Common workflows →</span></a>
-        <a class="card" href="#help"><h4>Something not working?</h4><p>Answers to the questions people ask most.</p><span class="go">Troubleshooting →</span></a>
-      </div>
-    </section>
-  </div>
-</article>
-
-<!-- ============================ VIDEOS ============================ -->
-<!-- Videos live in public/guide/videos/ in two languages: {key}_EN.mp4 and {key}_URDU.mp4, one shared
-     poster {key}.webp, and optional English subtitles {key}_EN.vtt / {key}_URDU.vtt (data-captions).
-     A slot holds no player until its play button is pressed, so nothing downloads before that.
-     Keep MP4s "fast start" (index at the front) so playback begins at once: python tools/mp4_faststart.py file.mp4 -->
-<article class="chapter" id="videos" data-t="Videos" hidden>
-  <aside class="toc"></aside>
-  <div class="body">
-    <header><h2>Video walkthroughs</h2><p>Short videos about IProduction, in English or Urdu. Each one loads only when you press play, so this page stays fast.</p>
-      <div class="langs" role="group" aria-label="Video language">
-        <span>Watch in</span>
-        <button type="button" data-lang="en" aria-pressed="true">English</button>
-        <button type="button" data-lang="ur" aria-pressed="false" lang="ur">اردو <small lang="en">Urdu</small></button>
-      </div>
-    </header>
-
-    <section id="v-explainer" data-s="Video: IProduction explained">
-      <h3>IProduction explained</h3>
-      <div class="vids">
-        <div class="vslot" data-key="IPRODUCTION_1_CLIENT_EXPLAINER" data-shape="wide" data-title="IProduction explained" data-dur-en="1:46" data-dur-ur="2:06" data-captions></div>
-        <div class="vcap"><b>IProduction explained.</b> Follows a customer order through IProduction, from the moment it comes in.</div>
-      </div>
-    </section>
-
-    <section id="v-short" data-s="Videos: short clips for phones">
-      <h3>Short clips</h3>
-      <p class="muted">Vertical videos, made to watch on a phone.</p>
-      <div class="vrow">
-        <div class="vids"><div class="vslot" data-key="IPRODUCTION_3_SOCIAL_REEL" data-shape="tall" data-title="Still chasing orders?" data-dur-en="0:28" data-dur-ur="0:28"></div><div class="vcap"><b>Still chasing orders?</b><span>Where is order 5? Is the leather in? Which file is right?</span></div></div>
-        <div class="vids"><div class="vslot" data-key="IPRODUCTION_4_OLD_WAY_VS_NEW" data-shape="tall" data-title="The old way vs IProduction" data-dur-en="0:36" data-dur-ur="0:38"></div><div class="vcap"><b>The old way vs IProduction</b><span>The old way of running the floor, side by side with IProduction.</span></div></div>
-        <div class="vids"><div class="vslot" data-key="IPRODUCTION_2_FIVE_QUESTIONS" data-shape="tall" data-title="Five questions every owner asks" data-dur-en="0:45" data-dur-ur="0:44"></div><div class="vcap"><b>Five questions every owner asks</b><span>The questions an owner asks before lunch.</span></div></div>
-      </div>
-    </section>
-  </div>
-</article>
-
-<!-- ============================ GETTING STARTED ============================ -->
-<article class="chapter" id="basics" data-t="Getting started" hidden>
-  <aside class="toc"></aside>
-  <div class="body">
-    <header><h2>Getting started</h2><p>Signing in, the layout of every screen, and the habits that make daily work faster.</p></header>
-
-    <section id="signin" data-s="Signing in">
-      <h3>Signing in</h3>
-      <ol class="steps">
+<p class="muted">These are the starting roles. Your administrator can change them in <a href="#a-users">Settings › Roles</a>.</p>
+</div>
+</section>
+<section class="topic" id="signin" data-s="Signing in Signing in" hidden>
+<div class="head"><p class="crumb">Learn the screens</p><h2>Sign in</h2></div>
+<div class="cols two notes"><div class="txt">
+<ol class="steps">
         <li><div>Open the IProduction address your company gave you.</div></li>
         <li><div>Enter your <b>email or username</b> and your <b>password</b>, then select <b>Sign in</b>.</div></li>
         <li><div>If two-factor sign-in is on for your account, type the 6-digit code from your authenticator app.</div></li>
       </ol>
-      <div class="note"><b>Forgot your password?</b> There is no reset email. Ask your administrator to set a new password for you in Settings › Users.</div>
-      <p>After a period without activity you are signed out automatically. If a page was left open too long, you will see "Your session expired. Please sign in again." Simply sign in again.</p>
-    </section>
-
-    <section id="layout" data-s="The screen layout: sidebar and top bar">
-      <h3>The screen layout</h3>
-      <figure><img decoding="async" src="img/layout.webp" width="1280" height="1500" loading="lazy" alt="A production card screen showing the sidebar with Sales, Purchasing and Production groups open, the top bar, and the page with its action buttons, stage board, transaction form and details panel."><figcaption><b>Every screen has the same parts:</b> the sidebar on the left, the top bar, the page title with its status and action buttons, the main content, and a side panel with details.</figcaption></figure>
-      <ul>
+<p>After a period without activity you are signed out automatically. If a page was left open too long, you will see "Your session expired. Please sign in again." Simply sign in again.</p>
+</div><div class="shots">
+<div class="note"><b>Forgot your password?</b> There is no reset email. Ask your administrator to set a new password for you in Settings › Users.</div>
+</div></div>
+</section>
+<section class="topic" id="layout" data-s="The screen layout The screen layout: sidebar and top bar" hidden>
+<div class="head"><p class="crumb">Learn the screens</p><h2>Find your way around</h2></div>
+<div class="cols two"><div class="txt">
+<ul>
         <li><b>Sidebar.</b> Grouped as Sales, Purchasing, Production, Inventory, Catalog, Finance, HR, Reports and Settings. Select a group name to open or close it; your choice is remembered. On a phone, the menu button at the top opens it.</li>
         <li><b>Bell.</b> Shows notifications: documents waiting for your approval, documents of yours that were returned or rejected, cheques coming due, and system alerts for administrators.</li>
         <li><b>Theme.</b> The screen icon chooses Light, Dim, Dark, or System to follow your computer.</li>
         <li><b>Your name.</b> Opens your Profile and Sign out.</li>
       </ul>
-    </section>
-
-    <section id="lists" data-s="Working with lists: search, filter, sort, export">
-      <h3>Working with lists</h3>
-      <figure><img decoding="async" src="img/lists.webp" width="1280" height="800" loading="lazy" alt="Sales orders list with a search box, date range, status filter, Late only check box, Export button, rows per page, sortable columns and status badges."><figcaption>Every list has the same toolbar: <b>search</b>, a <b>date range</b>, <b>filters</b>, <b>Export</b>, and the number of <b>rows</b> per page. Column headings with arrows sort the list.</figcaption></figure>
-      <ul>
-        <li>Press <kbd>/</kbd> to jump to the search box. Search looks at numbers, names and references.</li>
-        <li>Select a blue number to open the record.</li>
-        <li><b>Export</b> downloads what you see (with your filters) as Excel (.xlsx) or CSV.</li>
-        <li>The <b>New …</b> button at the top right creates a record.</li>
-      </ul>
-    </section>
-
-    <section id="docpage" data-s="Document pages: actions, details, attachments, notes, history">
-      <h3>Document pages</h3>
-      <figure><img decoding="async" src="img/docpage.webp" width="1280" height="1050" loading="lazy" alt="Sales order SO-26-0002, Partly Delivered, with buttons Edit (approved), Plan, Deliver, Cancel order, Close remaining, Order cost, Print and Proforma invoice, a lines table with progress and hints, and side panels for details, linked supply, notes and history."><figcaption>A sales order. The <b>status badge</b> is at the top right, the buttons show only what this document allows next, and the orange hints under each line say what to do next.</figcaption></figure>
-      <ul>
-        <li><b>Attachments.</b> Upload PDFs, images, Excel, Word or text files, up to 10 MB each.</li>
-        <li><b>Notes.</b> Short comments for colleagues, kept with the record.</li>
-        <li><b>History.</b> Who created, changed, approved or posted the record, when, and what changed.</li>
-        <li><b>Print.</b> Opens a printable page. Most printouts can also be saved as PDF.</li>
-      </ul>
-    </section>
-
-    <section id="forms" data-s="Filling in forms and shortcuts">
-      <h3>Filling in forms</h3>
-      <ul>
-        <li>Fields marked <span style="color:var(--coral)">*</span> are required. If a form cannot be saved, a box at the top lists every reason, and the field is marked in red.</li>
-        <li>Press <kbd>Ctrl</kbd> + <kbd>S</kbd> (<kbd>⌘</kbd> + <kbd>S</kbd> on a Mac) to save.</li>
-        <li>Dates are typed and shown as <b>dd-mm-yyyy</b> (your company may choose another format).</li>
-        <li>Order and purchase lines are entered in a grid that works in your browser, so long orders stay fast. Nothing is saved until you save the whole document.</li>
-        <li>Only active records can be picked. If a customer, item or employee is missing from a list, it may have been deactivated.</li>
-      </ul>
-    </section>
-
-    <section id="profile" data-s="Your profile: language, notifications, password, two-factor">
-      <h3>Your profile</h3>
-      <p>Select your name at the top right, then <b>Profile</b>.</p>
-      <div class="tw"><table class="stack">
-        <thead><tr><th>Section</th><th>What you can do</th></tr></thead>
-        <tbody>
-          <tr><td>Account</td><td>Change your name and email.</td></tr>
-          <tr><td>Language</td><td>Choose the interface language, or keep the company default.</td></tr>
-          <tr><td>Notifications</td><td>For each type (system alerts, documents returned to you, approvals waiting, cheques coming due) choose In the app, Off, or, where email is set up, by email.</td></tr>
-          <tr><td>Password</td><td>Enter your current password and the new one twice.</td></tr>
-          <tr><td>Two-factor authentication</td><td>Select <b>Turn on</b>, scan the code with an authenticator app, and confirm with a code. Keep the recovery codes safe.</td></tr>
-        </tbody>
-      </table></div>
-    </section>
-
-    <section id="mobile" data-s="Phone view and themes">
-      <h3>On your phone, and in the dark</h3>
-      <div class="grid">
-        <figure class="phone"><img decoding="async" src="img/mobile.webp" width="390" height="664" loading="lazy" alt="The phone dashboard with sales today, sales this month, customers overdue, receipts, payments and cash and bank by currency, and Dashboard and Approvals tabs at the bottom."><figcaption>The <b>phone area</b> (address <code>/m</code>) shows today's key figures and an Approvals tab, so managers can approve on the move. <b>Full site</b> opens the normal screens.</figcaption></figure>
-        <figure><img decoding="async" src="img/mobile-2.webp" width="1280" height="800" loading="lazy" alt="The sales orders list in the Dark theme."><figcaption>Dark theme. Dim sits between light and dark for long sessions.</figcaption></figure>
-      </div>
-    </section>
-  </div>
-</article>
-
-<!-- ============================ DASHBOARD ============================ -->
-<article class="chapter" id="dashboard" data-t="Dashboard" hidden>
-  <aside class="toc"></aside>
-  <div class="body">
-    <header><h2>The dashboard</h2><p>Your first screen after signing in. It shows what needs attention today; each tile opens the screen behind it.</p></header>
-
-    <section id="tiles" data-s="Dashboard tiles explained">
-      <h3>The tiles</h3>
-      <figure><img decoding="async" src="img/dashboard.webp" width="1280" height="1000" loading="lazy" alt="Dashboard with twelve tiles."><figcaption>Select <b>Open</b> on any tile to go to the list or report behind it. You only see tiles for areas you have permission for.</figcaption></figure>
-      <div class="tw"><table class="stack">
+</div><div class="shots">
+<figure><img decoding="async" src="img/layout.webp" width="1280" height="1500" loading="lazy" alt="A production card screen showing the sidebar with Sales, Purchasing and Production groups open, the top bar, and the page with its action buttons, stage board, transaction form and details panel."><figcaption><b>Every screen has the same parts:</b> the sidebar on the left, the top bar, the page title with its status and action buttons, the main content, and a side panel with details.</figcaption></figure>
+</div></div>
+</section>
+<section class="topic" id="tiles" data-s="The tiles Dashboard tiles explained" hidden>
+<div class="head"><p class="crumb">Learn the screens</p><h2>The dashboard</h2><p class="lead">Your first screen after signing in. It shows what needs attention today; each tile opens the screen behind it.</p></div>
+<div class="cols two"><div class="txt">
+<div class="tw"><table class="stack">
         <thead><tr><th>Tile</th><th>What it tells you</th></tr></thead>
         <tbody>
           <tr><td>Open orders</td><td>Sales orders not yet fully delivered or closed.</td></tr>
@@ -428,32 +387,223 @@ dialog button{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:ma
           <tr><td>Top customers this year</td><td>Customers with the most invoiced, in their own currency.</td></tr>
         </tbody>
       </table></div>
-      <div class="tip"><b>"Setup is not finished"</b> appears for administrators until the setup checklist is done. Select <b>Continue setup</b> to work through it (see <a href="#a-setup">First-time setup</a>).</div>
-    </section>
-
-    <section id="inbox" data-s="The Inbox: approvals and alerts">
-      <h3>The Inbox</h3>
-      <p>The Inbox lists the documents waiting for <i>your</i> approval and alerts from the system. Open it from the bell at the top. Documents you created yourself are never listed, because you cannot approve them.</p>
-      <ol class="steps">
+<div class="tip"><b>"Setup is not finished"</b> appears for administrators until the setup checklist is done. Select <b>Continue setup</b> to work through it (see <a href="#a-setup">First-time setup</a>).</div>
+</div><div class="shots">
+<figure><img decoding="async" src="img/dashboard.webp" width="1280" height="1000" loading="lazy" alt="Dashboard with twelve tiles."><figcaption>Select <b>Open</b> on any tile to go to the list or report behind it. You only see tiles for areas you have permission for.</figcaption></figure>
+</div></div>
+</section>
+<section class="topic" id="inbox" data-s="The Inbox The Inbox: approvals and alerts" hidden>
+<div class="head"><p class="crumb">Learn the screens</p><h2>Inbox and approvals</h2></div>
+<div class="txt">
+<p>The Inbox lists the documents waiting for <i>your</i> approval and alerts from the system. Open it from the bell at the top. Documents you created yourself are never listed, because you cannot approve them.</p>
+<ol class="steps">
         <li><div>Select the bell, then the document.</div></li>
         <li><div>Check it, then select <b>Approve</b>, or <b>Return to draft</b> with a reason so the creator can fix it.</div></li>
       </ol>
-    </section>
-  </div>
-</article>
-
-<!-- ============================ MODULES ============================ -->
-<article class="chapter" id="modules" data-t="Modules" hidden>
-  <aside class="toc"></aside>
-  <div class="body">
-    <header><h2>Modules and features</h2><p>What each area of the menu is for, and the screens inside it. Open a module to see its screens and how to use them.</p></header>
-    <div class="acts"><button type="button" data-open="modules">Open all</button><button type="button" data-close="modules">Close all</button></div>
-
-    <section id="sales" data-s="Sales module: customers, quotations, orders, planning, deliveries, invoices">
-      <details>
-        <summary><div class="t"><h4>Sales</h4><span>From quotation to invoice, in the customer's currency.</span></div></summary>
-        <div class="in">
-          <div class="tw"><table class="stack"><thead><tr><th>Screen</th><th>Use it to</th></tr></thead><tbody>
+</div>
+</section>
+<section class="topic" id="lists" data-s="Working with lists Working with lists: search, filter, sort, export" hidden>
+<div class="head"><p class="crumb">Learn the screens</p><h2>Lists: search and filter</h2></div>
+<div class="cols two"><div class="txt">
+<ul>
+        <li>Press <kbd>/</kbd> to jump to the search box. Search looks at numbers, names and references.</li>
+        <li>Select a blue number to open the record.</li>
+        <li><b>Export</b> downloads what you see (with your filters) as Excel (.xlsx) or CSV.</li>
+        <li>The <b>New …</b> button at the top right creates a record.</li>
+      </ul>
+</div><div class="shots">
+<figure><img decoding="async" src="img/lists.webp" width="1280" height="800" loading="lazy" alt="Sales orders list with a search box, date range, status filter, Late only check box, Export button, rows per page, sortable columns and status badges."><figcaption>Every list has the same toolbar: <b>search</b>, a <b>date range</b>, <b>filters</b>, <b>Export</b>, and the number of <b>rows</b> per page. Column headings with arrows sort the list.</figcaption></figure>
+</div></div>
+</section>
+<section class="topic" id="docpage" data-s="Document pages: actions, details, attachments, notes, history" hidden>
+<div class="head"><p class="crumb">Learn the screens</p><h2>Document pages</h2></div>
+<div class="cols two"><div class="txt">
+<ul>
+        <li><b>Attachments.</b> Upload PDFs, images, Excel, Word or text files, up to 10 MB each.</li>
+        <li><b>Notes.</b> Short comments for colleagues, kept with the record.</li>
+        <li><b>History.</b> Who created, changed, approved or posted the record, when, and what changed.</li>
+        <li><b>Print.</b> Opens a printable page. Most printouts can also be saved as PDF.</li>
+      </ul>
+</div><div class="shots">
+<figure><img decoding="async" src="img/docpage.webp" width="1280" height="1050" loading="lazy" alt="Sales order SO-26-0002, Partly Delivered, with buttons Edit (approved), Plan, Deliver, Cancel order, Close remaining, Order cost, Print and Proforma invoice, a lines table with progress and hints, and side panels for details, linked supply, notes and history."><figcaption>A sales order. The <b>status badge</b> is at the top right, the buttons show only what this document allows next, and the orange hints under each line say what to do next.</figcaption></figure>
+</div></div>
+</section>
+<section class="topic" id="forms" data-s="Filling in forms Filling in forms and shortcuts" hidden>
+<div class="head"><p class="crumb">Learn the screens</p><h2>Fill in a form</h2></div>
+<div class="txt">
+<ul>
+        <li>Fields marked <span style="color:var(--coral)">*</span> are required. If a form cannot be saved, a box at the top lists every reason, and the field is marked in red.</li>
+        <li>Press <kbd>Ctrl</kbd> + <kbd>S</kbd> (<kbd>⌘</kbd> + <kbd>S</kbd> on a Mac) to save.</li>
+        <li>Dates are typed and shown as <b>dd-mm-yyyy</b> (your company may choose another format).</li>
+        <li>Order and purchase lines are entered in a grid that works in your browser, so long orders stay fast. Nothing is saved until you save the whole document.</li>
+        <li>Only active records can be picked. If a customer, item or employee is missing from a list, it may have been deactivated.</li>
+      </ul>
+</div>
+</section>
+<section class="topic" id="profile" data-s="Your profile Your profile: language, notifications, password, two-factor" hidden>
+<div class="head"><p class="crumb">Learn the screens</p><h2>Your profile and password</h2></div>
+<div class="txt">
+<p>Select your name at the top right, then <b>Profile</b>.</p>
+<div class="tw"><table class="stack">
+        <thead><tr><th>Section</th><th>What you can do</th></tr></thead>
+        <tbody>
+          <tr><td>Account</td><td>Change your name and email.</td></tr>
+          <tr><td>Language</td><td>Choose the interface language, or keep the company default.</td></tr>
+          <tr><td>Notifications</td><td>For each type (system alerts, documents returned to you, approvals waiting, cheques coming due) choose In the app, Off, or, where email is set up, by email.</td></tr>
+          <tr><td>Password</td><td>Enter your current password and the new one twice.</td></tr>
+          <tr><td>Two-factor authentication</td><td>Select <b>Turn on</b>, scan the code with an authenticator app, and confirm with a code. Keep the recovery codes safe.</td></tr>
+        </tbody>
+      </table></div>
+</div>
+</section>
+<section class="topic" id="mobile" data-s="On your phone, and in the dark Phone view and themes" hidden>
+<div class="head"><p class="crumb">Learn the screens</p><h2>Phone view and dark theme</h2></div>
+<div class="txt">
+<div class="grid">
+        <figure class="phone"><img decoding="async" src="img/mobile.webp" width="390" height="664" loading="lazy" alt="The phone dashboard with sales today, sales this month, customers overdue, receipts, payments and cash and bank by currency, and Dashboard and Approvals tabs at the bottom."><figcaption>The <b>phone area</b> (address <code>/m</code>) shows today's key figures and an Approvals tab, so managers can approve on the move. <b>Full site</b> opens the normal screens.</figcaption></figure>
+        <figure><img decoding="async" src="img/mobile-2.webp" width="1280" height="800" loading="lazy" alt="The sales orders list in the Dark theme."><figcaption>Dark theme. Dim sits between light and dark for long sessions.</figcaption></figure>
+      </div>
+</div>
+</section>
+<section class="topic" id="wf-o2c" data-s="Order to cash Order to cash: sales order, planning, delivery, invoice, receipt" hidden>
+<div class="head"><p class="crumb">Do a task</p><h2>Sell: order to payment</h2><p class="who">Who: <span>Sales</span> <span>Store</span> <span>Accountant</span></p></div>
+<div class="cols two"><div class="txt">
+<ol class="steps">
+            <li><div><b>Create the sales order.</b> <span class="where"><b>Sales › Sales Orders › New sales order</b></span><br>Pick the customer (the currency comes from the customer), add the customer's PO number, and add a line per item with quantity, price and optional tax. Save. Or create it from an accepted quotation.</div></li>
+            <li><div><b>Get it approved.</b> Another user approves it from their Inbox. Approving changes nothing in stock or the books; the order is now open for supply and delivery.</div></li>
+            <li><div><b>Plan supply.</b> <span class="where"><b>Plan</b> on the order, or <b>Sales › Planning</b></span><br>For each line: <b>Reserve free stock</b>, create a purchase order, or create a PTC to make it. Supply created this way is linked to the line and counts as incoming, never as stock.</div></li>
+            <li><div><b>Deliver.</b> <span class="where"><b>Deliver</b> on the order, or <b>Sales › Deliveries</b></span><br>Save the delivery, then <b>Allocate</b> (picks the lot you choose, else the order's reserved lots, else the oldest free stock), <b>Pack</b> into cartons, and <b>Dispatch</b> when the goods leave.</div></li>
+            <li><div><b>Invoice.</b> <span class="where"><b>Sales › Invoices › New invoice</b></span><br>Choose dispatched lines (each line is invoiced once). Tax is optional per line. Approve and post. Add shipping details (Incoterm, ports, vessel, BL/AWB, FI and GD numbers) any time, even after posting.</div></li>
+            <li><div><b>Record the receipt.</b> <span class="where"><b>Finance › Receipts › New</b></span><br>Enter it in the customer's currency into an account of that currency, add deductions such as bank charges, and allocate it to invoices. Anything left is a customer advance for a later invoice.</div></li>
+          </ol>
+<p class="effect"><b>What posting does:</b> dispatch posts the cost of the goods; the invoice posts the sale and what the customer owes, in their currency; the receipt reduces what they owe.</p>
+</div><div class="shots">
+<figure><img decoding="async" src="img/wf-o2c.webp" width="1280" height="950" loading="lazy" alt="Delivery DN-26-0003, Packed, with Dispatch, Back to draft, Delivery note and Packing list buttons, the allocated lot and the packing list with carton weights."><figcaption>A packed delivery, ready to <b>Dispatch</b>. Dispatch removes the goods from stock and posts their cost (cost of goods sold).</figcaption></figure>
+<figure><img decoding="async" src="img/wf-o2c-2.webp" width="1280" height="1150" loading="lazy" alt="Invoice INV-26-0002, Posted, total EUR 4,184, balance EUR 2,010 after a receipt and a credit note, with shipping details."><figcaption>A posted invoice with its balance: what was received and credited against it is listed under <b>Balance</b>. <b>Print</b> offers the standard or any extra invoice layout.</figcaption></figure>
+</div></div>
+</section>
+<section class="topic" id="wf-p2p" data-s="Purchase to pay Purchase to pay: requisition, purchase order, goods receipt, inspection, bill, payment" hidden>
+<div class="head"><p class="crumb">Do a task</p><h2>Buy: order to payment</h2><p class="who">Who: <span>Purchase</span> <span>Store</span> <span>Accountant</span></p></div>
+<div class="cols two"><div class="txt">
+<ol class="steps">
+            <li><div><b>Raise a requisition</b> (optional). <span class="where"><b>Purchasing › Requisitions › New</b></span><br>List items, quantities, required-by date and a suggested vendor. After approval, <b>Order approved items</b> creates purchase orders.</div></li>
+            <li><div><b>Create the purchase order.</b> <span class="where"><b>Purchasing › Purchase Orders › New</b></span><br>Choose the vendor and add lines with quantity, PKR rate and expected date. Approve, then send it to the vendor. Large orders may need a second approval above an amount.</div></li>
+            <li><div><b>Receive the goods.</b> <span class="where"><b>Receive goods</b> on the order</span><br>Enter received, accepted and rejected quantities, and for rejects whether to return them. A small extra within your company's tolerance is accepted; more needs a decision and the override permission.</div></li>
+            <li><div><b>Inspect</b> if the item needs it. <span class="where"><b>Purchasing › Quality Inspections</b></span><br>Open the pending inspection, enter accepted and rejected quantities and reasons, and optionally prepare a purchase return for the rejects. Accepted goods then go into the store.</div></li>
+            <li><div><b>Enter the vendor bill.</b> <span class="where"><b>Create bill</b> on the receipt</span><br>Bill the received lines at the order rate, adding tax. Post.</div></li>
+            <li><div><b>Pay.</b> <span class="where"><b>Finance › Payments › New</b></span><br>One payment can settle several bills; anything extra stays as an advance to the vendor.</div></li>
+          </ol>
+<div class="tip"><b>Freight or duty arriving later?</b> Record it under <b>Purchasing › Landed Costs</b>: choose the goods receipts, spread the charges by value or quantity, and the cost of those goods rises. The part for goods already used or sold goes to cost of sales.</div>
+<p class="effect"><b>What posting does:</b> the goods receipt adds stock at the order rate and records what you owe; the bill and payment settle it.</p>
+</div><div class="shots">
+<figure><img decoding="async" src="img/wf-p2p.webp" width="1280" height="800" loading="lazy" alt="Goods receipt GRN-26-0003, posted: 10,000 ball panels received, 9,900 accepted, 100 rejected and returned for material defect, each accepted line in its own lot."><figcaption>Each accepted line becomes a <b>lot</b> carrying its unit cost. Rejected goods returned at the gate never enter stock.</figcaption></figure>
+<figure><img decoding="async" src="img/wf-p2p-2.webp" width="1280" height="917" loading="lazy" alt="Pending quality inspection for polyester thread cones with fields for inspected on, sample size, accepted, rejected, reasons, remarks and an option to prepare a purchase return."><figcaption>Recording an inspection result. Photos and reports can be attached.</figcaption></figure>
+</div></div>
+</section>
+<section class="topic" id="wf-ptc" data-s="Run a batch through production Run production with a PTC" hidden>
+<div class="head"><p class="crumb">Do a task</p><h2>Make a batch</h2><p class="who">Who: <span>Production</span> <span>Store</span></p></div>
+<div class="cols two"><div class="txt">
+<ol class="steps">
+            <li><div><b>Create the PTC.</b> <span class="where"><b>Production › PTCs › New PTC</b>, or from Planning</span><br>Choose the item, quantity, route, the order line (or for stock), responsible person and dates. Another user approves it; approval copies the route and BOM onto the card.</div></li>
+            <li><div><b>Issue material.</b> On the PTC, under <b>Record a transaction</b>, choose <b>Material Issue</b>, the material and quantity, then <b>Record</b>. Use <b>Extra Issue (reason)</b> for anything beyond the BOM.</div></li>
+            <li><div><b>Issue to a stage and receive from it.</b> Choose <b>Stage Issue</b> or <b>Stage Receive</b>, the stage, and the employee or contractor. Receiving records their piece work at their rate.</div></li>
+            <li><div><b>Reject</b> bad pieces at a stage with a reason, or <b>Skip optional stage</b>.</div></li>
+            <li><div><b>Release to store</b> when pieces finish the last stage. Released pieces join the PTC's output lot; for an order line they are reserved to it.</div></li>
+            <li><div><b>Return or waste material</b> still held, then <b>Complete</b> the PTC (or <b>Close early</b> with a reason).</div></li>
+          </ol>
+<p>The <b>stage board</b> shows issued, received, rejected, pending with workers and available at each stage, and who has the pieces. <b>Cost so far</b> collects material, wages and contractor charges.</p>
+<div class="note"><b>Splitting work.</b> <b>Create child</b> moves part of a PTC to a new card; <b>Merge</b> joins cards for the same item. <b>Put on hold</b> pauses one.</div>
+</div><div class="shots">
+<figure><img decoding="async" src="img/wf-ptc.webp" width="1280" height="800" loading="lazy" alt="Piece work list with worker, PTC and stage, accepted, rejected, rate, amount and status, and a form to add work not from a PTC."><figcaption><b>Piece work</b> waits here until another user approves it; then it is owed to the worker and paid through payroll or a payment.</figcaption></figure>
+</div></div>
+</section>
+<section class="topic" id="wf-payroll" data-s="Monthly payroll Monthly payroll: attendance, leave, payroll, approval, bank file, payslips" hidden>
+<div class="head"><p class="crumb">Do a task</p><h2>Run monthly payroll</h2><p class="who">Who: <span>HR</span> <span>Manager</span> <span>Accountant</span></p></div>
+<div class="cols two"><div class="txt">
+<ol class="steps">
+            <li><div><b>Approve leave</b> requests for the month. <span class="where"><b>HR › Leave</b></span></div></li>
+            <li><div><b>Complete attendance.</b> <span class="where"><b>HR › Attendance</b></span><br>Choose the month, select <b>Fill leave from approved requests</b>, then check working days, late hours and overtime. If you use an attendance machine, import the file in <b>Attendance Devices</b> and use <b>Apply to month</b> in Daily Attendance. Select <b>Save attendance</b>.</div></li>
+            <li><div><b>Make sure piece work is approved</b> in Production › Piece Work, so wage workers are paid for it.</div></li>
+            <li><div><b>Create the payroll.</b> <span class="where"><b>HR › Payroll › Create payroll</b></span><br>Choose the month. Check each line; after changes to attendance or loans select <b>Recalculate</b>.</div></li>
+            <li><div><b>Approve and post</b> (another user approves). Nothing is owed until it is posted.</div></li>
+            <li><div><b>Pay.</b> Under <b>Pay by bank</b>, choose the account and date to print the bank advice letter and the transfer file; staff without bank details are on the <b>Cash list</b>. Record each payment in Finance › Payments, allocated to this payroll.</div></li>
+            <li><div><b>Print payslips</b> with <b>Slip</b> on each line.</div></li>
+          </ol>
+<div class="note"><b>How net pay is worked out.</b> Salaried: salary + overtime − unpaid days − late deductions. Piece-rate: approved unpaid piece work. Daily wage: days worked × daily rate. Then for everyone: + allowances − tax and contributions − fines − loan installment − advance ± amount brought forward. A negative net carries to next month. The rules come from Settings › Payroll and any payroll policy.</div>
+</div><div class="shots">
+<figure><img decoding="async" src="img/wf-payroll.webp" width="1280" height="1100" loading="lazy" alt="Payroll October 2026, Partly Paid, listing salary or wages, overtime and allowances, attendance, tax and contributions, fines, loan, advance, brought forward, net payable and paid for each employee, with Slip links and a Pay by bank section."><figcaption>A posted payroll. Each line can be paid in one or several payments.</figcaption></figure>
+</div></div>
+</section>
+<section class="topic" id="wf-returns" data-s="Customer returns and credit notes Customer returns and credit notes" hidden>
+<div class="head"><p class="crumb">Do a task</p><h2>Customer return or credit</h2><p class="who">Who: <span>Sales</span> <span>Store</span></p></div>
+<div class="txt">
+<ol class="steps">
+            <li><div><b>Sales › Returns › New</b>: choose the delivery line and quantity, with a reason. Post: the goods go to <i>Returned</i> status.</div></li>
+            <li><div>Decide: <b>restock</b> them as available, or send them to <b>Rejections</b>.</div></li>
+            <li><div>Issue a <b>credit note</b> (Sales › Credit Notes, or <b>Credit note</b> on the invoice) to reduce what the customer owes.</div></li>
+          </ol>
+</div>
+</section>
+<section class="topic" id="wf-cheques" data-s="Handle cheques, including post-dated" hidden>
+<div class="head"><p class="crumb">Do a task</p><h2>Handle cheques</h2><p class="who">Who: <span>Accountant</span></p></div>
+<div class="cols two"><div class="txt">
+<ol class="steps">
+            <li><div>On a receipt, enter the <b>Cheque no.</b>, bank and <b>Cheque date</b>, and tick <b>Keep as cheque in hand</b> until you bank it. On a payment, enter the cheque number and date. A future date makes it post-dated.</div></li>
+            <li><div><b>Finance › Cheques</b> lists them by date. Select <b>Deposit</b> when you bank it, then <b>Cleared</b> or <b>Bounced</b>. Issued cheques can be marked <b>Cleared</b> when presented.</div></li>
+          </ol>
+</div><div class="shots">
+<figure><img decoding="async" src="img/wf-cheques.webp" width="1280" height="800" loading="lazy" alt="Cheques list with cheque date, number, party, document, amount and status, with Deposit and Return actions."><figcaption>You are reminded of cheques coming due through your notifications.</figcaption></figure>
+</div></div>
+</section>
+<section class="topic" id="wf-convert" data-s="Convert foreign currency to rupees Convert foreign currency to rupees" hidden>
+<div class="head"><p class="crumb">Do a task</p><h2>Convert foreign currency</h2><p class="who">Who: <span>Accountant</span></p></div>
+<div class="cols two notes"><div class="txt">
+<ol class="steps">
+            <li><div>Go to <b>Finance › Conversions › New</b>.</div></li>
+            <li><div>Choose the foreign account and amount, the PKR account, and type the <b>PKR actually credited</b> by the bank.</div></li>
+            <li><div>Save, approve and post. The list shows the effective rate.</div></li>
+          </ol>
+</div><div class="shots">
+<p class="effect">This is the only point where foreign money becomes rupee value in the books (unless your company turns on FX accounting).</p>
+</div></div>
+</section>
+<section class="topic" id="wf-count" data-s="Count stock and correct differences Stock count and adjustment" hidden>
+<div class="head"><p class="crumb">Do a task</p><h2>Count and correct stock</h2><p class="who">Who: <span>Store</span> <span>Manager</span></p></div>
+<div class="txt">
+<ol class="steps">
+            <li><div><b>Inventory › Stock Adjustments › Physical count.</b> Type the counted quantity per item, stage and lot.</div></li>
+            <li><div>Select <b>Create adjustment from differences</b>, choose a reason, save.</div></li>
+            <li><div>Another user approves and posts it. Stock and the inventory account are corrected together.</div></li>
+          </ol>
+</div>
+</section>
+<section class="topic" id="wf-exit" data-s="An employee leaves: final settlement" hidden>
+<div class="head"><p class="crumb">Do a task</p><h2>An employee leaves</h2><p class="who">Who: <span>HR</span> <span>Accountant</span></p></div>
+<div class="txt">
+<ol class="steps">
+            <li><div><b>HR › Final Settlements › New</b>: choose the employee, last working day, reason, and any days of notice not served.</div></li>
+            <li><div>The settlement works out pay for the last days, leave encashment and gratuity (if your company turned it on), and recovers open loans, advances and the notice shortfall. Add other additions or deductions.</div></li>
+            <li><div>Approve and post, then pay it from Finance › Payments.</div></li>
+          </ol>
+</div>
+</section>
+<section class="topic" id="wf-month" data-s="Month-end close Month-end close: depreciation, reconciliation, period lock" hidden>
+<div class="head"><p class="crumb">Do a task</p><h2>Close the month</h2><p class="who">Who: <span>Accountant</span> <span>Manager</span></p></div>
+<div class="txt">
+<ol class="steps">
+            <li><div>Post all documents for the month and check the Inbox is empty.</div></li>
+            <li><div><b>Finance › Assets › Run depreciation</b> for the month (it may run automatically on the 1st if your company turned that on). A month is never posted twice.</div></li>
+            <li><div><b>Finance › Bank Reconciliation</b>: import each statement, <b>Match automatically</b>, match the rest, then <b>Finalize</b>.</div></li>
+            <li><div>If FX accounting is on, <b>Revalue</b> the month in Finance › Exchange Rates.</div></li>
+            <li><div>Review the trial balance and profit and loss.</div></li>
+            <li><div><b>Settings › Period lock</b>: set the lock date to the month end, with a reason. Nothing on or before it can then be posted or changed.</div></li>
+          </ol>
+</div>
+</section>
+<section class="topic" id="sales" data-s="Sales module: customers, quotations, orders, planning, deliveries, invoices" hidden>
+<div class="head"><p class="crumb">Every screen, by menu</p><h2>Sales</h2><p class="lead">From quotation to invoice, in the customer's currency.</p></div>
+<div class="cols two"><div class="txt">
+<div class="tw"><table class="stack"><thead><tr><th>Screen</th><th>Use it to</th></tr></thead><tbody>
             <tr><td class="menu">Customers</td><td>Keep customer details: currency (fixed per customer), payment terms, credit limit, addresses, usual Incoterm and ports. Each customer has a <a href="#profiles">profile</a> with everything you have done with them.</td></tr>
             <tr><td class="menu">Quotations</td><td>Send prices to a customer. Mark it <b>Accepted by customer</b> or <b>Reject</b> it with a reason, make a <b>New revision</b>, and <b>Create sales order</b> from accepted lines.</td></tr>
             <tr><td class="menu">Sales Orders</td><td>Record the customer's order. Each line shows reserved, on PO, in production, delivered, invoiced, returned and remaining, with a hint for the next step. Print a <b>Proforma invoice</b>.</td></tr>
@@ -463,17 +613,15 @@ dialog button{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:ma
             <tr><td class="menu">Returns</td><td>Record goods coming back from a customer, then restock them or send them to rejections.</td></tr>
             <tr><td class="menu">Credit Notes</td><td>Reduce what a customer owes against an invoice.</td></tr>
           </tbody></table></div>
-          <figure><img decoding="async" src="img/sales.webp" width="1280" height="900" loading="lazy" alt="Quotation QT-26-0001 for Northfield Sports, status Sent, with Accepted by customer, New revision and Print buttons, lines with an Order now column, a Create sales order button, and a Reject section with a reason."><figcaption>A sent quotation. Type quantities in <b>Order now</b> and select <b>Create sales order</b>; the Quotation conversion report shows how many quotes became orders.</figcaption></figure>
-          <div class="note"><b>Credit control.</b> If your company turns it on (Settings › Credit control), approving an order or a delivery checks what the customer owes plus open orders against their credit limit and any overdue invoices. It can warn, block, or block unless someone with the override permission gives a reason.</div>
-        </div>
-      </details>
-    </section>
-
-    <section id="purchasing" data-s="Purchasing module: vendors, requisitions, purchase orders, goods receipts, quality, bills">
-      <details>
-        <summary><div class="t"><h4>Purchasing</h4><span>From a request for materials to paying the vendor.</span></div></summary>
-        <div class="in">
-          <div class="tw"><table class="stack"><thead><tr><th>Screen</th><th>Use it to</th></tr></thead><tbody>
+<div class="note"><b>Credit control.</b> If your company turns it on (Settings › Credit control), approving an order or a delivery checks what the customer owes plus open orders against their credit limit and any overdue invoices. It can warn, block, or block unless someone with the override permission gives a reason.</div>
+</div><div class="shots">
+<figure><img decoding="async" src="img/sales.webp" width="1280" height="900" loading="lazy" alt="Quotation QT-26-0001 for Northfield Sports, status Sent, with Accepted by customer, New revision and Print buttons, lines with an Order now column, a Create sales order button, and a Reject section with a reason."><figcaption>A sent quotation. Type quantities in <b>Order now</b> and select <b>Create sales order</b>; the Quotation conversion report shows how many quotes became orders.</figcaption></figure>
+</div></div>
+</section>
+<section class="topic" id="purchasing" data-s="Purchasing module: vendors, requisitions, purchase orders, goods receipts, quality, bills" hidden>
+<div class="head"><p class="crumb">Every screen, by menu</p><h2>Purchasing</h2><p class="lead">From a request for materials to paying the vendor.</p></div>
+<div class="cols two"><div class="txt">
+<div class="tw"><table class="stack"><thead><tr><th>Screen</th><th>Use it to</th></tr></thead><tbody>
             <tr><td class="menu">Vendors</td><td>Keep supplier details and tax IDs. Each vendor has a profile.</td></tr>
             <tr><td class="menu">Requisitions</td><td>Ask for materials to be bought. Once approved, <b>Order approved items</b> turns them into purchase orders.</td></tr>
             <tr><td class="menu">Purchase Orders</td><td>Order from a vendor in PKR. Shows received, accepted, rejected, returned, billed and outstanding per line.</td></tr>
@@ -484,16 +632,14 @@ dialog button{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:ma
             <tr><td class="menu">Purchase Returns</td><td>Send received goods back to the vendor.</td></tr>
             <tr><td class="menu">Landed Costs</td><td>Add freight, duty and similar charges to the cost of goods already received.</td></tr>
           </tbody></table></div>
-          <figure><img decoding="async" src="img/purchasing.webp" width="1280" height="900" loading="lazy" alt="Purchase order PO-26-0003 Partly Received, with Receive goods, Close short and Print, and line progress columns."><figcaption>A partly received order. <b>Receive goods</b> records the next delivery; <b>Close short</b> closes what the vendor will not send.</figcaption></figure>
-        </div>
-      </details>
-    </section>
-
-    <section id="production" data-s="Production module: PTCs, contractor jobs, material processing, rejections, piece work, worker rates">
-      <details>
-        <summary><div class="t"><h4>Production</h4><span>Follow every batch through its stages, with its materials, workers and cost.</span></div></summary>
-        <div class="in">
-          <div class="tw"><table class="stack"><thead><tr><th>Screen</th><th>Use it to</th></tr></thead><tbody>
+</div><div class="shots">
+<figure><img decoding="async" src="img/purchasing.webp" width="1280" height="900" loading="lazy" alt="Purchase order PO-26-0003 Partly Received, with Receive goods, Close short and Print, and line progress columns."><figcaption>A partly received order. <b>Receive goods</b> records the next delivery; <b>Close short</b> closes what the vendor will not send.</figcaption></figure>
+</div></div>
+</section>
+<section class="topic" id="production" data-s="Production module: PTCs, contractor jobs, material processing, rejections, piece work, worker rates" hidden>
+<div class="head"><p class="crumb">Every screen, by menu</p><h2>Production</h2><p class="lead">Follow every batch through its stages, with its materials, workers and cost.</p></div>
+<div class="cols two"><div class="txt">
+<div class="tw"><table class="stack"><thead><tr><th>Screen</th><th>Use it to</th></tr></thead><tbody>
             <tr><td class="menu">PTCs</td><td>A PTC (production card) follows one batch through its route of stages. Record material issues, stage issue and receive, rejects, releases to store, returns and wastage on its stage board. Print the <b>PTC card</b> for the floor.</td></tr>
             <tr><td class="menu">Contractor Jobs</td><td>Send work to an outside workshop: issue materials, receive finished pieces, and reconcile what was issued against what was used, returned, wasted or still held.</td></tr>
             <tr><td class="menu">Material Processing</td><td>Turn one material into others (for example cutting hides into panels), recording inputs, outputs and losses. Shows the yield.</td></tr>
@@ -501,17 +647,15 @@ dialog button{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:ma
             <tr><td class="menu">Piece Work</td><td>See and approve pieces done by wage workers and contractors. Nothing is owed until another user approves it.</td></tr>
             <tr><td class="menu">Worker Rates</td><td>Give a worker their own rate per piece for a stage (optionally one item), from a date.</td></tr>
           </tbody></table></div>
-          <figure><img decoding="async" src="img/production.webp" width="1280" height="1200" loading="lazy" alt="Contractor job CJ-26-0001 with output received, accepted and rejected, an issue material form, a receive output form and a material reconciliation table."><figcaption>A contractor job: what came back, and the material still held by the workshop.</figcaption></figure>
-          <div class="note"><b>How piece rates are chosen.</b> The worker's own rate for that stage and item, else their rate for the stage, else the stage rate on the PTC. The newest active rate on the work date wins. The rate used is stored with the work, so later rate changes never alter past pay. Rates and amounts are visible only with the salary permission.</div>
-        </div>
-      </details>
-    </section>
-
-    <section id="inventory" data-s="Inventory module: stock, movements, lots, reservations, adjustments, locations">
-      <details>
-        <summary><div class="t"><h4>Inventory</h4><span>Where every piece is, what it cost, and who it is held for.</span></div></summary>
-        <div class="in">
-          <div class="tw"><table class="stack"><thead><tr><th>Screen</th><th>Use it to</th></tr></thead><tbody>
+<div class="note"><b>How piece rates are chosen.</b> The worker's own rate for that stage and item, else their rate for the stage, else the stage rate on the PTC. The newest active rate on the work date wins. The rate used is stored with the work, so later rate changes never alter past pay. Rates and amounts are visible only with the salary permission.</div>
+</div><div class="shots">
+<figure><img decoding="async" src="img/production.webp" width="1280" height="1200" loading="lazy" alt="Contractor job CJ-26-0001 with output received, accepted and rejected, an issue material form, a receive output form and a material reconciliation table."><figcaption>A contractor job: what came back, and the material still held by the workshop.</figcaption></figure>
+</div></div>
+</section>
+<section class="topic" id="inventory" data-s="Inventory module: stock, movements, lots, reservations, adjustments, locations" hidden>
+<div class="head"><p class="crumb">Every screen, by menu</p><h2>Inventory</h2><p class="lead">Where every piece is, what it cost, and who it is held for.</p></div>
+<div class="cols two"><div class="txt">
+<div class="tw"><table class="stack"><thead><tr><th>Screen</th><th>Use it to</th></tr></thead><tbody>
             <tr><td class="menu">Stock</td><td>See quantities by item: idle, in production, rejected, returned, reserved and free. Tabs show stock <b>By stage</b> and <b>By location and lot</b>.</td></tr>
             <tr><td class="menu">Stock Movements</td><td>The full record of every stock change, with the document that caused it. It is never edited.</td></tr>
             <tr><td class="menu">Lots</td><td>Every batch of stock with its source and unit cost. Open a lot to trace where it came from and went.</td></tr>
@@ -519,32 +663,28 @@ dialog button{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:ma
             <tr><td class="menu">Stock Adjustments</td><td>Correct stock after a count or for damage. <b>Physical count</b> compares counted with system quantities and creates the adjustment from the differences.</td></tr>
             <tr><td class="menu">Locations</td><td>Stores and other places where stock is kept.</td></tr>
           </tbody></table></div>
-          <figure><img decoding="async" src="img/inventory.webp" width="1280" height="800" loading="lazy" alt="Stock summary with columns SKU, item, idle, in production, rejected, returned, reserved, free and unit."><figcaption><b>Free</b> = available stock that is not reserved. Only free stock can be reserved or issued to a new demand.</figcaption></figure>
-        </div>
-      </details>
-    </section>
-
-    <section id="catalog" data-s="Catalog module: items, variants, attributes, routes, BOMs">
-      <details>
-        <summary><div class="t"><h4>Catalog</h4><span>What you buy, make and sell, and how it is made.</span></div></summary>
-        <div class="in">
-          <div class="tw"><table class="stack"><thead><tr><th>Screen</th><th>Use it to</th></tr></thead><tbody>
+</div><div class="shots">
+<figure><img decoding="async" src="img/inventory.webp" width="1280" height="800" loading="lazy" alt="Stock summary with columns SKU, item, idle, in production, rejected, returned, reserved, free and unit."><figcaption><b>Free</b> = available stock that is not reserved. Only free stock can be reserved or issued to a new demand.</figcaption></figure>
+</div></div>
+</section>
+<section class="topic" id="catalog" data-s="Catalog module: items, variants, attributes, routes, BOMs" hidden>
+<div class="head"><p class="crumb">Every screen, by menu</p><h2>Catalog</h2><p class="lead">What you buy, make and sell, and how it is made.</p></div>
+<div class="cols two notes"><div class="txt">
+<div class="tw"><table class="stack"><thead><tr><th>Screen</th><th>Use it to</th></tr></thead><tbody>
             <tr><td class="menu">Items</td><td>Raw materials, components and finished goods: type, category, units, prices, tax, minimum stock, lot tracking, HS code and origin for export, and an image. Mark whether you buy, make or sell it.</td></tr>
             <tr><td class="menu">Variants</td><td>Each sellable or stockable version of an item (for example a glove in 10oz, 12oz, 16oz), with its own SKU, barcode and price.</td></tr>
             <tr><td class="menu">Attributes</td><td>Size, weight, colour and so on. On an item, <b>Attributes &amp; combinations</b> → <b>Generate variants</b> creates the combinations; remove the ones you don't use.</td></tr>
             <tr><td class="menu">Routes</td><td>The stages an item goes through, with who does each (employee or contractor), wage and contractor rates, machine, and optional stages.</td></tr>
             <tr><td class="menu">BOMs</td><td>The materials and quantities for one piece. BOMs are versioned and must be approved before use.</td></tr>
           </tbody></table></div>
-          <div class="tip"><b>Approving a PTC copies the route and BOM onto the card.</b> Later catalog changes don't affect work already started.</div>
-        </div>
-      </details>
-    </section>
-
-    <section id="finance" data-s="Finance module: accounts, receipts, payments, cheques, conversions, ledgers, taxes, assets, budgets">
-      <details>
-        <summary><div class="t"><h4>Finance</h4><span>Money in and out, the books, and the controls around them.</span></div></summary>
-        <div class="in">
-          <div class="tw"><table class="stack"><thead><tr><th>Screen</th><th>Use it to</th></tr></thead><tbody>
+</div><div class="shots">
+<div class="tip"><b>Approving a PTC copies the route and BOM onto the card.</b> Later catalog changes don't affect work already started.</div>
+</div></div>
+</section>
+<section class="topic" id="finance" data-s="Finance module: accounts, receipts, payments, cheques, conversions, ledgers, taxes, assets, budgets" hidden>
+<div class="head"><p class="crumb">Every screen, by menu</p><h2>Finance</h2><p class="lead">Money in and out, the books, and the controls around them.</p></div>
+<div class="cols two"><div class="txt">
+<div class="tw"><table class="stack"><thead><tr><th>Screen</th><th>Use it to</th></tr></thead><tbody>
             <tr><td class="menu">Accounts</td><td>Cash and bank accounts, each in one currency, with balances.</td></tr>
             <tr><td class="menu">Receipts</td><td>Money from customers, in their currency, with deductions such as bank charges. Allocate it to invoices; the rest is an advance.</td></tr>
             <tr><td class="menu">Payments</td><td>Pay vendors, contractors and employees, against bills, jobs, payroll or as advances.</td></tr>
@@ -563,16 +703,14 @@ dialog button{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:ma
             <tr><td class="menu">Assets</td><td>The fixed asset register. <b>Run depreciation</b> previews and posts a month's straight-line depreciation.</td></tr>
             <tr><td class="menu">Budgets</td><td>Monthly budgets by account (and dimension) for a fiscal year, compared with actual in Budget vs actual.</td></tr>
           </tbody></table></div>
-          <figure><img decoding="async" src="img/finance.webp" width="1280" height="900" loading="lazy" alt="Customer receipt RCV-26-0001 showing net received 7,850, bank charges 50, cleared from the customer 7,900, and the invoice paid."><figcaption>A customer receipt: <b>amount cleared = deductions + net received</b>. Here USD 7,900 cleared the invoice; the bank kept USD 50 in charges.</figcaption></figure>
-        </div>
-      </details>
-    </section>
-
-    <section id="hr" data-s="HR and payroll module: employees, attendance, leave, payroll, loans, advances, settlements, contractors">
-      <details>
-        <summary><div class="t"><h4>HR and payroll</h4><span>People, time, leave and pay.</span></div></summary>
-        <div class="in">
-          <div class="tw"><table class="stack"><thead><tr><th>Screen</th><th>Use it to</th></tr></thead><tbody>
+</div><div class="shots">
+<figure><img decoding="async" src="img/finance.webp" width="1280" height="900" loading="lazy" alt="Customer receipt RCV-26-0001 showing net received 7,850, bank charges 50, cleared from the customer 7,900, and the invoice paid."><figcaption>A customer receipt: <b>amount cleared = deductions + net received</b>. Here USD 7,900 cleared the invoice; the bank kept USD 50 in charges.</figcaption></figure>
+</div></div>
+</section>
+<section class="topic" id="hr" data-s="HR and payroll module: employees, attendance, leave, payroll, loans, advances, settlements, contractors" hidden>
+<div class="head"><p class="crumb">Every screen, by menu</p><h2>HR and payroll</h2><p class="lead">People, time, leave and pay.</p></div>
+<div class="cols two"><div class="txt">
+<div class="tw"><table class="stack"><thead><tr><th>Screen</th><th>Use it to</th></tr></thead><tbody>
             <tr><td class="menu">Employees</td><td>Keep employee details, pay type (salary, piece-rate wage or daily wage), bank details and pay history. Record a pay change with the date it takes effect; back-dated changes are paid as arrears.</td></tr>
             <tr><td class="menu">Attendance</td><td>Enter each month's working days, days present, leave, half days, late hours, late arrivals and overtime. <b>Fill leave from approved requests</b> copies approved leave in.</td></tr>
             <tr><td class="menu">Attendance Devices</td><td>Import punch files from attendance machines, map device users to employees and set the shift.</td></tr>
@@ -586,204 +724,31 @@ dialog button{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:ma
             <tr><td class="menu">Bank File Layouts</td><td>The column layout of your bank's salary transfer file.</td></tr>
             <tr><td class="menu">Contractors</td><td>Outside workshops and contract workers, with their work types.</td></tr>
           </tbody></table></div>
-          <figure><img decoding="async" src="img/hr.webp" width="1280" height="1100" loading="lazy" alt="Employee Tariq Mehmood with details, bank account, pay history table and a Record a change form."><figcaption>An employee's page with <b>Pay history</b>. Salary figures need the salary permission.</figcaption></figure>
-        </div>
-      </details>
-    </section>
-
-    <section id="profiles" data-s="Profiles of customers, vendors, employees and contractors">
-      <h3>Profiles: everything about one person or company</h3>
-      <p>Open any customer, vendor, employee or contractor to see their profile. Below the details, tabs collect everything linked to them: <b>Overview</b>, <b>Activity</b>, and one tab per kind of record (for a customer: quotations, sales orders, deliveries, invoices, credit notes, returns, receipts, payments, cheques). Choose the period at the right. The <b>Balance</b> panel shows what they owe or are owed, with <b>Open ledger</b>.</p>
-      <figure><img decoding="async" src="img/profiles.webp" width="1280" height="1300" loading="lazy" alt="Customer profile for Northfield Sports Inc with details, balance, tabs and summary cards for quotations, sales orders, deliveries, invoices and receipts."><figcaption>A customer profile. If the same company is also a vendor, the profile links to their other role.</figcaption></figure>
-    </section>
-  </div>
-</article>
-
-<!-- ============================ WORKFLOWS ============================ -->
-<article class="chapter" id="workflows" data-t="Workflows" hidden>
-  <aside class="toc"></aside>
-  <div class="body">
-    <header><h2>Common workflows</h2><p>Step-by-step instructions for the tasks done every day and every month. Each step says where to go and what changes when you post.</p></header>
-    <div class="acts"><button type="button" data-open="workflows">Open all</button><button type="button" data-close="workflows">Close all</button></div>
-
-    <section id="wf-o2c" data-s="Order to cash: sales order, planning, delivery, invoice, receipt">
-      <details open>
-        <summary><div class="t"><h4>Order to cash</h4><span>Sales · Store · Accountant</span></div></summary>
-        <div class="in">
-          <ol class="steps">
-            <li><div><b>Create the sales order.</b> <span class="where"><b>Sales › Sales Orders › New sales order</b></span><br>Pick the customer (the currency comes from the customer), add the customer's PO number, and add a line per item with quantity, price and optional tax. Save. Or create it from an accepted quotation.</div></li>
-            <li><div><b>Get it approved.</b> Another user approves it from their Inbox. Approving changes nothing in stock or the books; the order is now open for supply and delivery.</div></li>
-            <li><div><b>Plan supply.</b> <span class="where"><b>Plan</b> on the order, or <b>Sales › Planning</b></span><br>For each line: <b>Reserve free stock</b>, create a purchase order, or create a PTC to make it. Supply created this way is linked to the line and counts as incoming, never as stock.</div></li>
-            <li><div><b>Deliver.</b> <span class="where"><b>Deliver</b> on the order, or <b>Sales › Deliveries</b></span><br>Save the delivery, then <b>Allocate</b> (picks the lot you choose, else the order's reserved lots, else the oldest free stock), <b>Pack</b> into cartons, and <b>Dispatch</b> when the goods leave.</div></li>
-            <li><div><b>Invoice.</b> <span class="where"><b>Sales › Invoices › New invoice</b></span><br>Choose dispatched lines (each line is invoiced once). Tax is optional per line. Approve and post. Add shipping details (Incoterm, ports, vessel, BL/AWB, FI and GD numbers) any time, even after posting.</div></li>
-            <li><div><b>Record the receipt.</b> <span class="where"><b>Finance › Receipts › New</b></span><br>Enter it in the customer's currency into an account of that currency, add deductions such as bank charges, and allocate it to invoices. Anything left is a customer advance for a later invoice.</div></li>
-          </ol>
-          <figure><img decoding="async" src="img/wf-o2c.webp" width="1280" height="950" loading="lazy" alt="Delivery DN-26-0003, Packed, with Dispatch, Back to draft, Delivery note and Packing list buttons, the allocated lot and the packing list with carton weights."><figcaption>A packed delivery, ready to <b>Dispatch</b>. Dispatch removes the goods from stock and posts their cost (cost of goods sold).</figcaption></figure>
-          <figure><img decoding="async" src="img/wf-o2c-2.webp" width="1280" height="1150" loading="lazy" alt="Invoice INV-26-0002, Posted, total EUR 4,184, balance EUR 2,010 after a receipt and a credit note, with shipping details."><figcaption>A posted invoice with its balance: what was received and credited against it is listed under <b>Balance</b>. <b>Print</b> offers the standard or any extra invoice layout.</figcaption></figure>
-          <p class="effect"><b>What posting does:</b> dispatch posts the cost of the goods; the invoice posts the sale and what the customer owes, in their currency; the receipt reduces what they owe.</p>
-        </div>
-      </details>
-    </section>
-
-    <section id="wf-p2p" data-s="Purchase to pay: requisition, purchase order, goods receipt, inspection, bill, payment">
-      <details>
-        <summary><div class="t"><h4>Purchase to pay</h4><span>Purchase · Store · Accountant</span></div></summary>
-        <div class="in">
-          <ol class="steps">
-            <li><div><b>Raise a requisition</b> (optional). <span class="where"><b>Purchasing › Requisitions › New</b></span><br>List items, quantities, required-by date and a suggested vendor. After approval, <b>Order approved items</b> creates purchase orders.</div></li>
-            <li><div><b>Create the purchase order.</b> <span class="where"><b>Purchasing › Purchase Orders › New</b></span><br>Choose the vendor and add lines with quantity, PKR rate and expected date. Approve, then send it to the vendor. Large orders may need a second approval above an amount.</div></li>
-            <li><div><b>Receive the goods.</b> <span class="where"><b>Receive goods</b> on the order</span><br>Enter received, accepted and rejected quantities, and for rejects whether to return them. A small extra within your company's tolerance is accepted; more needs a decision and the override permission.</div></li>
-            <li><div><b>Inspect</b> if the item needs it. <span class="where"><b>Purchasing › Quality Inspections</b></span><br>Open the pending inspection, enter accepted and rejected quantities and reasons, and optionally prepare a purchase return for the rejects. Accepted goods then go into the store.</div></li>
-            <li><div><b>Enter the vendor bill.</b> <span class="where"><b>Create bill</b> on the receipt</span><br>Bill the received lines at the order rate, adding tax. Post.</div></li>
-            <li><div><b>Pay.</b> <span class="where"><b>Finance › Payments › New</b></span><br>One payment can settle several bills; anything extra stays as an advance to the vendor.</div></li>
-          </ol>
-          <figure><img decoding="async" src="img/wf-p2p.webp" width="1280" height="800" loading="lazy" alt="Goods receipt GRN-26-0003, posted: 10,000 ball panels received, 9,900 accepted, 100 rejected and returned for material defect, each accepted line in its own lot."><figcaption>Each accepted line becomes a <b>lot</b> carrying its unit cost. Rejected goods returned at the gate never enter stock.</figcaption></figure>
-          <figure><img decoding="async" src="img/wf-p2p-2.webp" width="1280" height="917" loading="lazy" alt="Pending quality inspection for polyester thread cones with fields for inspected on, sample size, accepted, rejected, reasons, remarks and an option to prepare a purchase return."><figcaption>Recording an inspection result. Photos and reports can be attached.</figcaption></figure>
-          <div class="tip"><b>Freight or duty arriving later?</b> Record it under <b>Purchasing › Landed Costs</b>: choose the goods receipts, spread the charges by value or quantity, and the cost of those goods rises. The part for goods already used or sold goes to cost of sales.</div>
-          <p class="effect"><b>What posting does:</b> the goods receipt adds stock at the order rate and records what you owe; the bill and payment settle it.</p>
-        </div>
-      </details>
-    </section>
-
-    <section id="wf-ptc" data-s="Run production with a PTC">
-      <details>
-        <summary><div class="t"><h4>Run a batch through production</h4><span>Production · Store</span></div></summary>
-        <div class="in">
-          <ol class="steps">
-            <li><div><b>Create the PTC.</b> <span class="where"><b>Production › PTCs › New PTC</b>, or from Planning</span><br>Choose the item, quantity, route, the order line (or for stock), responsible person and dates. Another user approves it; approval copies the route and BOM onto the card.</div></li>
-            <li><div><b>Issue material.</b> On the PTC, under <b>Record a transaction</b>, choose <b>Material Issue</b>, the material and quantity, then <b>Record</b>. Use <b>Extra Issue (reason)</b> for anything beyond the BOM.</div></li>
-            <li><div><b>Issue to a stage and receive from it.</b> Choose <b>Stage Issue</b> or <b>Stage Receive</b>, the stage, and the employee or contractor. Receiving records their piece work at their rate.</div></li>
-            <li><div><b>Reject</b> bad pieces at a stage with a reason, or <b>Skip optional stage</b>.</div></li>
-            <li><div><b>Release to store</b> when pieces finish the last stage. Released pieces join the PTC's output lot; for an order line they are reserved to it.</div></li>
-            <li><div><b>Return or waste material</b> still held, then <b>Complete</b> the PTC (or <b>Close early</b> with a reason).</div></li>
-          </ol>
-          <p>The <b>stage board</b> shows issued, received, rejected, pending with workers and available at each stage, and who has the pieces. <b>Cost so far</b> collects material, wages and contractor charges.</p>
-          <div class="note"><b>Splitting work.</b> <b>Create child</b> moves part of a PTC to a new card; <b>Merge</b> joins cards for the same item. <b>Put on hold</b> pauses one.</div>
-          <figure><img decoding="async" src="img/wf-ptc.webp" width="1280" height="800" loading="lazy" alt="Piece work list with worker, PTC and stage, accepted, rejected, rate, amount and status, and a form to add work not from a PTC."><figcaption><b>Piece work</b> waits here until another user approves it; then it is owed to the worker and paid through payroll or a payment.</figcaption></figure>
-        </div>
-      </details>
-    </section>
-
-    <section id="wf-payroll" data-s="Monthly payroll: attendance, leave, payroll, approval, bank file, payslips">
-      <details>
-        <summary><div class="t"><h4>Monthly payroll</h4><span>HR · Manager · Accountant</span></div></summary>
-        <div class="in">
-          <ol class="steps">
-            <li><div><b>Approve leave</b> requests for the month. <span class="where"><b>HR › Leave</b></span></div></li>
-            <li><div><b>Complete attendance.</b> <span class="where"><b>HR › Attendance</b></span><br>Choose the month, select <b>Fill leave from approved requests</b>, then check working days, late hours and overtime. If you use an attendance machine, import the file in <b>Attendance Devices</b> and use <b>Apply to month</b> in Daily Attendance. Select <b>Save attendance</b>.</div></li>
-            <li><div><b>Make sure piece work is approved</b> in Production › Piece Work, so wage workers are paid for it.</div></li>
-            <li><div><b>Create the payroll.</b> <span class="where"><b>HR › Payroll › Create payroll</b></span><br>Choose the month. Check each line; after changes to attendance or loans select <b>Recalculate</b>.</div></li>
-            <li><div><b>Approve and post</b> (another user approves). Nothing is owed until it is posted.</div></li>
-            <li><div><b>Pay.</b> Under <b>Pay by bank</b>, choose the account and date to print the bank advice letter and the transfer file; staff without bank details are on the <b>Cash list</b>. Record each payment in Finance › Payments, allocated to this payroll.</div></li>
-            <li><div><b>Print payslips</b> with <b>Slip</b> on each line.</div></li>
-          </ol>
-          <figure><img decoding="async" src="img/wf-payroll.webp" width="1280" height="1100" loading="lazy" alt="Payroll October 2026, Partly Paid, listing salary or wages, overtime and allowances, attendance, tax and contributions, fines, loan, advance, brought forward, net payable and paid for each employee, with Slip links and a Pay by bank section."><figcaption>A posted payroll. Each line can be paid in one or several payments.</figcaption></figure>
-          <div class="note"><b>How net pay is worked out.</b> Salaried: salary + overtime − unpaid days − late deductions. Piece-rate: approved unpaid piece work. Daily wage: days worked × daily rate. Then for everyone: + allowances − tax and contributions − fines − loan installment − advance ± amount brought forward. A negative net carries to next month. The rules come from Settings › Payroll and any payroll policy.</div>
-        </div>
-      </details>
-    </section>
-
-    <section id="wf-convert" data-s="Convert foreign currency to rupees">
-      <details>
-        <summary><div class="t"><h4>Convert foreign currency to rupees</h4><span>Accountant</span></div></summary>
-        <div class="in">
-          <ol class="steps">
-            <li><div>Go to <b>Finance › Conversions › New</b>.</div></li>
-            <li><div>Choose the foreign account and amount, the PKR account, and type the <b>PKR actually credited</b> by the bank.</div></li>
-            <li><div>Save, approve and post. The list shows the effective rate.</div></li>
-          </ol>
-          <p class="effect">This is the only point where foreign money becomes rupee value in the books (unless your company turns on FX accounting).</p>
-        </div>
-      </details>
-    </section>
-
-    <section id="wf-returns" data-s="Customer returns and credit notes">
-      <details>
-        <summary><div class="t"><h4>Customer returns and credit notes</h4><span>Sales · Store</span></div></summary>
-        <div class="in">
-          <ol class="steps">
-            <li><div><b>Sales › Returns › New</b>: choose the delivery line and quantity, with a reason. Post: the goods go to <i>Returned</i> status.</div></li>
-            <li><div>Decide: <b>restock</b> them as available, or send them to <b>Rejections</b>.</div></li>
-            <li><div>Issue a <b>credit note</b> (Sales › Credit Notes, or <b>Credit note</b> on the invoice) to reduce what the customer owes.</div></li>
-          </ol>
-        </div>
-      </details>
-    </section>
-
-    <section id="wf-cheques" data-s="Handle cheques, including post-dated">
-      <details>
-        <summary><div class="t"><h4>Handle cheques</h4><span>Accountant</span></div></summary>
-        <div class="in">
-          <ol class="steps">
-            <li><div>On a receipt, enter the <b>Cheque no.</b>, bank and <b>Cheque date</b>, and tick <b>Keep as cheque in hand</b> until you bank it. On a payment, enter the cheque number and date. A future date makes it post-dated.</div></li>
-            <li><div><b>Finance › Cheques</b> lists them by date. Select <b>Deposit</b> when you bank it, then <b>Cleared</b> or <b>Bounced</b>. Issued cheques can be marked <b>Cleared</b> when presented.</div></li>
-          </ol>
-          <figure><img decoding="async" src="img/wf-cheques.webp" width="1280" height="800" loading="lazy" alt="Cheques list with cheque date, number, party, document, amount and status, with Deposit and Return actions."><figcaption>You are reminded of cheques coming due through your notifications.</figcaption></figure>
-        </div>
-      </details>
-    </section>
-
-    <section id="wf-count" data-s="Stock count and adjustment">
-      <details>
-        <summary><div class="t"><h4>Count stock and correct differences</h4><span>Store · Manager</span></div></summary>
-        <div class="in">
-          <ol class="steps">
-            <li><div><b>Inventory › Stock Adjustments › Physical count.</b> Type the counted quantity per item, stage and lot.</div></li>
-            <li><div>Select <b>Create adjustment from differences</b>, choose a reason, save.</div></li>
-            <li><div>Another user approves and posts it. Stock and the inventory account are corrected together.</div></li>
-          </ol>
-        </div>
-      </details>
-    </section>
-
-    <section id="wf-exit" data-s="An employee leaves: final settlement">
-      <details>
-        <summary><div class="t"><h4>An employee leaves</h4><span>HR · Accountant</span></div></summary>
-        <div class="in">
-          <ol class="steps">
-            <li><div><b>HR › Final Settlements › New</b>: choose the employee, last working day, reason, and any days of notice not served.</div></li>
-            <li><div>The settlement works out pay for the last days, leave encashment and gratuity (if your company turned it on), and recovers open loans, advances and the notice shortfall. Add other additions or deductions.</div></li>
-            <li><div>Approve and post, then pay it from Finance › Payments.</div></li>
-          </ol>
-        </div>
-      </details>
-    </section>
-
-    <section id="wf-month" data-s="Month-end close: depreciation, reconciliation, period lock">
-      <details>
-        <summary><div class="t"><h4>Month-end close</h4><span>Accountant · Manager</span></div></summary>
-        <div class="in">
-          <ol class="steps">
-            <li><div>Post all documents for the month and check the Inbox is empty.</div></li>
-            <li><div><b>Finance › Assets › Run depreciation</b> for the month (it may run automatically on the 1st if your company turned that on). A month is never posted twice.</div></li>
-            <li><div><b>Finance › Bank Reconciliation</b>: import each statement, <b>Match automatically</b>, match the rest, then <b>Finalize</b>.</div></li>
-            <li><div>If FX accounting is on, <b>Revalue</b> the month in Finance › Exchange Rates.</div></li>
-            <li><div>Review the trial balance and profit and loss.</div></li>
-            <li><div><b>Settings › Period lock</b>: set the lock date to the month end, with a reason. Nothing on or before it can then be posted or changed.</div></li>
-          </ol>
-        </div>
-      </details>
-    </section>
-  </div>
-</article>
-
-<!-- ============================ RECORDS ============================ -->
-<article class="chapter" id="records" data-t="Records" hidden>
-  <aside class="toc"></aside>
-  <div class="body">
-    <header><h2>Managing records</h2><p>How to create, change, view and remove records, and what the system will and won't let you do.</p></header>
-
-    <section id="r-two" data-s="Two kinds of records: master records and documents">
-      <h3>Two kinds of records</h3>
-      <div class="grid">
-        <div class="card"><h4>Master records</h4><p>Customers, vendors, employees, contractors, items, accounts, units, stages. Edited any time. Once used in a document they can only be <b>deactivated</b>, not deleted; inactive records can't be picked in new documents and their history is kept.</p></div>
-        <div class="card"><h4>Documents</h4><p>Orders, receipts, PTCs, deliveries, invoices, payments, payroll. They follow Draft → Approved → Posted, get a number like <code>SO-26-0001</code>, and are locked after Draft.</p></div>
+</div><div class="shots">
+<figure><img decoding="async" src="img/hr.webp" width="1280" height="1100" loading="lazy" alt="Employee Tariq Mehmood with details, bank account, pay history table and a Record a change form."><figcaption>An employee's page with <b>Pay history</b>. Salary figures need the salary permission.</figcaption></figure>
+</div></div>
+</section>
+<section class="topic" id="profiles" data-s="Profiles: everything about one person or company Profiles of customers, vendors, employees and contractors" hidden>
+<div class="head"><p class="crumb">Every screen, by menu</p><h2>Customer and staff profiles</h2></div>
+<div class="cols two"><div class="txt">
+<p>Open any customer, vendor, employee or contractor to see their profile. Below the details, tabs collect everything linked to them: <b>Overview</b>, <b>Activity</b>, and one tab per kind of record (for a customer: quotations, sales orders, deliveries, invoices, credit notes, returns, receipts, payments, cheques). Choose the period at the right. The <b>Balance</b> panel shows what they owe or are owed, with <b>Open ledger</b>.</p>
+</div><div class="shots">
+<figure><img decoding="async" src="img/profiles.webp" width="1280" height="1300" loading="lazy" alt="Customer profile for Northfield Sports Inc with details, balance, tabs and summary cards for quotations, sales orders, deliveries, invoices and receipts."><figcaption>A customer profile. If the same company is also a vendor, the profile links to their other role.</figcaption></figure>
+</div></div>
+</section>
+<section class="topic" id="r-two" data-s="Two kinds of records: master records and documents" hidden>
+<div class="head"><p class="crumb">Create, change, correct</p><h2>Two kinds of records</h2></div>
+<div class="txt">
+<div class="grid">
+        <div class="card"><h3>Master records</h3><p>Customers, vendors, employees, contractors, items, accounts, units, stages. Edited any time. Once used in a document they can only be <b>deactivated</b>, not deleted; inactive records can't be picked in new documents and their history is kept.</p></div>
+        <div class="card"><h3>Documents</h3><p>Orders, receipts, PTCs, deliveries, invoices, payments, payroll. They follow Draft → Approved → Posted, get a number like <code>SO-26-0001</code>, and are locked after Draft.</p></div>
       </div>
-    </section>
-
-    <section id="r-actions" data-s="Create, edit, approve, post, cancel, delete a document">
-      <h3>What you can do with a document</h3>
-      <div class="tw"><table class="stack">
+</div>
+</section>
+<section class="topic" id="r-actions" data-s="What you can do with a document Create, edit, approve, post, cancel, delete a document" hidden>
+<div class="head"><p class="crumb">Create, change, correct</p><h2>Edit, approve, post, cancel</h2></div>
+<div class="cols two"><div class="txt">
+<div class="tw"><table class="stack">
         <thead><tr><th>Action</th><th>When</th><th>What happens</th></tr></thead>
         <tbody>
           <tr><td>Create</td><td>Any time</td><td>Saved as Draft. The number is given when it is saved, from the sequence for that document type.</td></tr>
@@ -796,12 +761,14 @@ dialog button{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:ma
           <tr><td>Override lock and post</td><td>Date on or before the period lock</td><td>Needs the override permission and a reason.</td></tr>
         </tbody>
       </table></div>
-      <figure><img decoding="async" src="img/r-actions.webp" width="1280" height="800" loading="lazy" alt="Draft sales order SO-26-0006 with Edit, a note Awaiting approval by another user, Delete and Proforma invoice."><figcaption>A draft created by you shows <b>Awaiting approval by another user</b> instead of an Approve button.</figcaption></figure>
-    </section>
-
-    <section id="r-fix" data-s="Correcting posted mistakes">
-      <h3>Correcting a posted mistake</h3>
-      <div class="tw"><table class="stack">
+</div><div class="shots">
+<figure><img decoding="async" src="img/r-actions.webp" width="1280" height="800" loading="lazy" alt="Draft sales order SO-26-0006 with Edit, a note Awaiting approval by another user, Delete and Proforma invoice."><figcaption>A draft created by you shows <b>Awaiting approval by another user</b> instead of an Approve button.</figcaption></figure>
+</div></div>
+</section>
+<section class="topic" id="r-fix" data-s="Correcting a posted mistake Correcting posted mistakes" hidden>
+<div class="head"><p class="crumb">Create, change, correct</p><h2>Correct a posted mistake</h2></div>
+<div class="txt">
+<div class="tw"><table class="stack">
         <thead><tr><th>Mistake</th><th>Correct it with</th></tr></thead>
         <tbody>
           <tr><td>Customer was over-billed or returned goods</td><td>Credit note, delivery return</td></tr>
@@ -811,49 +778,47 @@ dialog button{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:ma
           <tr><td>Freight or duty missed on goods</td><td>Landed cost</td></tr>
         </tbody>
       </table></div>
-    </section>
-
-    <section id="r-trace" data-s="Attachments, notes, history and audit log">
-      <h3>Attachments, notes and history</h3>
-      <p>Every document and profile has <b>Attachments</b>, <b>Notes</b> and <b>History</b> (see <a href="#docpage">Document pages</a>). The <b>Audit log</b> in Settings lists every change across the system, with user, action, record and details.</p>
-    </section>
-
-    <section id="r-import" data-s="Import and export data, print and labels">
-      <h3>Importing, exporting and printing</h3>
-      <ul>
+</div>
+</section>
+<section class="topic" id="r-trace" data-s="Attachments, notes and history Attachments, notes, history and audit log" hidden>
+<div class="head"><p class="crumb">Create, change, correct</p><h2>Attachments and history</h2></div>
+<div class="txt">
+<p>Every document and profile has <b>Attachments</b>, <b>Notes</b> and <b>History</b> (see <a href="#docpage">Document pages</a>). The <b>Audit log</b> in Settings lists every change across the system, with user, action, record and details.</p>
+</div>
+</section>
+<section class="topic" id="r-import" data-s="Importing, exporting and printing Import and export data, print and labels" hidden>
+<div class="head"><p class="crumb">Create, change, correct</p><h2>Import, export and print</h2></div>
+<div class="txt">
+<ul>
         <li><b>Import data</b> (Settings › Import Data): load items, units, BOMs, customers, vendors, employees, price lists or budget lines from Excel or CSV. Rows are matched by code: existing codes are updated, new ones created. Download the template first.</li>
         <li><b>Export</b>: every list exports to Excel or CSV; every report too.</li>
         <li><b>Print</b>: orders, proformas, receipts, delivery notes, packing lists, invoices, PTC cards, payslips, bank letters and reports. Printouts can be saved as PDF.</li>
         <li><b>Labels</b> (Settings › Labels): label layouts with barcodes for items, lots, locations and job cards, for label printers or A4 sheets.</li>
       </ul>
-    </section>
-  </div>
-</article>
-
-<!-- ============================ REPORTS ============================ -->
-<article class="chapter" id="reports" data-t="Reports" hidden>
-  <aside class="toc"></aside>
-  <div class="body">
-    <header><h2>Reports and summaries</h2><p>Reports read posted documents only, so drafts never change a figure. Cost, salary and profit figures need their own permission.</p></header>
-
-    <section id="r-use" data-s="How to run a report">
-      <h3>Running a report</h3>
-      <ol class="steps">
+</div>
+</section>
+<section class="topic" id="r-use" data-s="Running a report How to run a report" hidden>
+<div class="head"><p class="crumb">Reports</p><h2>Run a report</h2><p class="lead">Reports read posted documents only, so drafts never change a figure. Cost, salary and profit figures need their own permission.</p></div>
+<div class="cols two"><div class="txt">
+<ol class="steps">
         <li><div>Open <b>Reports</b> in the sidebar and choose a report.</div></li>
         <li><div>Set the filters, such as dates (<b>From</b>, <b>To</b> or <b>As of</b>) and <b>Currency</b>.</div></li>
         <li><div>Use <b>Print</b>, <b>Excel</b> or <b>CSV</b> at the top. <b>All reports</b> takes you back.</div></li>
       </ol>
-      <figure><img decoding="async" src="img/r-use.webp" width="1280" height="800" loading="lazy" alt="Trial balance report as of a date with a currency filter and Print, Excel and CSV buttons."><figcaption>Finance reports are per currency, because foreign documents stay in their own currency.</figcaption></figure>
-    </section>
-
-    <section id="reports-list" data-s="All reports by area">
-      <h3>All reports</h3>
-      <div id="replist"></div>
-    </section>
-
-    <section id="calc" data-s="How key figures are calculated">
-      <h3>How the key figures are worked out</h3>
-      <div class="tw"><table class="stack">
+</div><div class="shots">
+<figure><img decoding="async" src="img/r-use.webp" width="1280" height="800" loading="lazy" alt="Trial balance report as of a date with a currency filter and Print, Excel and CSV buttons."><figcaption>Finance reports are per currency, because foreign documents stay in their own currency.</figcaption></figure>
+</div></div>
+</section>
+<section class="topic" id="reports-list" data-s="All reports by area" hidden>
+<div class="head"><p class="crumb">Reports</p><h2>All reports</h2></div>
+<div class="txt">
+<div id="replist" class="fold"></div>
+</div>
+</section>
+<section class="topic" id="calc" data-s="How the key figures are worked out How key figures are calculated" hidden>
+<div class="head"><p class="crumb">Reports</p><h2>How figures are worked out</h2></div>
+<div class="cols two"><div class="txt">
+<div class="tw"><table class="stack">
         <thead><tr><th>Figure</th><th>Calculation</th></tr></thead>
         <tbody>
           <tr><td>Free stock</td><td>Available stock − reserved. Rejected and returned stock never count.</td></tr>
@@ -866,27 +831,23 @@ dialog button{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:ma
           <tr><td>Depreciation</td><td>(Cost − salvage) ÷ useful life in months, each month, never beyond cost less salvage.</td></tr>
         </tbody>
       </table></div>
-      <figure><img decoding="async" src="img/calc.webp" width="1280" height="957" loading="lazy" alt="Order cost for SO-26-0002 showing actual direct cost, planned cost, variance, revenue invoiced, cost by line and an estimated profit section."><figcaption>Order cost: open it with <b>Order cost</b> on any sales order.</figcaption></figure>
-    </section>
-  </div>
-</article>
-
-<!-- ============================ SETTINGS ============================ -->
-<article class="chapter" id="admin" data-t="Settings" hidden>
-  <aside class="toc"></aside>
-  <div class="body">
-    <header><h2>Settings and administration</h2><p>For administrators: setting the company up, controlling access, and keeping the system healthy.</p></header>
-
-    <section id="a-setup" data-s="First-time setup checklist">
-      <h3>First-time setup</h3>
-      <p><b>Settings › Setup</b> is a ten-step checklist you can do in any order: company profile, regional settings, modules and edition, chart of accounts, tax codes, document numbering, approvals, period lock, users and roles, and opening balances. Progress is saved.</p>
-      <figure><img decoding="async" src="img/a-setup.webp" width="1280" height="800" loading="lazy" alt="Setup page with ten steps and the Regional settings step open: country pack, base currency, timezone and date format."><figcaption>The base currency is locked once anything has been posted in it.</figcaption></figure>
-    </section>
-
-    <section id="a-company" data-s="Company settings pages">
-      <h3>Company settings</h3>
-      <p>Settings › Company opens a set of pages, listed along the top:</p>
-      <div class="tw"><table class="stack">
+</div><div class="shots">
+<figure><img decoding="async" src="img/calc.webp" width="1280" height="957" loading="lazy" alt="Order cost for SO-26-0002 showing actual direct cost, planned cost, variance, revenue invoiced, cost by line and an estimated profit section."><figcaption>Order cost: open it with <b>Order cost</b> on any sales order.</figcaption></figure>
+</div></div>
+</section>
+<section class="topic" id="a-setup" data-s="First-time setup checklist" hidden>
+<div class="head"><p class="crumb">For administrators</p><h2>First-time setup</h2></div>
+<div class="cols two"><div class="txt">
+<p><b>Settings › Setup</b> is a ten-step checklist you can do in any order: company profile, regional settings, modules and edition, chart of accounts, tax codes, document numbering, approvals, period lock, users and roles, and opening balances. Progress is saved.</p>
+</div><div class="shots">
+<figure><img decoding="async" src="img/a-setup.webp" width="1280" height="800" loading="lazy" alt="Setup page with ten steps and the Regional settings step open: country pack, base currency, timezone and date format."><figcaption>The base currency is locked once anything has been posted in it.</figcaption></figure>
+</div></div>
+</section>
+<section class="topic" id="a-company" data-s="Company settings pages" hidden>
+<div class="head"><p class="crumb">For administrators</p><h2>Company settings</h2></div>
+<div class="cols two"><div class="txt">
+<p>Settings › Company opens a set of pages, listed along the top:</p>
+<div class="tw"><table class="stack">
         <thead><tr><th>Page</th><th>What it controls</th></tr></thead>
         <tbody>
           <tr><td>Company</td><td>Name, address, tax numbers, regional format (country pack, base currency, timezone), printed and export document text, and logo.</td></tr>
@@ -903,62 +864,62 @@ dialog button{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:ma
           <tr><td>Credit control</td><td>What happens when a customer is over their limit or overdue.</td></tr>
         </tbody>
       </table></div>
-      <figure><img decoding="async" src="img/a-company.webp" width="1280" height="800" loading="lazy" alt="Approvals settings listing document types with a Requires approval check box and an optional further approval level above an amount."><figcaption>Approvals: tick the documents that must be approved, and add a level for large amounts.</figcaption></figure>
-    </section>
-
-    <section id="a-users" data-s="Users, roles and permissions">
-      <h3>Users, roles and permissions</h3>
-      <ol class="steps">
+</div><div class="shots">
+<figure><img decoding="async" src="img/a-company.webp" width="1280" height="800" loading="lazy" alt="Approvals settings listing document types with a Requires approval check box and an optional further approval level above an amount."><figcaption>Approvals: tick the documents that must be approved, and add a level for large amounts.</figcaption></figure>
+</div></div>
+</section>
+<section class="topic" id="a-users" data-s="Users, roles and permissions Users, roles and permissions" hidden>
+<div class="head"><p class="crumb">For administrators</p><h2>Users and roles</h2></div>
+<div class="cols two"><div class="txt">
+<ol class="steps">
         <li><div><b>Settings › Users › New user</b>: name, email or username, password and roles. Deactivate users who leave; never share accounts.</div></li>
         <li><div><b>Settings › Roles</b>: open a role and tick what it may do for each area: view, create, edit, delete, approve, post, cancel, print, export, override.</div></li>
         <li><div>Give <b>Sensitive data</b> permissions with care: cost, profit, salary and bank balance figures.</div></li>
       </ol>
-      <figure><img decoding="async" src="img/a-users.webp" width="1280" height="800" loading="lazy" alt="New role form with a permission grid of resources against view, create, edit, delete, approve, post, cancel, print, export and override."><figcaption>The permission grid. <b>All</b> ticks a whole row or column.</figcaption></figure>
-    </section>
-
-    <section id="a-lists" data-s="Lists used in forms: units, currencies, stages, lookups, numbering">
-      <h3>Lists used in forms</h3>
-      <ul>
+</div><div class="shots">
+<figure><img decoding="async" src="img/a-users.webp" width="1280" height="800" loading="lazy" alt="New role form with a permission grid of resources against view, create, edit, delete, approve, post, cancel, print, export and override."><figcaption>The permission grid. <b>All</b> ticks a whole row or column.</figcaption></figure>
+</div></div>
+</section>
+<section class="topic" id="a-lists" data-s="Lists used in forms: units, currencies, stages, lookups, numbering" hidden>
+<div class="head"><p class="crumb">For administrators</p><h2>Lists used in forms</h2></div>
+<div class="txt">
+<ul>
         <li><b>Units</b>: units of measure and conversions (for example 1 dozen = 12 pieces).</li>
         <li><b>Currencies</b>: the currencies customers and accounts can use.</li>
         <li><b>Stages</b>: production stages, in order.</li>
         <li><b>Lookups</b>: item categories, departments, designations, rejection, wastage and adjustment reasons, payment methods, deductions and allowances.</li>
         <li><b>Numbering</b>: the next number for each document type.</li>
       </ul>
-    </section>
-
-    <section id="a-golive" data-s="Opening balances and going live">
-      <h3>Opening balances and going live</h3>
-      <ol class="steps">
+</div>
+</section>
+<section class="topic" id="a-golive" data-s="Opening balances and going live Opening balances and going live" hidden>
+<div class="head"><p class="crumb">For administrators</p><h2>Opening balances</h2></div>
+<div class="txt">
+<ol class="steps">
         <li><div>Pick a month end as the cut-over date. Print the old system's closing figures as control totals.</div></li>
         <li><div><b>Settings › Opening Balances</b>: choose the type (cash and bank, stock, contractor stock, customer, vendor, contractor and employee balances, loans, advances, open orders, running PTCs), <b>Download template</b>, fill it in, and <b>Import and check</b>.</div></li>
         <li><div>Fix every row with an error; a file with errors can't be posted, and the same file can't be imported twice. Post each opening document.</div></li>
         <li><div>Check <b>Reports › Cutover report</b> matches your control totals.</div></li>
         <li><div><b>Lock go-live</b>. No more opening documents can be added, and the period up to the opening date is locked.</div></li>
       </ol>
-    </section>
-  </div>
-</article>
-
-<!-- ============================ TROUBLESHOOTING ============================ -->
-<article class="chapter" id="help" data-t="Troubleshooting" hidden>
-  <aside class="toc"></aside>
-  <div class="body">
-    <header><h2>Troubleshooting</h2><p>The questions people ask most, with what to check.</p></header>
-    <section id="faq" data-s="Frequently asked questions">
-      <div id="faqs"></div>
-    </section>
-    <section id="glossary" data-s="Glossary of terms">
-      <h3>Glossary</h3>
-      <dl class="gl" id="gl"></dl>
-    </section>
-  </div>
-</article>
-
+</div>
+</section>
+<section class="topic" id="faq" data-s="Frequently asked questions" hidden>
+<div class="head"><p class="crumb">Help</p><h2>Common questions</h2><p class="lead">Select a question to see what to check.</p></div>
+<div class="txt">
+<div id="faqs" class="fold"></div>
+</div>
+</section>
+<section class="topic" id="glossary" data-s="Glossary of terms" hidden>
+<div class="head"><p class="crumb">Help</p><h2>Glossary</h2></div>
+<div class="txt">
+<dl class="gl" id="gl"></dl>
+</div>
+</section>
+<nav class="pn" id="pn" aria-label="Previous and next topic"></nav>
 </main>
-
-<footer><div class="wrap">IProduction user guide, version 1.0.0, December 2026. Screenshots show the demo company "Demo Sports Industries"; your company's names and figures will differ.</div></footer>
-
+<footer>IProduction user guide, version 1.0.0, December 2026. Screenshots show the demo company "Demo Sports Industries"; your company's names and figures will differ.</footer>
+</div>
 <dialog id="lb" aria-label="Screenshot"><button type="button" id="lbx" aria-label="Close">×</button><img id="lbi" alt=""><p id="lbc"></p></dialog>
 
 <script>
@@ -974,7 +935,7 @@ const reports = [
  ['Other',[['Daily activity','Issues, receipts, production, rejections, deliveries, purchases and payments for a day or range.'],['Lot trace','Trace a lot back to its sources and forward to the customers who received it.'],['Stock held by contractors','Company stock at contractor locations.'],['Cutover report','Opening documents against the old system’s control totals (go-live).']]]
 ];
 document.getElementById('replist').innerHTML = reports.map(([g,rs]) =>
- `<details><summary><div class="t"><h4>${g}</h4><span>${rs.length} reports</span></div></summary><div class="in"><div class="tw"><table><tbody>${rs.map(([n,d])=>`<tr><td>${n}</td><td class="muted">${d}</td></tr>`).join('')}</tbody></table></div></div></details>`).join('');
+ `<details><summary><div class="t"><h3>${g}</h3><span>${rs.length} reports</span></div></summary><div class="in"><div class="tw"><table><tbody>${rs.map(([n,d])=>`<tr><td>${n}</td><td class="muted">${d}</td></tr>`).join('')}</tbody></table></div></div></details>`).join('');
 
 const faqs = [
  ['I can’t see a menu item, button or page.','Your role doesn’t include that permission, or the module is switched off. Ask your administrator to check Settings › Roles and Settings › Modules.'],
@@ -992,60 +953,74 @@ const faqs = [
  ['Payroll shows zero for a piece-rate worker.','Their piece work for the month is not yet approved. Approve it in Production › Piece Work, then Recalculate the draft payroll.'],
  ['Why does document numbering skip a number?','Numbers are given when a document is saved; a deleted draft keeps its number used. This is normal and keeps the numbers trustworthy.']
 ];
-document.getElementById('faqs').innerHTML = faqs.map(([q,a])=>`<details><summary><div class="t"><h4>${q}</h4></div></summary><div class="in"><p class="prose">${a}</p></div></details>`).join('');
+document.getElementById('faqs').innerHTML = faqs.map(([q,a])=>`<details><summary><div class="t"><h3>${q}</h3></div></summary><div class="in"><p class="prose">${a}</p></div></details>`).join('');
 
 const gl = [['Allocation','On a delivery, the lots picked for each line. In planning, a link between an order line and its supply.'],['Approval','Another user’s check that locks a draft before posting.'],['BOM','Bill of materials: the materials and quantities for one piece.'],['COGS','Cost of goods sold, posted when a delivery is dispatched.'],['Contractor job','Work sent to an outside workshop with materials, received back as pieces.'],['Free stock','Available stock not reserved for any order.'],['GRN','Goods receipt note: goods arriving against a purchase order.'],['Landed cost','Freight, duty and similar charges added to the cost of received goods.'],['Lot','A batch of stock from one source, with its own unit cost.'],['Period lock','A date on or before which nothing can be posted or changed.'],['Piece work','Pieces done by a wage worker or contractor at a stage, paid per piece once approved.'],['Posting','Applying a document’s effects to stock and accounts. Done once; corrected only by another document.'],['PTC','Production card: one batch’s route, materials, workers, rejections, cost and output lot.'],['Reservation','Available stock held for one order line.'],['Route','The ordered stages an item goes through.'],['Stage','One step of production. Pieces in production are held by stage.']];
-document.getElementById('gl').innerHTML = gl.map(([t,d])=>`<dt>${t}</dt><dd>${d}</dd>`).join('');
+document.getElementById('gl').innerHTML = gl.map(([t,d])=>`<div><dt>${t}</dt><dd>${d}</dd></div>`).join('');
 
-/* chapters, tabs and per-chapter contents */
-const chapters=[...document.querySelectorAll('.chapter')];
-document.getElementById('tabs').innerHTML=chapters.map(c=>`<a href="#${c.id}" data-c="${c.id}">${c.dataset.t}</a>`).join('');
-chapters.forEach((c,i)=>{
-  const secs=[...c.querySelectorAll('section[id]')].filter(s=>s.closest('.chapter')===c && !s.parentElement.closest('section'));
-  const t=c.querySelector('.toc');
-  t.innerHTML='<b>In this chapter</b><ol>'+secs.map(s=>`<li><a href="#${s.id}">${(s.querySelector('h3,h4')||{}).textContent||s.dataset.s}</a></li>`).join('')+'</ol>';
-  const prev=chapters[i-1],next=chapters[i+1];
-  const nav=document.createElement('nav');nav.className='pn';nav.setAttribute('aria-label','Previous and next chapter');
-  nav.innerHTML=(prev?`<a href="#${prev.id}"><span>Previous</span><b>${prev.dataset.t}</b></a>`:'')+(next?`<a class="nx" href="#${next.id}"><span>Next</span><b>${next.dataset.t}</b></a>`:'');
-  c.querySelector('.body').append(nav);
-});
-const tabs=[...document.querySelectorAll('#tabs a')];
+
+/* one topic at a time; the side menu lists them all */
+const topics=[...document.querySelectorAll('main>section')],links=[...document.querySelectorAll('.side li a')];
+const order=links.map(a=>a.getAttribute('href').slice(1)),label=Object.fromEntries(links.map(a=>[a.getAttribute('href').slice(1),a.textContent]));
+const side=document.getElementById('side'),burger=document.getElementById('burger'),shade=document.getElementById('shade'),pn=document.getElementById('pn');
+/* addresses of the earlier, chapter-based guide keep working */
+const ALIAS={overview:'home',journey:'home',next:'home',basics:'signin',dashboard:'tiles',modules:'sales',workflows:'wf-o2c',records:'r-two',reports:'r-use',admin:'a-setup',help:'faq'};
+const groups=[...document.querySelectorAll('.grp')];
+const fold=(g,open)=>{g.setAttribute('aria-expanded',String(open));document.getElementById(g.getAttribute('aria-controls')).hidden=!open};
+groups.forEach((g,i)=>{fold(g,i<3);g.addEventListener('click',()=>fold(g,g.getAttribute('aria-expanded')!=='true'))});
+function menu(open){side.classList.toggle('open',open);burger.setAttribute('aria-expanded',String(open));shade.hidden=!open;if(open)side.querySelector('a').focus()}
+burger.addEventListener('click',()=>menu(!side.classList.contains('open')));
+shade.addEventListener('click',()=>menu(false));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&side.classList.contains('open')){menu(false);burger.focus()}});
+/* screenshots stay beside long instructions when they fit on the screen */
+function stick(){document.querySelectorAll('main>section:not([hidden]) .shots').forEach(s=>s.classList.toggle('stick',s.offsetHeight<innerHeight-100))}
+addEventListener('resize',stick);
 function show(){
-  const id=decodeURIComponent(location.hash.slice(1));
-  let el=id&&document.getElementById(id); let ch=el&&el.closest('.chapter');
-  if(!ch){ch=chapters[0];el=null}
-  chapters.forEach(c=>c.hidden=c!==ch);
-  tabs.forEach(a=>a.dataset.c===ch.id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  const cur=tabs.find(a=>a.dataset.c===ch.id); if(cur){const t=cur.parentElement;if(cur.offsetLeft<t.scrollLeft||cur.offsetLeft+cur.offsetWidth>t.scrollLeft+t.clientWidth)t.scrollLeft=cur.offsetLeft-t.clientWidth/2+cur.offsetWidth/2}
-  if(el&&el!==ch){const d=el.querySelector('details')||(el.tagName==='DETAILS'?el:null); if(d) d.open=true; requestAnimationFrame(()=>el.scrollIntoView({block:'start'}));}
-  else if(id){window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0))}
+  let id=decodeURIComponent(location.hash.slice(1));id=ALIAS[id]||id;
+  const el=id&&document.getElementById(id),t=(el&&el.closest('main>section'))||topics[0],i=order.indexOf(t.id);
+  topics.forEach(s=>s.hidden=s!==t);
+  links.forEach((a,n)=>n===i?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  const cur=links[i],ul=cur.closest('ul');
+  if(ul.hidden)fold(document.querySelector(`[aria-controls=${ul.id}]`),true);
+  const r=cur.getBoundingClientRect();if(r.top<60||r.bottom>innerHeight-20)side.scrollTop+=r.top-innerHeight/2;
+  const step=(n,w,c)=>order[n]?`<a class="${c}" href="#${order[n]}"><span>${w}</span><b>${label[order[n]]}</b></a>`:'';
+  pn.innerHTML=t.id==='home'?'':step(i-1,'Previous','')+step(i+1,'Next','nx');
+  document.title=(t.id==='home'?'':label[t.id]+' · ')+'IProduction user guide';
+  menu(false);stick();
+  document.querySelectorAll('.vid video').forEach(v=>{if(t.id!=='videos')v.pause()});
+  const go=()=>el&&el!==t&&t.contains(el)?el.scrollIntoView():window.scrollTo(0,0);
+  go();requestAnimationFrame(go);
 }
-addEventListener('hashchange',show); show();
-addEventListener('load',()=>{const e=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1)));if(e&&e.classList.contains('chapter'))window.scrollTo(0,0)});
-
-document.querySelectorAll('[data-open],[data-close]').forEach(b=>b.addEventListener('click',()=>{
-  const ch=document.getElementById(b.dataset.open||b.dataset.close); const open=!!b.dataset.open;
-  ch.querySelectorAll('details').forEach(d=>d.open=open);
-}));
+addEventListener('hashchange',show);
 
 /* search */
 const q=document.getElementById('q'),res=document.getElementById('results');
-const idx=[...document.querySelectorAll('section[data-s]')].map(s=>({id:s.id,ch:s.closest('.chapter').dataset.t,title:s.dataset.s,raw:(s.dataset.s+' '+s.textContent).replace(/\s+/g,' ')})).map(r=>(r.text=r.raw.toLowerCase(),r));
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const idx=topics.filter(s=>s.id!=='home').map(s=>{const title=label[s.id],raw=(s.dataset.s+' '+s.textContent).replace(/\s+/g,' ');return{id:s.id,title,ch:groups.find(g=>document.getElementById(g.getAttribute('aria-controls')).querySelector(`[href="#${s.id}"]`)).textContent,raw,head:(title+' '+s.dataset.s).toLowerCase(),text:(title+' '+raw).toLowerCase()}});
 function find(){
   const v=q.value.trim().toLowerCase();
   if(v.length<2){res.hidden=true;return}
   const words=v.split(/\s+/);
-  const hits=idx.map(r=>{let sc=0;for(const w of words){if(!r.text.includes(w))return null;sc+=r.title.toLowerCase().includes(w)?5:1;sc+=(r.text.split(w).length-1)*.1}return {r,sc}}).filter(Boolean).sort((a,b)=>b.sc-a.sc).slice(0,8);
-  res.innerHTML=hits.length?hits.map(({r})=>{const i=r.text.indexOf(words[0]);const snip=r.raw.slice(Math.max(0,i-40),i+90);return `<a href="#${r.id}"><b>${esc(r.title)}</b><span>${esc(r.ch)} · …${esc(snip)}…</span></a>`}).join(''):'<p>Nothing found. Try another word, such as "invoice" or "leave".</p>';
+  const hits=idx.map(r=>{let sc=0;for(const w of words){if(!r.text.includes(w))return null;sc+=(r.head.includes(w)?5:1)+Math.min(r.text.split(w).length-1,20)*.1}return{r,sc}}).filter(Boolean).sort((a,b)=>b.sc-a.sc).slice(0,8);
+  res.innerHTML=hits.length?hits.map(({r})=>{const i=Math.max(0,r.raw.toLowerCase().indexOf(words[0]));return`<a href="#${r.id}"><b>${esc(r.title)}</b><span>${esc(r.ch)} · …${esc(r.raw.slice(Math.max(0,i-40),i+90))}…</span></a>`}).join(''):'<p>Nothing found. Try another word, such as "invoice" or "leave".</p>';
   res.hidden=false;
 }
+const closeSearch=()=>{res.hidden=true;q.value=''};
 q.addEventListener('input',find);
-q.addEventListener('keydown',e=>{if(e.key==='Escape'){q.value='';res.hidden=true}if(e.key==='Enter'){const a=res.querySelector('a');if(a){location.hash=a.getAttribute('href');res.hidden=true;q.blur()}}});
-res.addEventListener('click',e=>{if(e.target.closest('a')){res.hidden=true}});
+q.addEventListener('keydown',e=>{const a=res.querySelector('a');if(e.key==='Escape')closeSearch();else if(a&&!res.hidden&&e.key==='Enter'){location.hash=a.getAttribute('href');closeSearch();q.blur()}else if(a&&!res.hidden&&e.key==='ArrowDown'){e.preventDefault();a.focus()}});
+res.addEventListener('keydown',e=>{const a=document.activeElement,n=e.key==='ArrowDown'?a.nextElementSibling:e.key==='ArrowUp'?(a.previousElementSibling||q):null;if(n){e.preventDefault();n.focus()}});
+res.addEventListener('click',e=>{if(e.target.closest('a'))closeSearch()});
 document.addEventListener('click',e=>{if(!e.target.closest('.search'))res.hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();q.focus()}});
-
+/* theme: the same setting as the app, so a change here shows there too */
+const look=document.getElementById('look'),phone=matchMedia('(max-width:640px)'),night=matchMedia('(prefers-color-scheme:dark)');
+function mark(){const d=document.documentElement.dataset,on='dim' in d?'dim':d.theme||(night.matches?'dark':'light');look.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.value===on)))}
+look.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;try{localStorage.setItem('theme',b.value)}catch(e){}setTheme(b.value);mark()});
+addEventListener('storage',e=>{if(e.key==='theme'||e.key===null){setTheme(e.newValue);mark()}});
+night.addEventListener('change',mark);mark();
+const place=()=>phone.matches?side.querySelector('.brand').after(look):document.querySelector('.back').before(look);
+phone.addEventListener('change',place);place();
+show();addEventListener('load',show);
 
 /* videos: a poster button until played; the file is fetched only on click.
    Each slot has an English and an Urdu file and one shared poster; English is the default. */
@@ -1078,8 +1053,6 @@ function setVideoLang(l){
 }
 document.querySelectorAll('.langs button').forEach(x=>x.addEventListener('click',()=>{if(x.dataset.lang!==vlang)setVideoLang(x.dataset.lang)}));
 setVideoLang('en');
-/* leaving the Videos chapter pauses whatever is playing */
-addEventListener('hashchange',()=>document.querySelectorAll('.vid video').forEach(v=>{if(v.closest('.chapter').hidden)v.pause()}));
 
 /* lightbox */
 const lb=document.getElementById('lb'),lbi=document.getElementById('lbi'),lbc=document.getElementById('lbc');
@@ -1091,5 +1064,5 @@ document.getElementById('lbx').addEventListener('click',()=>lb.close());
 lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
 }
 </script>
-
-</body></html>
+</body>
+</html>
