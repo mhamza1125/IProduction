@@ -9,10 +9,10 @@
     (() => {
         let saved = null;
         try { saved = localStorage.getItem('theme'); } catch (e) {}
-        const theme = ['light', 'dim', 'dark'].includes(saved) ? saved : 'system';
-        const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.classList.toggle('dark', theme === 'dark' || theme === 'dim' || (theme === 'system' && systemDark));
-        document.documentElement.classList.toggle('dim', theme === 'dim');
+        // "dim" was a third theme until December 2026; it now means dark.
+        const dark = saved === 'dark' || saved === 'dim'
+            || (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', dark);
     })();
 </script>
 @vite(['resources/css/app.css', 'resources/js/app.js'])

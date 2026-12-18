@@ -292,3 +292,9 @@ Why things are built the way they are, per feature: the choice, the alternatives
 - **An item counts as in use when any of its variants is**, so every module's variant checks also protect the item. Drafts and setup records (quotations, receipts, expense heads, tax codes, departments…) count as use, because deleting what they point to breaks their pages.
 - **Only an Admin may give or remove the Admin role, or change an Admin's account**: Admin passes every permission check, so the "edit users" permission alone must not be able to grant it.
 - **The invoice subtotal is the amount before tax**, so Subtotal − Discount + Tax = Total also with tax-inclusive prices. Invoices posted before the change keep their stored figures.
+
+## Theme (December 2026)
+- **Two themes, Light and Dark; Dim was removed.** It differed too little from Dark to be worth checking every screen a third time. A saved "dim" is read as Dark, so nobody loses their setting.
+- **No "System" choice in the switch**, but the app follows the computer until the user picks a theme.
+- **One accent (steel blue) on greys.** Green, amber and red are kept for posted, warning and error, so a colour always means something.
+- **The company logo sits on a white plate in the navy top bar**, because customers upload logos made for white paper and a dark one would disappear.

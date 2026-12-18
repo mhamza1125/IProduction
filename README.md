@@ -21,7 +21,7 @@ Built with Laravel 13, Livewire 4, Alpine.js and Tailwind CSS 4 on MySQL 8.
 | Setup | First-run setup checklist, country packs (Pakistan, Generic), module editions, document numbering, approvals, custom fields, print-template designer, barcode labels, master-data import, opening balances. |
 | Operations | Nightly backups with a restore test and an optional second copy on another disk, alerts in the app when a backup or background job fails, health check at `/up` (database and storage), security headers, go-live import of opening balances, demo company for training. |
 | Standalone | No cloud or third-party service and no CDN: everything runs and is stored on your own server, and works without an internet connection. Email is optional (an SMTP server in Settings › Email) and off by default; notifications appear in the app. Passwords are reset by an administrator (Settings › Users). |
-| UI | Light, Dim and Dark themes, a phone area (`/m`) for the owner dashboard and approvals, keyboard shortcuts, Excel/CSV export on every list, a built-in user guide with videos. |
+| UI | Light and Dark themes, a phone area (`/m`) for the owner dashboard and approvals, keyboard shortcuts, Excel/CSV export on every list, a built-in user guide with videos. |
 
 ## Requirements
 

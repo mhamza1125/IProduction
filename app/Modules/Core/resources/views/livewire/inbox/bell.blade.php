@@ -1,6 +1,6 @@
 <div wire:poll.60s>
     @php $total = $alerts + $approvals; @endphp
-    <a href="{{ route('core.inbox') }}" wire:navigate class="relative flex rounded-md p-2 text-subtle hover:bg-hover hover:text-fg"
+    <a href="{{ route('core.inbox') }}" wire:navigate class="relative flex rounded-md p-2 hover:bg-topbar-hover hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
        title="{{ $alerts }} unread {{ str('alert')->plural($alerts) }}, {{ $approvals }} awaiting your approval">
         <x-icon name="bell" />
         @if ($total > 0)

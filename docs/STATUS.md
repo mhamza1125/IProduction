@@ -57,7 +57,8 @@ The modules and their scope are listed in `AGENTS.md`; the feature table is in `
    - **Profile history** for customers, vendors, employees and contractors (`ProfileSections`).
    - **Sign-in robustness:** an expired sign-in page returns to sign-in with a message, and POST-only addresses redirect.
    - **Demo data:** the demo company covers every module.
-   - **User guide:** with walkthrough videos (`public/guide`).
+   - **User guide:** with walkthrough videos (`public/guide`). Open: its screenshots still show the look before the December 2026 theme.
+   - **Theme of December 2026:** navy top bar, one blue accent, Light and Dark only (Dim removed).
    - **Integrity audit of December 2026:**
      - numbers are the highest stored number + 1, under a lock, with a retry;
      - locks on credit notes, rejections, PTC stages, bank matching, packing and draft deletes;

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New look: navy top bar, light grey sidebar, white cards and one steel-blue accent, in Light and Dark. The Dim theme and the theme menu are replaced by a sun and moon switch; anyone who used Dim now gets Dark.
 - User guide and videos at `public/guide` (static, works offline): opened from the Guide button in the top bar and the sign-in page; screenshots and videos load only when needed.
 - Profile history: every customer, vendor, employee and contractor profile shows its linked documents in tabs (overview, activity and one tab per kind of record) with totals per currency. Modules add sections through `ProfileSections::register()`.
 - Sign-in robustness: an expired page on sign-in, demo sign-in or sign-out now returns to the sign-in page with "Your session expired" instead of an error (419), and opening a POST-only address such as `/demo-login` redirects instead of showing "Method Not Allowed".

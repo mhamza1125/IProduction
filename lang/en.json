@@ -2282,7 +2282,6 @@
     "The licence allows :n active users. Deactivate a user or extend the licence.": "The licence allows :n active users. Deactivate a user or extend the licence.",
     "The licence decides which modules are enabled.": "The licence decides which modules are enabled.",
     "The Manager": "The Manager",
-    "Theme": "Theme",
     "The ordered stages each made item goes through.": "The ordered stages each made item goes through.",
     "The payment is reversed and the bills it paid are open again.": "The payment is reversed and the bills it paid are open again.",
     "The person who created a document cannot approve it.": "The person who created a document cannot approve it.",
@@ -2521,5 +2520,7 @@
     "{month} and {run} are filled in.": "{month} and {run} are filled in.",
     "− Payments not on the statement": "− Payments not on the statement",
     "Guide": "Guide",
-    "User guide and videos": "User guide and videos"
+    "User guide and videos": "User guide and videos",
+    "Dark theme": "Dark theme",
+    "Light or dark theme": "Light or dark theme"
 }

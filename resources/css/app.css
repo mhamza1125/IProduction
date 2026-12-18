@@ -13,12 +13,12 @@
     --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-    /* Brand colour (solid accents: primary buttons, focus rings, avatar). */
-    --color-brand-50: oklch(0.97 0.02 255);
-    --color-brand-100: oklch(0.93 0.04 255);
-    --color-brand-500: oklch(0.6 0.17 255);
-    --color-brand-600: oklch(0.53 0.19 258);
-    --color-brand-700: oklch(0.47 0.18 260);
+    /* Brand colour, steel blue (solid accents: primary buttons, focus rings, avatar). */
+    --color-brand-50: #eef3fd;
+    --color-brand-100: #dbe5f8;
+    --color-brand-500: #4274e8;
+    --color-brand-600: #1d4ed8;
+    --color-brand-700: #1a44bd;
 }
 
 /*
@@ -30,6 +30,9 @@
  */
 @theme inline {
     --color-page: var(--ui-page);
+    --color-topbar: var(--ui-topbar);
+    --color-topbar-fg: var(--ui-topbar-fg);
+    --color-topbar-hover: var(--ui-topbar-hover);
     --color-chrome: var(--ui-chrome);
     --color-surface: var(--ui-surface);
     --color-sunken: var(--ui-sunken);
@@ -53,79 +56,60 @@
 @layer base {
     :root {
         color-scheme: light;
-        --ui-page: oklch(0.975 0.005 262);        /* app background */
-        --ui-chrome: oklch(1 0 0);                /* sidebar and top bar */
-        --ui-surface: oklch(1 0 0);               /* cards, sidebar, top bar, tables */
-        --ui-sunken: oklch(0.965 0.006 262);      /* table heads, card footers, disabled fields */
-        --ui-raised: oklch(1 0 0);                /* menus, modals, toasts (plus shadow and ring) */
-        --ui-hover: oklch(0.955 0.008 262);       /* hovered rows and menu items */
-        --ui-selected: oklch(0.95 0.03 255);      /* active nav item, selected row */
-        --ui-selected-fg: oklch(0.45 0.17 260);
-        --ui-line: oklch(0.9 0.008 262);          /* dividers and card borders */
-        --ui-line-strong: oklch(0.66 0.012 262);  /* input, select and checkbox edges */
-        --ui-fg: oklch(0.21 0.015 262);           /* main text */
-        --ui-muted: oklch(0.45 0.015 262);        /* secondary text, table cells */
-        --ui-subtle: oklch(0.52 0.014 262);       /* captions, group headings, placeholders */
-        --ui-link: oklch(0.5 0.18 258);
-        --ui-danger: oklch(0.505 0.213 27.5);
-        --ui-success: oklch(0.527 0.154 150);
-        --ui-warning: oklch(0.555 0.163 49);
+        --ui-page: #f7f9fc;            /* app background */
+        --ui-topbar: #0f1f3d;          /* top bar: the one dark strip */
+        --ui-topbar-fg: #cdd7e8;
+        --ui-topbar-hover: #24375c;
+        --ui-chrome: #eef2f8;          /* sidebar, phone navigation */
+        --ui-surface: #ffffff;         /* cards, tables, inputs */
+        --ui-sunken: #f1f4f9;          /* table heads, card footers, disabled fields */
+        --ui-raised: #ffffff;          /* menus, modals, toasts (plus shadow and ring) */
+        --ui-hover: #e3e9f2;           /* hovered rows and menu items */
+        --ui-selected: #d6e2f8;        /* active nav item, selected row */
+        --ui-selected-fg: #14357f;
+        --ui-line: #d8dee7;            /* dividers and card borders */
+        --ui-line-strong: #7d8ba0;     /* input, select and checkbox edges */
+        --ui-fg: #111827;              /* main text */
+        --ui-muted: #3f4d63;           /* secondary text, table cells */
+        --ui-subtle: #526075;          /* captions, group headings, placeholders */
+        --ui-link: #1d4ed8;
+        --ui-danger: #b42318;
+        --ui-success: #14703d;
+        --ui-warning: #9a4a00;
         --ui-primary: var(--color-brand-600);
         --ui-primary-hover: var(--color-brand-700);
     }
 
+    /* Page, sidebar, cards and pop-ups get lighter step by step, so each layer is easy to tell apart. */
     .dark {
-        color-scheme: dark;                        /* native selects, date pickers, scrollbars */
-        --ui-page: oklch(0.19 0.012 262);
-        --ui-chrome: oklch(0.225 0.014 262);
-        --ui-surface: oklch(0.225 0.014 262);
-        --ui-sunken: oklch(0.205 0.013 262);
-        --ui-raised: oklch(0.27 0.016 262);
-        --ui-hover: oklch(0.3 0.016 262);
-        --ui-selected: oklch(0.32 0.06 258);
-        --ui-selected-fg: oklch(0.82 0.1 255);
-        --ui-line: oklch(0.33 0.015 262);
-        --ui-line-strong: oklch(0.55 0.015 262);
-        --ui-fg: oklch(0.95 0.005 262);
-        --ui-muted: oklch(0.78 0.012 262);
-        --ui-subtle: oklch(0.7 0.014 262);
-        --ui-link: oklch(0.75 0.13 255);
-        --ui-danger: oklch(0.704 0.191 22.2);
-        --ui-success: oklch(0.792 0.209 151.7);
-        --ui-warning: oklch(0.828 0.189 84.4);
-        --ui-primary: oklch(0.55 0.18 258);
-        --ui-primary-hover: oklch(0.5 0.18 260);
-    }
+        color-scheme: dark;            /* native selects, date pickers, scrollbars */
+        --ui-page: #0e131b;
+        --ui-topbar: #0b1a33;
+        --ui-topbar-fg: #cdd7e8;
+        --ui-topbar-hover: #1f2f4d;
+        --ui-chrome: #111824;
+        --ui-surface: #18202d;
+        --ui-sunken: #131a25;
+        --ui-raised: #222d3f;
+        --ui-hover: #293650;
+        --ui-selected: #24365a;
+        --ui-selected-fg: #c4d7ff;
+        --ui-line: #2c3749;
+        --ui-line-strong: #6f7f99;
+        --ui-fg: #e9edf4;
+        --ui-muted: #bcc6d5;
+        --ui-subtle: #a3b0c2;
+        --ui-link: #8fb4ff;
+        --ui-danger: #ff9385;
+        --ui-success: #74cf9a;
+        --ui-warning: #f5b94d;
+        --ui-primary: #2f5fd0;
+        --ui-primary-hover: #2852b8;
 
-    /*
-     * Dim: its own theme, not a lighter Dark. Warm graphite ("stone") instead of
-     * Dark's cool slate, and a different depth model: a deeper frame (sidebar and
-     * top bar) around a mid-tone page with clearly lifted cards. The accent is a
-     * softened periwinkle of the brand blue; status colours are calmer pastels.
-     * <html> carries "dark" and "dim" so dark: variants (alert and badge tints)
-     * still apply. Text is at least 4.5:1 on every surface it sits on, form
-     * control edges 3.3:1.
-     */
-    .dark.dim {
-        --ui-chrome: oklch(0.3 0.0065 70);
-        --ui-page: oklch(0.35 0.0055 70);
-        --ui-sunken: oklch(0.38 0.006 70);
-        --ui-surface: oklch(0.41 0.0065 70);
-        --ui-raised: oklch(0.45 0.007 70);
-        --ui-hover: oklch(0.455 0.008 70);
-        --ui-selected: oklch(0.475 0.05 262);
-        --ui-selected-fg: oklch(0.93 0.045 262);
-        --ui-line: oklch(0.505 0.007 70);
-        --ui-line-strong: oklch(0.7 0.007 70);
-        --ui-fg: oklch(0.965 0.01 85);
-        --ui-muted: oklch(0.885 0.01 80);
-        --ui-subtle: oklch(0.85 0.009 75);
-        --ui-link: oklch(0.865 0.075 262);
-        --ui-danger: oklch(0.86 0.08 28);
-        --ui-success: oklch(0.86 0.1 155);
-        --ui-warning: oklch(0.88 0.11 82);
-        --ui-primary: oklch(0.55 0.135 262);
-        --ui-primary-hover: oklch(0.51 0.135 262);
+        /* The framework's own pagination view uses raw greys; point them at this theme. */
+        --color-gray-500: var(--ui-subtle);
+        --color-gray-600: var(--ui-line-strong);
+        --color-gray-800: var(--ui-surface);
     }
 
     html {
