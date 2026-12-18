@@ -121,6 +121,28 @@
         font-variant-numeric: tabular-nums;
     }
 
+    /* A thin scrollbar whose track takes the colour of whatever is behind it. */
+    .thin-scroll {
+        --thumb: color-mix(in srgb, var(--ui-line-strong) 55%, transparent);
+    }
+    .thin-scroll::-webkit-scrollbar {
+        width: 6px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+        border-radius: 3px;
+        background: var(--thumb);
+    }
+    .thin-scroll:hover::-webkit-scrollbar-thumb {
+        background: var(--ui-line-strong);
+    }
+    /* Firefox has no ::-webkit-scrollbar. Set these only there: Chrome and Edge would drop the rules above. */
+    @supports not selector(::-webkit-scrollbar) {
+        .thin-scroll {
+            scrollbar-width: thin;
+            scrollbar-color: var(--thumb) transparent;
+        }
+    }
+
     [x-cloak] {
         display: none !important;
     }

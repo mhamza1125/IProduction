@@ -29,7 +29,7 @@
             </button>
         </div>
 
-        <nav class="flex-1 space-y-1 overflow-y-auto border-e border-line px-3 py-4" aria-label="{{ __('Main') }}">
+        <nav class="thin-scroll flex-1 space-y-1 overflow-y-auto border-e border-line px-3 py-4" aria-label="{{ __('Main') }}">
             <div class="space-y-0.5 pb-3">
                 <x-nav.link :href="route('dashboard')" :active="request()->routeIs('dashboard')" icon="home">{{ __('Dashboard') }}</x-nav.link>
             </div>

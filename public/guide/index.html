@@ -39,9 +39,14 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--soft);bord
 .muted{color:var(--muted)}
 
 /* side menu: every topic, always in the same place */
-.side{position:fixed;inset:0 auto 0 0;width:var(--side);background:var(--nav);color:var(--navink);overflow-y:auto;box-shadow:1px 0 var(--navline);padding:14px 12px 32px;z-index:30;scrollbar-width:thin;scrollbar-color:var(--navmuted) transparent}
+.side{position:fixed;inset:0 auto 0 0;width:var(--side);background:var(--nav);color:var(--navink);display:flex;flex-direction:column;box-shadow:1px 0 var(--navline);z-index:30;}
+.topics{flex:1;overflow-y:auto;padding:8px 12px 32px;--thumb:color-mix(in srgb,var(--navmuted) 45%,transparent)}
+.topics::-webkit-scrollbar{width:6px}
+.topics::-webkit-scrollbar-thumb{border-radius:3px;background:var(--thumb)}
+.topics:hover::-webkit-scrollbar-thumb{background:var(--navmuted)}
+@supports not selector(::-webkit-scrollbar){.topics{scrollbar-width:thin;scrollbar-color:var(--thumb) transparent}}
 .side :focus-visible{outline-color:var(--navhead)}
-.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-size:16px;position:sticky;top:-14px;z-index:1;height:var(--bar);margin:-14px -12px 8px;padding:0 20px;background:var(--brand)}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-size:16px;flex:none;height:var(--bar);padding:0 20px;background:var(--brand)}
 .brand:focus-visible{outline-color:#fff;outline-offset:-4px}
 .brand b{color:inherit}
 .brand svg{width:32px;height:32px;padding:6px;border-radius:6px;background:var(--navlogo);color:#fff;flex:none}
@@ -70,11 +75,11 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--soft);bord
 .results a:hover,.results a:focus{background:var(--soft)}
 .results b{display:block;font-weight:600}.results span{font-size:13.5px;color:var(--muted)}
 .results p{margin:8px 12px;color:var(--muted);font-size:14px}
-.look{position:relative;margin-left:auto;flex:none;display:flex;align-items:center;justify-content:space-between;width:68px;height:36px;padding:0 9px;border:1px solid light-dark(#4a5d80,#3a4d73);border-radius:18px;background:var(--topsoft);color:#fff;cursor:pointer}
+.look{position:relative;margin-left:auto;flex:none;display:flex;align-items:center;gap:4px;width:66px;height:36px;padding:0 3px;border:1px solid light-dark(#4a5d80,#3a4d73);border-radius:18px;background:var(--topsoft);color:#fff;cursor:pointer}
 .look:hover{border-color:#fff}
 .look::before{content:"";position:absolute;left:3px;top:3px;width:28px;height:28px;border-radius:50%;background:#fff;transition:transform .18s}
 .look[aria-checked=true]::before{transform:translateX(32px)}
-.look svg{position:relative;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.look svg{position:relative;flex:none;width:28px;height:28px;padding:5px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .look[aria-checked=false] .sun,.look[aria-checked=true] .moon{color:#0f1f3d}
 .back{color:#fff;flex:none;font-size:14.5px;font-weight:600;text-decoration:none;white-space:nowrap;padding:8px 12px;border-radius:6px}
 .back:hover{background:var(--topsoft)}
@@ -231,6 +236,7 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
 <body>
 <nav class="side" id="side" aria-label="Guide topics">
 <a class="brand" href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 6.04A8.97 8.97 0 0 0 6 3.75c-1.05 0-2.06.18-3 .51v14.25A9 9 0 0 1 6 18c2.3 0 4.4.87 6 2.29m0-14.25a8.97 8.97 0 0 1 6-2.29c1.05 0 2.06.18 3 .51v14.25A9 9 0 0 0 18 18a8.97 8.97 0 0 0-6 2.29m0-14.25v14.25"/></svg><span><b>IProduction</b> guide</span></a>
+<div class="topics">
 <div><button class="grp" type="button" aria-expanded="true" aria-controls="g0">Start</button><ul id="g0"><li><a href="#home">Start here</a></li><li><a href="#videos">Videos</a></li><li><a href="#what">What IProduction does</a></li><li><a href="#rules">Four rules to know</a></li><li><a href="#roles">Who does what</a></li></ul></div>
 <div><button class="grp" type="button" aria-expanded="true" aria-controls="g1">Learn the screens</button><ul id="g1"><li><a href="#signin">Sign in</a></li><li><a href="#layout">Find your way around</a></li><li><a href="#tiles">The dashboard</a></li><li><a href="#inbox">Inbox and approvals</a></li><li><a href="#lists">Lists: search and filter</a></li><li><a href="#docpage">Document pages</a></li><li><a href="#forms">Fill in a form</a></li><li><a href="#profile">Your profile and password</a></li><li><a href="#mobile">Phone view and dark theme</a></li></ul></div>
 <div><button class="grp" type="button" aria-expanded="true" aria-controls="g2">Do a task</button><ul id="g2"><li><a href="#wf-o2c">Sell: order to payment</a></li><li><a href="#wf-p2p">Buy: order to payment</a></li><li><a href="#wf-ptc">Make a batch</a></li><li><a href="#wf-payroll">Run monthly payroll</a></li><li><a href="#wf-returns">Customer return or credit</a></li><li><a href="#wf-cheques">Handle cheques</a></li><li><a href="#wf-convert">Convert foreign currency</a></li><li><a href="#wf-count">Count and correct stock</a></li><li><a href="#wf-exit">An employee leaves</a></li><li><a href="#wf-month">Close the month</a></li></ul></div>
@@ -239,6 +245,7 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
 <div><button class="grp" type="button" aria-expanded="true" aria-controls="g5">Reports</button><ul id="g5"><li><a href="#r-use">Run a report</a></li><li><a href="#reports-list">All reports</a></li><li><a href="#calc">How figures are worked out</a></li></ul></div>
 <div><button class="grp" type="button" aria-expanded="true" aria-controls="g6">For administrators</button><ul id="g6"><li><a href="#a-setup">First-time setup</a></li><li><a href="#a-company">Company settings</a></li><li><a href="#a-users">Users and roles</a></li><li><a href="#a-lists">Lists used in forms</a></li><li><a href="#a-golive">Opening balances</a></li></ul></div>
 <div><button class="grp" type="button" aria-expanded="true" aria-controls="g7">Help</button><ul id="g7"><li><a href="#faq">Common questions</a></li><li><a href="#glossary">Glossary</a></li></ul></div>
+</div>
 </nav>
 <button class="shade" id="shade" type="button" aria-label="Close menu" hidden></button>
 <div class="page">
@@ -985,7 +992,7 @@ function show(){
   links.forEach((a,n)=>n===i?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   const cur=links[i],ul=cur.closest('ul');
   if(ul.hidden)fold(document.querySelector(`[aria-controls=${ul.id}]`),true);
-  const r=cur.getBoundingClientRect();if(r.top<60||r.bottom>innerHeight-20)side.scrollTop+=r.top-innerHeight/2;
+  const r=cur.getBoundingClientRect();if(r.top<60||r.bottom>innerHeight-20)side.querySelector('.topics').scrollTop+=r.top-innerHeight/2;
   const step=(n,w,c)=>order[n]?`<a class="${c}" href="#${order[n]}"><span>${w}</span><b>${label[order[n]]}</b></a>`:'';
   pn.innerHTML=t.id==='home'?'':step(i-1,'Previous','')+step(i+1,'Next','nx');
   document.title=(t.id==='home'?'':label[t.id]+' · ')+'IProduction user guide';
