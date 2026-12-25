@@ -29,6 +29,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $rate
  * @property string|null $unit_cost
  * @property string $value
+ * @property string|null $grni_open value still in Goods Received Not Invoiced (NULL: posted before GRNI)
  * @property int $location_id
  * @property int|null $stage_id
  * @property int|null $lot_id
@@ -51,7 +52,7 @@ class GoodsReceiptLine extends Model
 
         return [
             'ordered_qty' => $q, 'previously_accepted_qty' => $q, 'received_qty' => $q, 'accepted_qty' => $q, 'rejected_qty' => $q,
-            'extra_qty' => $q, 'stock_qty' => $q, 'payable_qty' => $q, 'rate' => $q, 'unit_cost' => $q, 'value' => 'decimal:2',
+            'extra_qty' => $q, 'stock_qty' => $q, 'payable_qty' => $q, 'rate' => $q, 'unit_cost' => $q, 'value' => 'decimal:2', 'grni_open' => 'decimal:2',
             'billed_qty' => $q, 'returned_qty' => $q,
         ];
     }

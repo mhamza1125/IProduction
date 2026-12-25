@@ -33,7 +33,7 @@ Route::middleware('auth')->prefix('finance')->name('finance.')->group(function (
             }
         }
         abort(403);
-    })->name('setup');
+    })->middleware('can:tax_codes.view')->name('setup');
     Route::get('taxes', Taxes\Index::class)->middleware('can:tax_codes.view')->name('taxes');
     Route::get('bank-reconciliation', BankReconciliation\Index::class)->middleware('can:bank_reconciliations.view')->name('bank-reconciliation');
     Route::get('budgets', Budgets\Index::class)->middleware('can:budgets.view')->name('budgets.index');

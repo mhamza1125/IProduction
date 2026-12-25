@@ -7,6 +7,7 @@ use App\Modules\Core\Services\Settings;
 use App\Modules\Finance\Models\ExchangeRate;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
+use App\Support\Format;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
@@ -43,7 +44,7 @@ class ExchangeRates
 
     public function requireRate(string $currency, CarbonInterface $date): string
     {
-        return $this->rateOn($currency, $date) ?? throw new DocumentException("No exchange rate for {$currency} on or before ".$date->format('Y-m-d').'. Add it in Finance › Exchange Rates.');
+        return $this->rateOn($currency, $date) ?? throw new DocumentException("No exchange rate for {$currency} on or before ".Format::date($date).'. Type the rate on the document, or add it in Finance › Finance Setup › Exchange rates.');
     }
 
     public function set(string $currency, CarbonInterface $date, string $rate, string $source = 'manual'): ExchangeRate

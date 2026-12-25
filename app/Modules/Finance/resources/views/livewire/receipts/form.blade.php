@@ -6,6 +6,12 @@
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <x-select :label="__('Customer')" wire:model.live="customer_id" :options="$customers" :placeholder="__('Choose…')" required class="lg:col-span-2" />
                 <x-date-input :label="__('Date')" wire:model="receipt_date" required />
+                @php($fxCurrency = $customer_id ? \App\Modules\People\Models\Customer::query()->whereKey($customer_id)->value('currency_code') : null)
+                @if ($fxCurrency && $fxCurrency !== base_currency() && app(\App\Modules\Finance\Services\ExchangeRates::class)->enabled())
+                    @php($tableRate = app(\App\Modules\Finance\Services\ExchangeRates::class)->rateOn($fxCurrency, \Illuminate\Support\Carbon::parse(\App\Support\Dates::isYmd($receipt_date) ? $receipt_date : now())))
+                    <x-input type="number" step="any" min="0" :label="__('Exchange rate (:base per 1 :currency)', ['base' => base_currency(), 'currency' => $fxCurrency])" wire:model="exchange_rate"
+                        :placeholder="$tableRate ?? ''" :help="$tableRate ? __('Empty: the rate on the date (:rate).', ['rate' => $tableRate]) : __('No rate on this date yet: type it here or add it in Finance Setup › Exchange rates.')" />
+                @endif
                 <x-input :label="'Amount cleared'.($customer ? ' ('.$customer->currency_code.')' : '')" type="number" step="any" min="0" wire:model.blur="amount" required />
                 <x-select :label="__('Deposit account')" wire:model="money_account_id" :options="$accounts" :placeholder="$customer ? 'Choose a '.$customer->currency_code.' account…' : 'Choose a customer first'" required class="lg:col-span-2" />
                 <x-input :label="__('Reference')" wire:model="reference" />

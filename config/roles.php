@@ -99,6 +99,7 @@ return [
                 'bank_file_templates.view', 'bank_file_templates.create', 'bank_file_templates.edit', 'bank_file_templates.delete',
                 'payroll.view', 'payroll.create', 'payroll.edit', 'payroll.delete', 'payroll.print', 'payroll.export',
                 'payroll_policies.view', 'payroll_statutory.view', 'payroll_statutory.edit',
+                'pay_setup.view', 'pay_setup.create', 'pay_setup.edit', 'pay_setup.delete',
                 'salary.view', 'salary.edit', 'ledgers.view', 'worker_rates.view', 'worker_rates.export', 'reports.view',
                 // Piece rates are pay: HR sets them (they need salary.view to see them).
                 'worker_rates.create', 'worker_rates.edit', 'worker_rates.delete',

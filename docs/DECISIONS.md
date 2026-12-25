@@ -326,3 +326,17 @@ Why things are built the way they are, per feature: the choice, the alternatives
 - **Closing per currency:** foreign documents stay in their currency, so each currency's income and expenses close to Retained Earnings in that currency. With FX accounting on, the lines carry their exact base amounts, so base balances close to zero too.
 - **The cash close is a count with a second-person sign-off and a lock on that cash account only**, like Odoo's point-of-sale session close. Banks are closed by bank reconciliation instead. The general period lock stays a separate, deliberate last step on the checklist, because a cash count must not freeze every other account.
 - **The trial balance's totals add only the accounts at the bottom of what is shown**, so groups are not counted twice. A group that took postings before it became a group adds its own part, so old data still balances.
+
+## Standardization, Stage 5: accounting treatments (December 2026)
+- **GRNI has no party.** The vendor is owed when the bill arrives, as in ERPNext and SAP Business One. Which receipts are waiting for bills is answered by the new report from `grni_open` per receipt line, not by a party ledger.
+- **Receipts posted before GRNI keep crediting the vendor** (NULL `grni_open`), because moving their value now would double-count what their bills or payments already settled.
+- **FX accounting is on for new companies only.** Switching it on for an installation that has posted would value its history at rates it never entered. The existing switch (with its backfill) is left for the company to use deliberately.
+- **Gratuity accrual is the usual payroll approximation** (salary ÷ 30 × days per year ÷ 12 each month), not an actuarial valuation. IAS 19 strictly needs actuarial measurement for a defined-benefit gratuity, so the company's accountant should true it up yearly; that is listed for the accountant in the pull request.
+- **The provision is one account without a party.** Each payroll line stores its accrual, so the final settlement knows each employee's accrued amount without employee ledgers showing a provision as money owed today.
+
+## Standardization, Stage 6: payroll and attendance (December 2026)
+- **Pay components are assigned with dates, not edited in place**, as Frappe HR's salary structure assignments are. A raise or a new allowance is a new assignment from a date, so past payroll can always be explained.
+- **One Pay Setup page** for components, shifts, holidays and weekly off days, rather than four more HR menu links, because these are set up rarely.
+- **Shift resolution is employee → department → company.** Frappe HR uses employee then default, and Zoho People assigns by department, so the combination is the common superset.
+- **Early-leave deduction is a policy option, off for existing policies.** Turning it on everywhere would change existing employees' pay without anyone choosing to.
+- **Absent days are a separate attendance field** rather than being added to unpaid leave, so the payslip shows "Absent days" and "Unpaid leave" apart, and leave balances stay untouched.

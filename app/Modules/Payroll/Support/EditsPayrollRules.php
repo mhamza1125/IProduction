@@ -21,6 +21,9 @@ trait EditsPayrollRules
 
     public bool $deduct_late_hours = true;
 
+    /** Deduct early leaving (after the shift's early-leave grace) at the hourly rate. */
+    public bool $deduct_early_leave = true;
+
     public string $late_method = 'hourly';
 
     public int $late_grace_minutes = 0;
@@ -50,6 +53,7 @@ trait EditsPayrollRules
         $this->daily_hours = $policy->dailyHours;
         $this->deduct_unpaid_days = $policy->deductUnpaidDays;
         $this->deduct_late_hours = $policy->deductLateHours;
+        $this->deduct_early_leave = $policy->deductEarlyLeave;
         $this->late_method = $policy->lateMethod;
         $this->late_grace_minutes = $policy->lateGraceMinutes;
         $this->lates_per_day = $policy->latesPerDay;
@@ -72,6 +76,7 @@ trait EditsPayrollRules
             'daily_hours' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:24'],
             'deduct_unpaid_days' => ['boolean'],
             'deduct_late_hours' => ['boolean'],
+            'deduct_early_leave' => ['boolean'],
             'late_method' => ['required', Rule::in(array_keys(PayrollPolicy::LATE_METHODS))],
             'late_grace_minutes' => ['required', 'integer', 'between:0,240'],
             'lates_per_day' => ['required', 'integer', 'between:1,31'],

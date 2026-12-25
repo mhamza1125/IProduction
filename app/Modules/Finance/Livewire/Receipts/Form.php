@@ -43,6 +43,9 @@ class Form extends Component
 
     public string $notes = '';
 
+    /** Exchange rate for a foreign-currency receipt (FX accounting); empty = the rate table's rate on the date. */
+    public string $exchange_rate = '';
+
     /** @var list<array{gl_account_id: int|string|null, amount: string, memo: string}> */
     public array $deductions = [];
 
@@ -56,6 +59,7 @@ class Form extends Component
             $this->receipt = $receipt;
             $this->fill($receipt->only(['customer_id', 'money_account_id']));
             $this->receipt_date = $receipt->receipt_date->format('Y-m-d');
+            $this->exchange_rate = (string) ($receipt->exchange_rate ?? '');
             $this->amount = (string) $receipt->amount;
             $this->reference = (string) $receipt->reference;
             $this->cheque_no = (string) $receipt->cheque_no;
@@ -98,6 +102,7 @@ class Form extends Component
             'customer_id' => ['required', Rule::exists('customers', 'id')->whereNull('deleted_at')
                 ->where(fn ($q) => $q->where('is_active', true)->orWhere('id', $this->receipt?->customer_id))],
             'receipt_date' => ['required', 'date'],
+            'exchange_rate' => ['nullable', 'numeric', 'gt:0'],
             'amount' => ['required', 'numeric', 'gt:0'],
             'money_account_id' => [Rule::requiredIf(! $this->cheque_in_hand), 'nullable', 'exists:money_accounts,id'],
             'cheque_no' => [Rule::requiredIf($this->cheque_in_hand), 'nullable', 'string', 'max:30'],
@@ -118,7 +123,7 @@ class Form extends Component
             }
         }
         try {
-            $receipt = $receipts->save($this->receipt, ['receipt_date' => $this->receipt_date, 'customer_id' => $this->customer_id, 'amount' => $this->amount,
+            $receipt = $receipts->save($this->receipt, ['receipt_date' => $this->receipt_date, 'customer_id' => $this->customer_id, 'amount' => $this->amount, 'exchange_rate' => $this->exchange_rate,
                 'money_account_id' => $this->money_account_id, 'reference' => $this->reference, 'notes' => $this->notes,
                 'cheque_no' => $this->cheque_no, 'cheque_bank' => $this->cheque_bank, 'cheque_date' => $this->cheque_date, 'cheque_in_hand' => $this->cheque_in_hand], $this->deductions, $alloc);
         } catch (DocumentException $e) {

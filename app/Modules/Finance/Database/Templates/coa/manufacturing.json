@@ -95,6 +95,13 @@
             "system_key": "accounts_payable"
         },
         {
+            "code": "2150",
+            "name": "Goods Received Not Invoiced",
+            "type": "liability",
+            "term": "current",
+            "system_key": "grni"
+        },
+        {
             "code": "2200",
             "name": "Contractor Payable",
             "type": "liability",
@@ -149,6 +156,13 @@
             "type": "liability",
             "term": "non_current",
             "system_key": "provident_fund"
+        },
+        {
+            "code": "2550",
+            "name": "Gratuity Provision",
+            "type": "liability",
+            "term": "non_current",
+            "system_key": "gratuity_provision"
         },
         {
             "code": "3100",

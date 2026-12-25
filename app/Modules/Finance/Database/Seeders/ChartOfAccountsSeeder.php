@@ -33,6 +33,7 @@ class ChartOfAccountsSeeder extends Seeder
         'accumulated_depreciation' => ['1690', 'Accumulated Depreciation', 'asset', 'non_current'],
         // Liabilities
         'accounts_payable' => ['2100', 'Accounts Payable', 'liability'],
+        'grni' => ['2150', 'Goods Received Not Invoiced', 'liability'],
         'contractor_payable' => ['2200', 'Contractor Payable', 'liability'],
         'wages_payable' => ['2300', 'Wages and Salaries Payable', 'liability'],
         'customer_advances' => ['2400', 'Customer Advances', 'liability'],
@@ -41,6 +42,7 @@ class ChartOfAccountsSeeder extends Seeder
         'salary_tax_payable' => ['2520', 'Salary Tax Payable', 'liability'],
         'contributions_payable' => ['2530', 'EOBI and Social Security Payable', 'liability'],
         'provident_fund' => ['2540', 'Provident Fund Payable', 'liability', 'non_current'],
+        'gratuity_provision' => ['2550', 'Gratuity Provision', 'liability', 'non_current'],
         // Equity
         'owner_capital' => ['3100', 'Owner Capital', 'equity'],
         'retained_earnings' => ['3200', 'Retained Earnings', 'equity'],

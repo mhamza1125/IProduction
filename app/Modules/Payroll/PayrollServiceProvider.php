@@ -101,6 +101,7 @@ class PayrollServiceProvider extends ModuleServiceProvider
             new PermissionSet('advances', 'Salary advances', PermissionSet::DOCUMENT, 'HR'),
             new PermissionSet('payroll', 'Payroll', [...PermissionSet::DOCUMENT, 'override'], 'HR'),
             new PermissionSet('payroll_policies', 'Payroll policies', ['view', 'create', 'edit', 'delete'], 'HR'),
+            new PermissionSet('pay_setup', 'Pay setup: allowances and deductions, shifts, holidays', ['view', 'create', 'edit', 'delete'], 'HR'),
             // Income tax tables, contribution schemes and their members (P24).
             new PermissionSet('payroll_statutory', 'Payroll taxes and contributions', ['view', 'edit'], 'HR'),
             // Leave and final settlement (P26). leave.override approves more paid leave than the balance.
@@ -129,6 +130,7 @@ class PayrollServiceProvider extends ModuleServiceProvider
             new NavItem('Attendance', 'payroll.attendance', 'calendar', 'attendance.view', 'HR', 700),
             new NavItem('Payroll', 'payroll.runs.index', 'banknotes', 'payroll.view', 'HR', 710, 'payroll.runs.*'),
             new NavItem('Payroll Policies', 'payroll.policies', 'list', 'payroll_policies.view', 'HR', 715),
+            new NavItem('Pay Setup', 'payroll.pay-setup', 'cog', 'pay_setup.view', 'HR', 714),
             new NavItem('Taxes & Contributions', 'payroll.statutory', 'scale', 'payroll_statutory.view', 'HR', 716),
             new NavItem('Leave', 'payroll.leave.index', 'calendar', 'leave.view', 'HR', 702, 'payroll.leave.*'),
             new NavItem('Final Settlements', 'payroll.settlements.index', 'briefcase', 'final_settlements.view', 'HR', 735, 'payroll.settlements.*'),

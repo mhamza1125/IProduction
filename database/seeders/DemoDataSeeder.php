@@ -402,6 +402,12 @@ class DemoDataSeeder extends Seeder
         $this->money['usd'] = $accounts->create(['name' => 'Meezan Bank USD', 'type' => MoneyAccount::BANK, 'currency_code' => 'USD', 'bank_name' => 'Meezan Bank', 'account_number' => '0000-0000002']);
         $this->money['eur'] = $accounts->create(['name' => 'Meezan Bank EUR', 'type' => MoneyAccount::BANK, 'currency_code' => 'EUR', 'bank_name' => 'Meezan Bank', 'account_number' => '0000-0000003']);
 
+        // Exchange rates (P8): foreign documents are recorded at the rate on their date (FX accounting is on).
+        foreach (['USD' => ['279.10', '279.50'], 'EUR' => ['301.40', '302.10'], 'GBP' => ['354.80', '355.40'], 'AED' => ['75.90', '76.10']] as $currency => [$september, $november]) {
+            app(ExchangeRates::class)->set($currency, Carbon::parse('2026-08-01'), $september);
+            app(ExchangeRates::class)->set($currency, Carbon::parse('2026-11-01'), $november);
+        }
+
         $moves = app(MoneyMovements::class);
         $moves->postVoucher($this->approve($moves->saveVoucher(null, ['voucher_date' => '2026-09-01', 'description' => 'Owner capital introduced'], [
             ['account' => 'money:'.$this->money['pkr']->id, 'debit' => '8000000'],
@@ -796,11 +802,6 @@ class DemoDataSeeder extends Seeder
             [['item_variant_id' => $this->variants['football']->id, 'quantity' => '2000', 'unit_price' => '7.20'], ['item_variant_id' => $this->variants['keeper']->id, 'quantity' => '500', 'unit_price' => '9.50']]));
         $quotes->save(null, ['customer_id' => $this->customers['gulf']->id, 'quote_date' => '2026-11-20', 'valid_until' => '2027-01-15'],
             [['item_variant_id' => $this->variants['football']->id, 'quantity' => '1000', 'unit_price' => '7.00']]);
-
-        // Reference exchange rates (P8); FX accounting itself stays off.
-        foreach (['USD' => '279.50', 'EUR' => '302.10', 'GBP' => '355.40', 'AED' => '76.10'] as $currency => $rate) {
-            app(ExchangeRates::class)->set($currency, $date('2026-11-01'), $rate);
-        }
 
         // Cost centres (P11).
         $dimension = Dimension::query()->create(['slot' => 1, 'name' => 'Department', 'is_active' => true]);

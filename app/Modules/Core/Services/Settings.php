@@ -47,6 +47,7 @@ class Settings
         'payroll.daily_hours' => '8',
         'payroll.deduct_unpaid_days' => true,
         'payroll.deduct_late_hours' => true,
+        'payroll.deduct_early_leave' => false,
         // Overtime = hours × hourly rate × multiplier, salaried employees only.
         'payroll.overtime_multiplier' => '1',
         // Further payroll rules: defaults are in App\Modules\Payroll\Support\PayrollPolicy::SETTINGS.

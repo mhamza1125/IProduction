@@ -6,6 +6,7 @@ use App\Modules\Core\Models\Unit;
 use App\Modules\Core\Services\DocumentNumber;
 use App\Modules\Finance\Actions\AllocateAdvance;
 use App\Modules\Finance\Actions\PostPayment;
+use App\Modules\Finance\Models\GlAccount;
 use App\Modules\Finance\Models\MoneyAccount;
 use App\Modules\Finance\Models\Payment;
 use App\Modules\Finance\Services\JournalEntry;
@@ -79,7 +80,7 @@ it('changes nothing when a purchase order is approved: only receipts move stock 
     expect(fn () => $po->lines()->first()->update(['quantity' => '5']))->toThrow(DocumentException::class);
 });
 
-it('receives part of an order: lot in, Dr Inventory / Cr Accounts Payable', function () {
+it('receives part of an order: lot in, Dr Inventory / Cr Goods Received Not Invoiced', function () {
     $po = approvedPo();
     $grn = receive($po, '60', '60');
 
@@ -87,7 +88,7 @@ it('receives part of an order: lot in, Dr Inventory / Cr Accounts Payable', func
     expect($line->lot->origin)->toBe('purchased')->and($line->lot->vendor_id)->toBe($this->vendor->id)
         ->and($line->unit_cost)->toBe('20.0000')
         ->and($this->stock->onHand($this->variant->id))->toBe('60.0000')
-        ->and($this->ledgers->partyBalance($this->vendor))->toBe('-1200.00')
+        ->and($this->ledgers->partyBalance($this->vendor))->toBe('0.00')->and($this->ledgers->accountBalance(GlAccount::system('grni')))->toBe('-1200.00')
         ->and($po->fresh()->status)->toBe('partly_received')
         ->and($po->lines()->first()->outstanding())->toBe('40.0000');
 
@@ -127,12 +128,12 @@ it('handles rejected goods: returned ones never enter stock, kept ones go to Rej
 
     expect($this->stock->onHand($this->variant->id))->toBe('45.0000')
         ->and($this->stock->onHand($this->variant->id, status: StockStatus::REJECTED))->toBe('0.0000')
-        ->and($this->ledgers->partyBalance($this->vendor))->toBe('-900.00');
+        ->and($this->ledgers->partyBalance($this->vendor))->toBe('0.00')->and($this->ledgers->accountBalance(GlAccount::system('grni')))->toBe('-900.00');
 
     receive($po, '10', '7', '3', ['rejected_action' => 'keep']);
 
     expect($this->stock->onHand($this->variant->id, status: StockStatus::REJECTED))->toBe('3.0000')
-        ->and($this->ledgers->partyBalance($this->vendor))->toBe('-1100.00');
+        ->and($this->ledgers->partyBalance($this->vendor))->toBe('0.00')->and($this->ledgers->accountBalance(GlAccount::system('grni')))->toBe('-1100.00');
 });
 
 it('handles 105 received against an order of 100 with each option', function (?string $action, string $stock, string $payable, string $unitCost) {
@@ -144,7 +145,7 @@ it('handles 105 received against an order of 100 with each option', function (?s
         ->and($line->payable_qty)->toBe($payable)
         ->and($line->unit_cost)->toBe($unitCost)
         ->and($line->extra_qty)->toBe('5.0000')
-        ->and($this->ledgers->partyBalance($this->vendor))->toBe('-'.number_format((float) $payable * 20, 2, '.', ''))
+        ->and($this->ledgers->partyBalance($this->vendor))->toBe('0.00')->and($this->ledgers->accountBalance(GlAccount::system('grni')))->toBe('-'.number_format((float) $payable * 20, 2, '.', ''))
         ->and($po->fresh()->status)->toBe('received');
 })->with([
     'accept and pay' => ['accept_pay', '105.0000', '105.0000', '20.0000'],
@@ -174,7 +175,7 @@ it('converts order units to stock units: 10 dozen at 240 = 120 pieces at 20', fu
 
     expect($this->stock->onHand($this->variant->id))->toBe('120.0000')
         ->and(Lot::first()->unit_cost)->toBe('20.0000')
-        ->and($this->ledgers->partyBalance($this->vendor))->toBe('-2400.00');
+        ->and($this->ledgers->partyBalance($this->vendor))->toBe('0.00')->and($this->ledgers->accountBalance(GlAccount::system('grni')))->toBe('-2400.00');
 });
 
 it('bills received goods, posts only extras, and blocks billing more than received', function () {
@@ -236,7 +237,7 @@ it('does not let a payment exceed the cash balance', function () {
     app(PostPayment::class)($payment);
 })->throws(DocumentException::class, 'cannot pay');
 
-it('returns goods from a lot, reducing stock and the vendor balance, and reopens the order for a replacement', function (bool $replacement) {
+it('returns goods from a lot, reducing stock and goods not yet billed, and reopens the order for a replacement', function (bool $replacement) {
     $po = approvedPo('100', '20');
     $grn = receive($po, '100', '100');
     $line = $grn->lines()->first();
@@ -252,7 +253,7 @@ it('returns goods from a lot, reducing stock and the vendor balance, and reopens
     app(PostPurchaseReturn::class)($return);
 
     expect($this->stock->onHand($this->variant->id))->toBe('90.0000')
-        ->and($this->ledgers->partyBalance($this->vendor))->toBe('-1800.00')
+        ->and($this->ledgers->partyBalance($this->vendor))->toBe('0.00')->and($this->ledgers->accountBalance(GlAccount::system('grni')))->toBe('-1800.00')
         ->and($po->lines()->first()->returned_qty)->toBe('10.0000')
         ->and($po->fresh()->status)->toBe($replacement ? 'partly_received' : 'received')
         ->and($po->lines()->first()->outstanding())->toBe($replacement ? '10.0000' : '0.0000');

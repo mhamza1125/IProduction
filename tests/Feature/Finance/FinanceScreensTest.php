@@ -89,8 +89,9 @@ it('validates the finance forms', function () {
     Livewire::test(Receipts\Form::class)->call('save')->assertHasErrors(['customer_id', 'amount', 'money_account_id']);
     Livewire::test(Conversions\Form::class)->call('save')->assertHasErrors(['from_account_id', 'from_amount', 'to_account_id', 'pkr_received']);
     Livewire::test(Transfers\Form::class)->set('from_account_id', $this->cash->id)->set('to_account_id', $this->cash->id)->call('save')->assertHasErrors(['to_account_id', 'amount']);
-    Livewire::test(Expenses\Form::class)->call('save')->assertHasErrors(['expense_account_id', 'money_account_id', 'amount']);
-    Livewire::test(Expenses\Form::class)->set('payment', 'payable')->call('save')->assertHasErrors(['vendor_id']);
+    // A new expense is an expense bill owed to a vendor; paying on the spot is a payment to an expense head.
+    Livewire::test(Expenses\Form::class)->call('save')->assertHasErrors(['expense_account_id', 'vendor_id', 'amount']);
+    Livewire::test(Expenses\Form::class)->set('payment', 'now')->call('save')->assertHasErrors(['payment']);
     Livewire::test(Vouchers\Form::class)->call('save')->assertHasErrors(['description']);
     Livewire::test(Assets\Form::class)->call('save')->assertHasErrors(['name']);
     Livewire::test(Assets\Form::class)->set('name', 'Split AC')->call('save')->assertHasNoErrors();

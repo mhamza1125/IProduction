@@ -3,6 +3,7 @@
 namespace App\Modules\Payroll\Services;
 
 use App\Modules\Core\Services\DocumentNumber;
+use App\Modules\Core\Services\Settings;
 use App\Modules\Finance\Services\JournalEntry;
 use App\Modules\Finance\Services\JournalPoster;
 use App\Modules\Finance\Services\MoneyMovements;
@@ -208,6 +209,12 @@ class Payrolls
                     $items[] = ['kind' => 'unpaid_days', 'description' => "Unpaid days {$att->unpaid_leaves} × {$dailyText}", 'amount' => '-'.$amount];
                     $calculatedAttendance = Decimal::add($calculatedAttendance, $amount);
                 }
+                // Absent: working days not present and not on leave (device attendance), unpaid like unpaid leave.
+                if ($att && Decimal::compare($att->absent_days ?? '0', '0') > 0 && $policy->deductUnpaidDays) {
+                    $amount = $money($daily->multipliedBy($att->absent_days));
+                    $items[] = ['kind' => 'unpaid_days', 'description' => "Absent days {$att->absent_days} × {$dailyText}", 'amount' => '-'.$amount];
+                    $calculatedAttendance = Decimal::add($calculatedAttendance, $amount);
+                }
                 if ($att && Decimal::compare($att->half_days ?? '0', '0') > 0 && Decimal::compare($policy->halfDayFraction, '0') > 0) {
                     $amount = $money($daily->multipliedBy($att->half_days)->multipliedBy($policy->halfDayFraction));
                     $items[] = ['kind' => 'half_days', 'description' => "Half days {$att->half_days} × {$policy->halfDayFraction} day × {$dailyText}", 'amount' => '-'.$amount];
@@ -228,6 +235,12 @@ class Payrolls
                     $items[] = ['kind' => 'late_hours', 'description' => 'Late hours '.$hours->toScale(2, RoundingMode::HalfUp)."{$graceText} × {$hourlyText}", 'amount' => '-'.$amount];
                     $calculatedAttendance = Decimal::add($calculatedAttendance, $amount);
                 }
+            }
+            // Early leaving (after the shift's grace), when the policy deducts it: the hours at the hourly rate.
+            if ($att && $policy->deductEarlyLeave && Decimal::compare($att->early_hours ?? '0', '0') > 0) {
+                $amount = $money($hourly->multipliedBy($att->early_hours));
+                $items[] = ['kind' => 'late_hours', 'description' => "Early leaving {$att->early_hours} h × {$hourlyText}", 'amount' => '-'.$amount];
+                $calculatedAttendance = Decimal::add($calculatedAttendance, $amount);
             }
             if ($att && $policy->deductLateHours && $policy->lateMethod === 'days_per_lates' && Decimal::compare($att->late_count ?? '0', '0') > 0) {
                 $days = intdiv((int) Decimal::round($att->late_count, 0), $policy->latesPerDay);
@@ -258,7 +271,20 @@ class Payrolls
 
         $allowances = Decimal::round($allowances ?? '0');
         if (Decimal::compare($allowances, '0') > 0) {
-            $items[] = ['kind' => 'allowance', 'description' => 'Allowances', 'amount' => $allowances];
+            $items[] = ['kind' => 'allowance', 'description' => 'Other allowances', 'amount' => $allowances];
+        }
+
+        // Pay components (allowance and deduction types assigned with effective dates), one line each.
+        $componentEarnings = $componentDeductions = $nonTaxable = '0.00';
+        foreach (app(PayComponents::class)->forMonth($employee, $month, $salaryUsed ?? null) as $c) {
+            if ($c['kind'] === 'earning') {
+                $items[] = ['kind' => 'allowance', 'description' => $c['label'], 'amount' => $c['amount']];
+                $componentEarnings = Decimal::add($componentEarnings, $c['amount']);
+                $nonTaxable = $c['taxable'] ? $nonTaxable : Decimal::add($nonTaxable, $c['amount']);
+            } else {
+                $items[] = ['kind' => 'deduction', 'description' => $c['label'], 'amount' => '-'.$c['amount']];
+                $componentDeductions = Decimal::add($componentDeductions, $c['amount']);
+            }
         }
         $attendanceDeduction = $attendanceOverride !== null ? Decimal::round($attendanceOverride) : $calculatedAttendance;
         if ($attendanceOverride !== null) {
@@ -279,10 +305,11 @@ class Payrolls
             $items[] = ['kind' => 'brought_forward', 'description' => 'Brought forward from '.$previous->month->format('M Y'), 'amount' => '-'.$broughtForward];
         }
 
-        $gross = Decimal::add(Decimal::add(Decimal::add($earnings, $arrears), $overtime), $allowances);
+        $gross = Decimal::add(Decimal::add(Decimal::add(Decimal::add($earnings, $arrears), $overtime), $allowances), $componentEarnings);
 
         // Deductions required by law (P24): income tax and contributions, before loans and advances.
-        $taxable = Decimal::sub($gross, $attendanceDeduction);
+        // Allowances marked not taxable stay out of the taxable income.
+        $taxable = Decimal::sub(Decimal::sub(Decimal::sub($gross, $attendanceDeduction), $componentDeductions), $nonTaxable);
         $taxable = Decimal::isNegative($taxable) ? '0.00' : $taxable;
         $statutory = [];
         $incomeTax = '0.00';
@@ -317,7 +344,7 @@ class Payrolls
             }
         }
 
-        $beforeRecoveries = Decimal::sub(Decimal::sub(Decimal::sub(Decimal::sub(Decimal::sub(Decimal::sub($gross, $attendanceDeduction), $fines), $broughtForward), $incomeTax), $employeeContributions), $pfEmployee);
+        $beforeRecoveries = Decimal::sub(Decimal::sub(Decimal::sub(Decimal::sub(Decimal::sub(Decimal::sub(Decimal::sub($gross, $attendanceDeduction), $componentDeductions), $fines), $broughtForward), $incomeTax), $employeeContributions), $pfEmployee);
         $loans = EmployeeLoan::query()->where('employee_id', $employee->id)->whereNotNull('posted_at')->whereColumn('recovered_amount', '<', 'amount')->orderBy('loan_date')->get();
 
         // Loan installments: in full first (default), or after advances and only from what is left.
@@ -388,6 +415,7 @@ class Payrolls
             'payroll_policy_id' => $policy->id, 'policy' => $policy->toArray(),
             'monthly_salary' => $salaryUsed, 'daily_rate' => $dailyRate, 'days_paid' => $daysPaid,
             'earnings' => $earnings, 'arrears' => $arrears, 'overtime' => $overtime, 'allowances' => $allowances,
+            'component_earnings' => $componentEarnings, 'component_deductions' => $componentDeductions, 'non_taxable_earnings' => $nonTaxable,
             'taxable_income' => $taxable, 'income_tax' => $incomeTax, 'employee_contributions' => $employeeContributions,
             'employer_contributions' => $employerContributions, 'statutory' => $statutory === [] ? null : $statutory,
             'pf_employee' => $pfEmployee, 'pf_employer' => $pfEmployer,
@@ -501,6 +529,8 @@ class Payrolls
                     $entry = (new JournalEntry($date, base_currency(), "{$r->number} payroll ".$month->format('M Y')." {$employee->name}", $r))
                         ->withDimensions($employee->dimension1_id, $employee->dimension2_id); // the employee's department etc. (P11)
                     $salaryExpense = Decimal::sub(Decimal::add(Decimal::add(Decimal::add($line->employee_type === Employee::TYPE_WAGE ? '0' : $line->earnings, $line->arrears), $line->overtime), $line->allowances), $line->attendance_deduction);
+                    // Pay components: allowances add to the pay cost, deductions (canteen, uniform…) reduce it.
+                    $salaryExpense = Decimal::sub(Decimal::add($salaryExpense, (string) $line->component_earnings), (string) $line->component_deductions);
                     // Net rounding and a written-off negative net are part of the pay cost.
                     $salaryExpense = Decimal::add(Decimal::add($salaryExpense, $line->rounding), $line->written_off);
                     if (Decimal::compare($salaryExpense, '0') > 0) {
@@ -526,6 +556,12 @@ class Payrolls
                     }
                     if (Decimal::compare($line->employer_contributions, '0') > 0) {
                         $entry->debit('employer_contributions', $line->employer_contributions)->credit('contributions_payable', $line->employer_contributions);
+                    }
+                    // Gratuity earned this month (IAS 19 accrual, when switched on): salary ÷ 30 × days per year ÷ 12.
+                    $accrual = $this->gratuityAccrual($line);
+                    if (Decimal::compare($accrual, '0') > 0) {
+                        $entry->debit('gratuity', $accrual, null, 'Gratuity accrued')->credit('gratuity_provision', $accrual, null, "Gratuity accrued: {$employee->name}");
+                        $line->forceFill(['gratuity_accrual' => $accrual])->save();
                     }
                     foreach ($line->items->where('kind', 'loan') as $item) {
                         $loan = EmployeeLoan::query()->lockForUpdate()->findOrFail($item->source_id);
@@ -577,5 +613,18 @@ class Payrolls
     private function refreshTotals(PayrollRun $run): void
     {
         $run->forceFill(['total_net' => Decimal::sum($run->lines()->pluck('net_payable'))])->save();
+    }
+
+    /** This month's gratuity accrual for a salaried line, or 0 when gratuity or its accrual is off. */
+    private function gratuityAccrual(PayrollLine $line): string
+    {
+        $settings = app(Settings::class);
+        if (! (bool) $settings->get('payroll.gratuity_enabled', false) || ! (bool) $settings->get('payroll.gratuity_accrual', false)
+            || $line->employee_type === Employee::TYPE_WAGE || Decimal::compare((string) $line->earnings, '0') <= 0) {
+            return '0';
+        }
+        $days = (string) $settings->get('payroll.gratuity_days_per_year', 30);
+
+        return (string) Decimal::of((string) $line->earnings)->multipliedBy($days)->dividedBy('360', 2, RoundingMode::HalfUp);
     }
 }

@@ -40,6 +40,9 @@ class Index extends Component
 
     public bool $gratuity_pro_rata = false;
 
+    /** Accrue gratuity every month with payroll (IAS 19) instead of expensing it at exit. */
+    public bool $gratuity_accrual = false;
+
     /** Provident fund (X1). */
     public bool $pf_enabled = false;
 
@@ -87,6 +90,7 @@ class Index extends Component
         $this->gratuity_days_per_year = (string) $s->setting('payroll.gratuity_days_per_year');
         $this->gratuity_min_years = (string) $s->setting('payroll.gratuity_min_years');
         $this->gratuity_pro_rata = (bool) $s->setting('payroll.gratuity_pro_rata');
+        $this->gratuity_accrual = (bool) $s->setting('payroll.gratuity_accrual');
         $pf = app(ProvidentFund::class);
         $this->pf_enabled = $pf->enabled();
         foreach (['pf_employee_rate', 'pf_employer_rate', 'pf_basis', 'pf_vesting', 'pf_loan_max_percent'] as $k) {
@@ -142,9 +146,10 @@ class Index extends Component
     {
         $this->authorize('payroll_statutory.edit');
         $data = $this->validate(['gratuity_enabled' => ['boolean'], 'gratuity_days_per_year' => ['required', 'numeric', 'min:0', 'max:365'],
-            'gratuity_min_years' => ['required', 'numeric', 'min:0', 'max:50'], 'gratuity_pro_rata' => ['boolean']]);
+            'gratuity_min_years' => ['required', 'numeric', 'min:0', 'max:50'], 'gratuity_pro_rata' => ['boolean'], 'gratuity_accrual' => ['boolean']]);
         $values = ['payroll.gratuity_enabled' => $data['gratuity_enabled'], 'payroll.gratuity_days_per_year' => (string) $data['gratuity_days_per_year'],
-            'payroll.gratuity_min_years' => (string) $data['gratuity_min_years'], 'payroll.gratuity_pro_rata' => $data['gratuity_pro_rata']];
+            'payroll.gratuity_min_years' => (string) $data['gratuity_min_years'], 'payroll.gratuity_pro_rata' => $data['gratuity_pro_rata'],
+            'payroll.gratuity_accrual' => $data['gratuity_accrual']];
         $settings->setMany($values);
         activity('settings')->event('updated')->withProperties(['attributes' => $values])->log('Changed retirement benefit settings');
         $this->dispatch('toast', message: __('Saved.'));
