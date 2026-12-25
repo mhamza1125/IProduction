@@ -270,6 +270,13 @@
             "system_key": "salaries"
         },
         {
+            "code": "6110",
+            "name": "Contract Labour",
+            "type": "expense",
+            "term": null,
+            "system_key": "contract_labour"
+        },
+        {
             "code": "6120",
             "name": "Employer Contributions (EOBI, Social Security)",
             "type": "expense",

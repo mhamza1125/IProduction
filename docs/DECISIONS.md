@@ -308,3 +308,8 @@ Why things are built the way they are, per feature: the choice, the alternatives
 - **Piece work recorded without a PTC is a wage expense** (Salaries for employees, the new Contract Labour account for contractors). Only labour on stock (a PTC, a contractor job, material processing) adds to Inventory, otherwise stock value would include labour on nothing in stock.
 - **A piece-rate worker's net rounded down reduces the pay cost** (Dr Wages Payable, Cr Salaries), the same way rounding up adds to it, so wages payable equals what is paid.
 - **Reports that default to "this year" use the fiscal year** from Settings › Company (Pakistan: July to June), not 1 January.
+
+## Standardization, Stage 2: chart of accounts levels (December 2026)
+- **An explicit group flag instead of "has accounts under it".** ERPNext, SAP Business One and Tally all mark groups explicitly. A new, still empty group must already refuse postings, and an account with postings must never turn into a group silently because someone placed an account under it.
+- **One top-level group per account type**, named after the type. The balance sheet and P&L still group by type and term, so nothing in reports depends on the names. A company can add groups in between (for example Current Assets › Receivables) without touching posting rules, which use `system_key`.
+- **Existing installations are converted, not reset:** parents become groups, and loose accounts go under the group of their type. A parent that already had postings keeps them and its balance shows in the group total; it just takes no new postings.

@@ -9,6 +9,9 @@ use Illuminate\Database\Seeder;
  * The default chart of accounts from the specification. Every account here
  * has a system_key because posting rules refer to it. Safe to re-run.
  *
+ * Levels: one top-level group per type (Assets, Liabilities…), accounts under it;
+ * Cash, Banks and Foreign Currency Accounts are groups holding the cash and bank accounts.
+ *
  * The company's accountant should review this before go-live.
  */
 class ChartOfAccountsSeeder extends Seeder
@@ -71,28 +74,95 @@ class ChartOfAccountsSeeder extends Seeder
         'currency_exchange_clearing' => ['9100', 'Currency Exchange Clearing', 'clearing'],
     ];
 
+    /** Top-level group accounts, one per type: system_key => [code, name, type]. Every account sits under one. */
+    public const GROUPS = [
+        'assets' => ['1000', 'Assets', 'asset'],
+        'liabilities' => ['2000', 'Liabilities', 'liability'],
+        'equity' => ['3000', 'Equity', 'equity'],
+        'income' => ['4000', 'Income', 'income'],
+        'cost_of_sales' => ['5000', 'Cost of Sales', 'cost'],
+        'expenses' => ['6000', 'Expenses', 'expense'],
+        'clearing' => ['9000', 'Clearing Accounts', 'clearing'],
+    ];
+
+    /** System accounts that are groups: cash and bank accounts are created under them. */
+    public const GROUP_ACCOUNTS = ['cash', 'banks', 'foreign_currency_accounts'];
+
     public function run(): void
     {
+        $roots = [];
+        foreach (self::GROUPS as $key => [$code, $name, $type]) {
+            $roots[$type] = $this->ensure($key, $code, $name, $type, null, true)->id;
+        }
+
         foreach (self::ACCOUNTS as $key => $definition) {
             [$code, $name, $type] = $definition;
             $term = in_array($type, ['asset', 'liability', 'clearing'], true) ? ($definition[3] ?? 'current') : null;
-            $account = GlAccount::query()->withTrashed()->where('system_key', $key)->first();
+            $this->ensure($key, $code, $name, $type, $term, in_array($key, self::GROUP_ACCOUNTS, true));
+        }
 
-            if ($account === null) {
-                // A company may already use this code for its own account (accounts added
-                // in a later version): take the next free code rather than fail the deploy.
-                while (GlAccount::query()->withTrashed()->where('code', $code)->exists()) {
-                    $code = (string) ((int) $code + 1);
-                }
-                $account = new GlAccount(['code' => $code, 'name' => $name, 'type' => $type]);
-                $account->system_key = $key;
-                $account->term = $term;
-                $account->is_control = in_array($key, GlAccount::CONTROL_KEYS, true);
-                $account->save();
-            } elseif ($account->term === null && $term !== null) {
-                $account->term = $term;
-                $account->save();
+        self::attachToRoots($roots);
+    }
+
+    /** @return array<string, int> type => id of its top-level group */
+    public static function roots(): array
+    {
+        $out = [];
+        foreach (self::GROUPS as $key => [, , $type]) {
+            $id = GlAccount::query()->where('system_key', $key)->value('id');
+            if ($id !== null) {
+                $out[$type] = (int) $id;
             }
         }
+
+        return $out;
+    }
+
+    /**
+     * Accounts with no parent go under the top-level group of their type.
+     *
+     * @param  array<string, int>  $roots  type => group account id
+     */
+    public static function attachToRoots(array $roots): void
+    {
+        foreach ($roots as $type => $rootId) {
+            GlAccount::withTrashed()->whereNull('parent_id')->where('type', $type)->whereKeyNot($rootId)
+                ->where(fn ($q) => $q->whereNull('system_key')->orWhereNotIn('system_key', array_keys(self::GROUPS)))
+                ->update(['parent_id' => $rootId]);
+        }
+    }
+
+    private function ensure(string $key, string $code, string $name, string $type, ?string $term, bool $group): GlAccount
+    {
+        $account = GlAccount::query()->withTrashed()->where('system_key', $key)->first();
+
+        if ($account === null) {
+            // A company may already use this code for its own account (accounts added
+            // in a later version): take the next free code rather than fail the deploy.
+            while (GlAccount::query()->withTrashed()->where('code', $code)->exists()) {
+                $code = (string) ((int) $code + 1);
+            }
+            $account = new GlAccount(['code' => $code, 'name' => $name, 'type' => $type]);
+            $account->system_key = $key;
+            $account->term = $term;
+            $account->is_group = $group;
+            $account->is_control = in_array($key, GlAccount::CONTROL_KEYS, true);
+            $account->saveQuietly();
+
+            return $account;
+        }
+
+        $dirty = false;
+        if ($account->term === null && $term !== null) {
+            [$account->term, $dirty] = [$term, true];
+        }
+        if ($group && ! $account->is_group) {
+            [$account->is_group, $dirty] = [true, true];
+        }
+        if ($dirty) {
+            $account->saveQuietly();
+        }
+
+        return $account;
     }
 }

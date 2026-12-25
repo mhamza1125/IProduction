@@ -116,7 +116,7 @@ class Index extends Component
             'budgets' => $this->applySorting(Budget::query()->withCount('lines')
                 ->when(trim($this->search) !== '', fn ($q) => $q->where(fn ($w) => $w->where('code', 'like', '%'.addcslashes(trim($this->search), '%_\\').'%')->orWhere('name', 'like', '%'.addcslashes(trim($this->search), '%_\\').'%'))), 'year_start', 'desc')
                 ->orderBy('code')->paginate($this->perPage),
-            'accounts' => GlAccount::query()->where('is_active', true)->orderBy('code')->get()->mapWithKeys(fn ($a) => [$a->id => "{$a->code} {$a->name}"]),
+            'accounts' => GlAccount::query()->postable()->orderBy('code')->get()->mapWithKeys(fn ($a) => [$a->id => "{$a->code} {$a->name}"]),
             'modes' => BudgetControl::MODES,
         ]);
     }

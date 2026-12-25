@@ -6,8 +6,8 @@ This brings IProduction's accounting, then its other weak points, in line with w
 
 | Stage | Scope | State |
 |---|---|---|
-| 1 | Controls: period lock everywhere, no negative cash, control and cash-ledger rules, fiscal-year P&L, payroll rounding, piece work without a PTC, Windows test path | in progress |
-| 2 | Chart of accounts levels (group accounts, subtotals, control flags) | open |
+| 1 | Controls: period lock everywhere, no negative cash, control and cash-ledger rules, fiscal-year P&L, payroll rounding, piece work without a PTC, Windows test path | done |
+| 2 | Chart of accounts levels (group accounts, subtotals, control flags) | done (tree in reports comes with Stage 4) |
 | 3 | Vouchers (CPV, BPV, CRV, BRV, JV, Contra), general reversal, smaller Finance menu | open |
 | 4 | Cash book and its monthly close, month-end checklist, year-end close, trial balance and statements | open |
 | 5 | GRNI clearing, foreign-currency accounting on by default (IAS 21), gratuity accrual | open |
@@ -86,3 +86,11 @@ Each stage records here what changed and why. Decisions that needed judgement ar
 - **Piece work without a PTC:** posts to Salaries (employees) or the new Contract Labour account (contractors) instead of Inventory.
 - **Windows:** `NoHardcodedRegionTest` compares paths with forward slashes.
 - **Tests changed because the intended behaviour changed:** two `FinanceCoreTest` cases posted to Accounts Payable without a vendor; they now name one.
+
+### Stage 2: Chart of accounts levels
+- **Group accounts:** a new `is_group` flag. Groups organise the chart and add up the accounts under them; JournalPoster refuses postings to them and the account pickers leave them out (`GlAccount::postable()`).
+- **The tree:** one top-level group per type (Assets 1000, Liabilities 2000, Equity 3000, Income 4000, Cost of Sales 5000, Expenses 6000, Clearing Accounts 9000). Every other account sits under a group. Cash, Banks and Foreign Currency Accounts are groups, and each cash or bank account gets its own ledger account under one of them (unchanged). The migration turns existing parents into groups, adds the top-level groups (taking the next free code when a company already uses one) and places loose accounts under the group of their type. `system_key` is unchanged.
+- **Rules (`GlAccount` saving):** a parent must be a group of the same type. An account cannot be placed under itself or under one of its own accounts. A group with accounts under it cannot become an ordinary account or change type, and an account with postings cannot become a group.
+- **Screen:** Finance › Chart of Accounts shows the tree with levels, Group, Control and System badges, and base-currency balances added up into every group (shown to users who may see ledgers, profit and bank balances). Searching lists matching accounts flat. The export adds Level, Group and Control columns. `Finance\Services\AccountTree` orders the tree and adds amounts up, for reports to reuse.
+- **Templates:** the manufacturing and trading templates include the new Contract Labour account. Applying a template places new accounts under the group of their type.
+- **Tests changed because the intended behaviour changed:** `MasterListsTest` counts the seven top-level groups too; `IntegrityFixesTest` creates its parent account as a group.

@@ -7,6 +7,7 @@ use App\Support\Models\GuardsUsage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -29,6 +30,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property bool $requires_dimension2
  * @property string|null $term current | non_current (assets and liabilities)
  * @property bool $is_control lines must name a party (receivables, payables, advances)
+ * @property bool $is_group a heading that adds up the accounts under it; takes no postings
  */
 class GlAccount extends Model
 {
@@ -53,7 +55,7 @@ class GlAccount extends Model
     /** Debit-normal types: balance = debits − credits. Others are credit-normal. */
     public const DEBIT_NORMAL = ['asset', 'cost', 'expense', 'clearing'];
 
-    protected $fillable = ['code', 'name', 'type', 'term', 'parent_id', 'description', 'is_active', 'requires_dimension1', 'requires_dimension2'];
+    protected $fillable = ['code', 'name', 'type', 'term', 'parent_id', 'is_group', 'description', 'is_active', 'requires_dimension1', 'requires_dimension2'];
 
     /** Balance sheet classification of assets and liabilities. */
     public const TERMS = ['current' => 'Current', 'non_current' => 'Non-current'];
@@ -65,7 +67,7 @@ class GlAccount extends Model
 
     protected function casts(): array
     {
-        return ['is_control' => 'boolean', 'requires_dimension1' => 'boolean', 'requires_dimension2' => 'boolean', 'is_active' => 'boolean'];
+        return ['is_group' => 'boolean', 'is_control' => 'boolean', 'requires_dimension1' => 'boolean', 'requires_dimension2' => 'boolean', 'is_active' => 'boolean'];
     }
 
     protected static function booted(): void
@@ -76,6 +78,39 @@ class GlAccount extends Model
                 $account->term = null;
             } elseif ($account->term === null) {
                 $account->term = 'current';
+            }
+        });
+
+        // The tree: a parent is a group of the same type, never the account itself or one under it.
+        static::saving(function (GlAccount $account) {
+            if ($account->parent_id !== null && $account->isDirty(['parent_id', 'type'])) {
+                $parent = static::query()->find($account->parent_id) ?? throw new DocumentException('The parent account does not exist.');
+                if (! $parent->is_group) {
+                    throw new DocumentException("{$parent->code} {$parent->name} is not a group account; only group accounts have accounts under them.");
+                }
+                if ($parent->type !== $account->type) {
+                    throw new DocumentException("{$parent->code} {$parent->name} is a group of ".strtolower(self::TYPES[$parent->type] ?? $parent->type).'; an account under it must have the same type.');
+                }
+                for ($up = $parent, $seen = []; $up !== null && $account->exists; $up = $up->parent_id ? static::query()->find($up->parent_id) : null) {
+                    if ($up->id === $account->id || isset($seen[$up->id])) {
+                        throw new DocumentException('An account cannot be placed under itself or under one of its own accounts.');
+                    }
+                    $seen[$up->id] = true;
+                }
+            }
+            if ($account->exists && $account->isDirty('is_group')) {
+                if (! $account->is_group && static::query()->where('parent_id', $account->id)->exists()) {
+                    throw new DocumentException('This group has accounts under it; move them first.');
+                }
+                if ($account->is_group && JournalLine::query()->where('gl_account_id', $account->id)->exists()) {
+                    throw new DocumentException('This account has postings, so it cannot become a group. Create a new group and place this account under it.');
+                }
+            }
+            if ($account->exists && $account->isDirty('type') && static::query()->where('parent_id', $account->id)->exists()) {
+                throw new DocumentException('This group has accounts under it; its type cannot change.');
+            }
+            if ($account->is_group) {
+                $account->is_control = false;
             }
         });
 
@@ -118,18 +153,27 @@ class GlAccount extends Model
         return null;
     }
 
-    /** Accounts a person can pick for a journal line: active, no accounts under them, not a cash or bank ledger. */
+    /**
+     * Accounts a person can pick for a journal line: active, not a group, not a cash or bank ledger.
+     *
+     * @param  Builder<GlAccount>  $query
+     */
     public function scopePostable(Builder $query): void
     {
-        $query->where('is_active', true)
-            ->whereNotExists(fn ($q) => $q->from('gl_accounts as child')->whereColumn('child.parent_id', 'gl_accounts.id')->whereNull('child.deleted_at'))
+        $query->where('is_active', true)->where('is_group', false)
             ->whereNotExists(fn ($q) => $q->from('money_accounts')->whereColumn('money_accounts.gl_account_id', 'gl_accounts.id'));
     }
 
-    /** A group account has accounts under it; only accounts with none take postings. */
+    /** Group accounts organise the chart and add up the accounts under them; they take no postings. */
     public function isGroup(): bool
     {
-        return static::query()->where('parent_id', $this->id)->exists();
+        return $this->is_group;
+    }
+
+    /** @return HasMany<GlAccount, $this> */
+    public function children(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id');
     }
 
     public static function system(string $key): self

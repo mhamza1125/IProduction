@@ -1,6 +1,5 @@
 <?php
 
-use App\Modules\Finance\Database\Seeders\ChartOfAccountsSeeder;
 use App\Modules\Finance\Models\GlAccount;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -10,7 +9,7 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Control accounts (receivables, payables, advances, wages payable): every line on them
  * names the customer, vendor, employee or contractor, so party ledgers add up to the account.
- * Also adds system accounts introduced with it (Contract Labour).
+ * The Contract Labour account added with it is created by the next migration (chart levels).
  */
 return new class extends Migration
 {
@@ -21,11 +20,6 @@ return new class extends Migration
         });
 
         DB::table('gl_accounts')->whereIn('system_key', GlAccount::CONTROL_KEYS)->update(['is_control' => true]);
-
-        // New system accounts (Contract Labour for piece work outside production) on installations that have a chart.
-        if (DB::table('gl_accounts')->exists()) {
-            (new ChartOfAccountsSeeder)->run();
-        }
     }
 
     public function down(): void

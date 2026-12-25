@@ -81,7 +81,7 @@ class Form extends Component
         return view('finance::livewire.conversions.form', [
             'foreign' => MoneyAccount::query()->selectable()->where('currency_code', '!=', base_currency())->get()->mapWithKeys(fn ($a) => [$a->id => $a->name.' ('.$a->currency_code.')']),
             'pkr' => MoneyAccount::query()->selectable()->where('currency_code', base_currency())->pluck('name', 'id'),
-            'heads' => GlAccount::query()->active()->where('type', 'expense')->orderBy('code')->get()->mapWithKeys(fn ($a) => [$a->id => $a->code.' '.$a->name]),
+            'heads' => GlAccount::query()->postable()->where('type', 'expense')->orderBy('code')->get()->mapWithKeys(fn ($a) => [$a->id => $a->code.' '.$a->name]),
             'balance' => $from && auth()->user()->can('bank_balance.view') ? $ledgers->moneyBalance($from) : null,
             'from' => $from,
             'rate' => $rate,

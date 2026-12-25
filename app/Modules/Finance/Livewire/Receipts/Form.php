@@ -140,7 +140,7 @@ class Form extends Component
             'customer' => $customer,
             'accounts' => MoneyAccount::query()->selectable()->where('currency_code', $customer->currency_code ?? 'none')->pluck('name', 'id'),
             'withholdingCodes' => TaxCode::query()->where('type', 'wht_sales')->where('is_active', true)->orderBy('code')->pluck('name', 'id'),
-            'heads' => GlAccount::query()->active()->whereIn('type', ['expense', 'cost'])->orderBy('code')->get()->mapWithKeys(fn ($a) => [$a->id => $a->code.' '.$a->name]),
+            'heads' => GlAccount::query()->postable()->whereIn('type', ['expense', 'cost'])->orderBy('code')->get()->mapWithKeys(fn ($a) => [$a->id => $a->code.' '.$a->name]),
             'invoices' => $customer ? $receipts->openFor($customer)->filter(fn ($i) => $i->receivableCurrency() === $customer->currency_code) : collect(),
             'net' => is_numeric($this->amount) ? Decimal::sub((string) $this->amount, $deducted) : null,
         ])->title($this->receipt ? 'Edit '.$this->receipt->number : 'New customer receipt');

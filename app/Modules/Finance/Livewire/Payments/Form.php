@@ -212,7 +212,7 @@ class Form extends Component
         return view('finance::livewire.payments.form', [
             'kinds' => Payment::KINDS,
             'payees' => $class ? $class::query()->active()->orderBy('name')->get()->mapWithKeys(fn ($p) => [$p->id => $p->label()]) : collect(),
-            'expenseAccounts' => GlAccount::query()->active()->where('type', 'expense')->orderBy('code')->get()->mapWithKeys(fn ($a) => [$a->id => "{$a->code} {$a->name}"]),
+            'expenseAccounts' => GlAccount::query()->postable()->where('type', 'expense')->orderBy('code')->get()->mapWithKeys(fn ($a) => [$a->id => "{$a->code} {$a->name}"]),
             'accounts' => MoneyAccount::query()->selectable()->where('currency_code', base_currency())->orderBy('name')->pluck('name', 'id'),
             'methods' => Lookup::options('payment_method', $this->payment_method_id),
             'withholdingCodes' => TaxCode::query()->where('type', 'wht_purchases')->where('is_active', true)->orderBy('code')->get()->mapWithKeys(fn ($c) => [$c->id => $c->code.' '.$c->name.' ('.Decimal::round($c->rate, 2).'%)']),

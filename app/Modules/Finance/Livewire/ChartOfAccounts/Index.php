@@ -3,6 +3,8 @@
 namespace App\Modules\Finance\Livewire\ChartOfAccounts;
 
 use App\Modules\Finance\Models\GlAccount;
+use App\Modules\Finance\Services\AccountTree;
+use App\Modules\Finance\Services\Ledgers;
 use App\Support\Documents\DocumentException;
 use App\Support\Livewire\WithDataTable;
 use App\Support\Livewire\WithExport;
@@ -41,6 +43,8 @@ class Index extends Component
 
     public bool $is_active = true;
 
+    public bool $is_group = false;
+
     protected function sortable(): array
     {
         return ['code', 'name', 'type'];
@@ -49,7 +53,7 @@ class Index extends Component
     public function create(): void
     {
         $this->resetValidation();
-        $this->reset('editingId', 'code', 'name', 'parent_id', 'description', 'is_active', 'term');
+        $this->reset('editingId', 'code', 'name', 'parent_id', 'description', 'is_active', 'term', 'is_group');
         $this->accountType = $this->type !== '' ? $this->type : 'expense';
         $this->showForm = true;
     }
@@ -66,6 +70,7 @@ class Index extends Component
         $this->description = (string) $account->description;
         $this->term = $account->term ?? 'current';
         $this->is_active = $account->is_active;
+        $this->is_group = $account->is_group;
         $this->showForm = true;
     }
 
@@ -77,10 +82,11 @@ class Index extends Component
             'code' => ['required', 'string', 'max:20', Rule::unique('gl_accounts', 'code')->ignore($this->editingId)],
             'name' => ['required', 'string', 'max:150'],
             'accountType' => ['required', Rule::in(array_keys(GlAccount::TYPES))],
-            'parent_id' => ['nullable', Rule::exists('gl_accounts', 'id')->whereNull('deleted_at'), Rule::notIn([$this->editingId])],
+            'parent_id' => ['nullable', Rule::exists('gl_accounts', 'id')->whereNull('deleted_at')->where('is_group', true), Rule::notIn([$this->editingId])],
             'description' => ['nullable', 'string', 'max:500'],
             'term' => ['required', Rule::in(array_keys(GlAccount::TERMS))],
             'is_active' => ['boolean'],
+            'is_group' => ['boolean'],
         ]);
 
         try {
@@ -92,9 +98,10 @@ class Index extends Component
                 'parent_id' => $data['parent_id'],
                 'description' => $data['description'] ?: null,
                 'is_active' => $data['is_active'],
+                'is_group' => $data['is_group'],
             ])->save();
         } catch (DocumentException $e) {
-            $this->addError('accountType', $e->getMessage());
+            $this->addError('parent_id', $e->getMessage());
 
             return;
         }
@@ -137,11 +144,23 @@ class Index extends Component
 
     protected function exportColumns(): array
     {
+        $parents = GlAccount::query()->pluck('parent_id', 'id')->all();
+        $level = function (GlAccount $a) use ($parents): int {
+            for ($n = 1, $p = $a->parent_id; $p !== null && $n < 50; $p = $parents[$p] ?? null) {
+                $n++;
+            }
+
+            return $n;
+        };
+
         return [
             'Code' => 'code',
             'Name' => 'name',
+            'Level' => $level,
+            'Group' => fn (GlAccount $a) => $a->is_group ? 'Yes' : 'No',
             'Type' => fn (GlAccount $a) => GlAccount::TYPES[$a->type] ?? $a->type,
             'Parent' => fn (GlAccount $a) => $a->parent?->code,
+            'Control' => fn (GlAccount $a) => $a->is_control ? 'Yes' : 'No',
             'System' => fn (GlAccount $a) => $a->system_key ? 'Yes' : 'No',
             'Active' => fn (GlAccount $a) => $a->is_active ? 'Yes' : 'No',
         ];
@@ -149,10 +168,27 @@ class Index extends Component
 
     public function render(): View
     {
+        // The tree (with group totals) unless searching, which lists matching accounts flat.
+        $tree = $this->search === '';
+        $showBalances = auth()->user()?->can('ledgers.view') && auth()->user()->can('profit.view') && auth()->user()->can('bank_balance.view');
+        $rows = $totals = [];
+        if ($tree) {
+            $all = GlAccount::query()->when($this->type !== '', fn ($q) => $q->where('type', $this->type))->get();
+            $rows = app(AccountTree::class)->ordered($all);
+            if ($showBalances) {
+                $own = array_map(fn ($b) => ['balance' => $b], app(Ledgers::class)->baseBalancesByAccount());
+                $totals = app(AccountTree::class)->rollUp(GlAccount::query()->get(['id', 'parent_id']), $own);
+            }
+        }
+
         return view('finance::livewire.chart-of-accounts.index', [
-            'accounts' => $this->applySorting($this->query(), 'code')->paginate($this->perPage),
+            'tree' => $tree,
+            'rows' => $rows,
+            'totals' => $totals,
+            'showBalances' => $showBalances,
+            'accounts' => $tree ? null : $this->applySorting($this->query(), 'code')->paginate($this->perPage),
             'types' => GlAccount::TYPES,
-            'parents' => GlAccount::query()->orderBy('code')->get(['id', 'code', 'name'])
+            'parents' => GlAccount::query()->where('is_group', true)->where('type', $this->accountType)->orderBy('code')->get(['id', 'code', 'name'])
                 ->mapWithKeys(fn (GlAccount $a) => [$a->id => $a->code.' '.$a->name]),
         ]);
     }

@@ -81,7 +81,7 @@ class BudgetLinesImport extends BaseImportType
         $account = $this->account($row);
         if (! isset($errors['account']) && $account === null) {
             $errors['account'] = (string) __('No active account with this code.');
-        } elseif ($account && GlAccount::query()->where('parent_id', $account->id)->exists()) {
+        } elseif ($account && $account->is_group) {
             $errors['account'] = (string) __('A group account; budget its accounts instead.');
         }
         foreach ([1, 2] as $slot) {

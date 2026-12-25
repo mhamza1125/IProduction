@@ -138,6 +138,23 @@ class Ledgers
     }
 
     /**
+     * Base-currency balance (debits − credits) of every account with postings, up to a date:
+     * base amounts with FX accounting on, else the base-currency lines only.
+     *
+     * @return array<int, string> account id => balance
+     */
+    public function baseBalancesByAccount(?CarbonInterface $asOf = null): array
+    {
+        $fx = app(ExchangeRates::class)->enabled();
+        $query = JournalLine::query()->when($asOf, fn ($q) => $q->where('line_date', '<=', $asOf->format('Y-m-d')))
+            ->when(! $fx, fn ($q) => $q->where('currency_code', base_currency()))->groupBy('gl_account_id');
+        $sum = $fx ? 'COALESCE(SUM(base_debit), 0) - COALESCE(SUM(base_credit), 0)' : 'COALESCE(SUM(debit), 0) - COALESCE(SUM(credit), 0)';
+
+        return $query->toBase()->selectRaw("gl_account_id, {$sum} AS b")->pluck('b', 'gl_account_id')
+            ->map(fn ($b) => Decimal::round((string) $b))->all();
+    }
+
+    /**
      * @param  Builder<JournalLine>  $lines
      */
     private function sum(Builder $lines, ?CarbonInterface $asOf): string
