@@ -320,3 +320,9 @@ Why things are built the way they are, per feature: the choice, the alternatives
 - **Reversal is a registry (`Support\Documents\Reversals`) with per-module handlers**, like the other registries, so the shared Reverse button never special-cases a module. It refuses rather than guesses whenever undoing would leave something inconsistent (cheques, applied advances, withholding, paid bills, payroll fines, reconciled bank lines).
 - **Reverse is its own permission**, granted to Admin by default, because undoing a posted voucher is as sensitive as approving one.
 - **Bounced cheques keep their own flow in Cheques**, because a bounce also records bank charges and the cheque's status.
+
+## Standardization, Stage 4: closing and reports (December 2026)
+- **The year-end close posts real journals flagged `is_closing`**, as ERPNext's period closing voucher does. QuickBooks instead rolls profit into retained earnings when reports run. Real entries make Retained Earnings visible in the ledger and the trial balance. Leaving the flagged journals out of the P&L-type reports keeps a closed year's figures readable.
+- **Closing per currency:** foreign documents stay in their currency, so each currency's income and expenses close to Retained Earnings in that currency. With FX accounting on, the lines carry their exact base amounts, so base balances close to zero too.
+- **The cash close is a count with a second-person sign-off and a lock on that cash account only**, like Odoo's point-of-sale session close. Banks are closed by bank reconciliation instead. The general period lock stays a separate, deliberate last step on the checklist, because a cash count must not freeze every other account.
+- **The trial balance's totals add only the accounts at the bottom of what is shown**, so groups are not counted twice. A group that took postings before it became a group adds its own part, so old data still balances.

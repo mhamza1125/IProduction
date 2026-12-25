@@ -354,6 +354,13 @@
             "system_key": "other_expenses"
         },
         {
+            "code": "6910",
+            "name": "Cash Over and Short",
+            "type": "expense",
+            "term": null,
+            "system_key": "cash_over_short"
+        },
+        {
             "code": "9100",
             "name": "Currency Exchange Clearing",
             "type": "clearing",

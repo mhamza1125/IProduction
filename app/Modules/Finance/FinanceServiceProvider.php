@@ -157,6 +157,9 @@ class FinanceServiceProvider extends ModuleServiceProvider
             new PermissionSet('accounts', 'Cash and bank accounts', [...PermissionSet::MASTER, 'print'], 'Finance'),
             new PermissionSet('ledgers', 'Ledgers', ['view', 'print', 'export'], 'Finance'),
             new PermissionSet('journals', 'Journals and vouchers', ['view', 'print', 'export'], 'Finance'),
+            // Month-end: view the checklist; post = count cash and close the year; approve = close a cash count
+            // (a second person); override = reopen a cash count or reverse a year-end close.
+            new PermissionSet('month_end', 'Month-end and year-end close', ['view', 'post', 'approve', 'override'], 'Finance'),
             new PermissionSet('payments', 'Payments', [...PermissionSet::DOCUMENT, 'reverse'], 'Finance'),
             // Cheque register (P25): deposit, clear, bounce, return, cancel.
             new PermissionSet('cheques', 'Cheques', ['view', 'edit', 'export'], 'Finance'),
@@ -203,6 +206,7 @@ class FinanceServiceProvider extends ModuleServiceProvider
             new NavItem('Chart of Accounts', 'finance.chart-of-accounts', 'list', 'chart_of_accounts.view', 'Finance', 540),
             new NavItem('Assets', 'finance.assets.index', 'building', 'assets.view', 'Finance', 550, 'finance.assets.*'),
             new NavItem('Budgets', 'finance.budgets.index', 'chart', 'budgets.view', 'Finance', 560, 'finance.budgets.*'),
+            new NavItem('Month-end Close', 'finance.month-end', 'calendar', 'month_end.view', 'Finance', 570),
             new NavItem('Finance Setup', 'finance.setup', 'scale', 'tax_codes.view', 'Finance', 590, 'finance.taxes,finance.exchange-rates,finance.dimensions'),
         ];
     }

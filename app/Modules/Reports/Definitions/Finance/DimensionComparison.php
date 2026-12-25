@@ -59,6 +59,7 @@ class DimensionComparison extends Report
             return [];
         }
         $rows = DB::table('journal_lines as l')->join('gl_accounts as a', 'a.id', '=', 'l.gl_account_id')
+            ->whereNotExists(fn ($q) => $q->from('journals as jc')->whereColumn('jc.id', 'l.journal_id')->where('jc.is_closing', true)) // year-end closing entries
             ->whereIn('a.type', ['income', 'cost', 'expense'])->where('l.currency_code', $filters['currency'] ?: base_currency())
             ->whereBetween('l.line_date', [$this->from($filters)?->toDateString(), $this->to($filters)?->toDateString()])
             ->where(fn ($q) => $q->whereIn('l.dimension1_id', $ids)->orWhereIn('l.dimension2_id', $ids))

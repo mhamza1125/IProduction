@@ -84,6 +84,13 @@ class JournalPoster
             $resolved[] = [$line, $account, $money];
         }
 
+        // A closed cash book (month-end count) takes nothing dated on or before its close.
+        foreach ($resolved as [, , $money]) {
+            if ($money !== null) {
+                app(CashClosings::class)->assertOpen($money, $entry->date);
+            }
+        }
+
         // Cash and bank accounts paid from: lock them (in id order) before writing, then check no day goes below zero.
         $paidFrom = [];
         foreach ($resolved as [$line, , $money]) {
@@ -105,6 +112,7 @@ class JournalPoster
             'number' => $this->numbers->next('journal', $entry->date),
             'voucher_type' => $voucherType,
             'voucher_number' => $voucherNumber,
+            'is_closing' => $entry->closing,
             'journal_date' => $entry->date->format('Y-m-d'),
             'currency_code' => $entry->currency,
             'exchange_rate' => $rate,

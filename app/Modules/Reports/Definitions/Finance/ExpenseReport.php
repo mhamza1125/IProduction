@@ -48,7 +48,8 @@ class ExpenseReport extends Report
 
     protected function build(array $filters): iterable
     {
-        return DB::table('journal_lines as l')->join('gl_accounts as a', 'a.id', '=', 'l.gl_account_id')->where('a.type', 'expense')->where('l.currency_code', base_currency())
+        return DB::table('journal_lines as l')->join('gl_accounts as a', 'a.id', '=', 'l.gl_account_id')
+            ->whereNotExists(fn ($q) => $q->from('journals as jc')->whereColumn('jc.id', 'l.journal_id')->where('jc.is_closing', true)) // year-end closing entries->where('a.type', 'expense')->where('l.currency_code', base_currency())
             ->whereBetween('l.line_date', [$this->from($filters)?->toDateString(), $this->to($filters)?->toDateString()])
             ->groupBy('a.code', 'a.name')->orderBy('a.code')
             ->get(['a.code', 'a.name as head', DB::raw('SUM(l.debit) - SUM(l.credit) as amount')])->map(fn ($r) => (array) $r);

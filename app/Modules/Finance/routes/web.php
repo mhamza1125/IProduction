@@ -15,6 +15,7 @@ use App\Modules\Finance\Livewire\ExchangeRates;
 use App\Modules\Finance\Livewire\Expenses;
 use App\Modules\Finance\Livewire\Journals;
 use App\Modules\Finance\Livewire\Ledgers;
+use App\Modules\Finance\Livewire\MonthEnd;
 use App\Modules\Finance\Livewire\Payments;
 use App\Modules\Finance\Livewire\Receipts;
 use App\Modules\Finance\Livewire\Taxes;
@@ -74,6 +75,7 @@ Route::middleware('auth')->prefix('finance')->name('finance.')->group(function (
     Route::get('vouchers/{voucher}/edit', Vouchers\Form::class)->middleware('can:journal_vouchers.edit')->name('vouchers.edit');
     Route::get('receipts/{receipt}/print', [VoucherPrintController::class, 'receipt'])->middleware('can:receipts.print')->name('receipts.print');
     Route::get('vouchers/{voucher}/print', [VoucherPrintController::class, 'voucher'])->middleware('can:journal_vouchers.print')->name('vouchers.print');
+    Route::get('month-end', MonthEnd\Index::class)->middleware('can:month_end.view')->name('month-end');
     Route::get('assets', Assets\Index::class)->middleware('can:assets.view')->name('assets.index');
     Route::get('assets/create', Assets\Form::class)->middleware('can:assets.create')->name('assets.create');
     Route::get('assets/{asset}', Assets\Form::class)->middleware('can:assets.view')->name('assets.edit');

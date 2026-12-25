@@ -70,6 +70,7 @@ class ChartOfAccountsSeeder extends Seeder
         'freight' => ['6600', 'Freight', 'expense'],
         'depreciation' => ['6700', 'Depreciation', 'expense'],
         'other_expenses' => ['6900', 'Other Expenses', 'expense'],
+        'cash_over_short' => ['6910', 'Cash Over and Short', 'expense'],
         // Clearing
         'currency_exchange_clearing' => ['9100', 'Currency Exchange Clearing', 'clearing'],
     ];

@@ -68,6 +68,9 @@ final class JournalEntry
 
     public ?string $voucherNumber = null;
 
+    /** A year-end closing entry (left out of the profit and loss). */
+    public bool $closing = false;
+
     /** Posts as this voucher type, optionally under a number already given (the second journal of a conversion). */
     public function asVoucher(string $type, ?string $number = null): self
     {

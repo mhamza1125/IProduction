@@ -4,10 +4,17 @@ namespace App\Modules\Reports\Definitions\Finance;
 
 use App\Modules\Reports\Support\Column;
 use App\Modules\Reports\Support\Filter;
+use App\Modules\Reports\Support\GlBalances;
 use App\Modules\Reports\Support\Report;
 use App\Support\Decimal;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * Profit and loss in the usual layout: revenue, cost of sales, gross profit, expenses, net
+ * profit, with a comparison column (the same dates a year earlier, or the period before).
+ * Year-end closing entries are left out, so a closed year still shows its figures.
+ */
 class ProfitAndLoss extends Report
 {
     public function key(): string
@@ -27,7 +34,7 @@ class ProfitAndLoss extends Report
 
     public function description(): string
     {
-        return 'Income, cost and expenses for a period, in one currency.';
+        return 'Revenue, cost of sales, gross profit, expenses and net profit for a period, with a comparison, in one currency.';
     }
 
     public function permissions(): array
@@ -37,41 +44,76 @@ class ProfitAndLoss extends Report
 
     public function filters(): array
     {
-        return [...$this->dateRange($this->fiscalYearStart()), new Filter('currency', 'Currency', options: DB::table('currencies')->where('is_active', true)->pluck('code', 'code')->all(), default: base_currency())];
+        return [
+            ...$this->dateRange($this->fiscalYearStart()),
+            new Filter('currency', 'Currency', options: DB::table('currencies')->where('is_active', true)->pluck('code', 'code')->all(), default: base_currency()),
+            new Filter('compare', 'Compare with', options: ['previous_year' => 'Same dates a year earlier', 'previous_period' => 'The period before', 'none' => 'No comparison'], default: 'previous_year'),
+        ];
     }
 
     public function columns(): array
     {
         return [
-            new Column('section', 'Section'), new Column('code', 'Code'), new Column('account', 'Account'), new Column('amount', 'Amount', 'money'),
+            new Column('section', 'Section'), new Column('code', 'Code', linkKey: 'url'), new Column('account', 'Account'),
+            new Column('amount', 'This period', 'money'), new Column('previous', 'Comparison', 'money'),
         ];
     }
 
     protected function build(array $filters): iterable
     {
-        $lines = DB::table('journal_lines as l')->join('gl_accounts as a', 'a.id', '=', 'l.gl_account_id')->whereIn('a.type', ['income', 'cost', 'expense'])
-            ->where('l.currency_code', $filters['currency'] ?: base_currency())
-            ->whereBetween('l.line_date', [$this->from($filters)?->toDateString(), $this->to($filters)?->toDateString()])
-            ->groupBy('a.code', 'a.name', 'a.type')->orderBy('a.code')
-            ->get(['a.code', 'a.name', 'a.type', DB::raw('SUM(l.credit) - SUM(l.debit) as net')]);
+        $currency = $filters['currency'] ?: base_currency();
+        $from = $this->from($filters)?->toDateString() ?? $this->fiscalYearStart();
+        $to = $this->to($filters)?->toDateString() ?? now()->toDateString();
+        [$pFrom, $pTo] = self::comparisonPeriod($from, $to, $filters['compare'] ?? 'previous_year');
+
+        $now = GlBalances::between($currency, $from, $to, withClosing: false);
+        $before = $pFrom === null ? [] : GlBalances::between($currency, $pFrom, $pTo, withClosing: false);
+        $accounts = GlBalances::accounts()->whereIn('type', ['income', 'cost', 'expense'])->where('is_group', false);
+
         $rows = collect();
-        $totals = [];
-        foreach (['income' => 'Income', 'cost' => 'Cost', 'expense' => 'Expenses'] as $type => $label) {
-            $group = $lines->where('type', $type);
-            $sign = $type === 'income' ? '1' : '-1';
-            foreach ($group as $r) {
-                $rows->push(['section' => $label, 'code' => $r->code, 'account' => $r->name, 'amount' => Decimal::mul((string) $r->net, $sign)]);
+        $total = [];
+        foreach (['income' => 'Revenue', 'cost' => 'Cost of sales', 'expense' => 'Expenses'] as $type => $label) {
+            $sign = $type === 'income' ? '-1' : '1'; // revenue is a credit balance
+            $sum = ['now' => '0', 'before' => '0'];
+            foreach ($accounts->where('type', $type) as $a) {
+                $n = Decimal::mul($now[$a->id]['net'] ?? '0', $sign);
+                $b = Decimal::mul($before[$a->id]['net'] ?? '0', $sign);
+                if (Decimal::isZero($n) && Decimal::isZero($b)) {
+                    continue;
+                }
+                $rows->push(['section' => $label, 'code' => $a->code, 'account' => $a->name, 'url' => GlBalances::ledgerUrl($a, $currency, $from, $to),
+                    'amount' => Decimal::round($n), 'previous' => $pFrom === null ? null : Decimal::round($b)]);
+                $sum = ['now' => Decimal::add($sum['now'], $n), 'before' => Decimal::add($sum['before'], $b)];
             }
-            $totals[$type] = Decimal::mul(Decimal::sum($group->pluck('net')->map(fn ($v) => (string) $v)), $sign);
-            $rows->push(['section' => $label, 'code' => '', 'account' => 'Total '.strtolower($label), 'amount' => $totals[$type]]);
+            $total[$type] = $sum;
+            $rows->push(['section' => $label, 'code' => '', 'account' => 'Total '.strtolower($label), 'url' => null, 'amount' => Decimal::round($sum['now']), 'previous' => $pFrom === null ? null : Decimal::round($sum['before'])]);
+            if ($type === 'cost') {
+                $rows->push(['section' => 'Gross profit', 'code' => '', 'account' => 'Gross profit', 'url' => null,
+                    'amount' => Decimal::round(Decimal::sub($total['income']['now'], $sum['now'])),
+                    'previous' => $pFrom === null ? null : Decimal::round(Decimal::sub($total['income']['before'], $sum['before']))]);
+            }
         }
-        $rows->push(['section' => 'Result', 'code' => '', 'account' => 'Net profit', 'amount' => Decimal::sub(Decimal::sub($totals['income'], $totals['cost']), $totals['expense'])]);
+        $net = fn (string $k) => Decimal::round(Decimal::sub(Decimal::sub($total['income'][$k], $total['cost'][$k]), $total['expense'][$k]));
+        $rows->push(['section' => 'Result', 'code' => '', 'account' => 'Net profit', 'url' => null, 'amount' => $net('now'), 'previous' => $pFrom === null ? null : $net('before')]);
 
         return $rows;
     }
 
+    /** @return array{0: string|null, 1: string|null} */
+    public static function comparisonPeriod(string $from, string $to, string $mode): array
+    {
+        $f = Carbon::parse($from);
+        $t = Carbon::parse($to);
+
+        return match ($mode) {
+            'previous_year' => [$f->copy()->subYear()->toDateString(), $t->copy()->subYear()->toDateString()],
+            'previous_period' => [$f->copy()->subDays($f->diffInDays($t) + 1)->toDateString(), $f->copy()->subDay()->toDateString()],
+            default => [null, null],
+        };
+    }
+
     public function note(): ?string
     {
-        return base_currency().' profit and loss includes foreign income only when it is converted (Foreign Receipts Realized). Choose a currency to see its own figures.';
+        return 'Year-end closing entries are left out. Without FX accounting, foreign income reaches '.base_currency().' only when converted (Foreign Receipts Realized); choose a currency to see its own figures.';
     }
 }

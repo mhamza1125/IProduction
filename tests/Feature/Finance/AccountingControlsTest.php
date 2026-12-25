@@ -33,7 +33,7 @@ beforeEach(function () {
     $this->vendor = Vendor::factory()->create();
 });
 
-function journal(string $date, Closure $build, ?TestDocument $source = null): void
+function controlsJournal(string $date, Closure $build, ?TestDocument $source = null): void
 {
     DB::transaction(function () use ($date, $build, $source) {
         $entry = new JournalEntry(Carbon::parse($date), base_currency(), 'Test', $source);
@@ -46,10 +46,10 @@ it('refuses any journal dated in a locked period, whichever route posts it', fun
     app(Settings::class)->set('period_lock.date', '2026-10-31');
     $this->actingAs(userWith(['journals.view']));
 
-    expect(fn () => journal('2026-10-20', fn ($e) => $e->debit('rent', '100')->credit('accounts_payable', '100', $this->vendor)))
+    expect(fn () => controlsJournal('2026-10-20', fn ($e) => $e->debit('rent', '100')->credit('accounts_payable', '100', $this->vendor)))
         ->toThrow(DocumentException::class, 'locked');
 
-    journal('2026-11-01', fn ($e) => $e->debit('rent', '100')->credit('accounts_payable', '100', $this->vendor));
+    controlsJournal('2026-11-01', fn ($e) => $e->debit('rent', '100')->credit('accounts_payable', '100', $this->vendor));
     expect(DB::table('journals')->count())->toBe(1);
 });
 
@@ -79,53 +79,53 @@ it('lets an approved override post the document and its journals, logging the ov
 });
 
 it('never lets a payment take cash below zero, backdated payments included', function () {
-    journal('2026-11-10', fn ($e) => $e->debit($this->cash, '1000')->credit('owner_capital', '1000'));
-    journal('2026-11-15', fn ($e) => $e->debit('rent', '800')->credit($this->cash, '800'));
+    controlsJournal('2026-11-10', fn ($e) => $e->debit($this->cash, '1000')->credit('owner_capital', '1000'));
+    controlsJournal('2026-11-15', fn ($e) => $e->debit('rent', '800')->credit($this->cash, '800'));
 
     // Today's balance (200) would cover it, but on 15 November cash would be −300.
-    expect(fn () => journal('2026-11-12', fn ($e) => $e->debit('rent', '500')->credit($this->cash, '500')))
+    expect(fn () => controlsJournal('2026-11-12', fn ($e) => $e->debit('rent', '500')->credit($this->cash, '500')))
         ->toThrow(DocumentException::class, 'cannot pay 500.00');
     expect(fn () => app(MoneyAccounts::class)->assertCanPay($this->cash, '500', Carbon::parse('2026-11-12')))
         ->toThrow(DocumentException::class, 'cannot pay');
-    expect(fn () => journal('2026-11-09', fn ($e) => $e->debit('rent', '1')->credit($this->cash, '1')))
+    expect(fn () => controlsJournal('2026-11-09', fn ($e) => $e->debit('rent', '1')->credit($this->cash, '1')))
         ->toThrow(DocumentException::class, 'cannot pay');
 
-    journal('2026-11-12', fn ($e) => $e->debit('rent', '200')->credit($this->cash, '200'));
+    controlsJournal('2026-11-12', fn ($e) => $e->debit('rent', '200')->credit($this->cash, '200'));
     expect(app(Ledgers::class)->moneyBalance($this->cash))->toBe('0.00');
 });
 
 it('lets money received and paid on the same day net off', function () {
-    journal('2026-11-10', fn ($e) => $e->debit($this->cash, '100')->credit('owner_capital', '100'));
-    journal('2026-11-10', fn ($e) => $e->debit('rent', '100')->credit($this->cash, '100'));
+    controlsJournal('2026-11-10', fn ($e) => $e->debit($this->cash, '100')->credit('owner_capital', '100'));
+    controlsJournal('2026-11-10', fn ($e) => $e->debit('rent', '100')->credit($this->cash, '100'));
 
     expect(app(Ledgers::class)->moneyBalance($this->cash))->toBe('0.00');
 });
 
 it('allows an overdraft only where the account allows it', function () {
     $this->cash->forceFill(['allow_overdraft' => true])->save();
-    journal('2026-11-10', fn ($e) => $e->debit('rent', '100')->credit($this->cash->fresh(), '100'));
+    controlsJournal('2026-11-10', fn ($e) => $e->debit('rent', '100')->credit($this->cash->fresh(), '100'));
 
     expect(app(Ledgers::class)->moneyBalance($this->cash))->toBe('-100.00');
 });
 
 it('refuses a control account line without its party', function () {
-    expect(fn () => journal('2026-11-10', fn ($e) => $e->debit('rent', '100')->credit('accounts_payable', '100')))
+    expect(fn () => controlsJournal('2026-11-10', fn ($e) => $e->debit('rent', '100')->credit('accounts_payable', '100')))
         ->toThrow(DocumentException::class, 'control account');
-    expect(fn () => journal('2026-11-10', fn ($e) => $e->debit('accounts_receivable', '100')->credit('sales', '100')))
+    expect(fn () => controlsJournal('2026-11-10', fn ($e) => $e->debit('accounts_receivable', '100')->credit('sales', '100')))
         ->toThrow(DocumentException::class, 'control account');
 
-    journal('2026-11-10', fn ($e) => $e->debit('accounts_receivable', '100', Customer::factory()->create())->credit('sales', '100'));
+    controlsJournal('2026-11-10', fn ($e) => $e->debit('accounts_receivable', '100', Customer::factory()->create())->credit('sales', '100'));
     expect(GlAccount::system('accounts_receivable')->is_control)->toBeTrue()
         ->and(GlAccount::system('sales')->is_control)->toBeFalse();
 });
 
 it('refuses a cash or bank ledger posted without its cash or bank account, and group accounts', function () {
-    journal('2026-11-10', fn ($e) => $e->debit($this->cash, '100')->credit('owner_capital', '100'));
+    controlsJournal('2026-11-10', fn ($e) => $e->debit($this->cash, '100')->credit('owner_capital', '100'));
     $cashLedger = $this->cash->glAccount;
 
-    expect(fn () => journal('2026-11-11', fn ($e) => $e->debit($cashLedger, '50')->credit('owner_capital', '50')))
+    expect(fn () => controlsJournal('2026-11-11', fn ($e) => $e->debit($cashLedger, '50')->credit('owner_capital', '50')))
         ->toThrow(DocumentException::class, 'choose '.$this->cash->name);
-    expect(fn () => journal('2026-11-11', fn ($e) => $e->debit('cash', '50')->credit('owner_capital', '50')))
+    expect(fn () => controlsJournal('2026-11-11', fn ($e) => $e->debit('cash', '50')->credit('owner_capital', '50')))
         ->toThrow(DocumentException::class, 'group account');
 });
 
