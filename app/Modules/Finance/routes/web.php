@@ -24,6 +24,15 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->prefix('finance')->name('finance.')->group(function () {
     Route::get('chart-of-accounts', ChartOfAccounts\Index::class)->middleware('can:chart_of_accounts.view')->name('chart-of-accounts');
+    // Finance Setup: taxes, exchange rates and dimensions, the first one the user may open.
+    Route::get('setup', function () {
+        foreach (['tax_codes.view' => 'finance.taxes', 'exchange_rates.view' => 'finance.exchange-rates', 'dimensions.view' => 'finance.dimensions'] as $permission => $route) {
+            if (auth()->user()?->can($permission)) {
+                return redirect()->route($route);
+            }
+        }
+        abort(403);
+    })->name('setup');
     Route::get('taxes', Taxes\Index::class)->middleware('can:tax_codes.view')->name('taxes');
     Route::get('bank-reconciliation', BankReconciliation\Index::class)->middleware('can:bank_reconciliations.view')->name('bank-reconciliation');
     Route::get('budgets', Budgets\Index::class)->middleware('can:budgets.view')->name('budgets.index');
@@ -41,6 +50,7 @@ Route::middleware('auth')->prefix('finance')->name('finance.')->group(function (
     Route::get('payments/{payment}/print', PaymentPrintController::class)->middleware('can:payments.print')->name('payments.print');
     Route::get('journals', Journals\Index::class)->middleware('can:journals.view')->name('journals.index');
     Route::get('journals/{journal}', Journals\Show::class)->middleware('can:journals.view')->name('journals.show');
+    Route::get('journals/{journal}/print', [VoucherPrintController::class, 'journal'])->middleware('can:journals.print')->name('journals.print');
 
     Route::get('receipts', Receipts\Index::class)->middleware('can:receipts.view')->name('receipts.index');
     Route::get('receipts/create', Receipts\Form::class)->middleware('can:receipts.create')->name('receipts.create');

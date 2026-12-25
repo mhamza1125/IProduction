@@ -5,6 +5,7 @@ namespace App\Modules\Finance\Services;
 use App\Modules\Core\Services\DocumentNumber;
 use App\Modules\Finance\Models\GlAccount;
 use App\Modules\Finance\Models\Journal;
+use App\Modules\Finance\Models\JournalVoucher;
 use App\Modules\Finance\Models\MoneyAccount;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
@@ -98,8 +99,12 @@ class JournalPoster
 
         [$rate, $resolved] = $fx ? $this->baseAmounts($entry, $resolved) : [null, array_map(fn ($r) => [...$r, null, null], $resolved)];
 
+        [$voucherType, $voucherNumber] = $this->voucher($entry, $resolved);
+
         $journal = Journal::query()->create([
             'number' => $this->numbers->next('journal', $entry->date),
+            'voucher_type' => $voucherType,
+            'voucher_number' => $voucherNumber,
             'journal_date' => $entry->date->format('Y-m-d'),
             'currency_code' => $entry->currency,
             'exchange_rate' => $rate,
@@ -139,6 +144,42 @@ class JournalPoster
         }
 
         return $journal;
+    }
+
+    /**
+     * The voucher a journal is: money out of cash or bank is a payment (CPV, BPV), money in a
+     * receipt (CRV, BRV), both a contra (CV); a journal voucher's own journal is a JV under its
+     * number. Other automatic journals (invoices, stock, depreciation) are not vouchers.
+     *
+     * @param  list<array{0: array<string, mixed>, 1: GlAccount, 2: MoneyAccount|null}>  $resolved
+     * @return array{0: string|null, 1: string|null}
+     */
+    private function voucher(JournalEntry $entry, array $resolved): array
+    {
+        if ($entry->voucherNumber !== null) {
+            return [$entry->voucherType, $entry->voucherNumber];
+        }
+
+        $in = $out = [];
+        foreach ($resolved as [$line, , $money]) {
+            if ($money !== null) {
+                Decimal::compare($line['debit'], '0') > 0 ? $in[] = $money : $out[] = $money;
+            }
+        }
+        $cash = fn (array $accounts) => collect($accounts)->contains(fn (MoneyAccount $m) => $m->type === MoneyAccount::CASH);
+        $type = $entry->voucherType ?? match (true) {
+            $in !== [] && $out !== [] => 'CV',
+            $in !== [] => $cash($in) ? 'CRV' : 'BRV',
+            $out !== [] => $cash($out) ? 'CPV' : 'BPV',
+            $entry->source instanceof JournalVoucher => 'JV',
+            default => null,
+        };
+
+        return match ($type) {
+            null => [null, null],
+            'JV' => ['JV', $entry->source instanceof JournalVoucher ? (string) $entry->source->getAttribute('number') : null],
+            default => [$type, $this->numbers->next('voucher_'.strtolower($type), $entry->date)],
+        };
     }
 
     /**

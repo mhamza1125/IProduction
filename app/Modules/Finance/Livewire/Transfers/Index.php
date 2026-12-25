@@ -36,12 +36,12 @@ class Index extends DocumentList
 
     protected function title(): string
     {
-        return 'Transfers';
+        return 'Contra vouchers';
     }
 
     protected function description(): string
     {
-        return 'Money moved between company accounts of the same currency.';
+        return 'Money moved between your own cash and bank accounts of the same currency. Each one posts as a contra voucher (CV).';
     }
 
     protected function showRoute(): string
@@ -72,5 +72,10 @@ class Index extends DocumentList
     protected function rightAligned(): array
     {
         return ['Amount'];
+    }
+
+    protected function headerPartial(): ?string
+    {
+        return 'finance::partials.voucher-tabs';
     }
 }

@@ -63,6 +63,20 @@ final class JournalEntry
      */
     public bool $allowOverdraft = false;
 
+    /** Voucher type (CPV, BPV, CRV, BRV, CV, JV) when not derived from the lines, and a number to share. */
+    public ?string $voucherType = null;
+
+    public ?string $voucherNumber = null;
+
+    /** Posts as this voucher type, optionally under a number already given (the second journal of a conversion). */
+    public function asVoucher(string $type, ?string $number = null): self
+    {
+        $this->voucherType = $type;
+        $this->voucherNumber = $number;
+
+        return $this;
+    }
+
     public function allowOverdraft(): self
     {
         $this->allowOverdraft = true;

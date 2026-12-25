@@ -36,12 +36,12 @@ class Index extends DocumentList
 
     protected function title(): string
     {
-        return 'Expenses';
+        return 'Expense bills';
     }
 
     protected function description(): string
     {
-        return 'Expenses paid now from cash or bank, or recorded as payable to a vendor.';
+        return 'Bills for services and other expenses owed to a vendor (no goods received). Pay them with a payment. Expenses paid on the spot are payments to an expense head.';
     }
 
     protected function showRoute(): string
@@ -72,5 +72,10 @@ class Index extends DocumentList
     protected function rightAligned(): array
     {
         return ['Amount'];
+    }
+
+    protected function headerPartial(): ?string
+    {
+        return 'finance::partials.voucher-tabs';
     }
 }

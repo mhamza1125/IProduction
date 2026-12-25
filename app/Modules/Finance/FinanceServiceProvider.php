@@ -77,6 +77,9 @@ class FinanceServiceProvider extends ModuleServiceProvider
             return $rate === null ? null : Decimal::mul($amount, $rate);
         });
 
+        // Stage 3: posted vouchers are corrected by a reversal (Support\Documents\Reversals).
+        Services\VoucherReversals::register();
+
         MasterImports::register(Imports\BudgetLinesImport::class);
         // Budgets (X6): expenses and expense payments are checked against the active budget.
         Services\BudgetControl::source(Expense::class, fn ($e) => [$e->getAttribute('expense_account_id'), (string) $e->getAttribute('amount')]);
@@ -153,15 +156,15 @@ class FinanceServiceProvider extends ModuleServiceProvider
             new PermissionSet('tax_codes', 'Tax codes, groups and rules', ['view', 'create', 'edit', 'delete', 'override'], 'Finance'),
             new PermissionSet('accounts', 'Cash and bank accounts', [...PermissionSet::MASTER, 'print'], 'Finance'),
             new PermissionSet('ledgers', 'Ledgers', ['view', 'print', 'export'], 'Finance'),
-            new PermissionSet('journals', 'Journals', ['view', 'export'], 'Finance'),
-            new PermissionSet('payments', 'Payments', PermissionSet::DOCUMENT, 'Finance'),
+            new PermissionSet('journals', 'Journals and vouchers', ['view', 'print', 'export'], 'Finance'),
+            new PermissionSet('payments', 'Payments', [...PermissionSet::DOCUMENT, 'reverse'], 'Finance'),
             // Cheque register (P25): deposit, clear, bounce, return, cancel.
             new PermissionSet('cheques', 'Cheques', ['view', 'edit', 'export'], 'Finance'),
-            new PermissionSet('receipts', 'Customer receipts', PermissionSet::DOCUMENT, 'Finance'),
-            new PermissionSet('currency_conversions', 'Currency conversions', PermissionSet::DOCUMENT, 'Finance'),
-            new PermissionSet('transfers', 'Transfers', PermissionSet::DOCUMENT, 'Finance'),
-            new PermissionSet('expenses', 'Expenses', PermissionSet::DOCUMENT, 'Finance'),
-            new PermissionSet('journal_vouchers', 'Journal vouchers', PermissionSet::DOCUMENT, 'Finance'),
+            new PermissionSet('receipts', 'Customer receipts', [...PermissionSet::DOCUMENT, 'reverse'], 'Finance'),
+            new PermissionSet('currency_conversions', 'Currency conversions', [...PermissionSet::DOCUMENT, 'reverse'], 'Finance'),
+            new PermissionSet('transfers', 'Contra vouchers (transfers)', [...PermissionSet::DOCUMENT, 'reverse'], 'Finance'),
+            new PermissionSet('expenses', 'Expense bills', [...PermissionSet::DOCUMENT, 'reverse'], 'Finance'),
+            new PermissionSet('journal_vouchers', 'Journal and other vouchers', [...PermissionSet::DOCUMENT, 'reverse'], 'Finance'),
             new PermissionSet('assets', 'Asset register', [...PermissionSet::MASTER, 'post'], 'Finance'),
         ];
     }
@@ -173,9 +176,15 @@ class FinanceServiceProvider extends ModuleServiceProvider
             new DocumentType('payment', 'Payment', 'PAY', table: 'payments'),
             new DocumentType('receipt', 'Customer Receipt', 'RCV', table: 'receipts'),
             new DocumentType('currency_conversion', 'Currency Conversion', 'CNV', table: 'currency_conversions'),
-            new DocumentType('transfer', 'Transfer', 'TRF', table: 'transfers'),
-            new DocumentType('expense', 'Expense', 'EXP', table: 'expenses'),
+            new DocumentType('transfer', 'Contra (transfer)', 'TRF', table: 'transfers'),
+            new DocumentType('expense', 'Expense bill', 'EXP', table: 'expenses'),
             new DocumentType('journal_voucher', 'Journal Voucher', 'JV', table: 'journal_vouchers'),
+            // Voucher numbers of journals that move cash or bank money (Stage 3: vouchers).
+            new DocumentType('voucher_cpv', 'Cash Payment Voucher', 'CPV', approvable: false, table: 'journals', column: 'voucher_number'),
+            new DocumentType('voucher_bpv', 'Bank Payment Voucher', 'BPV', approvable: false, table: 'journals', column: 'voucher_number'),
+            new DocumentType('voucher_crv', 'Cash Receipt Voucher', 'CRV', approvable: false, table: 'journals', column: 'voucher_number'),
+            new DocumentType('voucher_brv', 'Bank Receipt Voucher', 'BRV', approvable: false, table: 'journals', column: 'voucher_number'),
+            new DocumentType('voucher_cv', 'Contra Voucher', 'CV', approvable: false, table: 'journals', column: 'voucher_number'),
             new DocumentType('asset', 'Asset code', 'AST', approvable: false, yearFormat: 'none', table: 'assets', column: 'code'),
         ];
     }
@@ -183,23 +192,18 @@ class FinanceServiceProvider extends ModuleServiceProvider
     public function navigation(): array
     {
         return [
-            new NavItem('Accounts', 'finance.accounts.index', 'banknotes', 'accounts.view', 'Finance', 500, 'finance.accounts.*'),
-            new NavItem('Payments', 'finance.payments.index', 'banknotes', 'payments.view', 'Finance', 510, 'finance.payments.*'),
+            // Stage 3: one Vouchers area (payments, receipts, contra, conversions, journal vouchers, expense bills)
+            // and one Setup page (taxes, exchange rates, dimensions) instead of seventeen links.
+            new NavItem('Vouchers', 'finance.journals.index', 'document', 'journals.view', 'Finance', 500,
+                'finance.journals.*,finance.payments.*,finance.receipts.*,finance.transfers.*,finance.conversions.*,finance.vouchers.*,finance.expenses.*'),
+            new NavItem('Cash and Bank Accounts', 'finance.accounts.index', 'banknotes', 'accounts.view', 'Finance', 505, 'finance.accounts.*'),
             new NavItem('Cheques', 'finance.cheques.index', 'clipboard', 'cheques.view', 'Finance', 512),
-            new NavItem('Receipts', 'finance.receipts.index', 'inbox', 'receipts.view', 'Finance', 505, 'finance.receipts.*'),
-            new NavItem('Conversions', 'finance.conversions.index', 'arrows', 'currency_conversions.view', 'Finance', 520, 'finance.conversions.*'),
-            new NavItem('Transfers', 'finance.transfers.index', 'arrows', 'transfers.view', 'Finance', 530, 'finance.transfers.*'),
-            new NavItem('Expenses', 'finance.expenses.index', 'clipboard', 'expenses.view', 'Finance', 540, 'finance.expenses.*'),
-            new NavItem('Journal Vouchers', 'finance.vouchers.index', 'document', 'journal_vouchers.view', 'Finance', 550, 'finance.vouchers.*'),
-            new NavItem('Assets', 'finance.assets.index', 'building', 'assets.view', 'Finance', 595),
-            new NavItem('Ledgers', 'finance.ledgers', 'document', 'ledgers.view', 'Finance', 580),
-            new NavItem('Journals', 'finance.journals.index', 'list', 'journals.view', 'Finance', 585, 'finance.journals.*'),
-            new NavItem('Chart of Accounts', 'finance.chart-of-accounts', 'list', 'chart_of_accounts.view', 'Finance', 590),
-            new NavItem('Taxes', 'finance.taxes', 'scale', 'tax_codes.view', 'Finance', 592),
-            new NavItem('Bank Reconciliation', 'finance.bank-reconciliation', 'scale', 'bank_reconciliations.view', 'Finance', 582),
-            new NavItem('Dimensions', 'finance.dimensions', 'squares', 'dimensions.view', 'Finance', 594),
-            new NavItem('Budgets', 'finance.budgets.index', 'chart', 'budgets.view', 'Finance', 596, 'finance.budgets.*'),
-            new NavItem('Exchange Rates', 'finance.exchange-rates', 'currency', 'exchange_rates.view', 'Finance', 593),
+            new NavItem('Bank Reconciliation', 'finance.bank-reconciliation', 'scale', 'bank_reconciliations.view', 'Finance', 520),
+            new NavItem('Ledgers', 'finance.ledgers', 'document', 'ledgers.view', 'Finance', 530),
+            new NavItem('Chart of Accounts', 'finance.chart-of-accounts', 'list', 'chart_of_accounts.view', 'Finance', 540),
+            new NavItem('Assets', 'finance.assets.index', 'building', 'assets.view', 'Finance', 550, 'finance.assets.*'),
+            new NavItem('Budgets', 'finance.budgets.index', 'chart', 'budgets.view', 'Finance', 560, 'finance.budgets.*'),
+            new NavItem('Finance Setup', 'finance.setup', 'scale', 'tax_codes.view', 'Finance', 590, 'finance.taxes,finance.exchange-rates,finance.dimensions'),
         ];
     }
 }

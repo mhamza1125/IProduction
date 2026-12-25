@@ -14,7 +14,7 @@ final readonly class NavItem
         public ?string $permission = null,
         public string $group = 'General',
         public int $order = 100,
-        /** Route name pattern used to highlight the link, e.g. "core.users.*". Defaults to $route. */
+        /** Route name pattern(s) used to highlight the link, e.g. "core.users.*"; several separated by commas. Defaults to $route. */
         public ?string $activePattern = null,
         /** Module the link belongs to when not the declaring module (e.g. Catalog's BOMs belong to production). */
         public ?string $module = null,
@@ -22,6 +22,6 @@ final readonly class NavItem
 
     public function isActive(): bool
     {
-        return request()->routeIs($this->activePattern ?? $this->route);
+        return request()->routeIs(...explode(',', $this->activePattern ?? $this->route));
     }
 }

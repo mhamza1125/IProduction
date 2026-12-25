@@ -75,4 +75,9 @@ class Index extends DocumentList
     {
         return ['Cleared', 'Net received', 'Unallocated'];
     }
+
+    protected function headerPartial(): ?string
+    {
+        return 'finance::partials.voucher-tabs';
+    }
 }

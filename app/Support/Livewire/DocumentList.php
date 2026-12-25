@@ -57,6 +57,12 @@ abstract class DocumentList extends Component
      */
     protected function searchUsing(Builder $query, string $like): void {}
 
+    /** A view shown between the page header and the list (e.g. the tabs of an area). */
+    protected function headerPartial(): ?string
+    {
+        return null;
+    }
+
     public function updatedCf(): void
     {
         $this->resetPage();
@@ -132,6 +138,7 @@ abstract class DocumentList extends Component
             'dateColumn' => $this->dateColumn(),
             'searchPlaceholder' => $this->searchPlaceholder(),
             'cfEntity' => $this instanceof HasCustomFieldList ? $this->customFieldEntity() : null,
+            'headerPartial' => $this->headerPartial(),
         ])->title($this->title());
     }
 }

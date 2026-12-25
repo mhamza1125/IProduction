@@ -83,10 +83,12 @@ class MoneyMovements
             $fx = app(ExchangeRates::class)->enabled();
             // FX accounting: the clearing account carries the base currency realized, the foreign
             // money leaves at the day's rate and the difference is a realized exchange gain or loss.
-            $this->journals->post((new JournalEntry($c->conversion_date, $from->currency_code, "{$c->number} {$from->currency_code} {$c->from_amount} converted", $c))
-                ->debit('currency_exchange_clearing', $c->from_amount, null, null, $fx ? $realized : null)->credit($from, $c->from_amount)->realizeTo('fx_gain_loss'));
+            // One contra voucher: both journals carry its number.
+            $out = $this->journals->post((new JournalEntry($c->conversion_date, $from->currency_code, "{$c->number} {$from->currency_code} {$c->from_amount} converted", $c))
+                ->debit('currency_exchange_clearing', $c->from_amount, null, null, $fx ? $realized : null)->credit($from, $c->from_amount)->realizeTo('fx_gain_loss')->asVoucher('CV'));
 
             $entry = (new JournalEntry($c->conversion_date, base_currency(), "{$c->number} ".base_currency()." realized from {$from->currency_code} {$c->from_amount}", $c))
+                ->asVoucher('CV', $out->voucher_number)
                 ->debit($c->toAccount()->firstOrFail(), $c->pkr_received);
             if (Decimal::compare($c->deductions ?? '0', '0') > 0) {
                 $entry->debit($c->deductionAccount()->firstOrFail(), (string) $c->deductions, null, 'Conversion charges');

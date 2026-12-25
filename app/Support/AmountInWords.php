@@ -3,7 +3,7 @@
 namespace App\Support;
 
 /**
- * An amount written out for vouchers and cheques: "PKR One Lakh Twenty Thousand and 50/100 only".
+ * An amount written out for vouchers and cheques: "Rs One Lakh Twenty Thousand and 50/100 only" (the currency code first).
  * South Asian grouping (thousand, lakh, crore) or international (thousand, million, billion),
  * from the country pack's number format.
  */
