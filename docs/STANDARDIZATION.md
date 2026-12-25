@@ -12,9 +12,9 @@ This brings IProduction's accounting, then its other weak points, in line with w
 | 4 | Cash book and its monthly close, month-end checklist, year-end close, trial balance and statements | done |
 | 5 | GRNI clearing, foreign-currency accounting on by default (IAS 21), gratuity accrual | done |
 | 6 | Payroll components, shifts, absence and early-leave deductions, department salary sheet | done |
-| 7 | Review of the other modules, performance items, demo data in every screen | open |
+| 7 | Review of the other modules, performance items, demo data in every screen | done (follow-ups listed in `docs/STATUS.md`) |
 
-Next step: see the first stage still open above. Each stage ends with Pint, Larastan, the full suite and the forms harness on MySQL, then a commit and push.
+All stages are done; the pull request to `claude/development` carries the test results and the items for an accountant or tax adviser. Follow-ups are listed in `docs/STATUS.md` under "Standardization follow-ups and ideas".
 
 ## Research notes
 
@@ -132,3 +132,10 @@ Each stage records here what changed and why. Decisions that needed judgement ar
 - **HR review before posting:** unchanged. The monthly attendance grid stays editable until payroll for the month is posted, and the payroll run still needs another person's approval.
 - **Salary sheet by department** (Reports › HR): each employee's salary or wages, overtime and arrears, allowances, attendance deduction, other deductions, tax/contributions/PF, loans and advances, and net, grouped by department with subtotals and a grand total.
 - **Permissions:** new `pay_setup.view/create/edit/delete` (HR role).
+
+### Stage 7: Review, demo data and documents
+- **Demo company:** now has allowance and deduction types and their assignments, day, morning and night shifts (an employee and a department assigned), public holidays and gratuity accrual on the posted October payroll. It also has a receipt from other sources over several lines, a reversed journal voucher, and October's cash counted and closed by a second person. FX accounting is on, with rates from August 2026. A check on the demo company found no screen in the sidebar with an empty list.
+- **Production quantities** (PTC transactions, child and move quantities, contractor jobs and their issues, material processing, rejections, manual piece work) are validated to at most 4 decimals and below the column limit. This closes performance item 7 in `docs/STATUS.md`.
+- **Voucher printout** works for journals whose source has no number (a cash count's over/short entry). The demo-data test caught this.
+- **Documents:** `AGENTS.md` (foreign currency under IAS 21, JournalPoster's controls, chart of accounts, GRNI, vouchers and reversal, reports; the stale `public/videos` line), `docs/STATUS.md` (what is built, go-live checks for the accountant, follow-ups), `CHANGELOG.md`, and the user guide (Finance and HR screens, the month-end task).
+- **Not done in this pass** (listed in `docs/STATUS.md`): the other performance items (report paging in SQL, the FX backfill as a queued job, ledger paging, order grids in Alpine, dashboard caching, approval counts). A line-by-line review of Sales, Inventory, Delivery and Settings was not done in this pass; they were covered only by the full test suite, the forms harness and the demo-company screen check.

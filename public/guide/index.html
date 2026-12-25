@@ -317,7 +317,7 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
         <a class="card" href="#production"><h3>Production</h3><p>PTCs (production cards), contractor jobs, material processing, rejections, piece work and worker rates.</p></a>
         <a class="card" href="#inventory"><h3>Inventory</h3><p>Stock by item, stage, status, location and lot; movements, reservations, counts and adjustments.</p></a>
         <a class="card" href="#catalog"><h3>Catalog</h3><p>Items, variants, attributes, production routes and bills of materials (BOMs).</p></a>
-        <a class="card" href="#finance"><h3>Finance</h3><p>Cash and bank, receipts, payments, cheques, conversions, expenses, vouchers, ledgers, taxes, assets and budgets.</p></a>
+        <a class="card" href="#finance"><h3>Finance</h3><p>Vouchers (payments, receipts, contra, journal), cash and bank, cheques, ledgers, chart of accounts, month-end and year-end close, taxes, assets and budgets.</p></a>
         <a class="card" href="#hr"><h3>HR and payroll</h3><p>Employees, attendance, leave, payroll, loans, advances, final settlements and contractors.</p></a>
         <a class="card" href="#reports-list"><h3>Reports</h3><p>Over 50 reports from trial balance to order cost, stock valuation and lot tracing.</p></a>
       </div>
@@ -597,16 +597,18 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
           </ol>
 </div>
 </section>
-<section class="topic" id="wf-month" data-s="Month-end close Month-end close: depreciation, reconciliation, period lock" hidden>
+<section class="topic" id="wf-month" data-s="Month-end close Month-end close: checklist, cash count, depreciation, reconciliation, year-end close, period lock" hidden>
 <div class="head"><p class="crumb">Do a task</p><h2>Close the month</h2><p class="who">Who: <span>Accountant</span> <span>Manager</span></p></div>
 <div class="txt">
 <ol class="steps">
-            <li><div>Post all documents for the month and check the Inbox is empty.</div></li>
-            <li><div><b>Finance › Assets › Run depreciation</b> for the month (it may run automatically on the 1st if your company turned that on). A month is never posted twice.</div></li>
-            <li><div><b>Finance › Bank Reconciliation</b>: import each statement, <b>Match automatically</b>, match the rest, then <b>Finalize</b>.</div></li>
-            <li><div>If FX accounting is on, <b>Revalue</b> the month in Finance › Exchange Rates.</div></li>
-            <li><div>Review the trial balance and profit and loss.</div></li>
-            <li><div><b>Settings › Period lock</b>: set the lock date to the month end, with a reason. Nothing on or before it can then be posted or changed.</div></li>
+            <li><div>Open <b>Finance › Month-end Close</b> and choose the month. The checklist shows what is left.</div></li>
+            <li><div>Post or cancel every document dated in the month (the Inbox lists drafts waiting for approval).</div></li>
+            <li><div><b>Cash count:</b> count the cash and enter it. Another person presses <b>Close</b>: any difference is posted to Cash Over and Short and the cash book is closed for the month.</div></li>
+            <li><div><b>Finance › Bank Reconciliation</b>: import each statement, <b>Match automatically</b>, match the rest, then <b>Finalize</b> to the month end.</div></li>
+            <li><div><b>Finance › Assets › Run depreciation</b> for the month (it may run automatically on the 1st). If FX accounting is on, <b>Revalue</b> the month in Finance Setup › Exchange rates.</div></li>
+            <li><div>Review the trial balance (opening, period and closing columns), the profit and loss and the balance sheet.</div></li>
+            <li><div>At the end of the fiscal year, <b>Close the year</b> on the same screen: income and expenses move to Retained Earnings (it can be run again for late entries, or reversed).</div></li>
+            <li><div>Press <b>Lock up to</b> the month end, with a reason. Nothing on or before it can then be posted or changed.</div></li>
           </ol>
 </div>
 </section>
@@ -691,27 +693,20 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
 <div class="tip"><b>Approving a PTC copies the route and BOM onto the card.</b> Later catalog changes don't affect work already started.</div>
 </div></div>
 </section>
-<section class="topic" id="finance" data-s="Finance module: accounts, receipts, payments, cheques, conversions, ledgers, taxes, assets, budgets" hidden>
+<section class="topic" id="finance" data-s="Finance module: vouchers, CPV BPV CRV BRV JV contra, receipts, payments, cheques, conversions, ledgers, chart of accounts, month-end close, year-end close, taxes, assets, budgets" hidden>
 <div class="head"><p class="crumb">Every screen, by menu</p><h2>Finance</h2><p class="lead">Money in and out, the books, and the controls around them.</p></div>
 <div class="cols two"><div class="txt">
 <div class="tw"><table class="stack"><thead><tr><th>Screen</th><th>Use it to</th></tr></thead><tbody>
-            <tr><td class="menu">Accounts</td><td>Cash and bank accounts, each in one currency, with balances.</td></tr>
-            <tr><td class="menu">Receipts</td><td>Money from customers, in their currency, with deductions such as bank charges. Allocate it to invoices; the rest is an advance.</td></tr>
-            <tr><td class="menu">Payments</td><td>Pay vendors, contractors and employees, against bills, jobs, payroll or as advances.</td></tr>
+            <tr><td class="menu">Vouchers</td><td>Every cash and bank payment (CPV, BPV), receipt (CRV, BRV), contra (CV) and journal voucher (JV), numbered by type, with a printout showing the amount in words and signatures. Tabs open the documents behind them: payments, customer receipts, contra (transfers), conversions, journal and other vouchers, and expense bills. <b>New voucher</b> opens the right form, including <b>Other receipt</b> and <b>Other payment</b> for money from or to any source over several lines.</td></tr>
+            <tr><td class="menu">Cash and Bank Accounts</td><td>Cash and bank accounts, each in one currency, with balances. A cash or bank account can never go below zero unless it allows an overdraft.</td></tr>
             <tr><td class="menu">Cheques</td><td>Track received and issued cheques, including post-dated ones: <b>Deposit</b>, <b>Cleared</b>, <b>Bounced</b> or <b>Return</b>.</td></tr>
-            <tr><td class="menu">Conversions</td><td>Convert foreign currency to PKR, typing the PKR actually received. Shows the effective rate.</td></tr>
-            <tr><td class="menu">Transfers</td><td>Move money between accounts of the same currency.</td></tr>
-            <tr><td class="menu">Expenses</td><td>Record an expense paid now, or owed to a vendor and paid later.</td></tr>
-            <tr><td class="menu">Journal Vouchers</td><td>Any other balanced entry. A line can be marked to be deducted through payroll (for example a fine).</td></tr>
-            <tr><td class="menu">Ledgers</td><td>The ledger of any customer, vendor, employee, contractor or account.</td></tr>
             <tr><td class="menu">Bank Reconciliation</td><td>Import the bank statement, match it with the books (automatically or by hand) and finalize for a date.</td></tr>
-            <tr><td class="menu">Journals</td><td>Every accounting entry the system posted, with its source document.</td></tr>
-            <tr><td class="menu">Chart of Accounts</td><td>The account list. Asset and liability accounts are marked current or non-current for the balance sheet.</td></tr>
-            <tr><td class="menu">Taxes</td><td>Tax codes, groups and default rules (by party and item category). <b>Load country pack defaults</b> fills in starting values.</td></tr>
-            <tr><td class="menu">Exchange Rates</td><td>Reference rates by date. Optional <b>FX accounting</b> values foreign balances in PKR, with month-end revaluation.</td></tr>
-            <tr><td class="menu">Dimensions</td><td>Tags such as Department or Product line on journal lines, for profit and loss by dimension.</td></tr>
+            <tr><td class="menu">Ledgers</td><td>The ledger of any customer, vendor, employee, contractor or account.</td></tr>
+            <tr><td class="menu">Chart of Accounts</td><td>The account tree. Group accounts add up the accounts under them and take no postings; control accounts (receivables, payables, advances) need a party on every line.</td></tr>
             <tr><td class="menu">Assets</td><td>The fixed asset register. <b>Run depreciation</b> previews and posts a month's straight-line depreciation.</td></tr>
-            <tr><td class="menu">Budgets</td><td>Monthly budgets by account (and dimension) for a fiscal year, compared with actual in Budget vs actual.</td></tr>
+            <tr><td class="menu">Budgets</td><td>Monthly budgets by account; payments and expense bills over budget warn or stop.</td></tr>
+            <tr><td class="menu">Month-end Close</td><td>The month-end checklist, the cash count and its close by a second person, the year-end close to Retained Earnings, and the period lock.</td></tr>
+            <tr><td class="menu">Finance Setup</td><td>Taxes, exchange rates (foreign-currency accounting, on for a new company) and dimensions (cost centres), joined by tabs.</td></tr>
           </tbody></table></div>
 </div><div class="shots">
 <figure><img decoding="async" src="img/finance.webp" width="1280" height="900" loading="lazy" alt="Customer receipt RCV-26-0001 showing net received 7,850, bank charges 50, cleared from the customer 7,900, and the invoice paid."><figcaption>A customer receipt: <b>amount cleared = deductions + net received</b>. Here USD 7,900 cleared the invoice; the bank kept USD 50 in charges.</figcaption></figure>
@@ -725,9 +720,10 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
             <tr><td class="menu">Attendance</td><td>Enter each month's working days, days present, leave, half days, late hours, late arrivals and overtime. <b>Fill leave from approved requests</b> copies approved leave in.</td></tr>
             <tr><td class="menu">Attendance Devices</td><td>Import punch files from attendance machines, map device users to employees and set the shift.</td></tr>
             <tr><td class="menu">Leave</td><td>Leave requests. <b>Leave types and balances</b> sets types, days a year, carry forward and encashment.</td></tr>
-            <tr><td class="menu">Daily Attendance</td><td>In and out times per day from the device, with late, early and overtime. <b>Apply to month</b> fills the monthly attendance.</td></tr>
+            <tr><td class="menu">Daily Attendance</td><td>In and out times per day from the device, worked out against each employee's shift, with late, early and overtime. <b>Apply to month</b> fills the monthly attendance, including absent days (working days not present and not on leave).</td></tr>
             <tr><td class="menu">Payroll</td><td>Create, check, approve and post the monthly payroll; print payslips, the bank advice letter, transfer file and cash list.</td></tr>
-            <tr><td class="menu">Payroll Policies</td><td>Named rules (day basis, late deduction, negative net) for groups of employees.</td></tr>
+            <tr><td class="menu">Payroll Policies</td><td>Named rules (day basis, late and early-leave deduction, negative net) for groups of employees.</td></tr>
+            <tr><td class="menu">Pay Setup</td><td>Allowance and deduction types (fixed or a percentage of salary, taxable or not) and who gets them from which date; shifts with grace minutes and night shifts, for employees or whole departments; public holidays and weekly off days.</td></tr>
             <tr><td class="menu">Taxes &amp; Contributions</td><td>Income tax slabs, contribution schemes such as EOBI and social security, and the provident fund.</td></tr>
             <tr><td class="menu">Loans, Salary Advances</td><td>Money lent to employees, recovered through payroll in installments.</td></tr>
             <tr><td class="menu">Final Settlements</td><td>Settle an employee who is leaving: last days' pay, leave encashment, gratuity, and recovery of loans and advances.</td></tr>

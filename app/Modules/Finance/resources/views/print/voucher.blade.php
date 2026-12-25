@@ -1,6 +1,8 @@
 @php
     $first = $journals->first();
     $source = $first?->source;
+    // Not every source has a number (a cash count, a year-end close has its own label).
+    $sourceNumber = $source !== null && (array_key_exists('number', $source->getAttributes()) || $source->hasGetMutator('number')) ? $source->getAttribute('number') : null;
     $parties = $journals->flatMap->lines->map(fn ($l) => $l->ledgerable?->getAttribute('name'))->filter()->unique()->implode(', ');
     $isReceipt = in_array($journal->voucher_type, ['CRV', 'BRV'], true);
     $isPayment = in_array($journal->voucher_type, ['CPV', 'BPV'], true);
@@ -17,8 +19,8 @@
             <td>
                 <strong>{{ __('Voucher No:') }}</strong> {{ $journal->voucher_number }}<br>
                 <strong>{{ __('Date:') }}</strong> {{ \App\Support\Format::date($journal->journal_date) }}<br>
-                @if ($source && $source->getAttribute('number') && $source->getAttribute('number') !== $journal->voucher_number)
-                    <strong>{{ __('Document:') }}</strong> {{ $source->getAttribute('number') }}<br>
+                @if ($sourceNumber && $sourceNumber !== $journal->voucher_number)
+                    <strong>{{ __('Document:') }}</strong> {{ $sourceNumber }}<br>
                 @endif
                 <strong>{{ __('Journal:') }}</strong> {{ $journals->pluck('number')->implode(', ') }}
             </td>

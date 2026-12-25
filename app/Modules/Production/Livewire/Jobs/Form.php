@@ -88,10 +88,10 @@ class Form extends Component
             'lines' => ['required', 'array', 'min:1'],
             'lines.*.item_variant_id' => ['required', 'exists:item_variants,id'],
             'lines.*.stage_id' => ['nullable', 'exists:stages,id'],
-            'lines.*.quantity' => ['required', 'numeric', 'gt:0'],
+            'lines.*.quantity' => ['required', 'numeric', 'decimal:0,4', 'gt:0', 'max:99999999999999'],
             'lines.*.rate' => ['required', 'numeric', 'min:0'],
             'materials.*.item_variant_id' => ['required', 'exists:item_variants,id'],
-            'materials.*.expected_qty' => ['required', 'numeric', 'gt:0'],
+            'materials.*.expected_qty' => ['required', 'numeric', 'decimal:0,4', 'gt:0', 'max:99999999999999'],
         ]);
         try {
             $job = $jobs->save($this->job, ['contractor_id' => $this->contractor_id, 'sales_order_line_id' => $this->sales_order_line_id, 'job_date' => $this->job_date, 'due_date' => $this->due_date, 'notes' => $this->notes], $this->lines, $this->materials);

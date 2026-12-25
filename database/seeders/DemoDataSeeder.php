@@ -34,8 +34,10 @@ use App\Modules\Finance\Models\GlAccount;
 use App\Modules\Finance\Models\MoneyAccount;
 use App\Modules\Finance\Models\Payment;
 use App\Modules\Finance\Services\Budgets;
+use App\Modules\Finance\Services\CashClosings;
 use App\Modules\Finance\Services\Dimensions;
 use App\Modules\Finance\Services\ExchangeRates;
+use App\Modules\Finance\Services\Ledgers;
 use App\Modules\Finance\Services\MoneyAccounts;
 use App\Modules\Finance\Services\MoneyMovements;
 use App\Modules\Finance\Services\Receipts;
@@ -44,12 +46,15 @@ use App\Modules\Inventory\Models\Location;
 use App\Modules\Inventory\Models\StockAdjustment;
 use App\Modules\Payroll\Models\AttendanceDevice;
 use App\Modules\Payroll\Models\BankFileTemplate;
+use App\Modules\Payroll\Models\Holiday;
 use App\Modules\Payroll\Models\LeaveType;
 use App\Modules\Payroll\Models\PayrollLine;
+use App\Modules\Payroll\Models\Shift;
 use App\Modules\Payroll\Services\Attendance;
 use App\Modules\Payroll\Services\AttendanceDevices;
 use App\Modules\Payroll\Services\Leave;
 use App\Modules\Payroll\Services\LoansAndAdvances;
+use App\Modules\Payroll\Services\PayComponents;
 use App\Modules\Payroll\Services\Payrolls;
 use App\Modules\Payroll\Services\ProvidentFund;
 use App\Modules\Payroll\Services\Settlements;
@@ -87,6 +92,7 @@ use App\Modules\Sales\Services\SalesOrders;
 use App\Support\Decimal;
 use App\Support\Documents\Document;
 use App\Support\Documents\DocumentWorkflow;
+use App\Support\Documents\Reversals;
 use App\Support\Printing\Templates\PrintTemplates;
 use App\Support\Regional\PackField;
 use Carbon\Carbon;
@@ -190,8 +196,10 @@ class DemoDataSeeder extends Seeder
             $this->seedProduction();
             $this->seedDeliveries();
             $this->seedFinance();
+            $this->seedPayrollSetup();
             $this->seedPayroll();
             $this->seedExtras();
+            $this->seedStandards();
         });
 
         $this->command?->info('Demo data loaded. Every demo user has the password: '.self::PASSWORD);
@@ -741,6 +749,56 @@ class DemoDataSeeder extends Seeder
         $adjustment->lines()->create(['item_variant_id' => $this->variants['leather']->id, 'stage_id' => null, 'status' => 'available', 'location_id' => Location::mainStore()->id, 'lot_id' => null, 'quantity' => '-2', 'unit_cost' => null]);
         $this->approve($adjustment);
         app(PostStockAdjustment::class)($adjustment);
+    }
+
+    /**
+     * Pay setup (allowance and deduction types, shifts, holidays) and the gratuity accrual,
+     * before the October payroll so the posted run shows them.
+     */
+    private function seedPayrollSetup(): void
+    {
+        $components = app(PayComponents::class);
+        $house = $components->saveComponent(null, ['name' => 'House rent', 'kind' => 'earning', 'calc' => 'percent', 'value' => '10', 'taxable' => true]);
+        $conveyance = $components->saveComponent(null, ['name' => 'Conveyance', 'kind' => 'earning', 'calc' => 'fixed', 'value' => '3000', 'taxable' => false]);
+        $canteen = $components->saveComponent(null, ['name' => 'Canteen', 'kind' => 'deduction', 'calc' => 'fixed', 'value' => '1000', 'taxable' => true]);
+        $components->assign($this->employees['supervisor'], $house, Carbon::parse('2026-10-01'));
+        $components->assign($this->employees['clerk'], $conveyance, Carbon::parse('2026-10-01'));
+        $components->assign($this->employees['cutter'], $canteen, Carbon::parse('2026-11-01'));
+
+        $night = Shift::query()->create(['name' => 'Night', 'start_time' => '22:00', 'end_time' => '06:00', 'late_grace_minutes' => 10, 'early_grace_minutes' => 10, 'overtime_after_minutes' => 30, 'is_active' => true]);
+        Shift::query()->create(['name' => 'Morning', 'start_time' => '07:00', 'end_time' => '15:00', 'late_grace_minutes' => 5, 'early_grace_minutes' => 5, 'overtime_after_minutes' => 30, 'is_active' => true]);
+        $this->employees['storekeeper']->forceFill(['shift_id' => $night->id])->save();
+        DB::table('department_shifts')->insert(['department_id' => Lookup::query()->where('type', 'department')->where('name', 'Production')->value('id'),
+            'shift_id' => Shift::query()->where('name', 'Morning')->value('id'), 'created_at' => now(), 'updated_at' => now()]);
+        foreach (['2026-11-09' => 'Iqbal Day', '2026-12-25' => 'Quaid-e-Azam Day'] as $date => $name) {
+            Holiday::query()->create(['holiday_date' => $date, 'name' => $name]);
+        }
+
+        app(Settings::class)->setMany(['payroll.gratuity_enabled' => true, 'payroll.gratuity_accrual' => true]);
+    }
+
+    /**
+     * Standardization features (docs/STANDARDIZATION.md): a receipt from other sources over
+     * several lines, a reversed voucher, and October's cash counted and closed.
+     */
+    private function seedStandards(): void
+    {
+        $moves = app(MoneyMovements::class);
+        $moves->postVoucher($this->approve($moves->saveVoucher(null, ['voucher_date' => '2026-11-14', 'description' => 'Scrap leather sold and a damage claim recovered'], [
+            ['account' => 'money:'.$this->money['cash']->id, 'debit' => '12500'],
+            ['account' => 'gl:'.GlAccount::system('sales_rejected')->id, 'credit' => '12000', 'memo' => 'Scrap leather offcuts'],
+            ['account' => 'gl:'.GlAccount::system('damage_recoveries')->id, 'credit' => '500', 'memo' => 'Transport damage claim'],
+        ])));
+
+        $mistake = $moves->postVoucher($this->approve($moves->saveVoucher(null, ['voucher_date' => '2026-11-15', 'description' => 'Utilities booked to rent by mistake'], [
+            ['account' => 'gl:'.GlAccount::system('utilities')->id, 'debit' => '2000'], ['account' => 'gl:'.GlAccount::system('rent')->id, 'credit' => '2000'],
+        ])));
+        app(Reversals::class)->reverse($mistake, Carbon::parse('2026-11-16'), 'Booked twice');
+
+        // October's cash count: counted by the accountant, closed by the manager.
+        $closings = app(CashClosings::class);
+        $count = $closings->count($this->money['cash'], Carbon::parse('2026-10-01'), Decimal::sub(app(Ledgers::class)->moneyBalance($this->money['cash'], Carbon::parse('2026-10-31')), '250'), 'One note short');
+        $this->asApprover(fn () => $closings->close($count));
     }
 
     private function seedPayroll(): void
