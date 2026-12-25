@@ -101,6 +101,43 @@ class Ledgers
     }
 
     /**
+     * The lowest end-of-day balance of a cash or bank account on $from or any later day
+     * (later movements included), so a backdated payment cannot overdraw a day already past.
+     *
+     * @return array{balance: string, date: string}
+     */
+    public function lowestMoneyBalanceFrom(MoneyAccount $account, CarbonInterface $from): array
+    {
+        $day = $from->format('Y-m-d');
+        $running = $this->sum(JournalLine::query()->where('money_account_id', $account->id)->where('line_date', '<', $day), null);
+        $rows = JournalLine::query()->where('money_account_id', $account->id)->where('line_date', '>=', $day)
+            ->selectRaw('line_date, COALESCE(SUM(debit), 0) - COALESCE(SUM(credit), 0) AS net')
+            ->groupBy('line_date')->orderBy('line_date')->toBase()->get();
+
+        $lowest = null;
+        $lowestDate = $day;
+        $sawFirstDay = false;
+        foreach ($rows as $row) {
+            $date = substr((string) $row->line_date, 0, 10);
+            $sawFirstDay = $sawFirstDay || $date === $day;
+            $running = Decimal::add($running, (string) $row->net);
+            if ($lowest === null || Decimal::compare($running, $lowest) < 0) {
+                [$lowest, $lowestDate] = [$running, $date];
+            }
+        }
+
+        if (! $sawFirstDay) {
+            // Nothing moves on the day itself: its closing balance is the balance brought forward.
+            $opening = $this->sum(JournalLine::query()->where('money_account_id', $account->id)->where('line_date', '<', $day), null);
+            if ($lowest === null || Decimal::compare($opening, $lowest) <= 0) {
+                [$lowest, $lowestDate] = [$opening, $day];
+            }
+        }
+
+        return ['balance' => (string) $lowest, 'date' => $lowestDate];
+    }
+
+    /**
      * @param  Builder<JournalLine>  $lines
      */
     private function sum(Builder $lines, ?CarbonInterface $asOf): string

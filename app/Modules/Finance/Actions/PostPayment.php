@@ -67,7 +67,7 @@ class PostPayment
                 throw new DocumentException('The withholding tax must be less than the amount.');
             }
             $cash = Decimal::sub($doc->amount, $withheld);
-            $this->accounts->assertCanPay($money, $cash);
+            $this->accounts->assertCanPay($money, $cash, $doc->payment_date);
 
             if ($allocations === []) {
                 $allocations = $this->planned($doc);

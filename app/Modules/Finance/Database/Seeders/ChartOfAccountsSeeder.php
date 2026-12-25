@@ -56,6 +56,7 @@ class ChartOfAccountsSeeder extends Seeder
         'stock_adjustment' => ['5300', 'Stock Adjustment Loss', 'cost'],
         // Expenses
         'salaries' => ['6100', 'Salaries', 'expense'],
+        'contract_labour' => ['6110', 'Contract Labour', 'expense'],
         'employer_contributions' => ['6120', 'Employer Contributions (EOBI, Social Security)', 'expense'],
         'gratuity' => ['6130', 'Gratuity', 'expense'],
         'employer_pf' => ['6140', 'Employer Provident Fund Contribution', 'expense'],
@@ -86,6 +87,7 @@ class ChartOfAccountsSeeder extends Seeder
                 $account = new GlAccount(['code' => $code, 'name' => $name, 'type' => $type]);
                 $account->system_key = $key;
                 $account->term = $term;
+                $account->is_control = in_array($key, GlAccount::CONTROL_KEYS, true);
                 $account->save();
             } elseif ($account->term === null && $term !== null) {
                 $account->term = $term;

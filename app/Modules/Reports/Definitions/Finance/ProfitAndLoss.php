@@ -37,7 +37,7 @@ class ProfitAndLoss extends Report
 
     public function filters(): array
     {
-        return [...$this->dateRange(now()->startOfYear()->toDateString()), new Filter('currency', 'Currency', options: DB::table('currencies')->where('is_active', true)->pluck('code', 'code')->all(), default: base_currency())];
+        return [...$this->dateRange($this->fiscalYearStart()), new Filter('currency', 'Currency', options: DB::table('currencies')->where('is_active', true)->pluck('code', 'code')->all(), default: base_currency())];
     }
 
     public function columns(): array

@@ -57,6 +57,19 @@ final class JournalEntry
         return $this;
     }
 
+    /**
+     * Lets this journal take a cash or bank account below zero. Only for entries that record
+     * what the bank already did (a bounced cheque, a bank statement line); payments never use it.
+     */
+    public bool $allowOverdraft = false;
+
+    public function allowOverdraft(): self
+    {
+        $this->allowOverdraft = true;
+
+        return $this;
+    }
+
     public function withRate(?string $rate): self
     {
         $this->rate = $rate === null || $rate === '' ? null : $rate;

@@ -78,7 +78,7 @@ class MoneyMovements
     {
         return $this->workflow->post($doc, function (CurrencyConversion $c) {
             $from = $c->fromAccount()->firstOrFail();
-            $this->accounts->assertCanPay($from, $c->from_amount);
+            $this->accounts->assertCanPay($from, $c->from_amount, $c->conversion_date);
             $realized = Decimal::add($c->pkr_received, $c->deductions ?? '0');
             $fx = app(ExchangeRates::class)->enabled();
             // FX accounting: the clearing account carries the base currency realized, the foreign
@@ -126,7 +126,7 @@ class MoneyMovements
     {
         return $this->workflow->post($doc, function (Transfer $t) {
             $from = $t->fromAccount()->firstOrFail();
-            $this->accounts->assertCanPay($from, $t->amount);
+            $this->accounts->assertCanPay($from, $t->amount, $t->transfer_date);
             $this->journals->post((new JournalEntry($t->transfer_date, $from->currency_code, "{$t->number} transfer {$from->name} → {$t->toAccount()->firstOrFail()->name}", $t))
                 ->debit($t->toAccount()->firstOrFail(), $t->amount)->credit($from, $t->amount));
         }, $overrideReason);
@@ -169,7 +169,7 @@ class MoneyMovements
                 ->debit($e->expenseAccount()->firstOrFail(), $e->amount);
             if ($e->money_account_id) {
                 $money = $e->moneyAccount()->firstOrFail();
-                $this->accounts->assertCanPay($money, $e->amount);
+                $this->accounts->assertCanPay($money, $e->amount, $e->expense_date);
                 $entry->credit($money, $e->amount);
                 $e->forceFill(['paid_amount' => $e->amount])->save();
             } else {
@@ -213,6 +213,12 @@ class MoneyMovements
                 $party = class_exists($class) ? $class::query()->find($pid) : null;
                 if (! $party instanceof Model) {
                     throw new DocumentException('Line '.($i + 1).': unknown party.');
+                }
+            }
+            if ($kind === 'gl') {
+                $gl = GlAccount::query()->find((int) $id) ?? throw new DocumentException('Line '.($i + 1).': choose an account.');
+                if (($problem = $gl->postingProblem(false, $party !== null)) !== null) {
+                    throw new DocumentException('Line '.($i + 1).': '.$problem);
                 }
             }
             $payroll = (bool) ($l['deduct_from_payroll'] ?? false);

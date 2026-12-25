@@ -298,3 +298,13 @@ Why things are built the way they are, per feature: the choice, the alternatives
 - **No "System" choice in the switch**, but the app follows the computer until the user picks a theme.
 - **One accent (steel blue) on greys.** Green, amber and red are kept for posted, warning and error, so a colour always means something.
 - **The company logo sits on a white plate in the navy top bar**, because customers upload logos made for white paper and a dark one would disappear.
+
+## Standardization, Stage 1: controls (December 2026)
+- **The period lock, the no-negative-cash rule and the account rules live in `JournalPoster`, not in each service.** Cheques, bank statement entries, wage approval, debit-note refunds, advances and FX revaluation all bypassed the lock because each service had to remember to check it. Checking every journal once closes that for code written later too. A document posted with an override passes its reason to its journals through `PeriodLock::overriding()`, and the override is logged once.
+- **Cash is checked against the lowest end-of-day balance from the payment date onwards**, not today's balance. A payment dated last week must not leave last week's cash book below zero, even when later receipts cover it today. Money received and paid on the same day nets off.
+- **Bounced cheques and bank statement entries may overdraw** (`JournalEntry::allowOverdraft()`), because they record what the bank already did; refusing them would hide a real overdraft. Payments, vouchers, transfers and charges a user enters never may, unless the account allows overdraft.
+- **Control accounts are a flag on the account (`is_control`)**, set for receivables, payables, advances, loans, wages payable and contractor payable. Every line on them must name the party (ERPNext does the same), so party ledgers always add up to the account.
+- **A cash or bank account's own ledger is posted only through that cash or bank account**, so the cash book and bank reconciliation never miss a line. The voucher form now lists only accounts that can take postings.
+- **Piece work recorded without a PTC is a wage expense** (Salaries for employees, the new Contract Labour account for contractors). Only labour on stock (a PTC, a contractor job, material processing) adds to Inventory, otherwise stock value would include labour on nothing in stock.
+- **A piece-rate worker's net rounded down reduces the pay cost** (Dr Wages Payable, Cr Salaries), the same way rounding up adds to it, so wages payable equals what is paid.
+- **Reports that default to "this year" use the fiscal year** from Settings › Company (Pakistan: July to June), not 1 January.

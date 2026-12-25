@@ -98,7 +98,7 @@ class Form extends Component
         foreach (MoneyAccount::query()->active()->where('currency_code', $this->currency_code)->orderBy('name')->get() as $m) {
             $accounts['money:'.$m->id] = 'Cash/bank · '.$m->name;
         }
-        foreach (GlAccount::query()->active()->orderBy('code')->get() as $g) {
+        foreach (GlAccount::query()->postable()->orderBy('code')->get() as $g) {
             $accounts['gl:'.$g->id] = $g->code.' '.$g->name;
         }
         $parties = collect();

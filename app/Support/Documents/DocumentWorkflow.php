@@ -201,7 +201,7 @@ class DocumentWorkflow
                 $check($doc);
             }
 
-            $effects($doc);
+            $this->periodLock->overriding($overrideReason, fn () => $effects($doc));
 
             $doc->forceFill(['status' => $postedStatus, 'posted_by' => auth()->id(), 'posted_at' => now()])->save();
             $this->log($doc, 'posted', $overrideReason ? ['override_reason' => $overrideReason] : []);

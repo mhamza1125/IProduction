@@ -43,7 +43,7 @@ class DimensionComparison extends Report
     {
         $values = DimensionValue::query()->with('dimension')->orderBy('dimension_id')->orderBy('code')->get()->mapWithKeys(fn ($v) => [$v->id => $v->dimension->name.': '.$v->code.' '.$v->name])->all();
 
-        return [...$this->dateRange(now()->startOfYear()->toDateString()), new Filter('a', 'Value A', options: $values), new Filter('b', 'Value B', options: $values),
+        return [...$this->dateRange($this->fiscalYearStart()), new Filter('a', 'Value A', options: $values), new Filter('b', 'Value B', options: $values),
             new Filter('currency', 'Currency', options: DB::table('currencies')->where('is_active', true)->pluck('code', 'code')->all(), default: base_currency())];
     }
 

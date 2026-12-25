@@ -505,6 +505,10 @@ class Payrolls
                     $salaryExpense = Decimal::add(Decimal::add($salaryExpense, $line->rounding), $line->written_off);
                     if (Decimal::compare($salaryExpense, '0') > 0) {
                         $entry->debit('salaries', $salaryExpense)->credit('wages_payable', $salaryExpense, $employee);
+                    } elseif (Decimal::compare($salaryExpense, '0') < 0) {
+                        // A piece-rate worker's net rounded down: the wages were already owed, so the cut reduces the cost.
+                        $cut = Decimal::mul($salaryExpense, '-1');
+                        $entry->debit('wages_payable', $cut, $employee, 'Net rounding')->credit('salaries', $cut);
                     }
                     // Statutory deductions (P24): withheld from the employee's pay; the employer's share is an expense.
                     if (Decimal::compare($line->income_tax, '0') > 0) {

@@ -28,6 +28,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property bool $requires_dimension1 lines need a value of dimension 1 (P11)
  * @property bool $requires_dimension2
  * @property string|null $term current | non_current (assets and liabilities)
+ * @property bool $is_control lines must name a party (receivables, payables, advances)
  */
 class GlAccount extends Model
 {
@@ -41,6 +42,12 @@ class GlAccount extends Model
         'cost' => 'Cost',
         'expense' => 'Expenses',
         'clearing' => 'Clearing',
+    ];
+
+    /** System accounts that are control accounts: every line names the party. */
+    public const CONTROL_KEYS = [
+        'accounts_receivable', 'accounts_payable', 'contractor_payable', 'wages_payable', 'customer_advances',
+        'vendor_advances', 'employee_advances', 'employee_loans', 'contractor_advances',
     ];
 
     /** Debit-normal types: balance = debits − credits. Others are credit-normal. */
@@ -58,7 +65,7 @@ class GlAccount extends Model
 
     protected function casts(): array
     {
-        return ['requires_dimension1' => 'boolean', 'requires_dimension2' => 'boolean', 'is_active' => 'boolean'];
+        return ['is_control' => 'boolean', 'requires_dimension1' => 'boolean', 'requires_dimension2' => 'boolean', 'is_active' => 'boolean'];
     }
 
     protected static function booted(): void
@@ -87,6 +94,42 @@ class GlAccount extends Model
                 throw new DocumentException('System accounts cannot be deleted.');
             }
         });
+    }
+
+    /**
+     * Why a line cannot post to this account, or NULL when it can: group accounts take no postings,
+     * a cash or bank account's ledger is posted only through that cash or bank account (so the cash
+     * book sees it), and control accounts need the party on every line.
+     */
+    public function postingProblem(bool $viaMoneyAccount, bool $hasParty): ?string
+    {
+        if ($this->isGroup()) {
+            return "{$this->code} {$this->name} is a group account; post to one of the accounts under it.";
+        }
+
+        if (! $viaMoneyAccount && ($owner = MoneyAccount::query()->where('gl_account_id', $this->id)->first()) !== null) {
+            return "{$this->code} {$this->name} is the ledger of {$owner->name}; choose {$owner->name} as a cash or bank account instead.";
+        }
+
+        if ($this->is_control && ! $hasParty) {
+            return "{$this->code} {$this->name} is a control account; each line on it needs the customer, vendor, employee or contractor.";
+        }
+
+        return null;
+    }
+
+    /** Accounts a person can pick for a journal line: active, no accounts under them, not a cash or bank ledger. */
+    public function scopePostable(Builder $query): void
+    {
+        $query->where('is_active', true)
+            ->whereNotExists(fn ($q) => $q->from('gl_accounts as child')->whereColumn('child.parent_id', 'gl_accounts.id')->whereNull('child.deleted_at'))
+            ->whereNotExists(fn ($q) => $q->from('money_accounts')->whereColumn('money_accounts.gl_account_id', 'gl_accounts.id'));
+    }
+
+    /** A group account has accounts under it; only accounts with none take postings. */
+    public function isGroup(): bool
+    {
+        return static::query()->where('parent_id', $this->id)->exists();
     }
 
     public static function system(string $key): self

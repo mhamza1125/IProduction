@@ -167,7 +167,7 @@ class LandedCosts
             }
             if ($d->money_account_id !== null) {
                 $money = MoneyAccount::query()->findOrFail($d->money_account_id);
-                $this->accounts->assertCanPay($money, $total);
+                $this->accounts->assertCanPay($money, $total, $d->cost_date);
                 $entry->credit($money, $total);
                 $d->forceFill(['paid_amount' => $total])->save();
             } else {

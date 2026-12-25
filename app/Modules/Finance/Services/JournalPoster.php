@@ -8,6 +8,7 @@ use App\Modules\Finance\Models\Journal;
 use App\Modules\Finance\Models\MoneyAccount;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
+use App\Support\Documents\PeriodLock;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -20,20 +21,23 @@ use LogicException;
  *  - every journal is in one currency and must balance: debits = credits;
  *  - each line is a debit or a credit, never both, never zero;
  *  - lines on a cash/bank account must be in that account's currency;
- *  - journals and lines are never edited or deleted: reverse() posts the mirror image.
+ *  - journals and lines are never edited or deleted: reverse() posts the mirror image;
+ *  - nothing is posted on or before the period lock date without an override (PeriodLock).
  *  - with FX accounting on (P8): each line also gets a base-currency amount and
  *    the base amounts must balance too (see JournalEntry).
  * Must run inside the transaction that posts the source document.
  */
 class JournalPoster
 {
-    public function __construct(private readonly DocumentNumber $numbers, private readonly ExchangeRates $rates, private readonly Dimensions $dimensions) {}
+    public function __construct(private readonly DocumentNumber $numbers, private readonly ExchangeRates $rates, private readonly Dimensions $dimensions, private readonly PeriodLock $periodLock, private readonly Ledgers $ledgers) {}
 
     public function post(JournalEntry $entry): Journal
     {
         if (DB::transactionLevel() === 0) {
             throw new LogicException('Journals must be posted inside a database transaction.');
         }
+
+        $this->periodLock->assertOpen($entry->date, null, $entry->source);
 
         $fx = $this->rates->enabled();
         $this->dimensions->flush();
@@ -72,9 +76,24 @@ class JournalPoster
                 throw new DocumentException("Account {$account->code} {$account->name} is inactive.");
             }
 
+            $this->assertPostable($account, $money, $line);
+
             // Analytic dimensions (P11): line, entry, party, then the source document's defaults.
             $line['dims'] = $this->dimensions->resolve($account, $line['dims'] ?? null, $entry->dimensions, $line['ledgerable'], $entry->source);
             $resolved[] = [$line, $account, $money];
+        }
+
+        // Cash and bank accounts paid from: lock them (in id order) before writing, then check no day goes below zero.
+        $paidFrom = [];
+        foreach ($resolved as [$line, , $money]) {
+            if ($money !== null && ! $money->allow_overdraft && ! $entry->allowOverdraft) {
+                $paidFrom[$money->id] = Decimal::add($paidFrom[$money->id] ?? '0', Decimal::sub($line['credit'], $line['debit']));
+            }
+        }
+        $paidFrom = array_filter($paidFrom, fn ($net) => Decimal::compare($net, '0') > 0);
+        ksort($paidFrom);
+        if ($paidFrom !== []) {
+            MoneyAccount::query()->whereKey(array_keys($paidFrom))->orderBy('id')->lockForUpdate()->get();
         }
 
         [$rate, $resolved] = $fx ? $this->baseAmounts($entry, $resolved) : [null, array_map(fn ($r) => [...$r, null, null], $resolved)];
@@ -111,13 +130,33 @@ class JournalPoster
             ]);
         }
 
+        foreach ($paidFrom as $moneyId => $paid) {
+            $money = MoneyAccount::query()->findOrFail($moneyId);
+            $lowest = $this->ledgers->lowestMoneyBalanceFrom($money, $entry->date);
+            if (Decimal::isNegative($lowest['balance'])) {
+                throw new DocumentException(MoneyAccounts::overdraftMessage($money, Decimal::add($lowest['balance'], $paid), $lowest['date'], $paid));
+            }
+        }
+
         return $journal;
     }
 
     /**
-     * Posts the mirror image of a journal (debits become credits).
+     * @param  array<string, mixed>  $line
      */
-    public function reverse(Journal $journal, CarbonInterface $date, string $reason, ?Model $source = null): Journal
+    private function assertPostable(GlAccount $account, ?MoneyAccount $money, array $line): void
+    {
+        $problem = $account->postingProblem($money !== null, $line['ledgerable'] !== null || ($line['base_only'] ?? false));
+        if ($problem !== null) {
+            throw new DocumentException($problem);
+        }
+    }
+
+    /**
+     * Posts the mirror image of a journal (debits become credits). $allowOverdraft only for
+     * reversals that record what the bank already did (a bounced cheque).
+     */
+    public function reverse(Journal $journal, CarbonInterface $date, string $reason, ?Model $source = null, bool $allowOverdraft = false): Journal
     {
         if (trim($reason) === '') {
             throw new DocumentException('A reason is required to reverse a journal.');
@@ -137,6 +176,9 @@ class JournalPoster
 
         $entry = (new JournalEntry($date, $journal->currency_code, "Reversal of {$journal->number}: {$reason}", $source ?? $journal->source))
             ->withRate($journal->exchange_rate === null ? null : (string) $journal->exchange_rate);
+        if ($allowOverdraft) {
+            $entry->allowOverdraft();
+        }
 
         foreach ($journal->lines()->with(['account', 'moneyAccount', 'ledgerable'])->get() as $line) {
             $account = $line->moneyAccount ?? $line->account;

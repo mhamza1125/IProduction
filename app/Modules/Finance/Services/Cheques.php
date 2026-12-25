@@ -201,14 +201,14 @@ class Cheques
                 /** @var Payment $document */
                 $this->unallocatePayment($document, $date);
             }
-            $reversal = $this->journals->reverse($journal, $date, $why, $c);
+            $reversal = $this->journals->reverse($journal, $date, $why, $c, allowOverdraft: true);
             $document->forceFill(['status' => 'reversed', 'cancelled_at' => now(), 'cancelled_by' => auth()->id(), 'cancel_reason' => mb_substr($why, 0, 255)])->save();
 
             if ($charges !== null && Decimal::compare($charges, '0') > 0) {
                 if ($chargesFrom === null) {
                     throw new DocumentException('Choose the bank account that charged for the bounced cheque.');
                 }
-                $this->journals->post((new JournalEntry($date, $chargesFrom->currency_code, "Bank charges: cheque {$c->cheque_no} bounced", $c))
+                $this->journals->post((new JournalEntry($date, $chargesFrom->currency_code, "Bank charges: cheque {$c->cheque_no} bounced", $c))->allowOverdraft()
                     ->debit('bank_charges', Decimal::round($charges))->credit($chargesFrom, Decimal::round($charges)));
             }
             $c->forceFill(['status' => $to, 'bounced_on' => $date->format('Y-m-d'), 'reason' => mb_substr($reason, 0, 255), 'reversal_journal_id' => $reversal->id])->save();

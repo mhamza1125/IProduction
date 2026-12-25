@@ -3,6 +3,7 @@
 namespace App\Modules\Reports\Services;
 
 use App\Models\User;
+use App\Modules\Core\Services\FiscalYear;
 use App\Modules\Sales\Services\Planning;
 use App\Support\Decimal;
 use App\Support\Format;
@@ -81,7 +82,7 @@ class DashboardData
                 'url' => route('delivery.deliveries.index', ['status' => 'dispatched'])];
         }
         if ($user->can('invoices.view')) {
-            $top = DB::table('invoices as i')->join('customers as c', 'c.id', '=', 'i.customer_id')->whereNotNull('i.posted_at')->where('i.invoice_date', '>=', now()->startOfYear()->toDateString())
+            $top = DB::table('invoices as i')->join('customers as c', 'c.id', '=', 'i.customer_id')->whereNotNull('i.posted_at')->where('i.invoice_date', '>=', app(FiscalYear::class)->start(now())->toDateString())
                 ->groupBy('c.name', 'i.currency_code')->orderByDesc(DB::raw('SUM(i.total)'))->limit(5)->get(['c.name', 'i.currency_code', DB::raw('SUM(i.total) as t')]);
             $cards[] = ['title' => 'Top customers this year', 'value' => (string) $top->count(), 'detail' => null, 'url' => route('reports.show', 'customer-sales'),
                 'rows' => $top->map(fn ($r) => [$r->name, Format::money((string) $r->t, $r->currency_code)])->all()];

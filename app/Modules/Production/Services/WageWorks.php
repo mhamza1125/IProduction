@@ -58,7 +58,7 @@ class WageWorks
             $amount = Decimal::mul(Decimal::add($work->quantity, $paidRejected, 4), $work->rate);
             $worker = $work->worker();
             $journal = $this->accounting->labor($worker, $amount, $work->work_date, $work,
-                ($worker instanceof Contractor ? 'Contractor work ' : 'Wage work ').$worker->name.($work->ptc ? " {$work->ptc->number}" : '').($work->stage ? " {$work->stage->name}" : ''));
+                ($worker instanceof Contractor ? 'Contractor work ' : 'Wage work ').$worker->name.($work->ptc ? " {$work->ptc->number}" : '').($work->stage ? " {$work->stage->name}" : ''), onStock: $work->ptc !== null);
 
             $work->update(['status' => 'approved', 'paid_rejected_qty' => $paidRejected, 'amount' => $amount, 'approved_by' => auth()->id(), 'approved_at' => now(), 'journal_id' => $journal?->id]);
 

@@ -45,7 +45,7 @@ class ProfitByDimension extends Report
     {
         $dims = Dimension::query()->orderBy('slot')->pluck('name', 'slot')->all();
 
-        return [...$this->dateRange(now()->startOfYear()->toDateString()),
+        return [...$this->dateRange($this->fiscalYearStart()),
             new Filter('slot', 'Dimension', options: $dims ?: [1 => 'Dimension 1'], default: '1'),
             new Filter('currency', 'Currency', options: DB::table('currencies')->where('is_active', true)->pluck('code', 'code')->all(), default: base_currency())];
     }
