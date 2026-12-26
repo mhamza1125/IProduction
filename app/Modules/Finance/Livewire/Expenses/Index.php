@@ -41,7 +41,7 @@ class Index extends DocumentList
 
     protected function description(): string
     {
-        return 'Bills for services and other expenses owed to a vendor (no goods received). Pay them with a payment. Expenses paid on the spot are payments to an expense head.';
+        return 'Expense bills saved before vendor bills took expense lines. New bills for services and expenses are vendor bills (Purchasing › Vendor Bills, expense lines); expenses paid on the spot are payments to an expense head.';
     }
 
     protected function showRoute(): string
@@ -51,7 +51,8 @@ class Index extends DocumentList
 
     protected function createRoute(): ?string
     {
-        return 'finance.expenses.create';
+        // New bills for services and expenses are vendor bills with expense lines (Purchasing).
+        return modules()->enabled('purchasing') ? null : 'finance.expenses.create';
     }
 
     protected function statuses(): array

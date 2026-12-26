@@ -12,7 +12,7 @@ This brings IProduction's accounting, then its other weak points, in line with w
 | 4 | Cash book and its monthly close, month-end checklist, year-end close, trial balance and statements | done |
 | 5 | GRNI clearing, foreign-currency accounting on by default (IAS 21), gratuity accrual | done |
 | 6 | Payroll components, shifts, absence and early-leave deductions, department salary sheet | done |
-| 7 | Review of the other modules, performance items, demo data in every screen | done (follow-ups listed in `docs/STATUS.md`) |
+| 7 | Review of the other modules, performance items, demo data in every screen | done |
 
 All stages are done; the pull request to `claude/development` carries the test results and the items for an accountant or tax adviser. Follow-ups are listed in `docs/STATUS.md` under "Standardization follow-ups and ideas".
 
@@ -138,4 +138,18 @@ Each stage records here what changed and why. Decisions that needed judgement ar
 - **Production quantities** (PTC transactions, child and move quantities, contractor jobs and their issues, material processing, rejections, manual piece work) are validated to at most 4 decimals and below the column limit. This closes performance item 7 in `docs/STATUS.md`.
 - **Voucher printout** works for journals whose source has no number (a cash count's over/short entry). The demo-data test caught this.
 - **Documents:** `AGENTS.md` (foreign currency under IAS 21, JournalPoster's controls, chart of accounts, GRNI, vouchers and reversal, reports; the stale `public/videos` line), `docs/STATUS.md` (what is built, go-live checks for the accountant, follow-ups), `CHANGELOG.md`, and the user guide (Finance and HR screens, the month-end task).
-- **Not done in this pass** (listed in `docs/STATUS.md`): the other performance items (report paging in SQL, the FX backfill as a queued job, ledger paging, order grids in Alpine, dashboard caching, approval counts). A line-by-line review of Sales, Inventory, Delivery and Settings was not done in this pass; they were covered only by the full test suite, the forms harness and the demo-company screen check.
+- **Second pass (finishing the task):**
+  - **Vendor bills take expense and service lines** (an account, a description and an amount, with no goods receipt). Posting debits the account and credits the vendor, the tax group covers them, and budgets check each line's account (`BudgetControl` sources may return several account/amount pairs). This is the task's "unpaid expense → a vendor bill without GRN lines". New expense bills are vendor bills; the expense-bill create screen sends users to the vendor bill form, and expense bills saved before stay readable and payable.
+  - **The P&L and balance sheet** get a "Show: totals by group" option, the chart's levels on the statements (`GlBalances::representatives`).
+  - **Reverse** now also covers employee loans and salary advances (`loans.reverse`, `advances.reverse`) while nothing has been recovered through payroll.
+  - **Performance items 1–6** in `docs/STATUS.md` are done: report rows cached by data version, a set-based FX backfill, ledgers starting at the fiscal year, order grids without a server round trip per item, dashboard balances cached until the next journal, and approval counts that agree.
+  - **Module review of Sales, Inventory, Delivery and Settings:** a read-only review found seven genuine defects, all now fixed with tests:
+    1. A false "not enough stock" error at dispatch when another order reserved the item; reservations are now compared with the item's whole stock, not the picked lot.
+    2. Goods could be dispatched on a cancelled or closed order; cancel and close now refuse while deliveries are in progress, and allocation and dispatch check the order is open.
+    3. Goods returned after an invoice draft was saved were billed; posting now refuses.
+    4. Two drafts posted at once could invoice one delivery line twice; the delivery lines are now locked.
+    5. A posted stock adjustment's lines could be rewritten from an edit screen left open; the draft is now re-checked under a lock.
+    6. Two returns saved at once could take back more than was sent; this is now re-checked at posting under the delivery line's lock.
+    7. Credit notes always debited Sales; they now follow the invoice's sales accounts (Sales of Rejected Goods) and dimensions.
+    - Deliveries and returns are now deleted through `deleteDraft` (locked), and `Deliveries::save()` re-checks the draft under its lock.
+  - **Tests changed because the intended behaviour changed:** `FinanceScreensTest` expects the expense-bill create screen to send users to the vendor bill form.

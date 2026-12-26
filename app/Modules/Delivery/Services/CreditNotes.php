@@ -113,8 +113,14 @@ class CreditNotes
     public function post(CreditNote $note, ?string $overrideReason = null): CreditNote
     {
         $note = $this->workflow->post($note, function (CreditNote $n) {
-            $entry = (new JournalEntry($n->credit_date, $n->currency_code, "{$n->number} credit to {$n->customer->name}: {$n->reason}", $n))
-                ->debit('sales', $n->subtotal);
+            $entry = new JournalEntry($n->credit_date, $n->currency_code, "{$n->number} credit to {$n->customer->name}: {$n->reason}", $n);
+            // Against an invoice: the same sales accounts and dimensions the invoice credited, in proportion.
+            foreach ($this->salesSplit($n) as [$account, $amount, $d1, $d2]) {
+                $entry->debit($account, $amount);
+                if ($d1 !== null || $d2 !== null) {
+                    $entry->dims($d1, $d2);
+                }
+            }
             // Reverse the tax on the accounts it was charged to.
             $lines = $n->lines()->get();
             $flat = Decimal::sum($lines->whereNull('tax_group_id')->pluck('tax_amount'));
@@ -140,5 +146,39 @@ class CreditNotes
         }, $overrideReason);
 
         return $note;
+    }
+
+    /**
+     * How the credit note's subtotal splits over sales accounts: like its invoice (Sales, or Sales of
+     * Rejected Goods for orders selling rejected stock, by the item's dimensions), else all to Sales.
+     *
+     * @return list<array{0: string, 1: string, 2: int|null, 3: int|null}>
+     */
+    private function salesSplit(CreditNote $note): array
+    {
+        $invoice = $note->invoice_id ? Invoice::query()->with(['lines.orderLine.order', 'lines.variant.item'])->find($note->invoice_id) : null;
+        if ($invoice === null || $invoice->lines->isEmpty()) {
+            return [['sales', (string) $note->subtotal, null, null]];
+        }
+        $groups = $invoice->lines->groupBy(fn ($l) => ($l->orderLine->order->sells_rejected_stock ? 'sales_rejected' : 'sales').'|'.($l->variant->item->dimension1_id ?? '').'|'.($l->variant->item->dimension2_id ?? ''))
+            ->map(fn ($g) => Decimal::sum($g->pluck('amount')->map(fn ($a) => (string) $a)->all()));
+        $base = Decimal::sum($groups->values()->all());
+        if (Decimal::compare($base, '0') <= 0) {
+            return [['sales', (string) $note->subtotal, null, null]];
+        }
+        $out = [];
+        $left = (string) $note->subtotal;
+        $keys = $groups->keys()->all();
+        foreach ($keys as $i => $key) {
+            // The last share takes the rounding, so the split adds up exactly.
+            $share = $i === count($keys) - 1 ? $left : Decimal::round(Decimal::div(Decimal::mul((string) $note->subtotal, $groups[$key], 8), $base, 8));
+            $left = Decimal::sub($left, $share);
+            [$account, $d1, $d2] = explode('|', (string) $key);
+            if (! Decimal::isZero($share)) {
+                $out[] = [$account, $share, $d1 === '' ? null : (int) $d1, $d2 === '' ? null : (int) $d2];
+            }
+        }
+
+        return $out;
     }
 }

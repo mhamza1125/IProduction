@@ -36,6 +36,12 @@ class Form extends Component
 
     public function mount(?Expense $expense = null): void
     {
+        // A new bill for a service or expense is a vendor bill with expense lines.
+        if (! $expense?->exists && modules()->enabled('purchasing') && auth()->user()?->can('vendor_bills.create')) {
+            $this->redirectRoute('purchasing.bills.create', navigate: true);
+
+            return;
+        }
         if ($expense?->exists) {
             abort_unless($expense->isDraft(), 403, 'Only drafts can be edited.');
             $this->expense = $expense;

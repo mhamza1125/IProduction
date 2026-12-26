@@ -85,6 +85,13 @@ class DeliveryReturns
             $line = DeliveryLine::query()->with(['orderLine', 'delivery'])->lockForUpdate()->findOrFail($r->delivery_line_id);
             $allocation = DeliveryAllocation::query()->where('delivery_line_id', $line->id)->where('lot_id', $r->lot_id)->firstOrFail();
             $unit = $allocation->unit_cost ?? '0';
+            // Checked again under the delivery line's lock: two returns saved at once cannot together exceed what was sent.
+            $sent = Decimal::sum(DeliveryAllocation::query()->where('delivery_line_id', $line->id)->where('lot_id', $r->lot_id)->pluck('quantity'), 4);
+            $back = Decimal::sum(DeliveryReturn::query()->where('delivery_line_id', $line->id)->where('lot_id', $r->lot_id)->whereNotNull('posted_at')
+                ->whereKeyNot($r->id)->pluck('quantity'), 4);
+            if (Decimal::compare(Decimal::add($back, (string) $r->quantity, 4), $sent) > 0) {
+                throw new DocumentException('Only '.Decimal::sub($sent, $back, 4).' of this lot is still out with the customer.');
+            }
 
             $this->stock->receive(new StockBucket($line->item_variant_id, $allocation->stage_id, StockStatus::RETURNED, Location::mainStore()->id, $r->lot_id),
                 $r->quantity, new StockSource($r, $r->return_date, salesOrderLineId: $line->sales_order_line_id, notes: $r->reason), $unit);

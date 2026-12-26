@@ -153,3 +153,21 @@ it('runs the month-end checklist and locks the period', function () {
         ->and(app(Settings::class)->get('period_lock.date'))->toBe('2026-10-31')
         ->and(fn () => app(MonthEnd::class)->lock(Carbon::parse('2026-09-01'), 'Back'))->toThrow(DocumentException::class, 'already locked');
 });
+
+it('shows the P&L and balance sheet by group as well as by account', function () {
+    $office = GlAccount::query()->create(['code' => '6800', 'name' => 'Office', 'type' => 'expense', 'is_group' => true, 'parent_id' => GlAccount::system('expenses')->id]);
+    $tea = GlAccount::query()->create(['code' => '6810', 'name' => 'Tea', 'type' => 'expense', 'parent_id' => $office->id]);
+    closingBook('2026-11-02', fn ($e) => $e->debit($this->cash, '5000')->credit('owner_capital', '5000'));
+    closingBook('2026-11-03', fn ($e) => $e->debit($tea->fresh(), '300')->credit($this->cash, '300'));
+    closingBook('2026-11-04', fn ($e) => $e->debit('rent', '700')->credit($this->cash, '700'));
+
+    $byGroup = closingReport('profit-and-loss', ['from' => '2026-11-01', 'to' => '2026-11-30', 'currency' => base_currency(), 'compare' => 'none', 'detail' => 'groups']);
+    expect($byGroup->firstWhere('account', 'Office')['amount'])->toBe('300.00')
+        ->and($byGroup->firstWhere('account', 'Rent')['amount'])->toBe('700.00')
+        ->and($byGroup->firstWhere('account', 'Tea'))->toBeNull()
+        ->and($byGroup->firstWhere('account', 'Net profit')['amount'])->toBe('-1000.00');
+
+    $bs = closingReport('balance-sheet', ['to' => '2026-11-30', 'currency' => base_currency(), 'compare' => 'none', 'detail' => 'groups']);
+    expect($bs->firstWhere('account', 'Cash')['amount'])->toBe('4000.00')
+        ->and($bs->firstWhere('account', 'Total assets')['amount'])->toBe($bs->firstWhere('account', 'Total liabilities and equity')['amount']);
+});

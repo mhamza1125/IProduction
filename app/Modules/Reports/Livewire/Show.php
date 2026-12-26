@@ -9,6 +9,9 @@ use App\Support\Exports\RowsExport;
 use App\Support\Security\Throttle;
 use Illuminate\Contracts\View\View;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -62,10 +65,36 @@ class Show extends Component
             $csv ? ExcelWriter::CSV : ExcelWriter::XLSX);
     }
 
+    /**
+     * The report's rows, kept for a few minutes per user, filters and data version, so turning a
+     * page does not rebuild every row. Anything posted or changed (a journal, a stock movement, a
+     * document change in the activity log) gives a new version, so the rows are never stale.
+     *
+     * @return Collection<int, array<mixed>>
+     */
+    private function cachedRows(Report $report): Collection
+    {
+        $version = implode('.', [
+            DB::table('activity_log')->max('id') ?? 0, DB::table('journals')->max('id') ?? 0, DB::table('stock_movements')->max('id') ?? 0,
+        ]);
+        $key = 'report-rows:'.$this->key.':'.auth()->id().':'.md5((string) json_encode($this->filters)).':'.$version;
+        $cached = Cache::get($key);
+        if ($cached instanceof Collection) {
+            return $cached;
+        }
+        $rows = $report->rows($this->filters);
+        // Very large results are not worth storing; they are built again.
+        if ($rows->count() <= 5000) {
+            Cache::put($key, $rows, now()->addMinutes(10));
+        }
+
+        return $rows;
+    }
+
     public function render(): View
     {
         $report = $this->report();
-        $rows = $report->rows($this->filters);
+        $rows = $this->cachedRows($report);
         $page = $this->getPage();
         $perPage = 50;
 

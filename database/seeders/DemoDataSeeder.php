@@ -730,7 +730,14 @@ class DemoDataSeeder extends Seeder
             $moves->postExpense($this->approve($moves->saveExpense(null, ['expense_date' => $date, 'expense_account_id' => $rent, 'money_account_id' => $this->money['pkr']->id, 'amount' => '150000'])));
         }
 
-        $power = $moves->postExpense($this->approve($moves->saveExpense(null, ['expense_date' => '2026-10-10', 'expense_account_id' => GlAccount::system('utilities')->id, 'vendor_id' => $this->vendors['utility']->id, 'amount' => '48500'])));
+        // The electricity bill: a vendor bill with an expense line (no goods receipt).
+        $power = VendorBill::query()->create([
+            'number' => $this->numbers->next('vendor_bill', Carbon::parse('2026-10-10')), 'vendor_id' => $this->vendors['utility']->id, 'vendor_invoice_number' => 'LESCO-OCT-26',
+            'bill_date' => '2026-10-10', 'goods_amount' => '48500', 'tax_amount' => '0', 'charges_amount' => '0', 'deductions_amount' => '0', 'total' => '48500',
+        ]);
+        $power->lines()->create(['gl_account_id' => GlAccount::system('utilities')->id, 'description' => 'Electricity, October', 'quantity' => '1', 'rate' => '48500', 'amount' => '48500']);
+        $this->approve($power);
+        $power = app(PostVendorBill::class)($power)->fresh();
         $this->pay('vendor', $this->vendors['utility'], '2026-10-22', '48500', 'cash', [['allocatable' => $power, 'amount' => '48500']]);
         $moves->saveExpense(null, ['expense_date' => '2026-11-09', 'expense_account_id' => GlAccount::system('other_expenses')->id, 'money_account_id' => $this->money['cash']->id, 'amount' => '7500']);
 

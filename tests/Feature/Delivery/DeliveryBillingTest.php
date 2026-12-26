@@ -276,3 +276,71 @@ it('posts credit notes in the customer currency against an invoice, keeping the 
         ->and($big->fresh()->unallocated())->toBe('50.00')
         ->and(app(Ledgers::class)->partyBalance($this->customer))->toBe('-50.00');
 });
+
+// Fixes from the module review of the standardization (December 2026).
+
+it('dispatches a picked lot even when another order holds a reservation on the item', function () {
+    dbStock($this->glove, '10', '2');
+    dbStock($this->glove, '90', '2');
+    $x = dbOrder(null, [[$this->glove, '10', '5']]);
+    $y = dbOrder(null, [[$this->glove, '90', '5']]);
+    DB::transaction(fn () => $this->stock->reserve($y->lines()->first(), $this->glove->id, '90'));
+
+    $d = dispatchLines([['sales_order_line_id' => $x->lines()->first()->id, 'quantity' => '10']]);
+
+    expect($d->status)->toBe('dispatched')->and($this->stock->onHand($this->glove->id))->toBe('90.0000');
+});
+
+it('refuses to cancel or close an order while a delivery is being prepared, and to dispatch on a closed one', function () {
+    dbStock($this->glove, '100', '2');
+    $order = dbOrder();
+    $d = $this->deliveries->save(null, ['customer_id' => $this->customer->id, 'delivery_date' => '2026-11-10'], [['sales_order_line_id' => $order->lines()->first()->id, 'quantity' => '40']]);
+
+    expect(fn () => app(SalesOrders::class)->cancel($order->fresh(), 'Customer cancelled'))->toThrow(DocumentException::class, 'deliveries in progress')
+        ->and(fn () => app(SalesOrders::class)->close($order->fresh(), 'Short shipped'))->toThrow(DocumentException::class, 'deliveries in progress');
+
+    // A delivery packed before the order was closed (data from before this check) cannot be dispatched.
+    $d = $this->deliveries->allocate($d);
+    app(Packing::class)->addCarton($d, [], [$d->lines()->value('id') => '40']);
+    app(Packing::class)->complete($d);
+    SalesOrder::query()->whereKey($order->id)->update(['status' => 'closed']);
+    expect(fn () => $this->deliveries->dispatch($d->fresh()))->toThrow(DocumentException::class, 'cannot be dispatched');
+});
+
+it('does not bill goods returned after the invoice draft was saved', function () {
+    dbStock($this->glove, '100', '2');
+    $d = dispatchLines([['sales_order_line_id' => dbOrder()->lines()->first()->id, 'quantity' => '100']]);
+    $draft = approver(DocumentWorkflow::class)->approve($this->invoices->save(null, ['customer_id' => $this->customer->id, 'invoice_date' => '2026-11-12'], [['delivery_line_id' => $d->lines()->first()->id]]));
+    $returns = app(DeliveryReturns::class);
+    $returns->post(approver(DocumentWorkflow::class)->approve($returns->save(null, ['delivery_line_id' => $d->lines()->first()->id, 'quantity' => '10', 'reason' => 'Damaged', 'return_date' => '2026-11-13'])));
+
+    expect(fn () => $this->invoices->post($draft->fresh()))->toThrow(DocumentException::class, 'returned after');
+});
+
+it('does not take back more than was sent when two returns were saved at once', function () {
+    dbStock($this->glove, '100', '2');
+    $d = dispatchLines([['sales_order_line_id' => dbOrder()->lines()->first()->id, 'quantity' => '100']]);
+    $returns = app(DeliveryReturns::class);
+    $first = $returns->save(null, ['delivery_line_id' => $d->lines()->first()->id, 'quantity' => '60', 'reason' => 'Damaged', 'return_date' => '2026-11-13']);
+    $second = $returns->save(null, ['delivery_line_id' => $d->lines()->first()->id, 'quantity' => '40', 'reason' => 'Damaged', 'return_date' => '2026-11-13']);
+    // Saved before the first one was posted: simulate the second being saved for more.
+    DB::table('delivery_returns')->where('id', $second->id)->update(['quantity' => '60']);
+
+    $returns->post(approver(DocumentWorkflow::class)->approve($first));
+    expect(fn () => $returns->post(approver(DocumentWorkflow::class)->approve($second->fresh())))->toThrow(DocumentException::class, 'still out');
+});
+
+it('credits the sales account the invoice used', function () {
+    dbStock($this->glove, '100', '2');
+    $order = dbOrder();
+    $d = dispatchLines([['sales_order_line_id' => $order->lines()->first()->id, 'quantity' => '100']]);
+    $invoice = $this->invoices->post(approver(DocumentWorkflow::class)->approve($this->invoices->save(null, ['customer_id' => $this->customer->id, 'invoice_date' => '2026-11-12'], [['delivery_line_id' => $d->lines()->first()->id]])));
+    // As for an order that sells rejected stock (its invoice credits Sales of Rejected Goods).
+    SalesOrder::query()->whereKey($order->id)->update(['sells_rejected_stock' => true]);
+
+    $notes = app(CreditNotes::class);
+    $cn = $notes->post(approver(DocumentWorkflow::class)->approve($notes->save(null, ['customer_id' => $this->customer->id, 'invoice_id' => $invoice->id, 'credit_date' => '2026-11-20', 'reason' => 'Price'], [['description' => 'Price', 'amount' => '50']])));
+
+    $debit = JournalLine::query()->whereHas('journal', fn ($q) => $q->where('source_type', $cn->getMorphClass())->where('source_id', $cn->id))->where('debit', '>', 0)->with('account')->first();
+    expect($debit->account->system_key)->toBe('sales_rejected')->and($debit->debit)->toBe('50.00');
+});

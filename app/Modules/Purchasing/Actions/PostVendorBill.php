@@ -32,13 +32,24 @@ class PostVendorBill
         return $this->workflow->post($bill, function (VendorBill $doc) {
             $lines = $doc->lines()->get();
             if ($lines->isEmpty()) {
-                throw new DocumentException('Add at least one receipt line before posting.');
+                throw new DocumentException('Add at least one received line or expense line before posting.');
             }
 
             // Goods received since GRNI: the bill moves their value from GRNI to the vendor's payable.
             $grniCleared = '0';
             $grniBilled = '0';
+            // Expense and service lines (no goods receipt): Dr the account, Cr the vendor.
+            $expenses = [];
             foreach ($lines as $line) {
+                if ($line->isExpense()) {
+                    $account = GlAccount::query()->findOrFail($line->gl_account_id);
+                    if (($problem = $account->postingProblem(false, false)) !== null || ! in_array($account->type, ['expense', 'cost', 'asset'], true)) {
+                        throw new DocumentException($problem ?? "{$account->code} {$account->name} cannot be charged on a vendor bill.");
+                    }
+                    $expenses[] = [$account, (string) $line->amount, (string) ($line->description ?? '')];
+
+                    continue;
+                }
                 $grnLine = GoodsReceiptLine::query()->with('receipt')->lockForUpdate()->findOrFail($line->goods_receipt_line_id);
 
                 if ($grnLine->receipt->vendor_id !== $doc->vendor_id || $grnLine->receipt->posted_at === null) {
@@ -90,7 +101,10 @@ class PostVendorBill
             if (Decimal::compare($overBilled, '0') > 0) {
                 $entry->debit('purchase_returns', $overBilled, memo: 'Billed beyond the goods kept');
             }
-            $payable = Decimal::add($netExtra, $grniBilled);
+            foreach ($expenses as [$account, $amount, $memo]) {
+                $entry->debit($account, $amount, memo: $memo ?: 'Vendor bill expense');
+            }
+            $payable = Decimal::add(Decimal::add($netExtra, $grniBilled), Decimal::sum(array_column($expenses, 1)));
             if (Decimal::compare($payable, '0') > 0) {
                 $entry->credit('accounts_payable', $payable, $vendor);
             } elseif (Decimal::isNegative($payable)) {

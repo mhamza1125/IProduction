@@ -17,6 +17,20 @@ document.addEventListener('alpine:init', () => {
     });
 });
 
+// $fillLineUnit(event): when an item is picked, choose its usual unit (the option's data-unit)
+// in the line's Unit list, in the browser, so picking an item needs no round trip to the server.
+document.addEventListener('alpine:init', () => {
+    window.Alpine.magic('fillLineUnit', () => (event) => {
+        const option = event.target.selectedOptions?.[0];
+        const unit = event.target.closest('tr')?.querySelector('select[aria-label="Unit"]');
+        if (!unit || !option?.dataset.unit) {
+            return;
+        }
+        unit.value = option.dataset.unit;
+        unit.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+});
+
 // $syncAccepted(el) on a goods receipt line: accepted = received − rejected as the
 // user types either one. A hand-typed accepted quantity stays until one of those
 // changes again; saving checks that the three agree.

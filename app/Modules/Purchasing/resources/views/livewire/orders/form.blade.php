@@ -28,9 +28,9 @@
                         @foreach ($lines as $i => $line)
                             <tr wire:key="pol-{{ $i }}" class="align-top">
                                 <td class="px-3 py-2">
-                                    <select wire:model.live="lines.{{ $i }}.item_variant_id" x-on:change="$fillLineDefault($event, 'Rate')" aria-label="{{ __('Item') }}" class="w-72 rounded-md border-0 py-1.5 text-sm ring-1 ring-line-strong bg-surface">
+                                    <select wire:model="lines.{{ $i }}.item_variant_id" x-on:change="$fillLineDefault($event, 'Rate'); $fillLineUnit($event)" aria-label="{{ __('Item') }}" class="w-72 rounded-md border-0 py-1.5 text-sm ring-1 ring-line-strong bg-surface">
                                         <option value="">{{ __('Choose…') }}</option>
-                                        @foreach ($variants as $variant) <option value="{{ $variant->id }}" data-default="{{ $rates[$variant->id] ?? '' }}">{{ $variant->fullLabel() }}</option> @endforeach
+                                        @foreach ($variants as $variant) <option value="{{ $variant->id }}" data-default="{{ $rates[$variant->id] ?? '' }}" data-unit="{{ $variant->item->purchase_unit_id ?? $variant->item->stock_unit_id }}">{{ $variant->fullLabel() }}</option> @endforeach
                                     </select>
                                     @error("lines.$i.item_variant_id") <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
                                     <input type="text" wire:model="lines.{{ $i }}.description" placeholder="{{ __('Description (optional)') }}" aria-label="{{ __('Description') }}" class="mt-1 block w-72 rounded-md border-0 py-1 text-xs ring-1 ring-line bg-surface">

@@ -54,7 +54,7 @@ class Show extends Component
     public function render(): View
     {
         return view('purchasing::livewire.bills.show', [
-            'lines' => $this->bill->lines()->with(['variant.item', 'receiptLine.receipt'])->get(),
+            'lines' => $this->bill->lines()->with(['variant.item', 'receiptLine.receipt', 'account'])->get(),
             'payments' => PaymentAllocation::query()->where('allocatable_type', $this->bill->getMorphClass())->where('allocatable_id', $this->bill->id)->with('payment')->get(),
         ])->title($this->bill->number);
     }

@@ -340,3 +340,9 @@ Why things are built the way they are, per feature: the choice, the alternatives
 - **Shift resolution is employee → department → company.** Frappe HR uses employee then default, and Zoho People assigns by department, so the combination is the common superset.
 - **Early-leave deduction is a policy option, off for existing policies.** Turning it on everywhere would change existing employees' pay without anyone choosing to.
 - **Absent days are a separate attendance field** rather than being added to unpaid leave, so the payslip shows "Absent days" and "Unpaid leave" apart, and leave balances stay untouched.
+
+## Standardization, second pass (December 2026)
+- **Expense and service bills are vendor bills with expense lines**, as in SAP Business One, Odoo and ERPNext, where a purchase invoice can carry service lines with no receipt. The old payable expense bill stays only for history, so no posted document had to be converted.
+- **Report rows are cached by data version, not by time alone.** The version is the latest activity-log, journal and stock-movement ids, so a posting or any logged change shows at once, and paging through an unchanged report reuses the rows. SQL paging per report would have meant rewriting every report's build().
+- **The FX backfill stays in one transaction but is set-based.** A queued job would leave the ledger half-valued while it runs. The set-based update is fast enough for a web request at the volumes measured (`perf:seed`).
+- **Loans and advances can be reversed only while payroll has not touched them.** Once an installment is recovered, or sits on a draft payroll, undoing the loan would need undoing the payroll too, so the screen says to settle it with a voucher instead.

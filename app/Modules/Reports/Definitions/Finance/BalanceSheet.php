@@ -44,6 +44,7 @@ class BalanceSheet extends Report
             new Filter('to', 'As of', 'date', default: now()->toDateString()),
             new Filter('currency', 'Currency', options: DB::table('currencies')->where('is_active', true)->pluck('code', 'code')->all(), default: base_currency()),
             new Filter('compare', 'Compare with', options: ['previous_year' => 'Same date a year earlier', 'year_end' => 'End of the previous fiscal year', 'none' => 'No comparison'], default: 'previous_year'),
+            new Filter('detail', 'Show', options: ['accounts' => 'Each account', 'groups' => 'Totals by group'], default: 'accounts'),
         ];
     }
 
@@ -66,7 +67,12 @@ class BalanceSheet extends Report
         };
         $now = GlBalances::between($currency, null, $to);
         $before = $compareTo === null ? [] : GlBalances::between($currency, null, $compareTo);
-        $accounts = GlBalances::accounts()->filter(fn ($a) => isset($now[$a->id]) || isset($before[$a->id]));
+        $chart = GlBalances::accounts();
+        $accounts = $chart->filter(fn ($a) => isset($now[$a->id]) || isset($before[$a->id]));
+        if (($filters['detail'] ?? 'accounts') === 'groups') {
+            // Levels: each account's balance adds up into its group under the top-level group.
+            [$now, $before, $accounts] = ProfitAndLoss::toGroups($chart, $accounts, $now, $before);
+        }
 
         $net = fn (array $balances, $list, string $sign) => Decimal::mul(Decimal::sum($list->map(fn ($a) => $balances[$a->id]['net'] ?? '0')->all()), $sign);
         $isAsset = fn ($a) => in_array($a->type, ['asset', 'clearing'], true);
@@ -78,7 +84,7 @@ class BalanceSheet extends Report
             if (Decimal::isZero($n) && Decimal::isZero($b)) {
                 return;
             }
-            $rows->push(['section' => $section, 'code' => $a->code, 'account' => $a->name, 'url' => GlBalances::ledgerUrl($a, $currency, null, $to),
+            $rows->push(['section' => $section, 'code' => $a->code, 'account' => $a->name, 'url' => $a->is_group ? null : GlBalances::ledgerUrl($a, $currency, null, $to),
                 'amount' => Decimal::round($n), 'previous' => $compareTo === null ? null : Decimal::round($b)]);
         };
         $subtotal = fn (string $section, string $label, $list, string $sign) => $rows->push(['section' => $section, 'code' => '', 'account' => $label, 'url' => null,

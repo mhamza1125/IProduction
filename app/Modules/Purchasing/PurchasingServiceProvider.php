@@ -7,6 +7,7 @@ use App\Modules\Catalog\Models\ItemVariant;
 use App\Modules\Core\Models\Lookup;
 use App\Modules\Core\Services\CustomFields;
 use App\Modules\Core\Services\Settings;
+use App\Modules\Finance\Models\GlAccount;
 use App\Modules\Finance\Services\BudgetControl;
 use App\Modules\Finance\Services\Payables;
 use App\Modules\People\Models\Vendor;
@@ -18,6 +19,7 @@ use App\Modules\Purchasing\Printing\GoodsReceiptTemplate;
 use App\Modules\Purchasing\Printing\PurchaseOrderTemplate;
 use App\Modules\Purchasing\Services\PurchaseOrders;
 use App\Modules\Purchasing\Services\Tolerance;
+use App\Support\Decimal;
 use App\Support\Modules\DocumentType;
 use App\Support\Modules\ModuleServiceProvider;
 use App\Support\Modules\NavItem;
@@ -52,6 +54,13 @@ class PurchasingServiceProvider extends ModuleServiceProvider
 
     public function boot(): void
     {
+        // An account charged on a vendor bill line (even a draft) can only be deactivated.
+        GlAccount::whenUsed('purchasing.bill_lines', fn (GlAccount $a) => DB::table('vendor_bill_lines')->where('gl_account_id', $a->id)->exists());
+
+        // Budgets (X6): each expense line of a vendor bill against its account's budget.
+        BudgetControl::source(VendorBill::class, fn (Model $b) => VendorBill::query()->whereKey($b->getKey())->firstOrFail()->lines()->whereNotNull('gl_account_id')->get()
+            ->groupBy('gl_account_id')->map(fn ($g, $id) => [(int) $id, Decimal::sum($g->pluck('amount')->map(fn ($a) => (string) $a)->all())])->values()->all());
+
         parent::boot();
         // Records shown on customer / vendor / employee / contractor profiles.
         Profile\Sections::register();

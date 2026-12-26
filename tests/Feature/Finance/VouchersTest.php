@@ -12,6 +12,9 @@ use App\Modules\Finance\Models\Payment;
 use App\Modules\Finance\Services\Ledgers;
 use App\Modules\Finance\Services\MoneyAccounts;
 use App\Modules\Finance\Services\MoneyMovements;
+use App\Modules\Payroll\Services\LoansAndAdvances;
+use App\Modules\Payroll\Services\Payrolls;
+use App\Modules\People\Models\Employee;
 use App\Modules\People\Models\Vendor;
 use App\Support\AmountInWords;
 use App\Support\Documents\DocumentException;
@@ -133,4 +136,21 @@ it('keeps the finance menu to about ten links, with old addresses still working'
     $this->get(route('finance.setup'))->assertRedirect(route('finance.taxes'));
     $this->get(route('finance.payments.index'))->assertOk()->assertSee('All vouchers');
     $this->get(route('finance.transfers.index'))->assertOk()->assertSee('Contra vouchers');
+});
+
+it('reverses an employee loan paid by mistake, but not once payroll is recovering it', function () {
+    postedVoucher(['description' => 'Float'], [['account' => 'money:'.$this->cash->id, 'debit' => '200000'], ['account' => 'gl:'.GlAccount::system('owner_capital')->id, 'credit' => '200000']]);
+    $loans = app(LoansAndAdvances::class);
+    $ali = Employee::factory()->create(['employee_type' => 'salary', 'monthly_salary' => '50000']);
+    $loan = fn () => $loans->postLoan(approver(DocumentWorkflow::class)->approve($loans->saveLoan(null, ['employee_id' => $ali->id, 'loan_date' => '2026-11-02',
+        'amount' => '30000', 'money_account_id' => $this->cash->id, 'installment' => '10000', 'start_month' => '2026-11-01'])));
+
+    $wrong = $loan();
+    app(Reversals::class)->reverse($wrong, Carbon::parse('2026-11-03'), 'Wrong employee');
+    expect($wrong->fresh()->status)->toBe('reversed')->and($this->ledgers->partyBalance($ali))->toBe('0.00')
+        ->and($this->ledgers->moneyBalance($this->cash))->toBe('200000.00');
+
+    $kept = $loan();
+    app(Payrolls::class)->create(Carbon::parse('2026-11-01'));
+    expect(fn () => app(Reversals::class)->reverse($kept->fresh(), Carbon::parse('2026-11-05'), 'Changed mind'))->toThrow(DocumentException::class, 'recovered through payroll');
 });

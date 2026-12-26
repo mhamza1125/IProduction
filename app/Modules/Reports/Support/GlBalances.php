@@ -54,4 +54,27 @@ final class GlBalances
     {
         return route('finance.ledgers', array_filter(['type' => 'gl', 'id' => $account->id, 'from' => $from, 'to' => $to, 'currency' => $currency]));
     }
+
+    /**
+     * For each account, the account that stands for it when the statement shows groups only: its
+     * group at the given level (1 = under the top-level group of its type), or itself when shallower.
+     *
+     * @param  Collection<int, GlAccount>  $accounts  the whole chart
+     * @return array<int, GlAccount> account id => account shown
+     */
+    public static function representatives(Collection $accounts, int $level = 1): array
+    {
+        $byId = $accounts->keyBy('id');
+        $out = [];
+        foreach ($accounts as $a) {
+            $chain = [$a];
+            for ($p = $a->parent_id, $guard = 0; $p !== null && $byId->has($p) && $guard < 50; $p = $byId[$p]->parent_id, $guard++) {
+                array_unshift($chain, $byId[$p]);
+            }
+            // $chain[0] is the top-level group; $chain[$level] the group at that level.
+            $out[$a->id] = $chain[min($level, count($chain) - 1)];
+        }
+
+        return $out;
+    }
 }

@@ -119,3 +119,16 @@ it('renders every inventory page', function () {
 
     Livewire::test(Index::class)->assertSee('LEATHER')->call('export', 'csv')->assertFileDownloaded();
 });
+
+it('does not rewrite the lines of an adjustment posted while its edit screen was open', function () {
+    $adj = makeAdjustment([['quantity' => '5', 'unit_cost' => '1450']]);
+    $screen = Livewire::test(Adjustments\Form::class, ['adjustment' => $adj]);
+
+    approver(DocumentWorkflow::class)->approve($adj);
+    app(PostStockAdjustment::class)($adj);
+
+    $screen->set('lines.0.quantity', '500')->call('save');
+
+    expect($adj->lines()->sole()->quantity)->toBe('5.0000')
+        ->and(app(StockLedger::class)->onHand($this->variant->id))->toBe('5.0000');
+});

@@ -8,8 +8,8 @@
     <table class="lines">
         <tr><th>#</th><th>{{ __('Item') }}</th><th>{{ __('Goods receipt') }}</th><th class="num">{{ __('Qty') }}</th><th class="num">{{ __('Rate') }}</th><th class="num">{{ __('Amount') }}</th></tr>
         @foreach ($bill->lines as $i => $l)
-            <tr><td>{{ $i + 1 }}</td><td>{{ $l->variant->fullLabel() }}</td><td>{{ $l->receiptLine?->receipt?->number }}</td>
-                <td class="num">{{ \App\Support\Format::qty($l->quantity) }} {{ $l->variant->item->stockUnit->symbol }}</td>
+            <tr><td>{{ $i + 1 }}</td><td>{{ $l->isExpense() ? trim(($l->account?->name ?? '').($l->description ? ' · '.$l->description : '')) : $l->variant?->fullLabel() }}</td><td>{{ $l->receiptLine?->receipt?->number }}</td>
+                <td class="num">{{ \App\Support\Format::qty($l->quantity) }} {{ $l->variant?->item->stockUnit->symbol }}</td>
                 <td class="num">{{ \App\Support\Format::money($l->rate, null, 4) }}</td><td class="num">{{ \App\Support\Format::money($l->amount) }}</td></tr>
         @endforeach
         <tr><td colspan="5" class="num">{{ __('Goods') }}</td><td class="num">{{ \App\Support\Format::money($bill->goods_amount) }}</td></tr>

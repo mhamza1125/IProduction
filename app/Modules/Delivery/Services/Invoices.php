@@ -245,8 +245,15 @@ class Invoices
     {
         return $this->workflow->post($invoice, function (Invoice $inv) {
             $lines = $inv->lines()->with(['orderLine.order', 'variant.item'])->get();
+            // Lock the delivery lines first, so two drafts posted at once cannot both pass the check below.
+            $deliveryLines = DeliveryLine::query()->whereIn('id', $lines->pluck('delivery_line_id')->filter()->all())->lockForUpdate()->get()->keyBy('id');
             // A delivery line is invoiced once, even with two drafts open.
             foreach ($lines as $l) {
+                // Goods returned after the draft was saved must not be billed.
+                $dl = $deliveryLines->get($l->delivery_line_id);
+                if ($dl !== null && Decimal::compare((string) $l->quantity, Decimal::sub((string) $dl->quantity, (string) $dl->returned_qty, 4)) > 0) {
+                    throw new DocumentException('Goods on this invoice were returned after it was saved. Save the invoice again to bill what was kept.');
+                }
                 $taken = InvoiceLine::query()->where('delivery_line_id', $l->delivery_line_id)->where('invoice_id', '!=', $inv->id)
                     ->whereHas('invoice', fn ($q) => $q->whereNotNull('posted_at'))->lockForUpdate()->exists();
                 if ($taken) {

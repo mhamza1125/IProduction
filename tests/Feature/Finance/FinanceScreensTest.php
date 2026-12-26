@@ -61,12 +61,14 @@ it('renders every finance screen and print', function () {
         route('finance.receipts.index'), route('finance.receipts.create'), route('finance.receipts.show', $receipt), route('finance.receipts.print', $receipt),
         route('finance.conversions.index'), route('finance.conversions.create'), route('finance.conversions.show', $conv), route('finance.conversions.edit', $conv),
         route('finance.transfers.index'), route('finance.transfers.create'), route('finance.transfers.show', $transfer),
-        route('finance.expenses.index'), route('finance.expenses.create'), route('finance.expenses.show', $expense),
+        route('finance.expenses.index'), route('finance.expenses.show', $expense),
         route('finance.vouchers.index'), route('finance.vouchers.create'), route('finance.vouchers.show', $jv), route('finance.vouchers.print', $jv),
         route('finance.assets.index'), route('finance.assets.create'), route('finance.assets.edit', $asset),
     ] as $url) {
         $this->get($url)->assertOk();
     }
+    // New service and expense bills are vendor bills with expense lines.
+    $this->get(route('finance.expenses.create'))->assertRedirect(route('purchasing.bills.create'));
 });
 
 it('protects finance screens, prints and actions', function () {
@@ -89,9 +91,8 @@ it('validates the finance forms', function () {
     Livewire::test(Receipts\Form::class)->call('save')->assertHasErrors(['customer_id', 'amount', 'money_account_id']);
     Livewire::test(Conversions\Form::class)->call('save')->assertHasErrors(['from_account_id', 'from_amount', 'to_account_id', 'pkr_received']);
     Livewire::test(Transfers\Form::class)->set('from_account_id', $this->cash->id)->set('to_account_id', $this->cash->id)->call('save')->assertHasErrors(['to_account_id', 'amount']);
-    // A new expense is an expense bill owed to a vendor; paying on the spot is a payment to an expense head.
-    Livewire::test(Expenses\Form::class)->call('save')->assertHasErrors(['expense_account_id', 'vendor_id', 'amount']);
-    Livewire::test(Expenses\Form::class)->set('payment', 'now')->call('save')->assertHasErrors(['payment']);
+    // A new bill for a service or expense is a vendor bill with expense lines; paying on the spot is a payment to an expense head.
+    Livewire::test(Expenses\Form::class)->assertRedirect(route('purchasing.bills.create'));
     Livewire::test(Vouchers\Form::class)->call('save')->assertHasErrors(['description']);
     Livewire::test(Assets\Form::class)->call('save')->assertHasErrors(['name']);
     Livewire::test(Assets\Form::class)->set('name', 'Split AC')->call('save')->assertHasNoErrors();

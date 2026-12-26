@@ -75,32 +75,32 @@ class ExchangeRates
         $filled = 0;
         $missing = [];
         DB::transaction(function () use (&$filled, &$missing) {
-            foreach (DB::table('journals')->whereNull('exchange_rate')->orderBy('id')->get(['id', 'currency_code', 'journal_date']) as $j) {
-                $rate = $this->rateOn($j->currency_code, Carbon::parse($j->journal_date));
-                if ($rate === null) {
-                    $missing[$j->currency_code.' '.$j->journal_date] = $j->currency_code.' on or before '.$j->journal_date;
+            $base = base_currency();
+            // The rate on each journal's date: 1 for the base currency, else the latest rate on or before it.
+            $rate = '(SELECT r.rate FROM exchange_rates r WHERE r.currency_code = journals.currency_code AND r.rate_date <= journals.journal_date ORDER BY r.rate_date DESC LIMIT 1)';
+            $missing = DB::table('journals')->whereNull('exchange_rate')->where('currency_code', '!=', $base)->whereRaw("{$rate} IS NULL")
+                ->orderBy('journal_date')->get(['currency_code', 'journal_date'])
+                ->map(fn ($j) => $j->currency_code.' on or before '.substr((string) $j->journal_date, 0, 10))->unique()->values()->all();
 
-                    continue;
+            // Set-based, so even a large ledger is valued in one short request (no row-by-row loop).
+            $ids = DB::table('journals')->whereNull('exchange_rate')->where(fn ($q) => $q->where('currency_code', $base)->orWhereRaw("{$rate} IS NOT NULL"))->pluck('id');
+            foreach ($ids->chunk(1000) as $chunk) {
+                $list = $chunk->all();
+                DB::table('journals')->whereIn('id', $list)->where('currency_code', $base)->update(['exchange_rate' => 1]);
+                DB::table('journals')->whereIn('id', $list)->where('currency_code', '!=', $base)->update(['exchange_rate' => DB::raw("ROUND({$rate}, 8)")]);
+                DB::table('journal_lines')->join('journals', 'journals.id', '=', 'journal_lines.journal_id')->whereIn('journal_lines.journal_id', $list)
+                    ->update(['journal_lines.base_debit' => DB::raw('ROUND(journal_lines.debit * journals.exchange_rate, 2)'), 'journal_lines.base_credit' => DB::raw('ROUND(journal_lines.credit * journals.exchange_rate, 2)')]);
+
+                // Rounding: a journal whose base amounts do not balance takes the difference on its largest line.
+                $uneven = DB::table('journal_lines')->whereIn('journal_id', $list)->groupBy('journal_id')
+                    ->havingRaw('SUM(base_debit) <> SUM(base_credit)')->get(['journal_id', DB::raw('SUM(base_debit) - SUM(base_credit) AS diff')]);
+                foreach ($uneven as $u) {
+                    $diff = (string) $u->diff;
+                    $side = Decimal::isNegative($diff) ? 'base_credit' : 'base_debit';
+                    $line = DB::table('journal_lines')->where('journal_id', $u->journal_id)->orderByDesc($side)->first(['id', $side]);
+                    DB::table('journal_lines')->where('id', $line->id)->update([$side => Decimal::sub((string) $line->{$side}, ltrim($diff, '-'))]);
                 }
-                $lines = DB::table('journal_lines')->where('journal_id', $j->id)->get(['id', 'debit', 'credit']);
-                $base = [];
-                $diff = '0';
-                foreach ($lines as $l) {
-                    $bd = Decimal::round(Decimal::mul((string) $l->debit, $rate, 8));
-                    $bc = Decimal::round(Decimal::mul((string) $l->credit, $rate, 8));
-                    $base[$l->id] = [$bd, $bc];
-                    $diff = Decimal::add($diff, Decimal::sub($bd, $bc));
-                }
-                if (! Decimal::isZero($diff)) {
-                    $side = Decimal::isNegative($diff) ? 1 : 0;
-                    $largest = collect($base)->sortByDesc(fn ($b) => (float) $b[$side])->keys()->first();
-                    $base[$largest][$side] = Decimal::sub($base[$largest][$side], ltrim($diff, '-'));
-                }
-                foreach ($base as $id => [$bd, $bc]) {
-                    DB::table('journal_lines')->where('id', $id)->update(['base_debit' => $bd, 'base_credit' => $bc]);
-                }
-                DB::table('journals')->where('id', $j->id)->update(['exchange_rate' => Decimal::round($rate, 8)]);
-                $filled++;
+                $filled += count($list);
             }
         });
 

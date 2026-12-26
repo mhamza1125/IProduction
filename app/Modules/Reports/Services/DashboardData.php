@@ -3,12 +3,15 @@
 namespace App\Modules\Reports\Services;
 
 use App\Models\User;
+use App\Modules\Core\Services\ApprovalInbox;
 use App\Modules\Core\Services\FiscalYear;
 use App\Modules\Sales\Services\Planning;
 use App\Support\Decimal;
 use App\Support\Format;
+use Closure;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
 
 /**
  * Dashboard cards (specification, Module 14). Each card links to the list or
@@ -54,9 +57,12 @@ class DashboardData
             $cards[] = ['title' => 'Pending approvals', 'value' => (string) array_sum(array_column($pending, 1)), 'detail' => null, 'url' => null,
                 'rows' => array_map(fn ($p) => [$p[0], (string) $p[1]], $pending), 'links' => array_column($pending, 2)];
         }
+        // Balances from all journal history: kept until the next journal is posted (the latest journal id is the version).
+        $version = (int) (DB::table('journals')->max('id') ?? 0);
+        $fromJournals = fn (string $name, Closure $query): Collection => $this->fromJournals($version, $name, $query);
         if ($user->can('bank_balance.view') && $user->can('accounts.view')) {
-            $balances = DB::table('journal_lines as l')->join('money_accounts as m', 'm.id', '=', 'l.money_account_id')->groupBy('m.currency_code')
-                ->get(['m.currency_code', DB::raw('SUM(l.debit) - SUM(l.credit) as b')]);
+            $balances = $fromJournals('money', fn () => DB::table('journal_lines as l')->join('money_accounts as m', 'm.id', '=', 'l.money_account_id')->groupBy('m.currency_code')
+                ->get(['m.currency_code', DB::raw('SUM(l.debit) - SUM(l.credit) as b')]));
             $pkr = (string) ($balances->firstWhere('currency_code', base_currency())->b ?? '0');
             $cards[] = ['title' => 'Cash and bank ('.base_currency().')', 'value' => Format::money($pkr, base_currency()), 'detail' => null, 'url' => route('reports.show', 'money-balances')];
             $foreign = $balances->where('currency_code', '!=', base_currency());
@@ -66,12 +72,12 @@ class DashboardData
             }
         }
         if ($user->can('ledgers.view')) {
-            $ar = DB::table('journal_lines as l')->join('gl_accounts as a', 'a.id', '=', 'l.gl_account_id')->where('a.system_key', 'accounts_receivable')->groupBy('l.currency_code')
-                ->get(['l.currency_code', DB::raw('SUM(l.debit) - SUM(l.credit) as b')])->filter(fn ($r) => ! Decimal::isZero((string) $r->b));
+            $ar = $fromJournals('receivables', fn () => DB::table('journal_lines as l')->join('gl_accounts as a', 'a.id', '=', 'l.gl_account_id')->where('a.system_key', 'accounts_receivable')->groupBy('l.currency_code')
+                ->get(['l.currency_code', DB::raw('SUM(l.debit) - SUM(l.credit) as b')]))->filter(fn ($r) => ! Decimal::isZero((string) $r->b));
             $cards[] = ['title' => 'Receivables', 'value' => $ar->isEmpty() ? '0' : $ar->count().' '.str('currency')->plural($ar->count()), 'detail' => 'Owed by customers, per currency', 'url' => route('reports.show', 'receivables'),
                 'rows' => $ar->map(fn ($r) => [$r->currency_code, Format::money((string) $r->b)])->values()->all()];
-            $ap = DB::table('journal_lines as l')->join('gl_accounts as a', 'a.id', '=', 'l.gl_account_id')->whereIn('a.system_key', ['accounts_payable', 'contractor_payable', 'wages_payable'])
-                ->where('l.currency_code', base_currency())->groupBy('a.name')->get(['a.name', DB::raw('SUM(l.credit) - SUM(l.debit) as b')]);
+            $ap = $fromJournals('payables', fn () => DB::table('journal_lines as l')->join('gl_accounts as a', 'a.id', '=', 'l.gl_account_id')->whereIn('a.system_key', ['accounts_payable', 'contractor_payable', 'wages_payable'])
+                ->where('l.currency_code', base_currency())->groupBy('a.name')->get(['a.name', DB::raw('SUM(l.credit) - SUM(l.debit) as b')]));
             $cards[] = ['title' => 'Payables ('.base_currency().')', 'value' => Format::money(Decimal::sum($ap->pluck('b')->map(fn ($v) => (string) $v)), base_currency()), 'detail' => null, 'url' => route('reports.show', 'party-balances'),
                 'rows' => $ap->map(fn ($r) => [$r->name, Format::money((string) $r->b)])->all()];
         }
@@ -92,25 +98,39 @@ class DashboardData
     }
 
     /** @return list<array{0: string, 1: int, 2: string}> label, count, url */
+    /**
+     * @param  Closure(): Collection<int, \stdClass>  $query
+     * @return Collection<int, \stdClass>
+     */
+    private function fromJournals(int $version, string $name, Closure $query): Collection
+    {
+        return Cache::remember("dashboard:{$name}:{$version}", now()->addDay(), $query);
+    }
+
+    /**
+     * Drafts waiting for this user's approval, by kind: the same rule and the same numbers as the
+     * Inbox and the bell (types that need approval, not the user's own drafts, amount levels, other queues).
+     *
+     * @return list<array{0: string, 1: int, 2: string}>
+     */
     private function pendingApprovals(User $user): array
     {
-        $types = [
-            ['sales_orders', 'sales_orders', 'Sales orders', 'sales.orders.index'], ['purchase_orders', 'purchase_orders', 'Purchase orders', 'purchasing.orders.index'],
-            ['goods_receipts', 'goods_receipts', 'Goods receipts', 'purchasing.receipts.index'], ['vendor_bills', 'vendor_bills', 'Vendor bills', 'purchasing.bills.index'],
-            ['ptcs', 'ptcs', 'PTCs', 'production.ptcs.index'], ['contractor_jobs', 'contractor_jobs', 'Contractor jobs', 'production.jobs.index'],
-            ['invoices', 'invoices', 'Invoices', 'delivery.invoices.index'], ['payments', 'payments', 'Payments', 'finance.payments.index'],
-            ['receipts', 'receipts', 'Customer receipts', 'finance.receipts.index'], ['journal_vouchers', 'journal_vouchers', 'Journal vouchers', 'finance.vouchers.index'],
-            ['payroll_runs', 'payroll', 'Payroll', 'payroll.runs.index'], ['stock_adjustments', 'stock_adjustments', 'Stock adjustments', 'inventory.adjustments.index'],
-        ];
+        $inbox = app(ApprovalInbox::class);
+        $total = $inbox->count($user);
+        if ($total === 0) {
+            return [];
+        }
         $out = [];
-        foreach ($types as [$table, $perm, $label, $route]) {
-            if (! $user->can("{$perm}.approve") || ! Route::has($route)) {
-                continue;
-            }
-            $n = DB::table($table)->where('status', 'draft')->count();
-            if ($n > 0) {
-                $out[] = [$label, $n, route($route, ['status' => 'draft'])];
-            }
+        foreach ($inbox->for($user, 1000)->groupBy(fn ($d) => $d::class) as $class => $docs) {
+            $out[] = [str(class_basename($class))->headline()->plural()->toString(), $docs->count(), route('core.inbox')];
+        }
+        foreach ($inbox->queues($user) as $q) {
+            $out[] = [$q['label'], $q['count'], $q['url']];
+        }
+        // More than the list holds: the rest under one line, so the tile adds up to the Inbox's count.
+        $listed = array_sum(array_column($out, 1));
+        if ($listed < $total) {
+            $out[] = [__('Others'), $total - $listed, route('core.inbox')];
         }
 
         return $out;

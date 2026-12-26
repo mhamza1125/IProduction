@@ -9,6 +9,7 @@ use App\Modules\Delivery\Models\InvoiceLine;
 use App\Modules\Delivery\Services\Deliveries;
 use App\Modules\Delivery\Services\Packing;
 use App\Support\Documents\DocumentException;
+use App\Support\Documents\DocumentWorkflow;
 use App\Support\Documents\PeriodLock;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
@@ -70,9 +71,8 @@ class Show extends Component
     public function delete(): void
     {
         $this->authorize('deliveries.delete');
-        abort_unless($this->delivery->isDraft(), 403);
-        $this->delivery->lines()->delete();
-        $this->delivery->delete();
+        // One transaction, the delivery locked and still a draft (not allocated meanwhile).
+        app(DocumentWorkflow::class)->deleteDraft($this->delivery, fn ($d) => $d->lines()->delete());
         session()->flash('toast', __('Draft deleted.'));
         $this->redirectRoute('delivery.deliveries.index', navigate: true);
     }

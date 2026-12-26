@@ -83,13 +83,15 @@ The detailed history of each feature (plans, progress notes, audit reports) was 
 
 ### Performance (from the integrity audit)
 
-1. **Reports rebuild every row on each page click.** `Reports/Livewire/Show.php` paginates in PHP. Order cost and customer profitability run about 12 queries per order line (`OrderCosting::forLine`). Fix: paginate in SQL, or cache rows per filter set.
-2. **Turning on FX accounting backfills every journal in one web request** (`ExchangeRates::backfill`). Fix: a queued job with progress.
-3. **Ledgers have no paging** and default to all history. Fix: a default date range with an opening-balance row.
-4. **Sales and purchase order line grids reload every item option on each pick** (`wire:model.live`). Move them to Alpine, as `AGENTS.md` requires.
-5. **Dashboard tiles sum all journal history on each load.** Fix: cache them, or keep running totals.
-6. **Approval counts disagree:** the bell stops counting at 200 drafts, and the dashboard tile counts differently.
-7. ~~Quantities finer than 4 decimals pass two screens~~: done in the standardization (every production quantity field validates `decimal:0,4`).
+All seven items were done in the standardization (December 2026):
+
+1. **Report paging:** a report's rows are kept for ten minutes per user, filters and data version (the latest activity-log, journal and stock-movement ids), so turning a page does not rebuild them and any posting or change shows at once. Results over 5,000 rows are built again each time. Order costing itself still runs per line.
+2. **FX backfill:** set-based SQL updates in one short transaction, with only rounding fixes row by row.
+3. **Ledgers:** a ledger opened without dates starts at the fiscal year, and earlier history is the opening-balance row.
+4. **Order grids:** picking an item on a sales or purchase order no longer goes to the server. The default price and unit are filled in the browser (`$fillLineDefault`, `$fillLineUnit`).
+5. **Dashboard:** balance tiles are cached until the next journal is posted.
+6. **Approval counts:** the dashboard tile uses the Inbox's own count, and the bell counts up to 5,000 drafts with amount levels.
+7. **Quantities:** every production quantity field validates `decimal:0,4`.
 
 ### Not built yet (gaps and roadmap)
 
@@ -195,8 +197,8 @@ These are the smaller parts left out when each feature was built.
 ### Standardization follow-ups and ideas (no new modules)
 
 - **Vouchers:** document numbers (PAY, RCV, TRF…) stay on drafts, and the voucher number is added at posting. A customer receipt still settles one customer; several parties in one receipt would need allocation for several parties at once.
-- **Expense bills** remain their own document. Non-stock lines on vendor bills would let them merge into vendor bills.
-- **Reversal:** loans, advances, landed costs, payroll runs and final settlements are reversed in their own modules; registering them with `Reversals` would give them the same button.
+- **Expense bills:** new ones are vendor bills with expense lines. Expense bills saved before stay readable and payable.
+- **Reversal:** loans and salary advances can be reversed while nothing has been recovered through payroll. Landed costs (they change lot costs), payroll runs and final settlements still need their own reversal logic before they can join the registry.
 - **Year-end close:** an optional automatic reversal of FX revaluations on the first day of the next period.
 - **Payroll:** a component formula language (only fixed and percentage today); a dimension on pay components; an HR "attendance reviewed" sign-off before payroll is created.
 - **Reports:** the tree layout (levels) on the balance sheet and P&L, as on the trial balance.

@@ -4,6 +4,7 @@ namespace App\Modules\Payroll;
 
 use App\Modules\Core\Models\Lookup;
 use App\Modules\Finance\Services\Payables;
+use App\Modules\Finance\Services\VoucherReversals;
 use App\Modules\Payroll\Attendance\SpreadsheetDriver;
 use App\Modules\Payroll\Attendance\ZktecoLogDriver;
 use App\Modules\Payroll\Models\AttendanceSummary;
@@ -20,12 +21,17 @@ use App\Modules\Payroll\Services\LoansAndAdvances;
 use App\Modules\Payroll\Services\Payrolls;
 use App\Modules\People\Models\Employee;
 use App\Modules\People\Models\SalaryRevision;
+use App\Support\Decimal;
+use App\Support\Documents\DocumentException;
 use App\Support\Documents\DocumentWorkflow;
+use App\Support\Documents\Reversals;
 use App\Support\Modules\DocumentType;
 use App\Support\Modules\ModuleServiceProvider;
 use App\Support\Modules\NavItem;
 use App\Support\Modules\PermissionSet;
 use App\Support\Printing\Templates\PrintTemplates;
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -55,6 +61,17 @@ class PayrollServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        // Reversal (Support\Documents\Reversals): a loan or advance paid by mistake, while nothing is recovered yet.
+        foreach ([EmployeeLoan::class, SalaryAdvance::class] as $class) {
+            Reversals::register($class, function (Model $doc, CarbonInterface $date, string $why): void {
+                $inPayroll = Models\PayrollLineItem::query()->where('source_type', $doc->getMorphClass())->where('source_id', $doc->getKey())
+                    ->whereHas('line.run', fn ($q) => $q->whereNull('cancelled_at'))->exists();
+                if (Decimal::compare((string) $doc->getAttribute('recovered_amount'), '0') > 0 || $inPayroll) {
+                    throw new DocumentException("{$doc->getAttribute('number')} is already being recovered through payroll; it cannot be reversed. Settle it with a voucher instead.");
+                }
+                app(VoucherReversals::class)->journalsOf($doc, $date, $why);
+            });
+        }
         // Records shown on customer / vendor / employee / contractor profiles.
         Profile\Sections::register();
         if ($this->app->runningInConsole()) {
@@ -97,8 +114,8 @@ class PayrollServiceProvider extends ModuleServiceProvider
         return [
             new PermissionSet('attendance', 'Attendance', ['view', 'create', 'edit', 'export'], 'HR'),
             new PermissionSet('attendance_devices', 'Attendance devices and punches (edit = correct punches, with a reason)', ['view', 'create', 'edit', 'export'], 'HR'),
-            new PermissionSet('loans', 'Employee loans', [...PermissionSet::DOCUMENT, 'override'], 'HR'),
-            new PermissionSet('advances', 'Salary advances', PermissionSet::DOCUMENT, 'HR'),
+            new PermissionSet('loans', 'Employee loans', [...PermissionSet::DOCUMENT, 'override', 'reverse'], 'HR'),
+            new PermissionSet('advances', 'Salary advances', [...PermissionSet::DOCUMENT, 'reverse'], 'HR'),
             new PermissionSet('payroll', 'Payroll', [...PermissionSet::DOCUMENT, 'override'], 'HR'),
             new PermissionSet('payroll_policies', 'Payroll policies', ['view', 'create', 'edit', 'delete'], 'HR'),
             new PermissionSet('pay_setup', 'Pay setup: allowances and deductions, shifts, holidays', ['view', 'create', 'edit', 'delete'], 'HR'),
