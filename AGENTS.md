@@ -137,7 +137,7 @@ app/Modules/Inventory/
 
 ## Deployment and environment
 
-- `APP_ENV=production` and `APP_DEBUG=false` on every live install. With `APP_ENV=testing` the app loads the test-fixture migrations (`tests/Fixtures/migrations`, a `test_documents` table) and production-only guards are off (destructive artisan commands, the demo seeder). With `local`, `DemoDataSeeder` runs.
+- `APP_ENV=production` and `APP_DEBUG=false` on every live install. With `APP_ENV=testing` the app loads the test-fixture migrations (`tests/Fixtures/migrations`, a `test_documents` table) and production-only guards are off (destructive artisan commands, the demo seeder). The demo company is never loaded by `db:seed`: run `php artisan db:seed --class=DemoDataSeeder` on a fresh database (it refuses in production and does nothing if the demo users already exist).
 - **VPS (recommended):** Redis, Horizon under Supervisor, cron `* * * * * php artisan schedule:run`. Steps in `README.md`.
 - **Shared hosting** (fine for a demo): `proc_open` is disabled and dev dependencies are not installed, so `composer check`/Pest cannot run there; never run tests on a live server. Build assets locally (`npm run build`) and upload `public/build`; use `QUEUE_CONNECTION=database` with the cron entry; deploy with `git pull`, `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force`, `php artisan permissions:sync`, `php artisan optimize:clear && php artisan optimize`.
 - MySQL only: SQLite is not supported (money would be floats; reports use MySQL functions). Laravel falls back to SQLite when `DB_CONNECTION` is missing from `.env`, which shows up as `Connection: sqlite` errors.

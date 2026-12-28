@@ -153,3 +153,18 @@ Each stage records here what changed and why. Decisions that needed judgement ar
     7. Credit notes always debited Sales; they now follow the invoice's sales accounts (Sales of Rejected Goods) and dimensions.
     - Deliveries and returns are now deleted through `deleteDraft` (locked), and `Deliveries::save()` re-checks the draft under its lock.
   - **Tests changed because the intended behaviour changed:** `FinanceScreensTest` expects the expense-bill create screen to send users to the vendor bill form.
+
+## Demo data completeness (December 2026)
+
+A table-by-table check of the demo company found screens still empty. `DemoDataSeeder::seedRemainingScreens()` now adds:
+- **Finance:** tax codes, groups and rules from the country pack; a cutting table with depreciation posted for August–November; October's foreign balances revalued; an imported bank statement, auto-matched to the books, with one bank charge still to book.
+- **Payroll:** a payroll policy for the piece-rate stitchers; a leave adjustment.
+- **Production:** a rejection decision (scrap); a posted material process (leather cut into panels).
+- **Settings and setup:** a label template; a note on a sales order; a draft (unposted) opening batch.
+
+Still empty by design: year closings (the demo year is open), finished bank reconciliations, attachments (no files in the seeder), and system tables (jobs, cache, sessions, notifications).
+
+Loading the demo company showed a bug, now fixed: the material process page did not load the item behind each line.
+
+Three depreciation tests in `AccountingDepthTest` now count only the asset they create, because the demo company posts depreciation of its own.
+
