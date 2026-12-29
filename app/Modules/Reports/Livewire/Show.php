@@ -79,16 +79,33 @@ class Show extends Component
         ]);
         $key = 'report-rows:'.$this->key.':'.auth()->id().':'.md5((string) json_encode($this->filters)).':'.$version;
         $cached = Cache::get($key);
-        if ($cached instanceof Collection) {
-            return $cached;
+        if (is_array($cached)) {
+            return collect($cached);
         }
         $rows = $report->rows($this->filters);
-        // Very large results are not worth storing; they are built again.
-        if ($rows->count() <= 5000) {
-            Cache::put($key, $rows, now()->addMinutes(10));
+        // The cache holds plain values only (config cache.serializable_classes is false), so rows
+        // holding objects, and very large results, are built again each time.
+        if ($rows->count() <= 5000 && self::plain($rows->all())) {
+            Cache::put($key, $rows->all(), now()->addMinutes(10));
         }
 
         return $rows;
+    }
+
+    /** True when the value holds only scalars, nulls and arrays of them. */
+    private static function plain(mixed $value): bool
+    {
+        if (is_array($value)) {
+            foreach ($value as $v) {
+                if (! self::plain($v)) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        return $value === null || is_scalar($value);
     }
 
     public function render(): View

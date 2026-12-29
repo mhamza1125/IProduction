@@ -97,14 +97,20 @@ class DashboardData
         return $cards;
     }
 
-    /** @return list<array{0: string, 1: int, 2: string}> label, count, url */
     /**
+     * A balance query's rows, kept until the next journal. The cache holds plain arrays only:
+     * it refuses to rebuild PHP objects (config cache.serializable_classes is false).
+     *
      * @param  Closure(): Collection<int, \stdClass>  $query
      * @return Collection<int, \stdClass>
      */
     private function fromJournals(int $version, string $name, Closure $query): Collection
     {
-        return Cache::remember("dashboard:{$name}:{$version}", now()->addDay(), $query);
+        /** @var list<array<string, mixed>> $rows */
+        // "dashboard-rows" and not "dashboard": entries an earlier version stored as objects are never read.
+        $rows = Cache::remember("dashboard-rows:{$name}:{$version}", now()->addDay(), fn () => $query()->map(fn ($r) => (array) $r)->values()->all());
+
+        return collect($rows)->map(fn (array $r) => (object) $r);
     }
 
     /**
