@@ -1,4 +1,17 @@
-# Automatic deploy of claude/palls to Hostinger
+# Deploying claude/palls to Hostinger
+
+## The simple way: one command
+
+Over SSH, in the site's app folder (a git clone of this repository on `claude/palls`):
+
+```bash
+bash deploy.sh
+```
+
+It pulls the latest `claude/palls`, runs `composer install --no-dev`, puts the site in maintenance mode, backs up the database, migrates, syncs permissions, rebuilds the caches and brings the site back. It builds the front-end assets too when Node is available on the server; otherwise run `npm run build` on your own computer and upload `public/build` when screens change. Set `PHP_BIN` or `COMPOSER_BIN` if your plan uses other commands, for example `COMPOSER_BIN=composer2 bash deploy.sh`.
+
+## Automatic deploy (optional)
+
 
 Every push to `claude/palls` runs CI (Pint, Larastan, the test suite, the front-end build). When CI passes, `.github/workflows/deploy-palls.yml` deploys that exact commit to the Palls site:
 
