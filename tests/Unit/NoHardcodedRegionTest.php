@@ -6,12 +6,13 @@
  * which describe history).
  */
 it('has no hardcoded PKR or Asia/Karachi outside the Pakistan pack', function () {
-    $root = dirname(__DIR__, 2);
+    // Forward slashes on every OS, so the path checks below also work on Windows.
+    $root = str_replace('\\', '/', dirname(__DIR__, 2));
     $files = [];
     foreach (['app', 'config', 'resources', 'database/seeders', 'routes'] as $dir) {
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root.'/'.$dir, FilesystemIterator::SKIP_DOTS)) as $file) {
             if (preg_match('/\.(php|js)$/', (string) $file)) {
-                $files[] = (string) $file;
+                $files[] = str_replace('\\', '/', (string) $file);
             }
         }
     }

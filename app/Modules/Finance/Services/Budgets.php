@@ -129,6 +129,7 @@ class Budgets
     {
         $start = CarbonImmutable::instance($budget->year_start);
         $rows = DB::table('journal_lines as l')->join('gl_accounts as a', 'a.id', '=', 'l.gl_account_id')
+            ->whereNotExists(fn ($q) => $q->from('journals as jc')->whereColumn('jc.id', 'l.journal_id')->where('jc.is_closing', true)) // year-end closing entries
             ->where('l.currency_code', base_currency())->whereBetween('l.line_date', [$start->toDateString(), $start->addYear()->subDay()->toDateString()])
             ->when($dimension1, fn ($q, $d) => $q->where('l.dimension1_id', $d))->when($dimension2, fn ($q, $d) => $q->where('l.dimension2_id', $d))
             ->groupBy('l.gl_account_id', 'a.type', DB::raw('year(l.line_date)'), DB::raw('month(l.line_date)'))

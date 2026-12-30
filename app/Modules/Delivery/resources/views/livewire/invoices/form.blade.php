@@ -7,6 +7,12 @@
                 <x-select :label="__('Customer')" wire:model.live="customer_id" :options="$customers" :placeholder="__('Choose…')" required class="lg:col-span-2" />
                 <x-date-input :label="__('Invoice date')" wire:model="invoice_date" required />
                 <x-date-input :label="__('Due date')" wire:model="due_date" />
+                @php($fxCurrency = $customer_id ? \App\Modules\People\Models\Customer::query()->whereKey($customer_id)->value('currency_code') : null)
+                @if ($fxCurrency && $fxCurrency !== base_currency() && app(\App\Modules\Finance\Services\ExchangeRates::class)->enabled())
+                    @php($tableRate = app(\App\Modules\Finance\Services\ExchangeRates::class)->rateOn($fxCurrency, \Illuminate\Support\Carbon::parse(\App\Support\Dates::isYmd($invoice_date) ? $invoice_date : now())))
+                    <x-input type="number" step="any" min="0" :label="__('Exchange rate (:base per 1 :currency)', ['base' => base_currency(), 'currency' => $fxCurrency])" wire:model="exchange_rate"
+                        :placeholder="$tableRate ?? ''" :help="$tableRate ? __('Empty: the rate on the date (:rate).', ['rate' => $tableRate]) : __('No rate on this date yet: type it here or add it in Finance Setup › Exchange rates.')" />
+                @endif
                 <x-input :label="__('Payment terms')" wire:model="payment_terms" />
                 <x-textarea :label="__('Notes')" wire:model="notes" rows="2" class="lg:col-span-3" />
                 <x-checkbox wire:model="prices_include_tax" :label="__('Prices include tax')" :help="__('The tax is worked back out of the line amounts.')" />

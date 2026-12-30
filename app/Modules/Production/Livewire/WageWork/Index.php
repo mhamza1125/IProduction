@@ -43,7 +43,7 @@ class Index extends Component
     {
         $this->authorize('wage_work.create');
         $this->validate(['new_employee_id' => ['required', 'exists:employees,id'], 'new_date' => ['required', 'date'], 'new_description' => ['required', 'string', 'max:255'],
-            'new_quantity' => ['required', 'numeric', 'gt:0'], 'new_rate' => ['required', 'numeric', 'min:0']]);
+            'new_quantity' => ['required', 'numeric', 'decimal:0,4', 'gt:0', 'max:99999999999999'], 'new_rate' => ['required', 'numeric', 'min:0']]);
         if ($this->attempt(fn () => $wages->recordManual(Employee::query()->findOrFail($this->new_employee_id), Carbon::parse($this->new_date),
             $this->new_description, (string) $this->new_quantity, (string) $this->new_rate), 'Wage work added; it needs approval before payroll.')) {
             $this->reset('new_description', 'new_quantity');

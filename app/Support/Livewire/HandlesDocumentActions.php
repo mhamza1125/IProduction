@@ -2,16 +2,19 @@
 
 namespace App\Support\Livewire;
 
+use App\Support\Dates;
 use App\Support\Documents\ApprovalLimits;
 use App\Support\Documents\Document;
 use App\Support\Documents\DocumentException;
 use App\Support\Documents\DocumentWorkflow;
 use App\Support\Documents\PeriodLock;
+use App\Support\Documents\Reversals;
 use App\Support\Documents\WorkflowWarnings;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Approve / return to draft / post / cancel buttons for a document screen.
+ * Approve / return to draft / post / cancel / reverse buttons for a document screen.
  *
  * The component defines:
  *   protected function document(): Model&Document     the record
@@ -23,6 +26,9 @@ use Illuminate\Database\Eloquent\Model;
 trait HandlesDocumentActions
 {
     public string $actionReason = '';
+
+    /** Date of a reversal (Y-m-d), today unless changed. */
+    public string $reverseDate = '';
 
     abstract protected function document(): Model&Document;
 
@@ -65,6 +71,16 @@ trait HandlesDocumentActions
         $this->authorize($doc->permissionKey().'.cancel');
 
         $this->runDocumentAction(fn () => app(DocumentWorkflow::class)->cancel($doc, $this->actionReason), 'Cancelled.');
+    }
+
+    /** Reverses a posted document (Support\Documents\Reversals): mirror journals, settled documents re-opened. */
+    public function reverseDocument(): void
+    {
+        $doc = $this->document();
+        $this->authorize($doc->permissionKey().'.reverse');
+        $date = $this->reverseDate !== '' && Dates::isYmd($this->reverseDate) ? Carbon::parse($this->reverseDate) : now();
+
+        $this->runDocumentAction(fn () => app(Reversals::class)->reverse($doc, $date, $this->actionReason), 'Reversed.');
     }
 
     private function runDocumentAction(callable $action, string $message): void

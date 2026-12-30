@@ -5,6 +5,7 @@
             <x-button wire:click="createCode" icon="plus">{{ __('New tax code') }}</x-button>
         @endcan
     </x-page-header>
+    @include('finance::partials.setup-tabs')
 
     <div class="space-y-6">
         <x-card :title="__('Tax codes')" :padding="false">

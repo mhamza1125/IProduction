@@ -15,7 +15,9 @@ use App\Modules\People\Models\Vendor;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
 use Illuminate\Contracts\View\View;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 class Form extends Component
@@ -28,6 +30,15 @@ class Form extends Component
     public string $currency_code = ''; // the base currency until chosen (see boot)
 
     public string $description = '';
+
+    /**
+     * journal: debits and credits on any accounts (JV). receipt / payment: money into or out of one
+     * cash or bank account, spread over lines to any account or party (CRV / BRV, CPV / BPV).
+     */
+    #[Url(except: 'journal')]
+    public string $mode = 'journal';
+
+    public ?int $money_account_id = null;
 
     /** @var list<array{account: string, party: string, debit: string, credit: string, memo: string, deduct_from_payroll: bool}> */
     public array $lines = [];
@@ -58,8 +69,13 @@ class Form extends Component
             return;
         }
         $this->voucher_date = now()->format('Y-m-d');
+        if (! in_array($this->mode, ['journal', 'receipt', 'payment'], true)) {
+            $this->mode = 'journal';
+        }
         $this->addLine();
-        $this->addLine();
+        if ($this->mode === 'journal') {
+            $this->addLine();
+        }
     }
 
     public function addLine(): void
@@ -80,9 +96,18 @@ class Form extends Component
             'voucher_date' => ['required', 'date'], 'currency_code' => ['required', 'exists:currencies,code'], 'description' => ['required', 'string', 'max:500'],
             'lines.*.account' => ['nullable', 'string'], 'lines.*.dimension1_id' => ['nullable', 'integer', 'exists:dimension_values,id'], 'lines.*.dimension2_id' => ['nullable', 'integer', 'exists:dimension_values,id'], 'lines.*.debit' => ['nullable', 'numeric', 'min:0'], 'lines.*.credit' => ['nullable', 'numeric', 'min:0'],
         ]);
+        $lines = array_values(array_filter($this->lines, fn ($l) => $l['account'] !== '' || $l['debit'] !== '' || $l['credit'] !== ''));
+        if ($this->voucher === null && $this->mode !== 'journal') {
+            // One cash or bank line for the total, on the other side of the lines entered.
+            $this->validate(['money_account_id' => ['required', 'integer', Rule::exists('money_accounts', 'id')->where('is_active', true)->where('currency_code', $this->currency_code)]]);
+            $side = $this->mode === 'receipt' ? 'credit' : 'debit';
+            $lines = array_map(fn ($l) => [...$l, 'debit' => $side === 'debit' ? $l['debit'] : '', 'credit' => $side === 'credit' ? $l['credit'] : ''], $lines);
+            $total = Decimal::sum(array_map(fn ($l) => is_numeric($l[$side]) ? (string) $l[$side] : '0', $lines));
+            array_unshift($lines, ['account' => 'money:'.$this->money_account_id, 'party' => '', 'memo' => '', 'deduct_from_payroll' => false, 'dimension1_id' => '', 'dimension2_id' => '',
+                'debit' => $side === 'credit' ? $total : '', 'credit' => $side === 'debit' ? $total : '']);
+        }
         try {
-            $doc = $moves->saveVoucher($this->voucher, ['voucher_date' => $this->voucher_date, 'currency_code' => $this->currency_code, 'description' => $this->description],
-                array_values(array_filter($this->lines, fn ($l) => $l['account'] !== '' || $l['debit'] !== '' || $l['credit'] !== '')));
+            $doc = $moves->saveVoucher($this->voucher, ['voucher_date' => $this->voucher_date, 'currency_code' => $this->currency_code, 'description' => $this->description], $lines);
         } catch (DocumentException $e) {
             $this->addError('lines', $e->getMessage());
 
@@ -98,7 +123,7 @@ class Form extends Component
         foreach (MoneyAccount::query()->active()->where('currency_code', $this->currency_code)->orderBy('name')->get() as $m) {
             $accounts['money:'.$m->id] = 'Cash/bank · '.$m->name;
         }
-        foreach (GlAccount::query()->active()->orderBy('code')->get() as $g) {
+        foreach (GlAccount::query()->postable()->orderBy('code')->get() as $g) {
             $accounts['gl:'.$g->id] = $g->code.' '.$g->name;
         }
         $parties = collect();
@@ -110,10 +135,18 @@ class Form extends Component
         $debits = Decimal::sum(array_map(fn ($l) => is_numeric($l['debit']) ? (string) $l['debit'] : '0', $this->lines));
         $credits = Decimal::sum(array_map(fn ($l) => is_numeric($l['credit']) ? (string) $l['credit'] : '0', $this->lines));
 
+        $moneyMode = $this->voucher === null && $this->mode !== 'journal';
+        $title = $this->voucher ? __('Edit :number', ['number' => $this->voucher->number]) : match ($this->mode) {
+            'receipt' => __('New receipt voucher'), 'payment' => __('New payment voucher'), default => __('New journal voucher'),
+        };
+
         return view('finance::livewire.vouchers.form', [
             'dimensions' => array_filter(app(Dimensions::class)->active()),
-            'accounts' => $accounts, 'parties' => $parties, 'debits' => $debits, 'credits' => $credits,
+            'accounts' => $moneyMode ? $accounts->filter(fn ($label, $key) => str_starts_with((string) $key, 'gl:')) : $accounts,
+            'moneyAccounts' => $accounts->filter(fn ($label, $key) => str_starts_with((string) $key, 'money:'))->mapWithKeys(fn ($label, $key) => [(int) substr((string) $key, 6) => $label]),
+            'moneyMode' => $moneyMode, 'amountField' => $this->mode === 'receipt' ? 'credit' : 'debit', 'heading' => $title,
+            'parties' => $parties, 'debits' => $debits, 'credits' => $credits,
             'currencies' => Currency::query()->where('is_active', true)->pluck('code', 'code'),
-        ])->title($this->voucher ? 'Edit '.$this->voucher->number : 'New journal voucher');
+        ])->title($title);
     }
 }

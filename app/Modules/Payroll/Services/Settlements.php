@@ -36,7 +36,7 @@ use Illuminate\Support\Facades\DB;
  *   − loans and advances still outstanding − notice shortfall − other deductions
  *
  * Posting (base currency, on the exit date): pay and encashment Dr Salaries, gratuity
- * Dr Gratuity, both Cr Wages Payable (the employee); recoveries Dr Wages Payable,
+ * Dr Gratuity Provision (what payroll accrued) and Dr Gratuity (the rest), both Cr Wages Payable (the employee); recoveries Dr Wages Payable,
  * Cr Employee Loans / Employee Advances / Salaries. The employee is marked as left.
  * The net is paid with a normal payment allocated to the settlement.
  */
@@ -48,6 +48,8 @@ class Settlements
         'payroll.gratuity_days_per_year' => 30,
         'payroll.gratuity_min_years' => 1,
         'payroll.gratuity_pro_rata' => false,
+        // Accrue it every month with payroll (IAS 19) instead of expensing it all at exit.
+        'payroll.gratuity_accrual' => false,
     ];
 
     public function __construct(
@@ -209,7 +211,7 @@ class Settlements
                 $label = FinalSettlement::KINDS[$line['kind']] ?? $line['kind'];
                 match ($line['kind']) {
                     'final_pay', 'leave_encashment', 'addition' => $entry->debit('salaries', $abs, null, $label)->credit('wages_payable', $abs, $employee, $label),
-                    'gratuity' => $entry->debit('gratuity', $abs, null, $label)->credit('wages_payable', $abs, $employee, $label),
+                    'gratuity' => $this->gratuity($entry, $employee, $abs, $label),
                     'pf_employee', 'pf_employer' => $entry->debit('provident_fund', $abs, $employee, $label)->credit('wages_payable', $abs, $employee, $label),
                     'loan' => $this->recover(EmployeeLoan::class, (int) $line['source_id'], $abs, $entry, 'employee_loans', $employee),
                     'advance' => $this->recover(SalaryAdvance::class, (int) $line['source_id'], $abs, $entry, 'employee_advances', $employee),
@@ -232,6 +234,24 @@ class Settlements
     }
 
     /** @param  class-string<EmployeeLoan|SalaryAdvance>  $class */
+    /**
+     * Gratuity paid at exit: from the provision accrued with payroll first (when accrual is on),
+     * the rest as gratuity expense now.
+     */
+    private function gratuity(JournalEntry $entry, Employee $employee, string $amount, string $label): void
+    {
+        $accrued = Decimal::round((string) PayrollLine::query()->where('employee_id', $employee->id)->whereNotNull('posted_key')->sum('gratuity_accrual'));
+        $fromProvision = Decimal::compare($accrued, $amount) > 0 ? $amount : $accrued;
+        $expense = Decimal::sub($amount, $fromProvision);
+        if (Decimal::compare($fromProvision, '0') > 0) {
+            $entry->debit('gratuity_provision', $fromProvision, null, $label.' (accrued)');
+        }
+        if (Decimal::compare($expense, '0') > 0) {
+            $entry->debit('gratuity', $expense, null, $label);
+        }
+        $entry->credit('wages_payable', $amount, $employee, $label);
+    }
+
     private function recover(string $class, int $id, string $amount, JournalEntry $entry, string $account, Employee $employee): void
     {
         $doc = $class::query()->lockForUpdate()->findOrFail($id);

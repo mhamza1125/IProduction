@@ -33,6 +33,9 @@ class Form extends Component
 
     public string $notes = '';
 
+    /** Exchange rate for a foreign-currency invoice (FX accounting); empty = the rate table's rate on the date. */
+    public string $exchange_rate = '';
+
     public bool $prices_include_tax = false;
 
     /** @var array<int, array{selected: bool, unit_price: string, discount: string, tax_rate: string, tax_group_id?: string}> delivery line id => line */
@@ -51,6 +54,7 @@ class Form extends Component
             $this->invoice = $invoice;
             $this->customer_id = $invoice->customer_id;
             $this->invoice_date = $invoice->invoice_date->format('Y-m-d');
+            $this->exchange_rate = (string) ($invoice->exchange_rate ?? '');
             $this->due_date = $invoice->due_date?->format('Y-m-d');
             $this->payment_terms = (string) $invoice->payment_terms;
             $this->notes = (string) $invoice->notes;
@@ -79,6 +83,7 @@ class Form extends Component
         $this->validate([
             'customer_id' => ['required', 'exists:customers,id'],
             'invoice_date' => ['required', 'date'],
+            'exchange_rate' => ['nullable', 'numeric', 'gt:0'],
             'due_date' => ['nullable', 'date', 'after_or_equal:invoice_date'],
             'lines.*.unit_price' => ['nullable', 'numeric', 'min:0'],
             'lines.*.discount' => ['nullable', 'numeric', 'min:0'],
@@ -97,7 +102,7 @@ class Form extends Component
             }
         }
         try {
-            $invoice = $invoices->save($this->invoice, ['customer_id' => $this->customer_id, 'invoice_date' => $this->invoice_date, 'due_date' => $this->due_date, 'payment_terms' => $this->payment_terms, 'notes' => $this->notes, 'prices_include_tax' => $this->prices_include_tax], $chosen);
+            $invoice = $invoices->save($this->invoice, ['customer_id' => $this->customer_id, 'invoice_date' => $this->invoice_date, 'due_date' => $this->due_date, 'payment_terms' => $this->payment_terms, 'notes' => $this->notes, 'prices_include_tax' => $this->prices_include_tax, 'exchange_rate' => $this->exchange_rate], $chosen);
         } catch (DocumentException $e) {
             $this->addError('lines', $e->getMessage());
 

@@ -32,10 +32,24 @@ class PostVendorBill
         return $this->workflow->post($bill, function (VendorBill $doc) {
             $lines = $doc->lines()->get();
             if ($lines->isEmpty()) {
-                throw new DocumentException('Add at least one receipt line before posting.');
+                throw new DocumentException('Add at least one received line or expense line before posting.');
             }
 
+            // Goods received since GRNI: the bill moves their value from GRNI to the vendor's payable.
+            $grniCleared = '0';
+            $grniBilled = '0';
+            // Expense and service lines (no goods receipt): Dr the account, Cr the vendor.
+            $expenses = [];
             foreach ($lines as $line) {
+                if ($line->isExpense()) {
+                    $account = GlAccount::query()->findOrFail($line->gl_account_id);
+                    if (($problem = $account->postingProblem(false, false)) !== null || ! in_array($account->type, ['expense', 'cost', 'asset'], true)) {
+                        throw new DocumentException($problem ?? "{$account->code} {$account->name} cannot be charged on a vendor bill.");
+                    }
+                    $expenses[] = [$account, (string) $line->amount, (string) ($line->description ?? '')];
+
+                    continue;
+                }
                 $grnLine = GoodsReceiptLine::query()->with('receipt')->lockForUpdate()->findOrFail($line->goods_receipt_line_id);
 
                 if ($grnLine->receipt->vendor_id !== $doc->vendor_id || $grnLine->receipt->posted_at === null) {
@@ -47,7 +61,14 @@ class PostVendorBill
                     throw new DocumentException("Billed quantity for {$grnLine->receipt->number} would exceed the accepted quantity.");
                 }
 
-                $grnLine->forceFill(['billed_qty' => $newBilled])->save();
+                $fill = ['billed_qty' => $newBilled];
+                if ($grnLine->grni_open !== null) {
+                    $clear = Decimal::compare((string) $line->amount, (string) $grnLine->grni_open) > 0 ? (string) $grnLine->grni_open : (string) $line->amount;
+                    $fill['grni_open'] = Decimal::sub((string) $grnLine->grni_open, $clear);
+                    $grniCleared = Decimal::add($grniCleared, $clear);
+                    $grniBilled = Decimal::add($grniBilled, (string) $line->amount);
+                }
+                $grnLine->forceFill($fill)->save();
                 $poLine = PurchaseOrderLine::query()->lockForUpdate()->findOrFail($grnLine->purchase_order_line_id);
                 $poLine->update(['billed_qty' => Decimal::add($poLine->billed_qty, $line->quantity, Decimal::QUANTITY)]);
             }
@@ -72,10 +93,22 @@ class PostVendorBill
             if (! Decimal::isZero($doc->deductions_amount)) {
                 $entry->credit('other_expenses', $doc->deductions_amount, memo: 'Deductions on vendor bill');
             }
-            if (Decimal::compare($netExtra, '0') > 0) {
-                $entry->credit('accounts_payable', $netExtra, $vendor);
-            } elseif (Decimal::isNegative($netExtra)) {
-                $entry->debit('accounts_payable', ltrim($netExtra, '-'), $vendor);
+            if (Decimal::compare($grniCleared, '0') > 0) {
+                $entry->debit('grni', $grniCleared, memo: 'Goods received, now billed');
+            }
+            // Billed beyond what is still in GRNI (goods already returned, override): a purchase difference.
+            $overBilled = Decimal::sub($grniBilled, $grniCleared);
+            if (Decimal::compare($overBilled, '0') > 0) {
+                $entry->debit('purchase_returns', $overBilled, memo: 'Billed beyond the goods kept');
+            }
+            foreach ($expenses as [$account, $amount, $memo]) {
+                $entry->debit($account, $amount, memo: $memo ?: 'Vendor bill expense');
+            }
+            $payable = Decimal::add(Decimal::add($netExtra, $grniBilled), Decimal::sum(array_column($expenses, 1)));
+            if (Decimal::compare($payable, '0') > 0) {
+                $entry->credit('accounts_payable', $payable, $vendor);
+            } elseif (Decimal::isNegative($payable)) {
+                $entry->debit('accounts_payable', ltrim($payable, '-'), $vendor);
             }
 
             if (count($entry->lines) >= 2) {

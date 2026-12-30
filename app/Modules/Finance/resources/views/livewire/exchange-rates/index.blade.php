@@ -1,5 +1,6 @@
 <div>
     <x-page-header :title="__('Exchange rates')" :description="__('Base-currency value of one unit of each currency, by date. Documents use the latest rate on or before their date.')" />
+    @include('finance::partials.setup-tabs')
 
     <div class="grid gap-6 xl:grid-cols-3">
         <x-card :title="__('FX accounting')" class="xl:col-span-3">

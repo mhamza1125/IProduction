@@ -91,7 +91,7 @@ class Form extends Component
         $this->validateCustomFields();
         $data = $this->validate([
             'item_variant_id' => ['required', 'exists:item_variants,id'],
-            'planned_qty' => ['required', 'numeric', 'gt:0'],
+            'planned_qty' => ['required', 'numeric', 'decimal:0,4', 'gt:0', 'max:99999999999999'],
             'route_id' => ['required', 'exists:production_routes,id'],
             'start_stage_id' => ['nullable', 'exists:stages,id'],
             'end_stage_id' => ['nullable', 'exists:stages,id'],

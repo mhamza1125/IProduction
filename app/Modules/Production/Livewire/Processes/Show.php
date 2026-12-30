@@ -52,7 +52,7 @@ class Show extends Component
 
     public function render(PostMaterialProcess $post): View
     {
-        $process = $this->process->load(['lines.variant', 'lines.lot', 'lines.location', 'employee', 'contractor']);
+        $process = $this->process->load(['lines.variant.item', 'lines.lot', 'lines.location', 'employee', 'contractor']);
 
         return view('production::livewire.processes.show', ['yield' => $post->yield($process)])->title($process->number);
     }

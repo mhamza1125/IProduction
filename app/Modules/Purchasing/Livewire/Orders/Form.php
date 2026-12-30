@@ -86,18 +86,21 @@ class Form extends Component
         if ($key === null) {
             return;
         }
-        if (str_ends_with($key, '.item_variant_id') && $value) {
-            $i = (int) explode('.', $key)[0];
-            $variant = ItemVariant::query()->with('item')->find((int) $value);
-            $this->lines[$i]['unit_id'] = $variant?->item->purchase_unit_id ?? $variant?->item->stock_unit_id;
-            // The default rate is filled in the browser when the item is picked (see the
-            // view), so it can never replace a rate the user typed meanwhile.
-        }
+        // The default rate and unit are filled in the browser when the item is picked (see the view:
+        // $fillLineDefault, $fillLineUnit), so picking an item needs no round trip and can never
+        // replace a rate or unit the user chose meanwhile.
     }
 
     public function save(PurchaseOrders $orders): void
     {
         $this->authorize($this->order ? 'purchase_orders.edit' : 'purchase_orders.create');
+        // A line without a unit takes the item's usual one (the browser normally fills it when the item is picked).
+        foreach ($this->lines as $i => $line) {
+            if (empty($line['unit_id']) && ! empty($line['item_variant_id']) && is_numeric($line['item_variant_id'])) {
+                $item = ItemVariant::query()->with('item')->find((int) $line['item_variant_id'])?->item;
+                $this->lines[$i]['unit_id'] = $item === null ? null : ($item->purchase_unit_id ?? $item->stock_unit_id);
+            }
+        }
         $this->validateCustomFields();
 
         $data = $this->validate([

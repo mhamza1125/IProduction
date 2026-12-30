@@ -95,6 +95,13 @@
             "system_key": "accounts_payable"
         },
         {
+            "code": "2150",
+            "name": "Goods Received Not Invoiced",
+            "type": "liability",
+            "term": "current",
+            "system_key": "grni"
+        },
+        {
             "code": "2200",
             "name": "Contractor Payable",
             "type": "liability",
@@ -149,6 +156,13 @@
             "type": "liability",
             "term": "non_current",
             "system_key": "provident_fund"
+        },
+        {
+            "code": "2550",
+            "name": "Gratuity Provision",
+            "type": "liability",
+            "term": "non_current",
+            "system_key": "gratuity_provision"
         },
         {
             "code": "3100",
@@ -270,6 +284,13 @@
             "system_key": "salaries"
         },
         {
+            "code": "6110",
+            "name": "Contract Labour",
+            "type": "expense",
+            "term": null,
+            "system_key": "contract_labour"
+        },
+        {
             "code": "6120",
             "name": "Employer Contributions (EOBI, Social Security)",
             "type": "expense",
@@ -345,6 +366,13 @@
             "type": "expense",
             "term": null,
             "system_key": "other_expenses"
+        },
+        {
+            "code": "6910",
+            "name": "Cash Over and Short",
+            "type": "expense",
+            "term": null,
+            "system_key": "cash_over_short"
         },
         {
             "code": "9100",

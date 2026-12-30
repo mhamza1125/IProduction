@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Standardization (accounting first), following SAP Business One, Odoo, ERPNext, Tally, QuickBooks and Xero** (`docs/STANDARDIZATION.md`):
+  - **Controls:** the period lock is checked on every journal, with overrides passing from the document; no cash or bank account below zero on any day, backdated payments included; control accounts need a party; a cash or bank ledger only through its cash or bank account.
+  - **Chart of accounts:** a tree with group accounts that add up the accounts under them and take no postings.
+  - **Vouchers:** CPV, BPV, CRV, BRV, contra and JV, with their own number series and printouts (amount in words, signatures). Receipts and payments from any source over several lines, a Reverse action, and a Finance menu of 10 links; expenses paid on the spot are payments, and expense bills are owed to a vendor.
+  - **Closing and reports:** the cash book report, the monthly cash count with a second person's close, the month-end checklist ending in the period lock, and the year-end close to Retained Earnings. The trial balance has opening, period and closing columns by level; the P&L has gross profit and comparisons; the balance sheet has comparisons; both drill down to ledgers.
+  - **Treatments:** Goods Received Not Invoiced; foreign-currency accounting (IAS 21) on for a new company, with rate fields on invoices and receipts; optional monthly gratuity accrual.
+  - **Payroll:** allowance and deduction types with effective dates, shifts (including night shifts, resolved employee → department → company), absence from working days and holidays, early-leave deduction by policy, and the salary sheet by department.
+  - **Second pass:** vendor bills take expense and service lines (replacing expense bills), statements show totals by group, loans and advances can be reversed, the six remaining performance items are done, and seven defects found by a review of Sales, Inventory and Delivery are fixed (false stock shortage at dispatch, dispatch on cancelled or closed orders, billing returned goods, double invoicing, editing a posted adjustment, over-returns, credit notes on rejected-goods sales).
+  - **Fixes:** payroll rounding no longer leaves wages payable, piece work without a PTC is an expense, reports default to the fiscal year, production quantities validate to 4 decimals, and the region test works on Windows.
+
 - New look: navy top bar, white sidebar and cards on a soft grey page, and one steel-blue accent, in Light and Dark. The sign-in page matches it (navy company panel, white form, always light). The Dim theme and the theme menu are replaced by a sun and moon switch; anyone who used Dim now gets Dark.
 - User guide and videos at `public/guide` (static, works offline): opened from the Guide button in the top bar and the sign-in page; screenshots and videos load only when needed.
 - Profile history: every customer, vendor, employee and contractor profile shows its linked documents in tabs (overview, activity and one tab per kind of record) with totals per currency. Modules add sections through `ProfileSections::register()`.

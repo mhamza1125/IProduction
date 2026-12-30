@@ -14,6 +14,8 @@ use LogicException;
 /**
  * @property int $id
  * @property string $number
+ * @property string|null $voucher_type CPV, BPV, CRV, BRV, CV or JV (journals that are vouchers)
+ * @property string|null $voucher_number
  * @property Carbon $journal_date
  * @property string $currency_code
  * @property string|null $exchange_rate base-currency units per 1 unit (FX accounting)
@@ -21,12 +23,24 @@ use LogicException;
  * @property string|null $source_type
  * @property int|null $source_id
  * @property int|null $reverses_journal_id
+ * @property int|null $created_by
+ * @property-read string|null $lines_sum_debit with withSum('lines', 'debit')
  */
 class Journal extends Model
 {
     public const UPDATED_AT = null;
 
     protected $guarded = ['id'];
+
+    public const VOUCHER_TYPES = [
+        'CPV' => 'Cash Payment Voucher', 'BPV' => 'Bank Payment Voucher', 'CRV' => 'Cash Receipt Voucher',
+        'BRV' => 'Bank Receipt Voucher', 'CV' => 'Contra Voucher', 'JV' => 'Journal Voucher',
+    ];
+
+    public function voucherLabel(): string
+    {
+        return self::VOUCHER_TYPES[$this->voucher_type ?? ''] ?? 'Journal';
+    }
 
     protected function casts(): array
     {

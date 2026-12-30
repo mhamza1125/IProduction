@@ -184,7 +184,7 @@ class Index extends Component
                 ->orderByDesc('m.id')->limit(300)->get(['m.group', 's.line_date as s_date', 's.description', 's.amount', 'j.line_date as j_date', 'j.debit', 'j.credit', 'j.memo'])->groupBy('group') : collect(),
             'figures' => $account ? $service->statement($account, $date, $this->statement_balance === '' || ! is_numeric($this->statement_balance) ? null : (string) $this->statement_balance) : null,
             'reconciliations' => $account ? BankReconciliation::query()->where('money_account_id', $account->id)->orderByDesc('reconciliation_date')->limit(12)->get() : collect(),
-            'heads' => GlAccount::query()->active()->whereIn('type', ['expense', 'income', 'cost'])->orderBy('code')->get()->mapWithKeys(fn ($a) => [$a->id => "{$a->code} {$a->name}"]),
+            'heads' => GlAccount::query()->postable()->whereIn('type', ['expense', 'income', 'cost'])->orderBy('code')->get()->mapWithKeys(fn ($a) => [$a->id => "{$a->code} {$a->name}"]),
             'fields' => BankReconciliations::FIELDS,
         ]);
     }

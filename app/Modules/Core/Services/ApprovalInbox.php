@@ -81,7 +81,8 @@ class ApprovalInbox
                 continue;
             }
             if ($this->limits->levels($sample->documentType())->isNotEmpty()) {
-                $withLevels ??= $this->for($user);
+                // Drafts with amount levels are filtered one by one; a high limit keeps the count right on busy installations.
+                $withLevels ??= $this->for($user, 5000);
                 $count += $withLevels->filter(fn ($d) => $d instanceof $class)->count();
 
                 continue;

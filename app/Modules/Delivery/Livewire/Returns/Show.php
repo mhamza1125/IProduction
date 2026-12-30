@@ -9,6 +9,7 @@ use App\Modules\Delivery\Services\DeliveryReturns;
 use App\Modules\Production\Models\Rejection;
 use App\Support\Documents\Document;
 use App\Support\Documents\DocumentException;
+use App\Support\Documents\DocumentWorkflow;
 use App\Support\Livewire\HandlesDocumentActions;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -56,8 +57,7 @@ class Show extends Component
     public function delete(): void
     {
         $this->authorize('delivery_returns.delete');
-        abort_unless($this->return->isDraft(), 403);
-        $this->return->delete();
+        app(DocumentWorkflow::class)->deleteDraft($this->return, fn () => null);
         session()->flash('toast', __('Draft deleted.'));
         $this->redirectRoute('delivery.returns.index', navigate: true);
     }

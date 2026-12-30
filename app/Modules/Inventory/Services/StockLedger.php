@@ -144,9 +144,15 @@ class StockLedger
             ? $this->openReservations($variantId, $stageId, onlyDemand: $demand)->whereNotNull('lot_id')->pluck('lot_id')->unique()->all()
             : [];
 
-        // Total this demand may take = everything here − what others hold.
+        // Total this demand may take = all of the item's stock in this status and stage − what others hold.
+        // Reservations hold the item, not the picked lot or location, so compare them with the whole
+        // stock; a lot picked here is still protected from others' lot reservations below.
         $othersTotal = Decimal::sum($others->map(fn (Reservation $r) => $r->open()), Decimal::QUANTITY);
-        $remainingForUs = Decimal::of(Decimal::sum($balances->pluck('quantity'), Decimal::QUANTITY))->minus($othersTotal);
+        $wholeStock = $lotId === null && $locationId === null
+            ? Decimal::sum($balances->pluck('quantity'), Decimal::QUANTITY)
+            : (string) StockBalance::query()->where('item_variant_id', $variantId)->where('status', $status)->where('quantity', '>', 0)
+                ->when($stageId === null, fn ($q) => $q->whereNull('stage_id'), fn ($q) => $q->where('stage_id', $stageId))->sum('quantity');
+        $remainingForUs = Decimal::of($wholeStock)->minus($othersTotal);
 
         // Own reserved lots first, then FIFO.
         $ordered = $balances->sortBy(fn (StockBalance $b) => in_array($b->lot_id, $ownLotIds, true) ? 0 : 1, SORT_REGULAR, false)->values();

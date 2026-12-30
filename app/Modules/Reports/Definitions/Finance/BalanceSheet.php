@@ -2,10 +2,13 @@
 
 namespace App\Modules\Reports\Definitions\Finance;
 
+use App\Modules\Core\Services\FiscalYear;
 use App\Modules\Reports\Support\Column;
 use App\Modules\Reports\Support\Filter;
+use App\Modules\Reports\Support\GlBalances;
 use App\Modules\Reports\Support\Report;
 use App\Support\Decimal;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class BalanceSheet extends Report
@@ -37,56 +40,84 @@ class BalanceSheet extends Report
 
     public function filters(): array
     {
-        return [new Filter('to', 'As of', 'date', default: now()->toDateString()), new Filter('currency', 'Currency', options: DB::table('currencies')->where('is_active', true)->pluck('code', 'code')->all(), default: base_currency())];
+        return [
+            new Filter('to', 'As of', 'date', default: now()->toDateString()),
+            new Filter('currency', 'Currency', options: DB::table('currencies')->where('is_active', true)->pluck('code', 'code')->all(), default: base_currency()),
+            new Filter('compare', 'Compare with', options: ['previous_year' => 'Same date a year earlier', 'year_end' => 'End of the previous fiscal year', 'none' => 'No comparison'], default: 'previous_year'),
+            new Filter('detail', 'Show', options: ['accounts' => 'Each account', 'groups' => 'Totals by group'], default: 'accounts'),
+        ];
     }
 
     public function columns(): array
     {
         return [
-            new Column('section', 'Section'), new Column('code', 'Code'), new Column('account', 'Account'), new Column('amount', 'Amount', 'money'),
+            new Column('section', 'Section'), new Column('code', 'Code', linkKey: 'url'), new Column('account', 'Account'),
+            new Column('amount', 'This date', 'money'), new Column('previous', 'Comparison', 'money'),
         ];
     }
 
     protected function build(array $filters): iterable
     {
-        $lines = DB::table('journal_lines as l')->join('gl_accounts as a', 'a.id', '=', 'l.gl_account_id')
-            ->where('l.currency_code', $filters['currency'] ?: base_currency())->where('l.line_date', '<=', $this->to($filters)?->toDateString() ?? now()->toDateString())
-            ->groupBy('a.code', 'a.name', 'a.type', 'a.term')->orderBy('a.code')
-            ->get(['a.code', 'a.name', 'a.type', 'a.term', DB::raw('SUM(l.debit) - SUM(l.credit) as net')]);
-        $total = fn ($rows, $sign) => Decimal::mul(Decimal::sum($rows->pluck('net')->map(fn ($v) => (string) $v)), $sign);
-        $isAsset = fn ($r) => in_array($r->type, ['asset', 'clearing'], true);
-        $profit = $total($lines->whereIn('type', ['income', 'cost', 'expense']), '-1');
+        $currency = $filters['currency'] ?: base_currency();
+        $to = $this->to($filters)?->toDateString() ?? now()->toDateString();
+        $compareTo = match ($filters['compare'] ?? 'previous_year') {
+            'previous_year' => Carbon::parse($to)->subYear()->toDateString(),
+            'year_end' => app(FiscalYear::class)->start(Carbon::parse($to))->subDay()->toDateString(),
+            default => null,
+        };
+        $now = GlBalances::between($currency, null, $to);
+        $before = $compareTo === null ? [] : GlBalances::between($currency, null, $compareTo);
+        $chart = GlBalances::accounts();
+        $accounts = $chart->filter(fn ($a) => isset($now[$a->id]) || isset($before[$a->id]));
+        if (($filters['detail'] ?? 'accounts') === 'groups') {
+            // Levels: each account's balance adds up into its group under the top-level group.
+            [$now, $before, $accounts] = ProfitAndLoss::toGroups($chart, $accounts, $now, $before);
+        }
+
+        $net = fn (array $balances, $list, string $sign) => Decimal::mul(Decimal::sum($list->map(fn ($a) => $balances[$a->id]['net'] ?? '0')->all()), $sign);
+        $isAsset = fn ($a) => in_array($a->type, ['asset', 'clearing'], true);
+        $pl = $accounts->whereIn('type', ['income', 'cost', 'expense']);
+        $rows = collect();
+        $push = function (string $section, $a, string $sign) use (&$rows, $now, $before, $compareTo, $currency, $to) {
+            $n = Decimal::mul($now[$a->id]['net'] ?? '0', $sign);
+            $b = Decimal::mul($before[$a->id]['net'] ?? '0', $sign);
+            if (Decimal::isZero($n) && Decimal::isZero($b)) {
+                return;
+            }
+            $rows->push(['section' => $section, 'code' => $a->code, 'account' => $a->name, 'url' => $a->is_group ? null : GlBalances::ledgerUrl($a, $currency, null, $to),
+                'amount' => Decimal::round($n), 'previous' => $compareTo === null ? null : Decimal::round($b)]);
+        };
+        $subtotal = fn (string $section, string $label, $list, string $sign) => $rows->push(['section' => $section, 'code' => '', 'account' => $label, 'url' => null,
+            'amount' => Decimal::round($net($now, $list, $sign)), 'previous' => $compareTo === null ? null : Decimal::round($net($before, $list, $sign))]);
 
         // Assets and liabilities in current and non-current groups, each with a subtotal.
         $groups = [
-            ['Assets', 'Current assets', $lines->filter(fn ($r) => $isAsset($r) && $r->term !== 'non_current'), '1'],
-            ['Assets', 'Non-current assets', $lines->filter(fn ($r) => $isAsset($r) && $r->term === 'non_current'), '1'],
-            ['Liabilities', 'Current liabilities', $lines->filter(fn ($r) => $r->type === 'liability' && $r->term !== 'non_current'), '-1'],
-            ['Liabilities', 'Non-current liabilities', $lines->filter(fn ($r) => $r->type === 'liability' && $r->term === 'non_current'), '-1'],
+            ['Assets', 'Current assets', $accounts->filter(fn ($a) => $isAsset($a) && $a->term !== 'non_current'), '1'],
+            ['Assets', 'Non-current assets', $accounts->filter(fn ($a) => $isAsset($a) && $a->term === 'non_current'), '1'],
+            ['Liabilities', 'Current liabilities', $accounts->filter(fn ($a) => $a->type === 'liability' && $a->term !== 'non_current'), '-1'],
+            ['Liabilities', 'Non-current liabilities', $accounts->filter(fn ($a) => $a->type === 'liability' && $a->term === 'non_current'), '-1'],
         ];
-        $rows = collect();
         foreach (['Assets', 'Liabilities'] as $section) {
-            foreach (array_filter($groups, fn ($g) => $g[0] === $section) as [, $label, $accounts, $sign]) {
-                $shown = $accounts->filter(fn ($r) => ! Decimal::isZero((string) $r->net));
-                if ($shown->isEmpty()) {
+            foreach (array_filter($groups, fn ($g) => $g[0] === $section) as [, $label, $list, $sign]) {
+                if ($list->isEmpty()) {
                     continue;
                 }
-                foreach ($shown as $r) {
-                    $rows->push(['section' => $label, 'code' => $r->code, 'account' => $r->name, 'amount' => Decimal::mul((string) $r->net, $sign)]);
+                foreach ($list as $a) {
+                    $push($label, $a, $sign);
                 }
-                $rows->push(['section' => $label, 'code' => '', 'account' => 'Total '.strtolower($label), 'amount' => $total($accounts, $sign)]);
+                $subtotal($label, 'Total '.strtolower($label), $list, $sign);
             }
-            $all = $section === 'Assets' ? $lines->filter($isAsset) : $lines->where('type', 'liability');
-            $rows->push(['section' => $section, 'code' => '', 'account' => 'Total '.strtolower($section), 'amount' => $total($all, $section === 'Assets' ? '1' : '-1')]);
+            $subtotal($section, 'Total '.strtolower($section), $section === 'Assets' ? $accounts->filter($isAsset) : $accounts->where('type', 'liability'), $section === 'Assets' ? '1' : '-1');
         }
 
-        foreach ($lines->where('type', 'equity') as $r) {
-            if (! Decimal::isZero((string) $r->net)) {
-                $rows->push(['section' => 'Equity', 'code' => $r->code, 'account' => $r->name, 'amount' => Decimal::mul((string) $r->net, '-1')]);
-            }
+        $equity = $accounts->where('type', 'equity');
+        foreach ($equity as $a) {
+            $push('Equity', $a, '-1');
         }
-        $rows->push(['section' => 'Equity', 'code' => '', 'account' => 'Profit not yet closed', 'amount' => $profit]);
-        $rows->push(['section' => 'Equity', 'code' => '', 'account' => 'Total equity', 'amount' => Decimal::add($total($lines->where('type', 'equity'), '-1'), $profit)]);
+        // The profit of years not yet closed to Retained Earnings (income and expense balances).
+        $subtotal('Equity', 'Profit not yet closed', $pl, '-1');
+        $subtotal('Equity', 'Total equity', $equity->merge($pl), '-1');
+        $subtotal('Equity', 'Total liabilities and equity', $accounts->where('type', 'liability')->merge($equity)->merge($pl), '-1');
 
         return $rows;
     }

@@ -102,7 +102,7 @@
     @can('attendance_devices.edit')
         <form wire:submit="saveShift" class="mt-6 max-w-3xl">
 <x-form-errors :for="['shift']" />
-            <x-card :title="__('Shift')" :description="__('Late is counted after the shift start plus the payroll policy\'s grace minutes; overtime after the shift end, from the minutes set here.')">
+            <x-card :title="__('Company default shift')" :description="__('Late is counted after the shift start plus the grace minutes; overtime after the shift end, from the minutes set here. Other shifts, night shifts and who works them are in HR › Pay Setup.')">
                 <div class="grid gap-4 sm:grid-cols-4">
                     <x-input :label="__('Starts')" type="time" wire:model="shift.shift_start" required />
                     <x-input :label="__('Ends')" type="time" wire:model="shift.shift_end" required />

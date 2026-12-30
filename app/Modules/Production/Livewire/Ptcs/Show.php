@@ -144,7 +144,7 @@ class Show extends Component
             'type' => ['required', 'in:material_issue,extra_issue,stage_issue,stage_receive,reject,release,skip'],
             'ptc_stage_id' => [in_array($this->type, ['stage_issue', 'stage_receive', 'reject', 'skip', 'extra_issue'], true) ? 'required' : 'nullable', 'exists:ptc_stages,id'],
             'material_variant_id' => [in_array($this->type, ['material_issue', 'extra_issue'], true) ? 'required' : 'nullable', 'exists:item_variants,id'],
-            'quantity' => [in_array($this->type, ['stage_receive', 'skip'], true) ? 'nullable' : 'required', 'nullable', 'numeric', 'gt:0'],
+            'quantity' => [in_array($this->type, ['stage_receive', 'skip'], true) ? 'nullable' : 'required', 'nullable', 'numeric', 'decimal:0,4', 'gt:0', 'max:99999999999999'],
             'good' => ['nullable', 'numeric', 'min:0'],
             'rejected' => ['nullable', 'numeric', 'min:0'],
             'date' => ['required', 'date'],
@@ -193,7 +193,7 @@ class Show extends Component
     public function createChild(Ptcs $ptcs): void
     {
         $this->authorize('ptcs.create');
-        $this->validate(['child_qty' => ['required', 'numeric', 'gt:0'], 'child_stage_id' => ['nullable', 'exists:stages,id']]);
+        $this->validate(['child_qty' => ['required', 'numeric', 'decimal:0,4', 'gt:0', 'max:99999999999999'], 'child_stage_id' => ['nullable', 'exists:stages,id']]);
         $child = null;
         if ($this->attempt(function () use ($ptcs, &$child) {
             $child = $ptcs->createChild($this->ptc, (string) $this->child_qty, $this->child_stage_id);
@@ -205,7 +205,7 @@ class Show extends Component
     public function move(string $kind, Ptcs $ptcs): void
     {
         $this->authorize('ptcs.edit');
-        $this->validate(['target_ptc_id' => ['required', 'exists:ptcs,id'], 'move_stage_id' => ['required', 'exists:stages,id'], 'move_qty' => ['required', 'numeric', 'gt:0']]);
+        $this->validate(['target_ptc_id' => ['required', 'exists:ptcs,id'], 'move_stage_id' => ['required', 'exists:stages,id'], 'move_qty' => ['required', 'numeric', 'decimal:0,4', 'gt:0', 'max:99999999999999']]);
         $target = Ptc::query()->findOrFail($this->target_ptc_id);
         $this->attempt(fn () => $kind === 'split'
             ? $ptcs->splitToChild($this->ptc, $target, (int) $this->move_stage_id, (string) $this->move_qty)

@@ -123,6 +123,7 @@ class CoaTemplates
                     $account->save();
                 }
             }
+            ChartOfAccountsSeeder::attachToRoots(ChartOfAccountsSeeder::roots());
             $this->settings->set('finance.coa_template', $key);
             activity('settings')->event('updated')->withProperties(['attributes' => ['coa_template' => $key, 'accounts' => count($rows)]])->log('Applied chart of accounts template');
         });

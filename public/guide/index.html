@@ -278,7 +278,7 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
 <li><a href="#wf-p2p"><b>Buy materials</b><span>Purchasing. Requisition, purchase order, goods receipt, inspection.</span></a></li>
 <li><a href="#wf-ptc"><b>Make the goods</b><span>Production › PTCs. A PTC follows the batch through its stages.</span></a></li>
 <li><a href="#wf-o2c"><b>Pack and dispatch</b><span>Sales › Deliveries</span></a></li>
-<li><a href="#wf-o2c"><b>Invoice and collect</b><span>Sales › Invoices, Finance › Receipts</span></a></li>
+<li><a href="#wf-o2c"><b>Invoice and collect</b><span>Sales › Invoices, Finance › Vouchers › Customer receipts</span></a></li>
 </ol></div>
 </section>
 <!-- Videos live in public/guide/videos/ in two languages: {key}_EN.mp4 and {key}_URDU.mp4, one shared
@@ -317,7 +317,7 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
         <a class="card" href="#production"><h3>Production</h3><p>PTCs (production cards), contractor jobs, material processing, rejections, piece work and worker rates.</p></a>
         <a class="card" href="#inventory"><h3>Inventory</h3><p>Stock by item, stage, status, location and lot; movements, reservations, counts and adjustments.</p></a>
         <a class="card" href="#catalog"><h3>Catalog</h3><p>Items, variants, attributes, production routes and bills of materials (BOMs).</p></a>
-        <a class="card" href="#finance"><h3>Finance</h3><p>Cash and bank, receipts, payments, cheques, conversions, expenses, vouchers, ledgers, taxes, assets and budgets.</p></a>
+        <a class="card" href="#finance"><h3>Finance</h3><p>Vouchers (payments, receipts, contra, journal), cash and bank, cheques, ledgers, chart of accounts, month-end and year-end close, taxes, assets and budgets.</p></a>
         <a class="card" href="#hr"><h3>HR and payroll</h3><p>Employees, attendance, leave, payroll, loans, advances, final settlements and contractors.</p></a>
         <a class="card" href="#reports-list"><h3>Reports</h3><p>Over 50 reports from trial balance to order cost, stock valuation and lot tracing.</p></a>
       </div>
@@ -399,7 +399,7 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
       </table></div>
 <div class="tip"><b>"Setup is not finished"</b> appears for administrators until the setup checklist is done. Select <b>Continue setup</b> to work through it (see <a href="#a-setup">First-time setup</a>).</div>
 </div><div class="shots">
-<figure><img decoding="async" src="img/dashboard.webp" width="1280" height="1000" loading="lazy" alt="Dashboard with twelve tiles."><figcaption>Select <b>Open</b> on any tile to go to the list or report behind it. You only see tiles for areas you have permission for.</figcaption></figure>
+<figure><img decoding="async" src="img/dashboard.webp" width="1280" height="1000" loading="lazy" alt="Dashboard with a setup reminder and eleven tiles: open orders, late orders, stock shortages, production by stage, rejected stock, cash and bank, foreign balances, receivables, payables, this month's deliveries and top customers."><figcaption>Select <b>Open</b> on any tile to go to the list or report behind it. You only see tiles for areas you have permission for.</figcaption></figure>
 </div></div>
 </section>
 <section class="topic" id="inbox" data-s="The Inbox The Inbox: approvals and alerts" hidden>
@@ -484,7 +484,7 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
             <li><div><b>Plan supply.</b> <span class="where"><b>Plan</b> on the order, or <b>Sales › Planning</b></span><br>For each line: <b>Reserve free stock</b>, create a purchase order, or create a PTC to make it. Supply created this way is linked to the line and counts as incoming, never as stock.</div></li>
             <li><div><b>Deliver.</b> <span class="where"><b>Deliver</b> on the order, or <b>Sales › Deliveries</b></span><br>Save the delivery, then <b>Allocate</b> (picks the lot you choose, else the order's reserved lots, else the oldest free stock), <b>Pack</b> into cartons, and <b>Dispatch</b> when the goods leave.</div></li>
             <li><div><b>Invoice.</b> <span class="where"><b>Sales › Invoices › New invoice</b></span><br>Choose dispatched lines (each line is invoiced once). Tax is optional per line. Approve and post. Add shipping details (Incoterm, ports, vessel, BL/AWB, FI and GD numbers) any time, even after posting.</div></li>
-            <li><div><b>Record the receipt.</b> <span class="where"><b>Finance › Receipts › New</b></span><br>Enter it in the customer's currency into an account of that currency, add deductions such as bank charges, and allocate it to invoices. Anything left is a customer advance for a later invoice.</div></li>
+            <li><div><b>Record the receipt.</b> <span class="where"><b>Finance › Vouchers › Customer receipts › New</b></span><br>Enter it in the customer's currency into an account of that currency, add deductions such as bank charges, and allocate it to invoices. Anything left is a customer advance for a later invoice.</div></li>
           </ol>
 <p class="effect"><b>What posting does:</b> dispatch posts the cost of the goods; the invoice posts the sale and what the customer owes, in their currency; the receipt reduces what they owe.</p>
 </div><div class="shots">
@@ -500,11 +500,11 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
             <li><div><b>Create the purchase order.</b> <span class="where"><b>Purchasing › Purchase Orders › New</b></span><br>Choose the vendor and add lines with quantity, PKR rate and expected date. Approve, then send it to the vendor. Large orders may need a second approval above an amount.</div></li>
             <li><div><b>Receive the goods.</b> <span class="where"><b>Receive goods</b> on the order</span><br>Enter received, accepted and rejected quantities, and for rejects whether to return them. A small extra within your company's tolerance is accepted; more needs a decision and the override permission.</div></li>
             <li><div><b>Inspect</b> if the item needs it. <span class="where"><b>Purchasing › Quality Inspections</b></span><br>Open the pending inspection, enter accepted and rejected quantities and reasons, and optionally prepare a purchase return for the rejects. Accepted goods then go into the store.</div></li>
-            <li><div><b>Enter the vendor bill.</b> <span class="where"><b>Create bill</b> on the receipt</span><br>Bill the received lines at the order rate, adding tax. Post.</div></li>
-            <li><div><b>Pay.</b> <span class="where"><b>Finance › Payments › New</b></span><br>One payment can settle several bills; anything extra stays as an advance to the vendor.</div></li>
+            <li><div><b>Enter the vendor bill.</b> <span class="where"><b>Create bill</b> on the receipt</span><br>Bill the received lines at the order rate, adding tax. Freight, repairs or any other service on the same bill go in <b>Expense and service lines</b>: an account, a description and an amount. Post.</div></li>
+            <li><div><b>Pay.</b> <span class="where"><b>Finance › Vouchers › Payments › New</b></span><br>One payment can settle several bills; anything extra stays as an advance to the vendor.</div></li>
           </ol>
 <div class="tip"><b>Freight or duty arriving later?</b> Record it under <b>Purchasing › Landed Costs</b>: choose the goods receipts, spread the charges by value or quantity, and the cost of those goods rises. The part for goods already used or sold goes to cost of sales.</div>
-<p class="effect"><b>What posting does:</b> the goods receipt adds stock at the order rate and records what you owe; the bill and payment settle it.</p>
+<p class="effect"><b>What posting does:</b> the goods receipt adds stock at the order rate and records it in <b>Goods Received Not Invoiced</b>. The vendor is owed only when the bill is posted, and the payment settles it.</p>
 </div><div class="shots">
 <figure><img decoding="async" src="img/wf-p2p.webp" width="1280" height="800" loading="lazy" alt="Goods receipt GRN-26-0003, posted: 10,000 ball panels received, 9,900 accepted, 100 rejected and returned for material defect, each accepted line in its own lot."><figcaption>Each accepted line becomes a <b>lot</b> carrying its unit cost. Rejected goods returned at the gate never enter stock.</figcaption></figure>
 <figure><img decoding="async" src="img/wf-p2p-2.webp" width="1280" height="917" loading="lazy" alt="Pending quality inspection for polyester thread cones with fields for inspected on, sample size, accepted, rejected, reasons, remarks and an option to prepare a purchase return."><figcaption>Recording an inspection result. Photos and reports can be attached.</figcaption></figure>
@@ -536,7 +536,7 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
             <li><div><b>Make sure piece work is approved</b> in Production › Piece Work, so wage workers are paid for it.</div></li>
             <li><div><b>Create the payroll.</b> <span class="where"><b>HR › Payroll › Create payroll</b></span><br>Choose the month. Check each line; after changes to attendance or loans select <b>Recalculate</b>.</div></li>
             <li><div><b>Approve and post</b> (another user approves). Nothing is owed until it is posted.</div></li>
-            <li><div><b>Pay.</b> Under <b>Pay by bank</b>, choose the account and date to print the bank advice letter and the transfer file; staff without bank details are on the <b>Cash list</b>. Record each payment in Finance › Payments, allocated to this payroll.</div></li>
+            <li><div><b>Pay.</b> Under <b>Pay by bank</b>, choose the account and date to print the bank advice letter and the transfer file; staff without bank details are on the <b>Cash list</b>. Record each payment in Finance › Vouchers › Payments, allocated to this payroll.</div></li>
             <li><div><b>Print payslips</b> with <b>Slip</b> on each line.</div></li>
           </ol>
 <div class="note"><b>How net pay is worked out.</b> Salaried: salary + overtime − unpaid days − late deductions. Piece-rate: approved unpaid piece work. Daily wage: days worked × daily rate. Then for everyone: + allowances − tax and contributions − fines − loan installment − advance ± amount brought forward. A negative net carries to next month. The rules come from Settings › Payroll and any payroll policy.</div>
@@ -593,22 +593,27 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
 <ol class="steps">
             <li><div><b>HR › Final Settlements › New</b>: choose the employee, last working day, reason, and any days of notice not served.</div></li>
             <li><div>The settlement works out pay for the last days, leave encashment and gratuity (if your company turned it on), and recovers open loans, advances and the notice shortfall. Add other additions or deductions.</div></li>
-            <li><div>Approve and post, then pay it from Finance › Payments.</div></li>
+            <li><div>Approve and post, then pay it from Finance › Vouchers › Payments.</div></li>
           </ol>
 </div>
 </section>
-<section class="topic" id="wf-month" data-s="Month-end close Month-end close: depreciation, reconciliation, period lock" hidden>
+<section class="topic" id="wf-month" data-s="Month-end close Month-end close: checklist, cash count, depreciation, reconciliation, year-end close, period lock" hidden>
 <div class="head"><p class="crumb">Do a task</p><h2>Close the month</h2><p class="who">Who: <span>Accountant</span> <span>Manager</span></p></div>
-<div class="txt">
+<div class="cols two"><div class="txt">
 <ol class="steps">
-            <li><div>Post all documents for the month and check the Inbox is empty.</div></li>
-            <li><div><b>Finance › Assets › Run depreciation</b> for the month (it may run automatically on the 1st if your company turned that on). A month is never posted twice.</div></li>
-            <li><div><b>Finance › Bank Reconciliation</b>: import each statement, <b>Match automatically</b>, match the rest, then <b>Finalize</b>.</div></li>
-            <li><div>If FX accounting is on, <b>Revalue</b> the month in Finance › Exchange Rates.</div></li>
-            <li><div>Review the trial balance and profit and loss.</div></li>
-            <li><div><b>Settings › Period lock</b>: set the lock date to the month end, with a reason. Nothing on or before it can then be posted or changed.</div></li>
+            <li><div>Open <b>Finance › Month-end Close</b> and choose the month. The checklist shows what is left.</div></li>
+            <li><div>Post or cancel every document dated in the month (the Inbox lists drafts waiting for approval).</div></li>
+            <li><div><b>Cash count:</b> count the cash and enter it. Another person presses <b>Close</b>: any difference is posted to Cash Over and Short and the cash book is closed for the month.</div></li>
+            <li><div><b>Finance › Bank Reconciliation</b>: import each statement, <b>Match automatically</b>, match the rest, then <b>Finalize</b> to the month end.</div></li>
+            <li><div><b>Finance › Assets › Run depreciation</b> for the month (it may run automatically on the 1st). If FX accounting is on, <b>Revalue</b> the month in Finance Setup › Exchange rates.</div></li>
+            <li><div>Review the trial balance (opening, period and closing columns), the profit and loss and the balance sheet.</div></li>
+            <li><div>At the end of the fiscal year, <b>Close the year</b> on the same screen: income and expenses move to Retained Earnings (it can be run again for late entries, or reversed).</div></li>
+            <li><div>Press <b>Lock up to</b> the month end, with a reason. Nothing on or before it can then be posted or changed.</div></li>
           </ol>
-</div>
+</div><div class="shots">
+<figure><img decoding="async" src="img/n-month-end.webp" width="1280" height="1000" loading="lazy" alt="Month-end close for November 2026: a checklist of documents still draft, cash counts, bank reconciliations, depreciation, revaluation, payroll and the trial balance, then the cash count table."><figcaption>The month-end checklist. Each <b>Open</b> link goes to the screen that finishes that step.</figcaption></figure>
+<figure><img decoding="async" src="img/n-bank-rec.webp" width="1024" height="1627" loading="lazy" alt="Bank reconciliation for Meezan Bank PKR: Match automatically and Match selected buttons, an unmatched statement line for bank charges of 850, book entries not yet on a statement, and five matched lines."><figcaption>Bank reconciliation: statement lines matched to the books; a bank charge waits to be booked.</figcaption></figure>
+</div></div>
 </section>
 <section class="topic" id="sales" data-s="Sales module: customers, quotations, orders, planning, deliveries, invoices" hidden>
 <div class="head"><p class="crumb">Every screen, by menu</p><h2>Sales</h2><p class="lead">From quotation to invoice, in the customer's currency.</p></div>
@@ -623,6 +628,7 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
             <tr><td class="menu">Returns</td><td>Record goods coming back from a customer, then restock them or send them to rejections.</td></tr>
             <tr><td class="menu">Credit Notes</td><td>Reduce what a customer owes against an invoice.</td></tr>
           </tbody></table></div>
+<div class="note"><b>Orders and deliveries stay in step.</b> An order can't be cancelled or closed while one of its deliveries is still a draft, allocated or packed: dispatch or cancel the delivery first. A delivery can't be dispatched once its order is closed, and an invoice can't bill goods the customer returned after the invoice was saved.</div>
 <div class="note"><b>Credit control.</b> If your company turns it on (Settings › Credit control), approving an order or a delivery checks what the customer owes plus open orders against their credit limit and any overdue invoices. It can warn, block, or block unless someone with the override permission gives a reason.</div>
 </div><div class="shots">
 <figure><img decoding="async" src="img/sales.webp" width="1280" height="900" loading="lazy" alt="Quotation QT-26-0001 for Northfield Sports, status Sent, with Accepted by customer, New revision and Print buttons, lines with an Order now column, a Create sales order button, and a Reject section with a reason."><figcaption>A sent quotation. Type quantities in <b>Order now</b> and select <b>Create sales order</b>; the Quotation conversion report shows how many quotes became orders.</figcaption></figure>
@@ -637,13 +643,14 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
             <tr><td class="menu">Purchase Orders</td><td>Order from a vendor in PKR. Shows received, accepted, rejected, returned, billed and outstanding per line.</td></tr>
             <tr><td class="menu">Goods Receipts</td><td>Record what arrived: received, accepted and rejected, and what to do with rejects.</td></tr>
             <tr><td class="menu">Quality Inspections</td><td>Inspect goods for items that need it before they can be used. <b>Setup</b> chooses which items.</td></tr>
-            <tr><td class="menu">Vendor Bills</td><td>Enter the vendor's invoice against received lines, with tax.</td></tr>
+            <tr><td class="menu">Vendor Bills</td><td>Enter the vendor's invoice against received lines, with tax. A bill for a service or an expense (rent, electricity, repairs, freight) is a vendor bill with <b>expense and service lines</b> and no goods receipt.</td></tr>
             <tr><td class="menu">Debit Notes</td><td>Reduce what you owe a vendor on a posted bill (for example short supply or a price difference).</td></tr>
             <tr><td class="menu">Purchase Returns</td><td>Send received goods back to the vendor.</td></tr>
             <tr><td class="menu">Landed Costs</td><td>Add freight, duty and similar charges to the cost of goods already received.</td></tr>
           </tbody></table></div>
 </div><div class="shots">
 <figure><img decoding="async" src="img/purchasing.webp" width="1280" height="900" loading="lazy" alt="Purchase order PO-26-0003 Partly Received, with Receive goods, Close short and Print, and line progress columns."><figcaption>A partly received order. <b>Receive goods</b> records the next delivery; <b>Close short</b> closes what the vendor will not send.</figcaption></figure>
+<figure><img decoding="async" src="img/n-bill-expense.webp" width="1280" height="950" loading="lazy" alt="Vendor bill BILL-26-0003 from City Power Services for invoice LESCO-OCT-26, paid, with one expense line: 6500 Utilities, Electricity October, 48,500."><figcaption>An electricity bill: one expense line, no goods receipt. It is paid like any other bill.</figcaption></figure>
 </div></div>
 </section>
 <section class="topic" id="production" data-s="Production module: PTCs, contractor jobs, material processing, rejections, piece work, worker rates" hidden>
@@ -691,30 +698,25 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
 <div class="tip"><b>Approving a PTC copies the route and BOM onto the card.</b> Later catalog changes don't affect work already started.</div>
 </div></div>
 </section>
-<section class="topic" id="finance" data-s="Finance module: accounts, receipts, payments, cheques, conversions, ledgers, taxes, assets, budgets" hidden>
+<section class="topic" id="finance" data-s="Finance module: vouchers, CPV BPV CRV BRV JV contra, receipts, payments, cheques, conversions, ledgers, chart of accounts, month-end close, year-end close, taxes, assets, budgets" hidden>
 <div class="head"><p class="crumb">Every screen, by menu</p><h2>Finance</h2><p class="lead">Money in and out, the books, and the controls around them.</p></div>
 <div class="cols two"><div class="txt">
 <div class="tw"><table class="stack"><thead><tr><th>Screen</th><th>Use it to</th></tr></thead><tbody>
-            <tr><td class="menu">Accounts</td><td>Cash and bank accounts, each in one currency, with balances.</td></tr>
-            <tr><td class="menu">Receipts</td><td>Money from customers, in their currency, with deductions such as bank charges. Allocate it to invoices; the rest is an advance.</td></tr>
-            <tr><td class="menu">Payments</td><td>Pay vendors, contractors and employees, against bills, jobs, payroll or as advances.</td></tr>
+            <tr><td class="menu">Vouchers</td><td>Every cash and bank payment (CPV, BPV), receipt (CRV, BRV), contra (CV) and journal voucher (JV), numbered by type, with a printout showing the amount in words and signatures. Tabs open the documents behind them: payments, customer receipts, contra (transfers), conversions, journal and other vouchers, and older expense bills (still payable). A bill for a service or an expense (rent, repairs, freight) is a vendor bill with expense lines (Purchasing › Vendor Bills). <b>New voucher</b> opens the right form, including <b>Other receipt</b> and <b>Other payment</b> for money from or to any source over several lines.</td></tr>
+            <tr><td class="menu">Cash and Bank Accounts</td><td>Cash and bank accounts, each in one currency, with balances. A cash or bank account can never go below zero unless it allows an overdraft.</td></tr>
             <tr><td class="menu">Cheques</td><td>Track received and issued cheques, including post-dated ones: <b>Deposit</b>, <b>Cleared</b>, <b>Bounced</b> or <b>Return</b>.</td></tr>
-            <tr><td class="menu">Conversions</td><td>Convert foreign currency to PKR, typing the PKR actually received. Shows the effective rate.</td></tr>
-            <tr><td class="menu">Transfers</td><td>Move money between accounts of the same currency.</td></tr>
-            <tr><td class="menu">Expenses</td><td>Record an expense paid now, or owed to a vendor and paid later.</td></tr>
-            <tr><td class="menu">Journal Vouchers</td><td>Any other balanced entry. A line can be marked to be deducted through payroll (for example a fine).</td></tr>
-            <tr><td class="menu">Ledgers</td><td>The ledger of any customer, vendor, employee, contractor or account.</td></tr>
             <tr><td class="menu">Bank Reconciliation</td><td>Import the bank statement, match it with the books (automatically or by hand) and finalize for a date.</td></tr>
-            <tr><td class="menu">Journals</td><td>Every accounting entry the system posted, with its source document.</td></tr>
-            <tr><td class="menu">Chart of Accounts</td><td>The account list. Asset and liability accounts are marked current or non-current for the balance sheet.</td></tr>
-            <tr><td class="menu">Taxes</td><td>Tax codes, groups and default rules (by party and item category). <b>Load country pack defaults</b> fills in starting values.</td></tr>
-            <tr><td class="menu">Exchange Rates</td><td>Reference rates by date. Optional <b>FX accounting</b> values foreign balances in PKR, with month-end revaluation.</td></tr>
-            <tr><td class="menu">Dimensions</td><td>Tags such as Department or Product line on journal lines, for profit and loss by dimension.</td></tr>
+            <tr><td class="menu">Ledgers</td><td>The ledger of any customer, vendor, employee, contractor or account.</td></tr>
+            <tr><td class="menu">Chart of Accounts</td><td>The account tree. Group accounts add up the accounts under them and take no postings; control accounts (receivables, payables, advances) need a party on every line.</td></tr>
             <tr><td class="menu">Assets</td><td>The fixed asset register. <b>Run depreciation</b> previews and posts a month's straight-line depreciation.</td></tr>
-            <tr><td class="menu">Budgets</td><td>Monthly budgets by account (and dimension) for a fiscal year, compared with actual in Budget vs actual.</td></tr>
+            <tr><td class="menu">Budgets</td><td>Monthly budgets by account; payments and expense bills over budget warn or stop.</td></tr>
+            <tr><td class="menu">Month-end Close</td><td>The month-end checklist, the cash count and its close by a second person, the year-end close to Retained Earnings, and the period lock.</td></tr>
+            <tr><td class="menu">Finance Setup</td><td>Taxes, exchange rates (foreign-currency accounting, on for a new company) and dimensions (cost centres), joined by tabs.</td></tr>
           </tbody></table></div>
 </div><div class="shots">
-<figure><img decoding="async" src="img/finance.webp" width="1280" height="900" loading="lazy" alt="Customer receipt RCV-26-0001 showing net received 7,850, bank charges 50, cleared from the customer 7,900, and the invoice paid."><figcaption>A customer receipt: <b>amount cleared = deductions + net received</b>. Here USD 7,900 cleared the invoice; the bank kept USD 50 in charges.</figcaption></figure>
+<figure><img decoding="async" src="img/n-vouchers.webp" width="1280" height="900" loading="lazy" alt="Vouchers register listing date, voucher number such as CRV-26-0002, BPV-26-0013 and JV-26-0004, journal, narration, currency and amount, with tabs for payments, customer receipts, contra, conversions, journal vouchers and expense bills."><figcaption>Finance › Vouchers: every cash and bank entry, numbered by type. A reversed voucher shows its mirror entry, marked "reversal".</figcaption></figure>
+<figure><img decoding="async" src="img/finance.webp" width="1280" height="900" loading="lazy" alt="Customer receipt RCV-26-0001 with Reverse and Print buttons, showing net received 7,850, bank charges 50, cleared from the customer 7,900, and the invoice paid."><figcaption>A customer receipt: <b>amount cleared = deductions + net received</b>. Here USD 7,900 cleared the invoice; the bank kept USD 50 in charges. <b>Reverse</b> undoes a posted receipt and reopens the invoice.</figcaption></figure>
+<figure><img decoding="async" src="img/n-coa.webp" width="1280" height="1000" loading="lazy" alt="Chart of accounts tree: Assets, Cash, Banks and Foreign Currency Accounts as groups with totals, ledger accounts under them, and Control and System badges."><figcaption>The chart of accounts: groups add up the accounts under them. Receivables and payables are marked <b>Control</b>.</figcaption></figure>
 </div></div>
 </section>
 <section class="topic" id="hr" data-s="HR and payroll module: employees, attendance, leave, payroll, loans, advances, settlements, contractors" hidden>
@@ -725,17 +727,19 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
             <tr><td class="menu">Attendance</td><td>Enter each month's working days, days present, leave, half days, late hours, late arrivals and overtime. <b>Fill leave from approved requests</b> copies approved leave in.</td></tr>
             <tr><td class="menu">Attendance Devices</td><td>Import punch files from attendance machines, map device users to employees and set the shift.</td></tr>
             <tr><td class="menu">Leave</td><td>Leave requests. <b>Leave types and balances</b> sets types, days a year, carry forward and encashment.</td></tr>
-            <tr><td class="menu">Daily Attendance</td><td>In and out times per day from the device, with late, early and overtime. <b>Apply to month</b> fills the monthly attendance.</td></tr>
+            <tr><td class="menu">Daily Attendance</td><td>In and out times per day from the device, worked out against each employee's shift, with late, early and overtime. <b>Apply to month</b> fills the monthly attendance, including absent days (working days not present and not on leave).</td></tr>
             <tr><td class="menu">Payroll</td><td>Create, check, approve and post the monthly payroll; print payslips, the bank advice letter, transfer file and cash list.</td></tr>
-            <tr><td class="menu">Payroll Policies</td><td>Named rules (day basis, late deduction, negative net) for groups of employees.</td></tr>
-            <tr><td class="menu">Taxes &amp; Contributions</td><td>Income tax slabs, contribution schemes such as EOBI and social security, and the provident fund.</td></tr>
-            <tr><td class="menu">Loans, Salary Advances</td><td>Money lent to employees, recovered through payroll in installments.</td></tr>
+            <tr><td class="menu">Payroll Policies</td><td>Named rules (day basis, late and early-leave deduction, negative net) for groups of employees.</td></tr>
+            <tr><td class="menu">Pay Setup</td><td>Allowance and deduction types (fixed or a percentage of salary, taxable or not) and who gets them from which date; shifts with grace minutes and night shifts, for employees or whole departments; public holidays and weekly off days.</td></tr>
+            <tr><td class="menu">Taxes &amp; Contributions</td><td>Income tax slabs, contribution schemes such as EOBI and social security, the provident fund, and gratuity. With <b>Accrue gratuity every month</b> on, each posted payroll sets aside the month's share of gratuity.</td></tr>
+            <tr><td class="menu">Loans, Salary Advances</td><td>Money lent to employees, recovered through payroll in installments. One paid by mistake can be reversed until payroll starts recovering it.</td></tr>
             <tr><td class="menu">Final Settlements</td><td>Settle an employee who is leaving: last days' pay, leave encashment, gratuity, and recovery of loans and advances.</td></tr>
             <tr><td class="menu">Bank File Layouts</td><td>The column layout of your bank's salary transfer file.</td></tr>
             <tr><td class="menu">Contractors</td><td>Outside workshops and contract workers, with their work types.</td></tr>
           </tbody></table></div>
 </div><div class="shots">
 <figure><img decoding="async" src="img/hr.webp" width="1280" height="1100" loading="lazy" alt="Employee Tariq Mehmood with details, bank account, pay history table and a Record a change form."><figcaption>An employee's page with <b>Pay history</b>. Salary figures need the salary permission.</figcaption></figure>
+<figure><img decoding="async" src="img/n-pay-setup.webp" width="1280" height="1000" loading="lazy" alt="Pay Setup with allowance and deduction types such as house rent, conveyance and canteen, their assignments, shifts including a night shift, weekly off days and public holidays."><figcaption>Pay Setup: allowances, deductions, shifts and holidays in one place.</figcaption></figure>
 </div></div>
 </section>
 <section class="topic" id="profiles" data-s="Profiles: everything about one person or company Profiles of customers, vendors, employees and contractors" hidden>
@@ -785,6 +789,8 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
           <tr><td>Vendor over-billed or short-supplied</td><td>Debit note, purchase return</td></tr>
           <tr><td>Stock quantity wrong</td><td>Stock adjustment</td></tr>
           <tr><td>Wrong account in the books</td><td>Journal voucher</td></tr>
+          <tr><td>A payment, receipt, transfer, conversion or journal voucher posted by mistake</td><td><b>Reverse</b> on the document: give a reason and a date. It posts the mirror entry and reopens the bills or invoices it settled. A cheque is undone in Cheques (bounce, return or cancel) instead.</td></tr>
+          <tr><td>An employee loan or salary advance paid by mistake</td><td><b>Reverse</b>, while payroll has not started recovering it. After that, settle it with a voucher.</td></tr>
           <tr><td>Freight or duty missed on goods</td><td>Landed cost</td></tr>
         </tbody>
       </table></div>
@@ -815,8 +821,10 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
         <li><div>Set the filters, such as dates (<b>From</b>, <b>To</b> or <b>As of</b>) and <b>Currency</b>.</div></li>
         <li><div>Use <b>Print</b>, <b>Excel</b> or <b>CSV</b> at the top. <b>All reports</b> takes you back.</div></li>
       </ol>
+<p>The <b>trial balance</b> shows opening, period and closing columns for each account; <b>Levels</b> shows only the top of the chart, and <b>Zero balances</b> hides empty accounts. The <b>profit and loss</b> and <b>balance sheet</b> compare with an earlier period, and <b>Show: Totals by group</b> adds accounts up into their groups. Select an account code to open its ledger.</p>
 </div><div class="shots">
-<figure><img decoding="async" src="img/r-use.webp" width="1280" height="800" loading="lazy" alt="Trial balance report as of a date with a currency filter and Print, Excel and CSV buttons."><figcaption>Finance reports are per currency, because foreign documents stay in their own currency.</figcaption></figure>
+<figure><img decoding="async" src="img/r-use.webp" width="1280" height="800" loading="lazy" alt="Trial balance from 01-07-2026 to 29-12-2026 in PKR with Levels and Zero balances filters, and opening, period and closing debit and credit columns."><figcaption>Finance reports are per currency, because foreign documents stay in their own currency.</figcaption></figure>
+<figure><img decoding="async" src="img/n-pnl.webp" width="1280" height="1000" loading="lazy" alt="Profit and loss from 01-07-2026 to 29-12-2026 in PKR, shown as totals by group: revenue, cost of sales, gross profit and expenses with a comparison column."><figcaption>Profit and loss with gross profit, a comparison column and <b>Show: Totals by group</b>.</figcaption></figure>
 </div></div>
 </section>
 <section class="topic" id="reports-list" data-s="All reports by area" hidden>
@@ -935,19 +943,24 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
 <script>
 {
 const reports = [
- ['Finance',[['Balance sheet','Assets, liabilities and equity as of a date, in one currency.'],['Budget vs actual','Budget and actual by account for a month and the year to date, with the difference.'],['Cash flow statement','Cash in and out of all cash and bank accounts by operating, investing and financing activity, per currency.'],['Cash, bank and foreign balances','Balance of every cash and bank account in its own currency.'],['Dimension comparison','Income and spending of two departments or other dimension values, account by account.'],['Expense report','Expenses by head for a period (PKR).'],['Profit and loss','Income, cost and expenses for a period, in one currency.'],['Profit and loss by dimension','Income, cost, expenses and profit for each dimension value.'],['Purchase tax summary','Input tax on posted vendor bills by tax code.'],['Receivables and payables by party','Balance of every customer, vendor, contractor and employee, in their own currency.'],['Sales tax return summary','Output and further tax by tax code: invoices less credit notes.'],['Sales tax summary','Output tax by rate, untaxed sales and input tax.'],['Trial balance','Debit and credit balance of every account, in one currency.'],['Trial balance (base currency)','Every currency valued in the base currency (needs FX accounting).'],['Withholding tax by party','Tax withheld from vendors and contractors, and by customers.']]],
- ['Sales',[['Customer sales','Posted invoices by customer, in each customer’s currency.'],['Open orders and progress','Every open order line: ordered, delivered, invoiced, returned and remaining.'],['Quotation conversion','Quotations, how many became orders, and value quoted vs ordered.'],['Receivables and invoice status','Invoices still owed, with days overdue.']]],
- ['Purchasing',[['Inspection rejection rate','Inspected, accepted and rejected, and the rejection rate, by vendor or item.'],['Open purchase orders','Purchase order lines still to be received.'],['Open purchase requisitions','Requisition lines waiting for approval or to be ordered.'],['Pending quality inspections','Goods waiting for inspection, oldest first.'],['Receipt variances and over-receipts','Where accepted differs from ordered, rejects and over-receipt decisions.'],['Vendor bills due','Posted vendor bills not fully paid.'],['Vendor purchases','Goods received by vendor, at the PKR value posted.']]],
- ['Stock',[['Idle stock','Available stock with no movement for a number of days.'],['Low stock','Items whose free stock is below their minimum level.'],['Reserved stock','Stock held for sales order lines.'],['Stage-wise stock','Part-made stock at each stage, by status.'],['Stock summary and valuation','Stock by item and status, valued at lot cost.']]],
- ['Production',[['Material processing yield','Expected and actual output, wastage % and cost per unit.'],['PTC status and delays','Open PTCs with planned, released and days past target.'],['Rejections by stage and reason','Rejected pieces by stage and reason, with who was responsible.'],['Stage-wise work','Pieces issued, received and rejected at each stage.'],['Wastage','Material recorded as wastage in PTCs and contractor jobs.']]],
- ['Costing',[['Customer profitability','Delivered revenue, actual cost and margin per customer.'],['Order cost, planned vs actual','Direct cost of each order against its planned cost.'],['Rejection cost','Rejected pieces valued at lot cost, with the decisions taken.']]],
- ['HR',[['Contributions (EOBI, social security)','Employee and employer contributions per scheme.'],['Employee output','Pieces accepted and rejected per wage employee, and wage amount.'],['Loan balances','Employee loans with installment and remaining balance.'],['Pay history','Salary and daily-rate changes in the period.'],['Provident fund statement','Contributions per month with the running balance per member.'],['Salary advances outstanding','Advances not yet recovered by payroll.'],['Salary tax withheld','Taxable pay and income tax withheld per employee and month.']]],
- ['Other',[['Daily activity','Issues, receipts, production, rejections, deliveries, purchases and payments for a day or range.'],['Lot trace','Trace a lot back to its sources and forward to the customers who received it.'],['Stock held by contractors','Company stock at contractor locations.'],['Cutover report','Opening documents against the old system’s control totals (go-live).']]]
+ ["Finance", [["Balance sheet", "Assets, liabilities and equity as of a date, in one currency."], ["Budget vs actual", "Budget and actual by account for a month and the year to date, with the difference (actual − budget) and actual as a percentage of budget. Only budgeted accounts are listed."], ["Cash book", "Opening balance, receipts, payments and closing balance of a cash or bank account, by voucher, day or month."], ["Cash flow statement", "Cash in and out of all cash and bank accounts for a period, by operating, investing and financing activity (direct method), per currency."], ["Cash, bank and foreign balances", "Balance of every cash and bank account in its own currency."], ["Dimension comparison", "Income and spending of two departments, product lines or other dimension values, account by account."], ["Expense report", "Expenses by head for a period (PKR)."], ["Profit and loss", "Revenue, cost of sales, gross profit, expenses and net profit for a period, with a comparison, in one currency."], ["Profit and loss by dimension", "Income, cost, expenses and profit for each department, product line or other dimension value."], ["Purchase tax summary", "Input tax on posted vendor bills by tax code, for a period."], ["Receivables and payables by party", "Balance of every customer, vendor, contractor and employee, in their own currency."], ["Sales tax return summary", "Output and further tax by tax code: invoices less credit notes, for a period."], ["Sales tax summary", "Output tax by rate on invoices, untaxed sales, and input tax on vendor bills, for a period."], ["Trial balance", "Opening, period and closing debits and credits of every account, by level of the chart, in one currency."], ["Trial balance (base currency)", "Every currency valued in the base currency (needs FX accounting), with the balance in each currency."], ["Withholding tax by party", "Tax withheld from vendors and contractors, and by customers, per party and tax code."]]],
+ ["Sales", [["Customer sales", "Posted invoices by customer, in each customer's currency."], ["Open orders and progress", "Every open order line: ordered, delivered, invoiced, returned and remaining."], ["Quotation conversion", "Quotations, how many became sales orders, and the value quoted vs. ordered."], ["Receivables and invoice status", "Posted invoices still owed, with days overdue, in the customer's currency."]]],
+ ["Purchasing", [["Goods received not billed", "Received goods waiting for the vendor's bill (the Goods Received Not Invoiced account), by receipt."], ["Inspection rejection rate", "Quantity inspected, accepted and rejected, and the rejection rate, by vendor or by item, for inspections in the period."], ["Open purchase orders", "Purchase order lines still to be received."], ["Open purchase requisitions", "Requisition lines waiting for approval or still to be ordered, with who raised them."], ["Pending quality inspections", "Goods received and waiting for inspection, oldest first, with the days waiting."], ["Receipt variances and over-receipts", "Receipt lines where accepted differs from ordered, rejected pieces, and over-receipt decisions."], ["Vendor bills due", "Posted vendor bills not fully paid."], ["Vendor purchases", "Goods received by vendor, at the PKR value posted."]]],
+ ["Stock", [["Idle stock", "Available stock with no movement for a number of days."], ["Low stock", "Items whose free stock is below their minimum level."], ["Reserved stock", "Stock held for sales order lines."], ["Stage-wise stock", "Part-made stock at each stage, by status (e.g. Glove-Red-M, Stage 1 = 40)."], ["Stock summary and valuation", "Idle, in production, rejected, returned and reserved stock by item, valued at lot cost."]]],
+ ["Production", [["Material processing yield", "Expected and actual output, wastage % and cost per unit for posted material processing."], ["PTC status and delays", "Open PTCs with planned, released and days past target."], ["Rejections by stage and reason", "Rejected pieces grouped by stage and reason, with who was responsible."], ["Stage-wise work", "Pieces issued, received and rejected at each stage."], ["Wastage", "Material recorded as wastage in PTCs and contractor jobs."]]],
+ ["Costing", [["Customer profitability", "Delivered revenue, actual cost and margin per customer; foreign revenue at the realized conversion rate."], ["Order cost, planned vs actual", "Direct cost of each order against its planned cost, with cost per unit."], ["Rejection cost", "Rejected pieces valued at lot cost, with the decisions taken."]]],
+ ["HR", [["Contributions (EOBI, social security)", "Employee and employer contributions per scheme, from posted payrolls, with registration numbers."], ["Employee output", "Pieces accepted and rejected per wage employee, and wage amount."], ["Loan balances", "Employee loans with installment and remaining balance."], ["Pay history", "Salary and daily-rate changes taking effect in the period, with the previous rate and the change."], ["Provident fund statement", "Employee and employer provident fund contributions per month, from posted payrolls, with the running balance per member."], ["Salary advances outstanding", "Advances not yet recovered by payroll."], ["Salary sheet by department", "Pay, allowances, deductions and net for a month, by department with subtotals."], ["Salary tax withheld", "Taxable pay and income tax withheld per employee and month, from posted payrolls."]]],
+ ["Other", [["Cutover report", "Each posted opening document: imported totals per currency against the totals from the old system."], ["Daily activity", "Issues, receipts, production, rejections, deliveries, purchases and payments for a day or range."], ["Lot trace", "Trace a lot back to its source lots and forward to the lots made from it and the customers who received it."], ["Stock held by contractors", "Company stock at contractor locations (still company stock)."]]]
 ];
 document.getElementById('replist').innerHTML = reports.map(([g,rs]) =>
  `<details><summary><div class="t"><h3>${g}</h3><span>${rs.length} reports</span></div></summary><div class="in"><div class="tw"><table><tbody>${rs.map(([n,d])=>`<tr><td>${n}</td><td class="muted">${d}</td></tr>`).join('')}</tbody></table></div></div></details>`).join('');
 
 const faqs = [
+ ['A payment is refused: it would take the account below zero.','A cash or bank account can never go below zero on any day, counting later entries too. Record the money coming in first, use the right date, or (for a bank account with a real overdraft facility) ask an accountant to allow overdraft on the account.'],
+ ['I can’t post to an account.','It is a group account: groups only add up the accounts under them. Choose one of the accounts under it. On a receivable or payable account, also choose the customer, vendor, employee or contractor.'],
+ ['How do I undo a posted payment or receipt?','Use Reverse on the document, with a reason and a date (it needs the reverse permission). It posts the mirror entry and reopens what it settled. A cheque is undone from Cheques instead.'],
+ ['How do I enter a bill for a service or an expense?','As a vendor bill with expense and service lines (Purchasing › Vendor Bills): an account, a description and an amount, with no goods receipt. Older expense bills are listed under Finance › Vouchers › Expense bills and can still be paid.'],
+ ['I can’t cancel or close a sales order.','One of its deliveries is still in progress (draft, allocated or packed). Dispatch or cancel that delivery first.'],
  ['I can’t see a menu item, button or page.','Your role doesn’t include that permission, or the module is switched off. Ask your administrator to check Settings › Roles and Settings › Modules.'],
  ['There is no Approve button on my document.','You created it, and nobody may approve their own document. It shows "Awaiting approval by another user". Ask an approver; it is in their Inbox.'],
  ['The system won’t let me post. It mentions a lock date.','The document’s date is on or before the period lock. Change the date if it is wrong, or ask a user with the override permission to use Override lock and post with a reason.'],
@@ -974,7 +987,7 @@ const topics=[...document.querySelectorAll('main>section')],links=[...document.q
 const order=links.map(a=>a.getAttribute('href').slice(1)),label=Object.fromEntries(links.map(a=>[a.getAttribute('href').slice(1),a.textContent]));
 const side=document.getElementById('side'),burger=document.getElementById('burger'),shade=document.getElementById('shade'),pn=document.getElementById('pn');
 /* addresses of the earlier, chapter-based guide keep working */
-const ALIAS={overview:'home',journey:'home',next:'home',basics:'signin',dashboard:'tiles',modules:'sales',workflows:'wf-o2c',records:'r-two',reports:'r-use',admin:'a-setup',help:'faq'};
+const ALIAS={new:'home',overview:'home',journey:'home',next:'home',basics:'signin',dashboard:'tiles',modules:'sales',workflows:'wf-o2c',records:'r-two',reports:'r-use',admin:'a-setup',help:'faq'};
 const groups=[...document.querySelectorAll('.grp')];
 const fold=(g,open)=>{g.setAttribute('aria-expanded',String(open));document.getElementById(g.getAttribute('aria-controls')).hidden=!open};
 groups.forEach((g,i)=>{fold(g,i<3);g.addEventListener('click',()=>fold(g,g.getAttribute('aria-expanded')!=='true'))});

@@ -95,6 +95,10 @@ class Deliveries
         $customer = Customer::query()->findOrFail($header['customer_id']);
 
         return Atomic::save(function () use ($delivery, $header, $lines, $customer) {
+            // Allocation may have run since the check above: lines change only on a draft.
+            if ($delivery !== null && ! Delivery::query()->lockForUpdate()->findOrFail($delivery->id)->isDraft()) {
+                throw new DocumentException("{$delivery->number} is no longer a draft and cannot be edited.");
+            }
             $orderLines = SalesOrderLine::query()->with('order')->whereIn('id', array_column($lines, 'sales_order_line_id'))->lockForUpdate()->get()->keyBy('id');
             $currency = null;
 
@@ -158,6 +162,9 @@ class Deliveries
             foreach ($delivery->lines()->with(['orderLine.order', 'variant.item'])->get() as $line) {
                 $this->stock->lockVariant($line->item_variant_id);
                 $orderLine = $line->orderLine;
+                if (! $orderLine->order->isOpen()) {
+                    throw new DocumentException("{$orderLine->order->number} is {$orderLine->order->status}; nothing more can be delivered on it.");
+                }
 
                 if ($line->source_status === StockStatus::REJECTED) {
                     foreach ($this->stock->allocate($line->item_variant_id, $line->quantity, null, StockStatus::REJECTED) as $a) {
@@ -249,7 +256,11 @@ class Deliveries
             }
 
             $cost = BigDecimal::zero();
-            foreach ($d->lines()->with(['orderLine', 'allocations'])->get() as $line) {
+            foreach ($d->lines()->with(['orderLine.order', 'allocations'])->get() as $line) {
+                // The order may have been closed or cancelled since the delivery was prepared.
+                if (! $line->orderLine->order->isOpen()) {
+                    throw new DocumentException("{$line->orderLine->order->number} is {$line->orderLine->order->status}; this delivery cannot be dispatched. Cancel it.");
+                }
                 foreach ($line->allocations as $a) {
                     $source = new StockSource($d, $d->delivery_date, lineId: $line->id, salesOrderLineId: $line->sales_order_line_id);
                     if ($a->status === StockStatus::REJECTED) {

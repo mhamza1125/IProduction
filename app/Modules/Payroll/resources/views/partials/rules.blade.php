@@ -6,6 +6,7 @@
     <x-input label="{{ __('Half-day fraction') }}" type="number" step="0.05" min="0" max="1" wire:model="half_day_fraction" required help="{{ __('Each half day deducts this many days (0 = not deducted).') }}" />
     <x-checkbox wire:model="deduct_unpaid_days" label="{{ __('Deduct unpaid leave days') }}" help="{{ __('Unpaid days × daily rate.') }}" class="sm:col-span-2" />
     <x-checkbox wire:model="deduct_late_hours" label="{{ __('Deduct for late arrival') }}" class="sm:col-span-2" />
+    <x-checkbox wire:model="deduct_early_leave" label="{{ __('Deduct for early leaving (after the shift\'s early-leave grace), at the hourly rate') }}" class="sm:col-span-2" />
     <x-select label="{{ __('Late deduction method') }}" wire:model="late_method" :options="\App\Modules\Payroll\Support\PayrollPolicy::LATE_METHODS" />
     <x-input label="{{ __('Grace minutes per late arrival') }}" type="number" min="0" max="240" wire:model="late_grace_minutes" required help="{{ __('Hourly method: not deducted for each arrival.') }}" />
     <x-input label="{{ __('Late arrivals per day deducted') }}" type="number" min="1" max="31" wire:model="lates_per_day" required help="{{ __('Days method: e.g. 3 late arrivals = 1 day.') }}" />

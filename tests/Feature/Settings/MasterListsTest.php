@@ -83,7 +83,8 @@ it('saves payroll settings with the specification defaults', function () {
 });
 
 it('seeds the default chart of accounts and protects system accounts', function () {
-    expect(GlAccount::count())->toBe(count(ChartOfAccountsSeeder::ACCOUNTS))
+    // The system accounts plus one top-level group per type (chart levels).
+    expect(GlAccount::count())->toBe(count(ChartOfAccountsSeeder::ACCOUNTS) + count(ChartOfAccountsSeeder::GROUPS))
         ->and(GlAccount::system('accounts_receivable')->type)->toBe('asset')
         ->and(GlAccount::system('currency_exchange_clearing')->type)->toBe('clearing')
         ->and(GlAccount::system('opening_balance')->type)->toBe('equity');

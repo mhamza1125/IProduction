@@ -45,7 +45,7 @@ it('posts straight-line depreciation once per month and never beyond cost less s
     $journal = $this->dep->run(Carbon::parse('2026-09-01'));
     expect($journal)->not->toBeNull()->and($journal->journal_date->toDateString())->toBe('2026-09-30')
         ->and($this->dep->run(Carbon::parse('2026-09-15')))->toBeNull()               // same month again: nothing
-        ->and(AssetDepreciation::query()->sole()->amount)->toBe('9500.00');
+        ->and(AssetDepreciation::query()->where('asset_id', $asset->id)->sole()->amount)->toBe('9500.00');
 
     $lines = DB::table('journal_lines as l')->join('gl_accounts as a', 'a.id', '=', 'l.gl_account_id')->where('l.journal_id', $journal->id)->pluck('l.debit', 'a.system_key');
     expect((string) $lines['depreciation'])->toBe('9500.00');
@@ -71,14 +71,15 @@ it('skips assets not in use or without a life, respects the period lock and need
 });
 
 it('runs from the asset register with a preview, and from the console', function () {
-    machine();
+    // The demo company has its own asset with depreciation posted; count only this one.
+    $asset = machine();
     Livewire::test(AssetList::class)->call('openRun')->set('runMonth', '2026-09')->assertSee('10,000.00')
         ->call('runDepreciation')->assertHasNoErrors();
-    expect(AssetDepreciation::query()->count())->toBe(1);
+    expect(AssetDepreciation::query()->where('asset_id', $asset->id)->count())->toBe(1);
 
     $this->artisan('assets:depreciate', ['month' => '2026-10'])->expectsOutputToContain('posted as')->assertSuccessful();
     $this->artisan('assets:depreciate', ['--scheduled' => true])->expectsOutputToContain('Automatic depreciation is off')->assertSuccessful();
-    expect(AssetDepreciation::query()->count())->toBe(2);
+    expect(AssetDepreciation::query()->where('asset_id', $asset->id)->count())->toBe(2);
 });
 
 it('validates the asset form and locks cost once depreciation is posted', function () {
@@ -91,6 +92,8 @@ it('validates the asset form and locks cost once depreciation is posted', functi
 });
 
 it('groups the balance sheet into current and non-current, and it still balances', function () {
+    // Depreciation the demo company already posted up to November, plus this machine's 10,000.
+    $demo = (string) AssetDepreciation::query()->whereHas('asset', fn ($q) => $q->whereDate('depreciation_start', '<=', '2026-11-30'))->sum('amount');
     machine();
     $this->dep->run(Carbon::parse('2026-09-01'));
 
@@ -98,7 +101,7 @@ it('groups the balance sheet into current and non-current, and it still balances
     $total = fn (string $line) => $rows->firstWhere('account', $line)['amount'];
 
     expect($rows->pluck('section')->unique()->values()->all())->toContain('Current assets', 'Non-current assets', 'Current liabilities', 'Equity')
-        ->and($rows->firstWhere('account', 'Accumulated Depreciation')['amount'])->toBe('-10000.00')
+        ->and($rows->firstWhere('account', 'Accumulated Depreciation')['amount'])->toBe('-'.Decimal::add($demo, '10000.00'))
         ->and(Decimal::compare($total('Total assets'), Decimal::add($total('Total liabilities'), $total('Total equity'))))->toBe(0);
 });
 

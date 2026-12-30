@@ -110,7 +110,7 @@ class Edit extends Component
 
         return view('finance::livewire.budgets.edit', [
             'months' => $this->budget->monthLabels(),
-            'accounts' => GlAccount::query()->where('is_active', true)->whereNotIn('id', GlAccount::query()->whereNotNull('parent_id')->select('parent_id'))
+            'accounts' => GlAccount::query()->postable()
                 ->orderBy('code')->get()->mapWithKeys(fn ($a) => [$a->id => "{$a->code} {$a->name}"]),
             'dim1' => DimensionValue::query()->whereHas('dimension', fn ($d) => $d->where('slot', 1)->where('is_active', true))->where('is_active', true)->orderBy('code')->pluck('code', 'id'),
             'dim2' => DimensionValue::query()->whereHas('dimension', fn ($d) => $d->where('slot', 2)->where('is_active', true))->where('is_active', true)->orderBy('code')->pluck('code', 'id'),

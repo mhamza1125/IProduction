@@ -201,14 +201,14 @@ class Cheques
                 /** @var Payment $document */
                 $this->unallocatePayment($document, $date);
             }
-            $reversal = $this->journals->reverse($journal, $date, $why, $c);
+            $reversal = $this->journals->reverse($journal, $date, $why, $c, allowOverdraft: true);
             $document->forceFill(['status' => 'reversed', 'cancelled_at' => now(), 'cancelled_by' => auth()->id(), 'cancel_reason' => mb_substr($why, 0, 255)])->save();
 
             if ($charges !== null && Decimal::compare($charges, '0') > 0) {
                 if ($chargesFrom === null) {
                     throw new DocumentException('Choose the bank account that charged for the bounced cheque.');
                 }
-                $this->journals->post((new JournalEntry($date, $chargesFrom->currency_code, "Bank charges: cheque {$c->cheque_no} bounced", $c))
+                $this->journals->post((new JournalEntry($date, $chargesFrom->currency_code, "Bank charges: cheque {$c->cheque_no} bounced", $c))->allowOverdraft()
                     ->debit('bank_charges', Decimal::round($charges))->credit($chargesFrom, Decimal::round($charges)));
             }
             $c->forceFill(['status' => $to, 'bounced_on' => $date->format('Y-m-d'), 'reason' => mb_substr($reason, 0, 255), 'reversal_journal_id' => $reversal->id])->save();
@@ -218,13 +218,13 @@ class Cheques
         });
     }
 
-    /** Re-opens the invoices a receipt paid (negative allocation rows). */
-    private function unallocateReceipt(Receipt $receipt, Cheque $cheque, CarbonInterface $date): void
+    /** Re-opens the invoices a receipt paid (negative allocation rows). $source: the cheque or the reversal's document. */
+    public function unallocateReceipt(Receipt $receipt, Model $source, CarbonInterface $date): void
     {
         $rows = ReceiptAllocation::query()->where('receipt_id', $receipt->id)->get();
         $planned = Decimal::sum(array_map(fn ($a) => (string) $a['amount'], $receipt->planned_allocations ?? []));
         if (Decimal::compare(Decimal::sum($rows->pluck('amount')), $planned) !== 0) {
-            throw new DocumentException("Part of {$receipt->number}'s advance was later set against invoices. Reverse that first, then record the bounce.");
+            throw new DocumentException("Part of {$receipt->number}'s advance was later set against invoices. Undo that first.");
         }
         foreach ($rows->groupBy(fn ($r) => $r->receivable_type.'#'.$r->receivable_id) as $group) {
             $first = $group->first();
@@ -234,7 +234,7 @@ class Cheques
             }
             $target = $first->receivable()->lockForUpdate()->first();
             if ($target instanceof Receivable) {
-                $target->applyReceipt($cheque, Decimal::mul($amount, '-1'), $date);
+                $target->applyReceipt($source, Decimal::mul($amount, '-1'), $date);
             }
             ReceiptAllocation::query()->create(['receipt_id' => $receipt->id, 'receivable_type' => $first->receivable_type, 'receivable_id' => $first->receivable_id,
                 'allocation_date' => $date->format('Y-m-d'), 'amount' => Decimal::mul($amount, '-1'), 'created_by' => auth()->id()]);
@@ -243,7 +243,7 @@ class Cheques
     }
 
     /** Re-opens the bills, payroll lines… a payment paid (negative allocation rows). */
-    private function unallocatePayment(Payment $payment, CarbonInterface $date): void
+    public function unallocatePayment(Payment $payment, CarbonInterface $date): void
     {
         if ($payment->withholding_tax_code_id !== null && Decimal::compare((string) $payment->withholding_amount, '0') > 0) {
             throw new DocumentException("{$payment->number} withheld tax; reverse it with a journal voucher so the withholding statement stays right.");

@@ -130,7 +130,7 @@ class Index extends Component
     {
         return view('finance::livewire.dimensions.index', [
             'saved' => Dimension::query()->with('values')->get()->keyBy('slot'),
-            'accounts' => GlAccount::query()->active()->whereIn('type', ['income', 'cost', 'expense'])->orderBy('code')->get(),
+            'accounts' => GlAccount::query()->postable()->whereIn('type', ['income', 'cost', 'expense'])->orderBy('code')->get(),
         ]);
     }
 }

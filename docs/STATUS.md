@@ -5,7 +5,7 @@ The current state of IProduction: what is built, what is open, and what a live i
 ## Snapshot (December 2026)
 
 - **Version:** 1.0.0 plus unreleased work (`CHANGELOG.md`).
-- **Tests:** 573 tests pass on MySQL 8, including the form-submission harness. Larastan level 6 and Pint are clean. CI (`.github/workflows/ci.yml`) runs the same checks on every push.
+- **Tests:** see the standardization pull request for the latest full run on MySQL 8 (including the form-submission harness). Larastan level 6 and Pint are clean. CI (`.github/workflows/ci.yml`) runs the same checks on every push.
 - **Branches:** `main` is the stable line; `claude/development` is the development branch (it replaced `claude/charming-ride-15y0ti` in December 2026). Work reaches `main` through a pull request, then both point at the same commit (see "Git workflow" in `AGENTS.md`).
 - **Installations:** one demo installation on shared hosting. There are no customer installations yet.
 
@@ -67,6 +67,15 @@ The modules and their scope are listed in `AGENTS.md`; the feature table is in `
      - the Admin-role rule;
      - the invoice subtotal is the amount before tax;
      - unique bank-match indexes.
+   - **Standardization of December 2026** (`docs/STANDARDIZATION.md`, branch `claude/standardization`):
+     - controls enforced once in JournalPoster: the period lock, no negative cash, control accounts and the cash-ledger rule;
+     - a chart of accounts tree with group accounts;
+     - vouchers (CPV, BPV, CRV, BRV, CV, JV) with number series and printouts, receipts and payments from any source, and one Reverse action;
+     - a Finance menu of 10 links;
+     - the cash book report and monthly cash close, the month-end checklist and lock, and the year-end close to Retained Earnings;
+     - the trial balance with opening, period and closing columns, P&L with gross profit, and comparisons;
+     - GRNI, FX accounting on for new companies, and gratuity accrual;
+     - pay components, shifts (including night shifts), absence and early-leave deductions, and the salary sheet by department.
 
 The detailed history of each feature (plans, progress notes, audit reports) was removed from the working tree in December 2026. It remains in git history: `git show d3da17e:docs/roadmap/PROGRESS.md`, `git show d3da17e:docs/AUDIT_2026-11-24.md` and so on.
 
@@ -74,13 +83,15 @@ The detailed history of each feature (plans, progress notes, audit reports) was 
 
 ### Performance (from the integrity audit)
 
-1. **Reports rebuild every row on each page click.** `Reports/Livewire/Show.php` paginates in PHP. Order cost and customer profitability run about 12 queries per order line (`OrderCosting::forLine`). Fix: paginate in SQL, or cache rows per filter set.
-2. **Turning on FX accounting backfills every journal in one web request** (`ExchangeRates::backfill`). Fix: a queued job with progress.
-3. **Ledgers have no paging** and default to all history. Fix: a default date range with an opening-balance row.
-4. **Sales and purchase order line grids reload every item option on each pick** (`wire:model.live`). Move them to Alpine, as `AGENTS.md` requires.
-5. **Dashboard tiles sum all journal history on each load.** Fix: cache them, or keep running totals.
-6. **Approval counts disagree:** the bell stops counting at 200 drafts, and the dashboard tile counts differently.
-7. **Quantities finer than 4 decimals pass two screens** (PTC and contractor job transactions); validate with `decimal:0,4`.
+All seven items were done in the standardization (December 2026):
+
+1. **Report paging:** a report's rows are kept for ten minutes per user, filters and data version (the latest activity-log, journal and stock-movement ids), so turning a page does not rebuild them and any posting or change shows at once. Results over 5,000 rows are built again each time. Order costing itself still runs per line.
+2. **FX backfill:** set-based SQL updates in one short transaction, with only rounding fixes row by row.
+3. **Ledgers:** a ledger opened without dates starts at the fiscal year, and earlier history is the opening-balance row.
+4. **Order grids:** picking an item on a sales or purchase order no longer goes to the server. The default price and unit are filled in the browser (`$fillLineDefault`, `$fillLineUnit`).
+5. **Dashboard:** balance tiles are cached until the next journal is posted.
+6. **Approval counts:** the dashboard tile uses the Inbox's own count, and the bell counts up to 5,000 drafts with amount levels.
+7. **Quantities:** every production quantity field validates `decimal:0,4`.
 
 ### Not built yet (gaps and roadmap)
 
@@ -121,7 +132,6 @@ These are the smaller parts left out when each feature was built.
   - withholding at invoice time;
   - tax on sales and purchase orders is informational only.
 - **Exchange rates:**
-  - rate fields on the invoice and receipt screens (the services already accept a rate);
   - base-currency columns on more reports;
   - realised difference on credit notes.
 - **Dimensions:**
@@ -184,6 +194,15 @@ These are the smaller parts left out when each feature was built.
   - direct network pull from ZKTeco terminals;
   - night shifts and rosters.
 
+### Standardization follow-ups and ideas (no new modules)
+
+- **Vouchers:** document numbers (PAY, RCV, TRF…) stay on drafts, and the voucher number is added at posting. A customer receipt still settles one customer; several parties in one receipt would need allocation for several parties at once.
+- **Expense bills:** new ones are vendor bills with expense lines. Expense bills saved before stay readable and payable.
+- **Reversal:** loans and salary advances can be reversed while nothing has been recovered through payroll. Landed costs (they change lot costs), payroll runs and final settlements still need their own reversal logic before they can join the registry.
+- **Year-end close:** an optional automatic reversal of FX revaluations on the first day of the next period.
+- **Payroll:** a component formula language (only fixed and percentage today); a dimension on pay components; an HR "attendance reviewed" sign-off before payroll is created.
+- **Reports:** the tree layout (levels) on the balance sheet and P&L, as on the trial balance.
+
 ### Known limits (by design, for now)
 
 - **Numbers too large for their field** (for example 20 digits in an amount) are refused with a general message from `FriendlyErrors`, not a message about that field.
@@ -201,7 +220,13 @@ Follow `docs/GO-LIVE.md`. In addition:
 6. **Roles and shifts:**
    - grant `mobile.view` to the roles that should use the phone area;
    - grant `reports.view` to the area roles in existing installations;
-   - set the shift times before applying device attendance.
+   - set up shifts, weekly off days and public holidays (HR › Pay Setup) before applying device attendance;
+   - decide which roles get `{resource}.reverse` (Admin only by default), `month_end.approve` (the second person closing a cash count) and `month_end.override`.
+8. **Accounting choices for the accountant:**
+   - review the chart's top-level groups and the control accounts;
+   - decide whether to keep FX accounting on (on for a new company);
+   - check the GRNI balance against the goods-received-not-billed report each month;
+   - decide whether to accrue gratuity monthly, and true it up yearly or from an actuarial valuation (IAS 19).
 7. **Logo:** replace the placeholder app icon with the customer's logo.
 
 ## How the system is verified

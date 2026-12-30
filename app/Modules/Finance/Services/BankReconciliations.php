@@ -220,6 +220,7 @@ class BankReconciliations
             }
             $amount = ltrim((string) $line->amount, '-');
             $entry = new JournalEntry($line->line_date, $money->currency_code, mb_substr('Bank statement: '.($memo ?: $line->description ?: $line->reference ?: 'entry'), 0, 500), $line);
+            $entry->allowOverdraft(); // the bank already did it
             Decimal::isNegative((string) $line->amount)
                 ? $entry->debit($head, $amount, null, $memo)->credit($money, $amount)
                 : $entry->debit($money, $amount)->credit($head, $amount, null, $memo);

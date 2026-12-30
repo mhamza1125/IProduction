@@ -32,7 +32,7 @@ class PrintController
         abort_if($bill->isDraft(), 403, 'Approve the bill before printing it.');
 
         return $printer->respond($request, 'purchasing::print.bill', [
-            'bill' => $bill->load(['vendor', 'lines.variant.item.stockUnit', 'lines.receiptLine.receipt']),
+            'bill' => $bill->load(['vendor', 'lines.variant.item.stockUnit', 'lines.receiptLine.receipt', 'lines.account']),
         ], $bill->number);
     }
 

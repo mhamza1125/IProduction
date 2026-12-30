@@ -40,7 +40,7 @@ class InspectionRejections extends Report
     {
         return [
             new Filter('by', 'Group by', options: ['vendor' => 'Vendor', 'item' => 'Item']),
-            ...$this->dateRange(now()->startOfYear()->toDateString()),
+            ...$this->dateRange($this->fiscalYearStart()),
         ];
     }
 

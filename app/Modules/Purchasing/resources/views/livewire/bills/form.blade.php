@@ -1,5 +1,5 @@
 <div>
-    <x-page-header :title="$bill ? 'Edit '.$bill->number : 'New vendor bill'" :description="__('Bill the vendor\'s posted receipts. Billed quantity cannot exceed accepted quantity unless approved.')" />
+    <x-page-header :title="$bill ? 'Edit '.$bill->number : 'New vendor bill'" :description="__('Bill the vendor\'s posted receipts, and services or expenses with no goods receipt. Billed quantity cannot exceed accepted quantity unless approved.')" />
     <form wire:submit="save" data-save-shortcut class="space-y-6">
 <x-form-errors />
         <x-card class="max-w-5xl">
@@ -33,6 +33,20 @@
                 @endforeach
             </x-table>
             @error('quantities') <p class="px-4 py-2 text-sm text-danger">{{ $message }}</p> @enderror
+        </x-card>
+        <x-card :title="__('Expense and service lines')" :description="__('Services and expenses with no goods receipt (rent, repairs, freight, utilities): the account charged and the amount.')" :padding="false">
+            <x-table :empty="__('No expense lines.')">
+                <x-slot:head><x-table.th>{{ __('Account') }}</x-table.th><x-table.th>{{ __('Description') }}</x-table.th><x-table.th align="right">{{ __('Amount') }}</x-table.th><x-table.th></x-table.th></x-slot:head>
+                @foreach ($expenseLines as $i => $e)
+                    <tr wire:key="el-{{ $i }}">
+                        <x-table.td><x-select wire:model="expenseLines.{{ $i }}.gl_account_id" :options="$expenseAccounts" :placeholder="__('Choose…')" aria-label="{{ __('Account') }}" /></x-table.td>
+                        <x-table.td><x-input wire:model="expenseLines.{{ $i }}.description" aria-label="{{ __('Description') }}" /></x-table.td>
+                        <x-table.td><x-input type="number" step="0.01" min="0" wire:model="expenseLines.{{ $i }}.amount" aria-label="{{ __('Amount') }}" /></x-table.td>
+                        <x-table.td><x-button size="sm" variant="ghost" icon="trash" wire:click="removeExpenseLine({{ $i }})" aria-label="{{ __('Remove line') }}" /></x-table.td>
+                    </tr>
+                @endforeach
+            </x-table>
+            <div class="border-t border-line p-3"><x-button size="sm" variant="secondary" icon="plus" wire:click="addExpenseLine">{{ __('Add expense line') }}</x-button></div>
             <x-slot:footer>
                 <x-button variant="secondary" :href="$bill ? route('purchasing.bills.show', $bill) : route('purchasing.bills.index')">{{ __('Cancel') }}</x-button>
                 <x-button type="submit">{{ __('Save draft') }}</x-button>

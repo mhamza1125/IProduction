@@ -41,7 +41,7 @@ class QuotationConversion extends Report
 
     public function filters(): array
     {
-        return [...$this->dateRange(now()->startOfYear()->toDateString())];
+        return [...$this->dateRange($this->fiscalYearStart())];
     }
 
     public function columns(): array
