@@ -98,7 +98,8 @@ class CatalogServiceProvider extends ModuleServiceProvider
     public function navigation(): array
     {
         return [
-            new NavItem('Items', 'catalog.items.index', 'cube', 'items.view', 'Catalog', 500, 'catalog.items.*'),
+            new NavItem('Products', 'catalog.products.index', 'cube', 'items.view', 'Catalog', 500, 'catalog.products.*'),
+            new NavItem('Materials', 'catalog.materials.index', 'squares', 'items.view', 'Catalog', 505, 'catalog.materials.*'),
             new NavItem('Variants', 'catalog.variants.index', 'tag', 'items.view', 'Catalog', 510),
             new NavItem('Attributes', 'catalog.attributes.index', 'list', 'attributes.view', 'Catalog', 520),
             new NavItem('Routes', 'catalog.routes.index', 'arrows', 'routes.view', 'Catalog', 530, 'catalog.routes.*', 'production'),

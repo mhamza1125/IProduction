@@ -77,8 +77,6 @@ class Form extends Component
 
     public bool $can_sell = false;
 
-    public bool $track_by_lot = true;
-
     public bool $is_active = true;
 
     public ?TemporaryUploadedFile $image = null;
@@ -95,7 +93,7 @@ class Form extends Component
             $this->item = $item;
             $this->fill(array_map(fn ($v) => $v ?? '', $item->only([
                 'code', 'name', 'hs_code', 'origin_country', 'type', 'description', 'default_selling_price', 'min_stock', 'tax_rate', 'tax_category', 'tax_notes',
-                'over_receipt_percent', 'can_buy', 'can_make', 'can_sell', 'track_by_lot', 'is_active',
+                'over_receipt_percent', 'can_buy', 'can_make', 'can_sell', 'is_active',
             ])));
             $this->category_id = $item->category_id;
             $this->inspection_required = $item->inspection_required === null ? '' : ($item->inspection_required ? '1' : '0');
@@ -107,6 +105,12 @@ class Form extends Component
             $this->default_purchase_cost = auth()->user()?->can('cost.view') ? (string) $item->default_purchase_cost : '';
         } else {
             $this->stock_unit_id = Unit::query()->where('symbol', 'pcs')->value('id');
+            // Opened from Products or Materials: start with that kind of item.
+            $type = (string) request()->query('type', '');
+            if (isset(Item::TYPES[$type])) {
+                $this->type = $type;
+                $this->updatedType($type);
+            }
         }
     }
 
@@ -152,7 +156,6 @@ class Form extends Component
             'can_buy' => ['boolean'],
             'can_make' => ['boolean'],
             'can_sell' => ['boolean'],
-            'track_by_lot' => ['boolean'],
             'is_active' => ['boolean'],
             'image' => ['nullable', 'image', 'max:4096'],
         ], ['code.regex' => 'Use letters, numbers, dots, dashes or underscores.', 'hs_code.regex' => 'An HS code is digits, optionally with dots, e.g. 4203.29.10.']);

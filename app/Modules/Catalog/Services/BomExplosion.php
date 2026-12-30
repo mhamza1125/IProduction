@@ -46,6 +46,10 @@ class BomExplosion
         $rows = [];
 
         foreach ($this->resolveLines($bom, $variant) as $line) {
+            // A base quantity of 0 means "only where a variant says so": nothing for this variant.
+            if (Decimal::isZero((string) $line['quantity'])) {
+                continue;
+            }
             $component = $line['variant'];
             $item = $component->item;
 

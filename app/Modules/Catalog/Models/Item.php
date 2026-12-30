@@ -68,6 +68,17 @@ class Item extends Model implements Attachable
         self::FINISHED_GOOD => 'Finished Good',
     ];
 
+    /**
+     * Products are what the company makes (finished and semi-finished goods); materials are what it
+     * buys in to make them. The two lists are kept apart because different people look after them.
+     *
+     * @var array<string, array{label: string, types: list<string>}>
+     */
+    public const GROUPS = [
+        'products' => ['label' => 'Products', 'types' => [self::FINISHED_GOOD, self::SEMI_FINISHED]],
+        'materials' => ['label' => 'Materials', 'types' => [self::RAW_MATERIAL]],
+    ];
+
     protected $fillable = [
         'dimension1_id', 'dimension2_id',
         'code', 'name', 'hs_code', 'origin_country', 'category_id', 'type', 'description', 'stock_unit_id', 'purchase_unit_id', 'sales_unit_id',

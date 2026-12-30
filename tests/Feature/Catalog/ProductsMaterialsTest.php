@@ -1,0 +1,57 @@
+<?php
+
+use App\Modules\Catalog\Livewire\Boms\Edit as BomEdit;
+use App\Modules\Catalog\Livewire\Items;
+use App\Modules\Catalog\Models\Item;
+use App\Modules\Catalog\Services\BomExplosion;
+use App\Modules\Catalog\Services\BomService;
+use App\Modules\Core\Database\Seeders\CoreSeeder;
+use App\Modules\Core\Models\Unit;
+use App\Modules\Core\Models\UnitConversion;
+use Livewire\Livewire;
+
+beforeEach(function () {
+    $this->seed(CoreSeeder::class);
+    $this->actingAs(admin());
+});
+
+it('lists products and materials apart, each with its own menu link', function () {
+    Item::factory()->finished()->create(['code' => 'BALL', 'name' => 'Football']);
+    Item::factory()->rawMaterial('kg')->create(['code' => 'LEA', 'name' => 'Leather']);
+
+    $this->get(route('catalog.products.index'))->assertOk()->assertSee('Football')->assertDontSee('Leather')->assertSee('New product');
+    $this->get(route('catalog.materials.index'))->assertOk()->assertSee('Leather')->assertDontSee('Football')->assertSee('New material');
+    $this->get(route('catalog.items.index'))->assertOk()->assertSee('Football')->assertSee('Leather');
+    $this->get(route('dashboard'))->assertSee(route('catalog.products.index'))->assertSee(route('catalog.materials.index'));
+});
+
+it('opens a new material or product with its type, and has no Track by lot box', function () {
+    $this->get(route('catalog.items.create', ['type' => 'raw_material']))->assertOk()->assertDontSee('Track by lot');
+    Livewire::withQueryParams(['type' => 'raw_material'])->test(Items\Form::class)->assertSet('type', Item::RAW_MATERIAL);
+    Livewire::withQueryParams(['type' => 'finished_good'])->test(Items\Form::class)->assertSet('type', Item::FINISHED_GOOD)->assertSet('can_make', true);
+});
+
+it('accepts an empty or zero base quantity and leaves zero lines out of production', function () {
+    $ball = Item::factory()->finished()->create(['code' => 'BALL']);
+    $leather = Item::factory()->rawMaterial('kg')->create(['code' => 'LEA']);
+    $thread = Item::factory()->rawMaterial('m')->create(['code' => 'THR']);
+    $bom = app(BomService::class)->newVersion($ball);
+
+    Livewire::test(BomEdit::class, ['bom' => $bom])
+        ->set('lines', [
+            ['id' => null, 'component_item_id' => $leather->id, 'component_variant_id' => null, 'quantity' => '', 'unit_id' => Unit::where('symbol', 'kg')->value('id'), 'wastage_percent' => '0', 'stage_id' => null, 'is_optional' => false, 'notes' => ''],
+            ['id' => null, 'component_item_id' => $thread->id, 'component_variant_id' => null, 'quantity' => '2', 'unit_id' => Unit::where('symbol', 'm')->value('id'), 'wastage_percent' => '0', 'stage_id' => null, 'is_optional' => false, 'notes' => ''],
+        ])->call('save')->assertHasNoErrors();
+
+    expect($bom->lines()->where('component_item_id', $leather->id)->value('quantity'))->toBe('0.0000');
+    approver(BomService::class)->approve($bom->fresh());
+
+    $rows = collect(app(BomExplosion::class)->explode($ball->variants()->first(), '10'))->map(fn ($r) => $r['variant']->item->code)->all();
+    expect($rows)->toBe(['THR']);
+});
+
+it('puts a unit converter with the configured conversions in the top bar', function () {
+    UnitConversion::query()->create(['from_unit_id' => Unit::where('symbol', 'kg')->value('id'), 'to_unit_id' => Unit::where('symbol', 'g')->value('id'), 'factor' => '1000']);
+
+    $this->get(route('dashboard'))->assertOk()->assertSee('Unit converter')->assertSee('1000.000000', false);
+});

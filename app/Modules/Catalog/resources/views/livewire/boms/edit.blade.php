@@ -40,7 +40,7 @@
                         <tr>
                             <th class="px-3 py-2 text-start">{{ __('Component') }}</th>
                             <th class="px-3 py-2 text-start">{{ __('Variant') }}</th>
-                            <th class="px-3 py-2 text-end">{{ __('Quantity') }}</th>
+                            <th class="px-3 py-2 text-end">{{ __('Base quantity') }}<div class="font-normal normal-case text-subtle">{{ __('0 = per variant only') }}</div></th>
                             <th class="px-3 py-2 text-start">{{ __('Unit') }}</th>
                             <th class="px-3 py-2 text-end">{{ __('Wastage') }} %</th>
                             <th class="px-3 py-2 text-start">{{ __('Issued at stage') }}</th>

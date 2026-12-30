@@ -69,6 +69,8 @@
                     <span class="hidden sm:inline">{{ __('Guide') }}</span>
                 </a>
 
+                <x-unit-calculator />
+
                 <livewire:core::inbox.bell />
 
                 <x-theme-switch class="mx-1.5" />

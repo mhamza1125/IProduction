@@ -98,7 +98,7 @@ class Edit extends Component
             'id' => $l->id,
             'component_item_id' => $l->component_item_id,
             'component_variant_id' => $l->component_variant_id,
-            'quantity' => rtrim(rtrim($l->quantity, '0'), '.'),
+            'quantity' => rtrim(rtrim($l->quantity, '0'), '.') ?: '0',
             'unit_id' => $l->unit_id,
             'wastage_percent' => rtrim(rtrim($l->wastage_percent, '0'), '.') ?: '0',
             'stage_id' => $l->stage_id,
@@ -109,7 +109,7 @@ class Edit extends Component
 
     public function addLine(): void
     {
-        $this->lines[] = ['id' => null, 'component_item_id' => null, 'component_variant_id' => null, 'quantity' => '', 'unit_id' => null, 'wastage_percent' => '0', 'stage_id' => null, 'is_optional' => false, 'notes' => ''];
+        $this->lines[] = ['id' => null, 'component_item_id' => null, 'component_variant_id' => null, 'quantity' => '0', 'unit_id' => null, 'wastage_percent' => '0', 'stage_id' => null, 'is_optional' => false, 'notes' => ''];
     }
 
     public function removeLine(int $index): void
@@ -145,7 +145,7 @@ class Edit extends Component
             'lines' => ['array'],
             'lines.*.component_item_id' => ['required', Rule::exists('items', 'id')->where('is_active', true)->whereNull('deleted_at'), Rule::notIn([$this->bom->item_id])],
             'lines.*.component_variant_id' => ['nullable', Rule::exists('item_variants', 'id')->whereNull('deleted_at')],
-            'lines.*.quantity' => ['required', 'numeric', 'gt:0', 'decimal:0,4'],
+            'lines.*.quantity' => ['nullable', 'numeric', 'min:0', 'max:999999999', 'decimal:0,4'],
             'lines.*.unit_id' => ['required', Rule::exists('units', 'id')->whereNull('deleted_at')],
             'lines.*.wastage_percent' => ['required', 'numeric', 'min:0', 'max:1000', 'decimal:0,2'],
             'lines.*.stage_id' => ['nullable', Rule::exists('stages', 'id')],
@@ -181,7 +181,8 @@ class Edit extends Component
                 $attributes = [
                     'component_item_id' => $line['component_item_id'],
                     'component_variant_id' => $line['component_variant_id'] ?: null,
-                    'quantity' => $line['quantity'],
+                    // Empty = 0: the component is used only where the variant grid gives a quantity.
+                    'quantity' => ($line['quantity'] ?? '') === '' || $line['quantity'] === null ? '0' : $line['quantity'],
                     'unit_id' => $line['unit_id'],
                     'wastage_percent' => $line['wastage_percent'],
                     'stage_id' => $line['stage_id'] ?: null,

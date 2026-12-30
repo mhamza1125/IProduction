@@ -29,7 +29,6 @@
                         @endif
                         <x-people::detail :label="__('Minimum stock')" :value="\App\Support\Format::qty($item->min_stock)" />
                         <x-people::detail :label="__('Tax')" :value="collect([$item->tax_rate !== null ? $item->tax_rate.'%' : null, $item->tax_notes])->filter()->implode(' · ')" />
-                        <x-people::detail :label="__('Lot tracking')" :value="$item->track_by_lot ? 'Yes' : 'No'" />
                         <x-people::detail :label="__('Description')" :value="$item->description" class="sm:col-span-2 lg:col-span-3" />
                     <x-custom-fields.details :model="$item" /></dl>
                 </div>

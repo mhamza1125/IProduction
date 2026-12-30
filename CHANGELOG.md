@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Products and Materials** (Catalog): two lists of items with their own menu links and tabs (finished and semi-finished goods; raw materials); *New product* and *New material* open with that type. *Track by lot* is removed from the item form (it had no effect; every item is tracked by lot).
+- **BOM base quantity may be 0** (empty saves 0): the component is then used only by variants that give a quantity in the grid; zero lines are left out of production cards and planning.
+- **Unit converter** in the top bar: a small draggable window converting between units with the conversions of Settings › Units (chained where needed); it reads only.
 - **Contractors, makers and commission** (Production): contractors have a *Kind*, Contractor or Maker. A route stage has a contractor rate plus a fixed **commission** per piece and a **maker rate**; Worker Rates take a contractor's own commission. A contractor is owed rate plus commission in one amount, and the PTC records labour and commission separately, both in the product cost; makers are paid their rate only. The route's *Done by* choice is removed: who does a stage is chosen when the work is received, and that person's rate applies.
 - **BOM variant quantities grid** (Catalog › BOMs): one column per size, attribute value or variant; cells start at the base quantity, so only differences are typed; *Not used* per column, *Copy* a column into another, *Clear*. Saved in one go as the existing variant overrides (no database change); overrides that swap a component or change wastage stay in the overrides list.
 - **Standardization (accounting first), following SAP Business One, Odoo, ERPNext, Tally, QuickBooks and Xero** (`docs/STANDARDIZATION.md`):

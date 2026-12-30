@@ -1,9 +1,21 @@
 <div>
-    <x-page-header :title="__('Items')" :description="__('Raw materials, semi-finished and finished goods. Stock and documents use each item\'s variants.')">
+    <x-page-header :title="$title" :description="match ($group) {
+        'products' => __('What you make and sell: finished and semi-finished goods.'),
+        'materials' => __('What you buy in to make your products: raw materials, trims and packing.'),
+        default => __('Raw materials, semi-finished and finished goods. Stock and documents use each item\'s variants.'),
+    }">
         @can('items.create')
-            <x-button :href="route('catalog.items.create')" icon="plus">{{ __('New item') }}</x-button>
+            <x-button :href="route('catalog.items.create', $group === 'materials' ? ['type' => 'raw_material'] : ($group === 'products' ? ['type' => 'finished_good'] : []))" icon="plus">
+                {{ match ($group) { 'products' => __('New product'), 'materials' => __('New material'), default => __('New item') } }}
+            </x-button>
         @endcan
     </x-page-header>
+
+    <nav class="mb-4 flex gap-1 border-b border-line text-sm" aria-label="{{ __('Item lists') }}">
+        @foreach (['products' => [__('Products'), 'catalog.products.index'], 'materials' => [__('Materials'), 'catalog.materials.index'], '' => [__('All items'), 'catalog.items.index']] as $key => [$label, $route])
+            <a href="{{ route($route) }}" wire:navigate @class(['-mb-px border-b-2 px-3 py-2', 'border-primary font-semibold text-fg' => $group === $key, 'border-transparent text-muted hover:text-fg' => $group !== $key])>{{ $label }}</a>
+        @endforeach
+    </nav>
 
     <x-card :padding="false">
         <x-table.toolbar :placeholder="__('Search code, name, description…')" :export="auth()->user()->can('items.export')">

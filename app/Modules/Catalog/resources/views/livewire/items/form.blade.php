@@ -16,7 +16,6 @@
                     <x-checkbox wire:model="can_buy" :label="__('Can be bought')" />
                     <x-checkbox wire:model="can_make" :label="__('Can be made')" />
                     <x-checkbox wire:model="can_sell" :label="__('Can be sold')" />
-                    <x-checkbox wire:model="track_by_lot" :label="__('Track by lot')" />
                 </div>
                 @error('can_buy') <p class="text-xs text-danger sm:col-span-2">{{ $message }}</p> @enderror
                 <p class="text-xs text-subtle sm:col-span-2">{{ __('An item can be both bought and made; whether to make or buy is decided when planning each order line.') }}</p>
@@ -64,7 +63,7 @@
         <x-card>
             <x-checkbox wire:model="is_active" :label="__('Active')" :help="__('Inactive items cannot be used on new documents.')" />
             <x-slot:footer>
-                <x-button variant="secondary" :href="$item ? route('catalog.items.show', $item) : route('catalog.items.index')">{{ __('Cancel') }}</x-button>
+                <x-button variant="secondary" :href="$item ? route('catalog.items.show', $item) : route(in_array($type, ['finished_good', 'semi_finished'], true) ? 'catalog.products.index' : 'catalog.materials.index')">{{ __('Cancel') }}</x-button>
                 <x-button type="submit" wire:loading.attr="disabled">{{ __('Save') }}</x-button>
             </x-slot:footer>
         </x-card>
