@@ -107,13 +107,13 @@ class Form extends Component
             'inputs' => ['required', 'array', 'min:1'],
             'inputs.*.item_variant_id' => ['required', 'exists:item_variants,id'],
             'inputs.*.lot_id' => ['nullable', 'exists:lots,id'],
-            'inputs.*.quantity' => ['required', 'numeric', 'gt:0'],
+            'inputs.*.quantity' => ['required', 'numeric', 'decimal:0,4', 'gt:0', 'max:99999999999999'],
             'outputs' => ['required', 'array', 'min:1'],
             'outputs.*.item_variant_id' => ['required', 'exists:item_variants,id'],
-            'outputs.*.expected_qty' => ['nullable', 'numeric', 'min:0'],
-            'outputs.*.quantity' => ['required', 'numeric', 'gt:0'],
+            'outputs.*.expected_qty' => ['nullable', 'numeric', 'decimal:0,4', 'min:0', 'max:99999999999999'],
+            'outputs.*.quantity' => ['required', 'numeric', 'decimal:0,4', 'gt:0', 'max:99999999999999'],
             'outputs.*.location_id' => ['nullable', 'exists:locations,id'],
-            'losses.*.quantity' => ['nullable', 'numeric', 'min:0'],
+            'losses.*.quantity' => ['nullable', 'numeric', 'decimal:0,4', 'min:0', 'max:99999999999999'],
             'losses.*.reason' => ['nullable', 'string', 'max:255'],
         ]);
 

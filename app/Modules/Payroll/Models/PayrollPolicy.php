@@ -24,7 +24,7 @@ class PayrollPolicy extends Model
     /** Column => property of App\Modules\Payroll\Support\PayrollPolicy. */
     public const COLUMNS = [
         'day_basis' => 'dayBasis', 'salary_day_basis' => 'salaryDayBasis', 'daily_hours' => 'dailyHours',
-        'deduct_unpaid_days' => 'deductUnpaidDays', 'deduct_late_hours' => 'deductLateHours', 'late_method' => 'lateMethod',
+        'deduct_unpaid_days' => 'deductUnpaidDays', 'deduct_late_hours' => 'deductLateHours', 'deduct_early_leave' => 'deductEarlyLeave', 'late_method' => 'lateMethod',
         'late_grace_minutes' => 'lateGraceMinutes', 'lates_per_day' => 'latesPerDay', 'half_day_fraction' => 'halfDayFraction',
         'overtime_multiplier' => 'overtimeMultiplier', 'rest_day_multiplier' => 'restDayMultiplier', 'holiday_multiplier' => 'holidayMultiplier',
         'net_rounding' => 'netRounding', 'negative_net' => 'negativeNet', 'loan_priority' => 'loanPriority',

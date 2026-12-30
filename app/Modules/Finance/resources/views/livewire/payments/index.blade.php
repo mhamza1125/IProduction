@@ -2,6 +2,7 @@
     <x-page-header :title="__('Payments')" :description="__('Money paid to vendors, contractors, employees and expense heads.')">
         @can('payments.create') <x-button :href="route('finance.payments.create')" icon="plus">{{ __('New payment') }}</x-button> @endcan
     </x-page-header>
+    @include('finance::partials.voucher-tabs')
     <x-card :padding="false">
         <x-table.toolbar :placeholder="__('Search number or reference…')" dates :export="auth()->user()->can('payments.export')">
             <select wire:model.live="kind" aria-label="{{ __('Paid to') }}" class="rounded-md border-0 bg-surface py-2 ps-3 pe-8 text-sm ring-1 ring-inset ring-line-strong">

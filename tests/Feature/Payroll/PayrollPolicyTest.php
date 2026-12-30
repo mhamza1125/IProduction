@@ -13,6 +13,7 @@ use App\Modules\Payroll\Services\LoansAndAdvances;
 use App\Modules\Payroll\Services\PayrollPolicies;
 use App\Modules\Payroll\Services\Payrolls;
 use App\Modules\People\Models\Employee;
+use App\Modules\Production\Services\WageWorks;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
 use App\Support\Documents\DocumentWorkflow;
@@ -84,6 +85,23 @@ it('applies late grace minutes per arrival and rounds net pay into the pay cost'
     // Salaries (both employees) include the rounding; wages payable equals the net pay.
     $ledgers = app(Ledgers::class);
     expect($ledgers->accountBalance(GlAccount::system('wages_payable')))->toBe('-'.Decimal::add('57400.00', lineOf($run, $this->worker)->net_payable));
+});
+
+it('rounds a piece-rate worker\'s net down without leaving a balance in wages payable', function () {
+    $karim = Employee::factory()->create(['name' => 'Karim', 'employee_type' => Employee::TYPE_WAGE, 'monthly_salary' => null]);
+    payPolicy(['net_rounding' => '100'], [$karim]);
+    $wages = app(WageWorks::class);
+    approver(WageWorks::class)->approve($wages->recordManual($karim, Carbon::parse('2026-11-05'), 'Packing cartons', '101', '30'));
+
+    $run = $this->payrolls->create($this->nov, null, Employee::TYPE_WAGE);
+    $line = lineOf($run, $karim);
+    // 101 × 30 = 3,030 → 3,000.
+    expect($line->rounding)->toBe('-30.00')->and($line->net_payable)->toBe('3000.00');
+
+    app(Payrolls::class)->post(approver(DocumentWorkflow::class)->approve($run));
+    $ledgers = app(Ledgers::class);
+    expect($ledgers->partyBalance($karim))->toBe('-3000.00')
+        ->and($ledgers->accountBalance(GlAccount::system('wages_payable')))->toBe('-3000.00');
 });
 
 it('carries forward, writes off or blocks a negative net', function () {

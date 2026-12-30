@@ -1,5 +1,6 @@
 <div>
     <x-page-header :title="__('Dimensions')" :description="__('Optional analytic dimensions such as Department or Product line. Journal lines carry their values; documents fill them from the item, customer, vendor or employee.')" />
+    @include('finance::partials.setup-tabs')
 
     <form wire:submit="saveDimensions" class="space-y-6">
 <x-form-errors />

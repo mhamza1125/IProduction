@@ -31,7 +31,7 @@ class BudgetControl
 {
     public const MODES = ['off' => 'Off', 'warn' => 'Warn', 'approval' => 'Require approval'];
 
-    /** @var array<class-string, Closure(Model): array{0: int|string|null, 1: string|null}> document class => [GL account id, amount] */
+    /** @var array<class-string, Closure(Model): array<int, mixed>> document class => [GL account id, amount], or a list of such pairs */
     private static array $sources = [];
 
     /**
@@ -39,7 +39,7 @@ class BudgetControl
      * Modules register their own documents, keyed by class.
      *
      * @param  class-string  $class
-     * @param  Closure(Model): array{0: int|string|null, 1: string|null}  $source
+     * @param  Closure(Model): array<int, mixed>  $source  [GL account id, amount], or a list of such pairs (one per expense account)
      */
     public static function source(string $class, Closure $source): void
     {
@@ -62,24 +62,31 @@ class BudgetControl
             return null;
         }
         $source = self::$sources[$doc::class] ?? null;
-        [$accountId, $amount] = $source ? $source($doc) : [null, null];
-        if (! $accountId || $amount === null) {
-            return null;
-        }
-        [$docAmount, $currency] = $doc instanceof HasApprovalAmount ? $doc->approvalAmount() : [(string) $amount, base_currency()];
-        if ($currency !== base_currency()) {
-            return null;
-        }
-        $account = GlAccount::query()->find((int) $accountId);
-        $check = $account ? $this->budgets->headroom($account, $doc->documentDate(), (string) $docAmount) : null;
-        if ($check === null || Decimal::compare($check['over'], '0') <= 0) {
-            return null;
+        $result = $source ? $source($doc) : [null, null];
+        // A source gives one [account id, amount] pair, or a list of them (a bill with several expense lines).
+        $pairs = isset($result[0]) && is_array($result[0]) ? $result : [$result];
+        $single = count($pairs) === 1;
+        foreach ($pairs as [$accountId, $amount]) {
+            if (! $accountId || $amount === null) {
+                continue;
+            }
+            [$docAmount, $currency] = $single && $doc instanceof HasApprovalAmount ? $doc->approvalAmount() : [(string) $amount, base_currency()];
+            if ($currency !== base_currency()) {
+                continue;
+            }
+            $account = GlAccount::query()->find((int) $accountId);
+            $check = $account ? $this->budgets->headroom($account, $doc->documentDate(), (string) $docAmount) : null;
+            if ($check === null || Decimal::compare($check['over'], '0') <= 0) {
+                continue;
+            }
+
+            return __(':number is over the :account budget by :over (budget to date :budget, spent :actual).', [
+                'number' => (string) $doc->getAttribute('number'), 'account' => $account->code.' '.$account->name, 'over' => Format::money($check['over']),
+                'budget' => Format::money($check['budget']), 'actual' => Format::money($check['actual']),
+            ]);
         }
 
-        return __(':number is over the :account budget by :over (budget to date :budget, spent :actual).', [
-            'number' => (string) $doc->getAttribute('number'), 'account' => $account->code.' '.$account->name, 'over' => Format::money($check['over']),
-            'budget' => Format::money($check['budget']), 'actual' => Format::money($check['actual']),
-        ]);
+        return null;
     }
 
     /** beforeApprove: in approval mode the approver needs budgets.override. */

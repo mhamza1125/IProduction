@@ -298,3 +298,51 @@ Why things are built the way they are, per feature: the choice, the alternatives
 - **No "System" choice in the switch**, but the app follows the computer until the user picks a theme.
 - **One accent (steel blue) on greys.** Green, amber and red are kept for posted, warning and error, so a colour always means something.
 - **The company logo sits on a white plate in the navy top bar**, because customers upload logos made for white paper and a dark one would disappear.
+
+## Standardization, Stage 1: controls (December 2026)
+- **The period lock, the no-negative-cash rule and the account rules live in `JournalPoster`, not in each service.** Cheques, bank statement entries, wage approval, debit-note refunds, advances and FX revaluation all bypassed the lock because each service had to remember to check it. Checking every journal once closes that for code written later too. A document posted with an override passes its reason to its journals through `PeriodLock::overriding()`, and the override is logged once.
+- **Cash is checked against the lowest end-of-day balance from the payment date onwards**, not today's balance. A payment dated last week must not leave last week's cash book below zero, even when later receipts cover it today. Money received and paid on the same day nets off.
+- **Bounced cheques and bank statement entries may overdraw** (`JournalEntry::allowOverdraft()`), because they record what the bank already did; refusing them would hide a real overdraft. Payments, vouchers, transfers and charges a user enters never may, unless the account allows overdraft.
+- **Control accounts are a flag on the account (`is_control`)**, set for receivables, payables, advances, loans, wages payable and contractor payable. Every line on them must name the party (ERPNext does the same), so party ledgers always add up to the account.
+- **A cash or bank account's own ledger is posted only through that cash or bank account**, so the cash book and bank reconciliation never miss a line. The voucher form now lists only accounts that can take postings.
+- **Piece work recorded without a PTC is a wage expense** (Salaries for employees, the new Contract Labour account for contractors). Only labour on stock (a PTC, a contractor job, material processing) adds to Inventory, otherwise stock value would include labour on nothing in stock.
+- **A piece-rate worker's net rounded down reduces the pay cost** (Dr Wages Payable, Cr Salaries), the same way rounding up adds to it, so wages payable equals what is paid.
+- **Reports that default to "this year" use the fiscal year** from Settings › Company (Pakistan: July to June), not 1 January.
+
+## Standardization, Stage 2: chart of accounts levels (December 2026)
+- **An explicit group flag instead of "has accounts under it".** ERPNext, SAP Business One and Tally all mark groups explicitly. A new, still empty group must already refuse postings, and an account with postings must never turn into a group silently because someone placed an account under it.
+- **One top-level group per account type**, named after the type. The balance sheet and P&L still group by type and term, so nothing in reports depends on the names. A company can add groups in between (for example Current Assets › Receivables) without touching posting rules, which use `system_key`.
+- **Existing installations are converted, not reset:** parents become groups, and loose accounts go under the group of their type. A parent that already had postings keeps them and its balance shows in the group total; it just takes no new postings.
+
+## Standardization, Stage 3: vouchers (December 2026)
+- **Voucher numbers are given to journals at posting, not to draft documents.** The type depends on the cash or bank account, which can change while a document is a draft, and a number cannot change once given. Giving it in JournalPoster also numbers every cash movement from every module (loans, advances, landed costs, payroll payments, refunds) without each one having to remember. Drafts keep their document number, much as SAP Business One shows a document number and a journal number.
+- **Customer receipts and payments stay as the party-settlement vouchers**, because they carry invoice and bill allocation, advances, withholding tax and cheques. Receipts and payments from other sources, over several lines, use the voucher form's receipt and payment modes. Merging everything into one multi-line table would have meant rebuilding allocation for several parties at once, for no gain in the books.
+- **Reversal is a registry (`Support\Documents\Reversals`) with per-module handlers**, like the other registries, so the shared Reverse button never special-cases a module. It refuses rather than guesses whenever undoing would leave something inconsistent (cheques, applied advances, withholding, paid bills, payroll fines, reconciled bank lines).
+- **Reverse is its own permission**, granted to Admin by default, because undoing a posted voucher is as sensitive as approving one.
+- **Bounced cheques keep their own flow in Cheques**, because a bounce also records bank charges and the cheque's status.
+
+## Standardization, Stage 4: closing and reports (December 2026)
+- **The year-end close posts real journals flagged `is_closing`**, as ERPNext's period closing voucher does. QuickBooks instead rolls profit into retained earnings when reports run. Real entries make Retained Earnings visible in the ledger and the trial balance. Leaving the flagged journals out of the P&L-type reports keeps a closed year's figures readable.
+- **Closing per currency:** foreign documents stay in their currency, so each currency's income and expenses close to Retained Earnings in that currency. With FX accounting on, the lines carry their exact base amounts, so base balances close to zero too.
+- **The cash close is a count with a second-person sign-off and a lock on that cash account only**, like Odoo's point-of-sale session close. Banks are closed by bank reconciliation instead. The general period lock stays a separate, deliberate last step on the checklist, because a cash count must not freeze every other account.
+- **The trial balance's totals add only the accounts at the bottom of what is shown**, so groups are not counted twice. A group that took postings before it became a group adds its own part, so old data still balances.
+
+## Standardization, Stage 5: accounting treatments (December 2026)
+- **GRNI has no party.** The vendor is owed when the bill arrives, as in ERPNext and SAP Business One. Which receipts are waiting for bills is answered by the new report from `grni_open` per receipt line, not by a party ledger.
+- **Receipts posted before GRNI keep crediting the vendor** (NULL `grni_open`), because moving their value now would double-count what their bills or payments already settled.
+- **FX accounting is on for new companies only.** Switching it on for an installation that has posted would value its history at rates it never entered. The existing switch (with its backfill) is left for the company to use deliberately.
+- **Gratuity accrual is the usual payroll approximation** (salary ÷ 30 × days per year ÷ 12 each month), not an actuarial valuation. IAS 19 strictly needs actuarial measurement for a defined-benefit gratuity, so the company's accountant should true it up yearly; that is listed for the accountant in the pull request.
+- **The provision is one account without a party.** Each payroll line stores its accrual, so the final settlement knows each employee's accrued amount without employee ledgers showing a provision as money owed today.
+
+## Standardization, Stage 6: payroll and attendance (December 2026)
+- **Pay components are assigned with dates, not edited in place**, as Frappe HR's salary structure assignments are. A raise or a new allowance is a new assignment from a date, so past payroll can always be explained.
+- **One Pay Setup page** for components, shifts, holidays and weekly off days, rather than four more HR menu links, because these are set up rarely.
+- **Shift resolution is employee → department → company.** Frappe HR uses employee then default, and Zoho People assigns by department, so the combination is the common superset.
+- **Early-leave deduction is a policy option, off for existing policies.** Turning it on everywhere would change existing employees' pay without anyone choosing to.
+- **Absent days are a separate attendance field** rather than being added to unpaid leave, so the payslip shows "Absent days" and "Unpaid leave" apart, and leave balances stay untouched.
+
+## Standardization, second pass (December 2026)
+- **Expense and service bills are vendor bills with expense lines**, as in SAP Business One, Odoo and ERPNext, where a purchase invoice can carry service lines with no receipt. The old payable expense bill stays only for history, so no posted document had to be converted.
+- **Report rows are cached by data version, not by time alone.** The version is the latest activity-log, journal and stock-movement ids, so a posting or any logged change shows at once, and paging through an unchanged report reuses the rows. SQL paging per report would have meant rewriting every report's build().
+- **The FX backfill stays in one transaction but is set-based.** A queued job would leave the ledger half-valued while it runs. The set-based update is fast enough for a web request at the volumes measured (`perf:seed`).
+- **Loans and advances can be reversed only while payroll has not touched them.** Once an installment is recovered, or sits on a draft payroll, undoing the loan would need undoing the payroll too, so the screen says to settle it with a voucher instead.

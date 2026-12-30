@@ -6,6 +6,7 @@ use App\Modules\Core\Services\Settings;
 use App\Modules\Payroll\Models\AttendanceDevice;
 use App\Modules\Payroll\Models\AttendanceDeviceUser;
 use App\Modules\Payroll\Models\AttendanceImport;
+use App\Modules\Payroll\Models\Shift;
 use App\Modules\Payroll\Services\AttendanceDevices;
 use App\Modules\People\Models\Employee;
 use App\Support\Documents\DocumentException;
@@ -149,6 +150,9 @@ class Index extends Component
             $values['attendance.'.$k] = in_array($k, ['early_grace_minutes', 'overtime_after_minutes'], true) ? (int) $v : (string) $v;
         }
         $settings->setMany($values);
+        // The company default shift (Pay setup) is the same shift: keep it in step.
+        Shift::query()->where('is_default', true)->update(['start_time' => $this->shift['shift_start'], 'end_time' => $this->shift['shift_end'],
+            'early_grace_minutes' => (int) $this->shift['early_grace_minutes'], 'overtime_after_minutes' => (int) $this->shift['overtime_after_minutes']]);
         activity('settings')->event('updated')->withProperties(['attributes' => $values])->log('Changed shift times');
         $this->dispatch('toast', message: __('Shift saved. Days are worked out with it from the next import or correction.'));
     }

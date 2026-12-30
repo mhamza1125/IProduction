@@ -6,15 +6,46 @@ use App\Modules\Core\Services\Settings;
 use App\Support\Format;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Closure;
 use Illuminate\Database\Eloquent\Model;
 
 /**
  * Settings > Period lock. Nothing dated on or before the lock date can be
  * posted or changed, except by a user with "period_lock.override" who gives a reason.
+ *
+ * JournalPoster checks every journal's date here, so no posting route can skip
+ * the lock. A document posted with an override runs its effects inside
+ * overriding(), and the journals it writes reuse that reason (logged once).
  */
 class PeriodLock
 {
+    private ?string $override = null;
+
+    /** @var array<string, true> overrides already logged in the current overriding() scope */
+    private array $logged = [];
+
     public function __construct(private readonly Settings $settings) {}
+
+    /**
+     * Runs $fn with an override reason that every lock check inside it uses
+     * when it is not given one of its own (the user must still hold the permission).
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $fn
+     * @return T
+     */
+    public function overriding(?string $reason, Closure $fn): mixed
+    {
+        [$previous, $previousLogged] = [$this->override, $this->logged];
+        $this->override = blank($reason) ? $previous : $reason;
+
+        try {
+            return $fn();
+        } finally {
+            [$this->override, $this->logged] = [$previous, $previousLogged];
+        }
+    }
 
     public function lockDate(): ?CarbonImmutable
     {
@@ -39,6 +70,7 @@ class PeriodLock
             return;
         }
 
+        $overrideReason = blank($overrideReason) ? $this->override : $overrideReason;
         $user = auth()->user();
         $lockDate = Format::date($this->lockDate());
 
@@ -49,6 +81,12 @@ class PeriodLock
         if (blank($overrideReason)) {
             throw new DocumentException("The period up to {$lockDate} is locked. Give a reason to override the lock.");
         }
+
+        $key = $overrideReason.'|'.$date->format('Y-m-d');
+        if ($this->override !== null && isset($this->logged[$key])) {
+            return;
+        }
+        $this->logged[$key] = true;
 
         activity('period_lock')
             ->performedOn($subject instanceof Model ? $subject : null)

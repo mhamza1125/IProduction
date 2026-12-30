@@ -218,7 +218,7 @@ class Index extends Component
             'codes' => TaxCode::query()->with('glAccount')->orderBy('type')->orderBy('code')->get(),
             'groups' => TaxGroup::query()->with('codes')->orderBy('code')->get(),
             'rules' => TaxRule::query()->with('group')->orderBy('direction')->orderBy('party_status')->orderBy('item_category')->get(),
-            'accounts' => GlAccount::query()->active()->whereIn('type', ['asset', 'liability', 'expense'])->orderBy('code')->get()->mapWithKeys(fn ($a) => [$a->id => "{$a->code} {$a->name}"]),
+            'accounts' => GlAccount::query()->postable()->whereIn('type', ['asset', 'liability', 'expense'])->orderBy('code')->get()->mapWithKeys(fn ($a) => [$a->id => "{$a->code} {$a->name}"]),
             'lineCodes' => TaxCode::query()->whereNotIn('type', TaxCode::WITHHOLDING)->orderBy('code')->get(),
             'groupOptions' => TaxGroup::query()->orderBy('name')->pluck('name', 'id'),
             'packTaxes' => regional()->pack()->taxCodes() !== [],

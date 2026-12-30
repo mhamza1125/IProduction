@@ -45,7 +45,7 @@ class ProfitByDimension extends Report
     {
         $dims = Dimension::query()->orderBy('slot')->pluck('name', 'slot')->all();
 
-        return [...$this->dateRange(now()->startOfYear()->toDateString()),
+        return [...$this->dateRange($this->fiscalYearStart()),
             new Filter('slot', 'Dimension', options: $dims ?: [1 => 'Dimension 1'], default: '1'),
             new Filter('currency', 'Currency', options: DB::table('currencies')->where('is_active', true)->pluck('code', 'code')->all(), default: base_currency())];
     }
@@ -60,7 +60,9 @@ class ProfitByDimension extends Report
     {
         $slot = ($filters['slot'] ?? '1') === '2' ? 2 : 1;
         $col = 'l.dimension'.$slot.'_id';
-        $rows = DB::table('journal_lines as l')->join('gl_accounts as a', 'a.id', '=', 'l.gl_account_id')->leftJoin('dimension_values as v', 'v.id', '=', $col)
+        $rows = DB::table('journal_lines as l')->join('gl_accounts as a', 'a.id', '=', 'l.gl_account_id')
+            ->whereNotExists(fn ($q) => $q->from('journals as jc')->whereColumn('jc.id', 'l.journal_id')->where('jc.is_closing', true)) // year-end closing entries
+            ->leftJoin('dimension_values as v', 'v.id', '=', $col)
             ->whereIn('a.type', ['income', 'cost', 'expense'])->where('l.currency_code', $filters['currency'] ?: base_currency())
             ->whereBetween('l.line_date', [$this->from($filters)?->toDateString(), $this->to($filters)?->toDateString()])
             ->groupBy('v.id', 'v.code', 'v.name', 'a.type')

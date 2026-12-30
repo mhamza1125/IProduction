@@ -46,10 +46,11 @@ function post(string $date, string $currency, array $lines, string $description 
 }
 
 it('posts only balanced journals', function () {
-    expect(fn () => post('2026-11-01', 'PKR', [['debit', 'inventory', '100', null], ['credit', 'accounts_payable', '90', null]]))
+    $vendor = Vendor::factory()->create();
+    expect(fn () => post('2026-11-01', 'PKR', [['debit', 'inventory', '100', null], ['credit', 'accounts_payable', '90', $vendor]]))
         ->toThrow(DocumentException::class, 'does not balance');
 
-    $journal = post('2026-11-01', 'PKR', [['debit', 'inventory', '100', null], ['credit', 'accounts_payable', '100', null]]);
+    $journal = post('2026-11-01', 'PKR', [['debit', 'inventory', '100', null], ['credit', 'accounts_payable', '100', $vendor]]);
 
     expect($journal->number)->toBe('JNL-26-0001')->and($journal->lines()->count())->toBe(2)
         ->and(Journal::count())->toBe(1);
@@ -162,7 +163,7 @@ it('hides bank balances and ledgers without permission', function () {
 });
 
 it('renders the finance pages', function () {
-    $journal = post('2026-11-01', 'PKR', [['debit', 'inventory', '1', null], ['credit', 'accounts_payable', '1', null]]);
+    $journal = post('2026-11-01', 'PKR', [['debit', 'inventory', '1', null], ['credit', 'accounts_payable', '1', Vendor::factory()->create()]]);
 
     foreach ([route('finance.accounts.index'), route('finance.ledgers'), route('finance.journals.index'), route('finance.journals.show', $journal), route('finance.chart-of-accounts')] as $url) {
         $this->get($url)->assertOk();

@@ -68,9 +68,9 @@ it('runs the wizard end to end into a working company with a balanced opening tr
     expect($wizard->complete())->toBeTrue()->and($wizard->readOnly())->toBeTrue();
 
     $report = app(Reports::class)->find('trial-balance');
-    $rows = $report->rows(['to' => '2026-12-31', 'currency' => base_currency()]);
-    $totals = $report->totals($rows);
-    expect($totals['debit'][''])->toBe($totals['credit'][''])->and($totals['debit'][''])->toBe('250000.00');
+    $rows = $report->rows(['from' => '2026-01-01', 'to' => '2026-12-31', 'currency' => base_currency()]);
+    $totals = $rows->firstWhere('account', 'Total');
+    expect($totals['closing_dr'])->toBe($totals['closing_cr'])->and($totals['closing_dr'])->toBe('250000.00');
 
     // Read-only after go-live.
     Livewire::test(Wizard::class)->set('name', 'Changed')->call('saveCompany');

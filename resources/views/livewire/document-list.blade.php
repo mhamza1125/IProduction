@@ -2,6 +2,7 @@
     <x-page-header :title="$heading" :description="$blurb">
         @if ($create) @can($perm.'.create') <x-button :href="route($create)" icon="plus">{{ __('New') }}</x-button> @endcan @endif
     </x-page-header>
+    @if ($headerPartial) @include($headerPartial) @endif
     @isset($createForm) @include($createForm) @endisset
     <x-card :padding="false">
         <x-table.toolbar :placeholder="$searchPlaceholder" dates :export="auth()->user()->can($perm.'.export')">

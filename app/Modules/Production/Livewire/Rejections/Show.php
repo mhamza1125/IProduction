@@ -43,7 +43,7 @@ class Show extends Component
         $this->authorize('rejections.create');
         $this->validate([
             'decision' => ['required', 'in:'.implode(',', array_keys(RejectionDecision::DECISIONS))],
-            'quantity' => ['nullable', 'numeric', 'gt:0'],
+            'quantity' => ['nullable', 'numeric', 'decimal:0,4', 'gt:0', 'max:99999999999999'],
             'amount' => ['nullable', 'numeric', 'gt:0'],
             'reason' => ['required', 'string', 'max:500'],
         ]);

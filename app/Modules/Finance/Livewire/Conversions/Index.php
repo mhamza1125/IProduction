@@ -75,4 +75,9 @@ class Index extends DocumentList
     {
         return ['Amount', base_currency().' received', 'Effective rate'];
     }
+
+    protected function headerPartial(): ?string
+    {
+        return 'finance::partials.voucher-tabs';
+    }
 }

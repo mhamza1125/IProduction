@@ -8,6 +8,7 @@ use App\Modules\Payroll\Livewire\BankFiles;
 use App\Modules\Payroll\Livewire\Devices\Index;
 use App\Modules\Payroll\Livewire\Leave;
 use App\Modules\Payroll\Livewire\Loans;
+use App\Modules\Payroll\Livewire\PaySetup;
 use App\Modules\Payroll\Livewire\Policies;
 use App\Modules\Payroll\Livewire\Runs;
 use App\Modules\Payroll\Livewire\Settlements;
@@ -17,6 +18,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth')->prefix('hr')->name('payroll.')->group(function () {
     Route::get('attendance', AttendanceGrid::class)->middleware('can:attendance.view')->name('attendance');
 
+    Route::get('pay-setup', PaySetup\Index::class)->middleware('can:pay_setup.view')->name('pay-setup');
     Route::get('payroll', Runs\Index::class)->middleware('can:payroll.view')->name('runs.index');
     Route::get('payroll/{run}', Runs\Show::class)->middleware('can:payroll.view')->name('runs.show');
     Route::get('payroll/{run}/print', [PrintController::class, 'sheet'])->middleware('can:payroll.print')->name('runs.print');

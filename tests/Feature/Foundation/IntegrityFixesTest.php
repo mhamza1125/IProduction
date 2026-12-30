@@ -141,7 +141,7 @@ it('blocks deleting records that drafts or setup still use', function () {
     Quotation::query()->whereKey($quote->id)->update(['customer_id' => $customer->id]);
     expect(fn () => $customer->delete())->toThrow(DocumentException::class);
 
-    $parent = GlAccount::query()->create(['code' => '6999', 'name' => 'Misc heads', 'type' => 'expense']);
+    $parent = GlAccount::query()->create(['code' => '6999', 'name' => 'Misc heads', 'type' => 'expense', 'is_group' => true]);
     GlAccount::query()->create(['code' => '6999-01', 'name' => 'Tea', 'type' => 'expense', 'parent_id' => $parent->id]);
     expect(fn () => $parent->delete())->toThrow(DocumentException::class);
 });

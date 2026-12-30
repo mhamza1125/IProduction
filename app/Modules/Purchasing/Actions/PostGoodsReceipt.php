@@ -31,7 +31,8 @@ use Closure;
  *      accept_pay   – stock and pay everything accepted;
  *      accept_free  – stock everything, pay only the ordered part, so unit cost = total paid ÷ quantity;
  *      return_extra – stock and pay only the ordered part; the extra goes back;
- *  - journal: Dr Inventory, Cr Accounts Payable (vendor) for the payable value.
+ *  - journal: Dr Inventory, Cr Goods Received Not Invoiced for the payable value; the vendor bill
+ *    moves it to Accounts Payable (the vendor is owed once billed).
  */
 class PostGoodsReceipt
 {
@@ -82,7 +83,7 @@ class PostGoodsReceipt
                 $this->journals->post(
                     (new JournalEntry($grn->receipt_date, base_currency(), "{$grn->number} goods received ({$order->number})", $grn))
                         ->debit('inventory', $total)
-                        ->credit('accounts_payable', $total, $order->vendor),
+                        ->credit('grni', $total, null, $order->vendor->name),
                 );
             }
 
@@ -171,6 +172,7 @@ class PostGoodsReceipt
             'rate' => $poLine->rate,
             'unit_cost' => $unitCost,
             'value' => $value,
+            'grni_open' => Decimal::round($value),
             'lot_id' => $lotId,
         ])->save();
         if (isset($receiving) && $receiving['status'] === StockStatus::QUARANTINE && ! Decimal::isZero($availableStock)) {

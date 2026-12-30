@@ -2,6 +2,7 @@
 
 namespace App\Modules\Reports\Support;
 
+use App\Modules\Core\Services\FiscalYear;
 use App\Support\Dates;
 use App\Support\Decimal;
 use Carbon\Carbon;
@@ -168,6 +169,17 @@ abstract class Report
     protected function to(array $filters): ?Carbon
     {
         return ! empty($filters['to']) ? Carbon::parse($filters['to'])->endOfDay() : null;
+    }
+
+    /** First day of the current fiscal year (Settings › Company; Pakistan: 1 July). */
+    protected function fiscalYearStart(): string
+    {
+        return app(FiscalYear::class)->start(now())->toDateString();
+    }
+
+    protected function fiscalYearEnd(): string
+    {
+        return app(FiscalYear::class)->end(now())->toDateString();
     }
 
     /**

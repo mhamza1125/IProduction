@@ -62,6 +62,15 @@ To try the software with realistic data, load a sample sports-goods manufacturer
 php artisan db:seed --class=DemoDataSeeder
 ```
 
+Use a fresh database: the seeder does nothing if the demo users already exist, so a database seeded with an older version keeps its old data. To start over (this deletes everything in that database):
+
+```bash
+php artisan migrate:fresh --seed
+php artisan db:seed --class=DemoDataSeeder
+```
+
+It refuses to run when `APP_ENV=production`; set `APP_ENV=local` (or `staging`) for a demo site.
+
 It adds:
 - customers in USD, EUR, GBP, AED and PKR;
 - vendors, contractors and employees;

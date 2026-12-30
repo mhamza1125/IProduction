@@ -10,6 +10,7 @@ use App\Modules\Payroll\Models\AttendanceDeviceUser;
 use App\Modules\Payroll\Models\AttendanceImport;
 use App\Modules\Payroll\Models\AttendancePunch;
 use App\Modules\Payroll\Models\AttendanceSummary;
+use App\Modules\Payroll\Models\Shift;
 use App\Modules\Payroll\Support\PayrollPolicy;
 use App\Modules\People\Models\Employee;
 use App\Support\Decimal;
@@ -163,38 +164,70 @@ class AttendanceDevices
         if ($employee === null) {
             return;
         }
-        $grace = PayrollPolicy::for(app(Payrolls::class)->policyIdFor($employee))->lateGraceMinutes;
+        $policyGrace = PayrollPolicy::for(app(Payrolls::class)->policyIdFor($employee))->lateGraceMinutes;
+        $shift = app(Shifts::class)->resolve($employee)['shift'];
+        $overnight = $shift?->isOvernight() ?? false;
+        if ($overnight) {
+            // A night shift's morning punches belong to the day the shift started.
+            $dates = [...$dates, ...array_map(fn ($d) => CarbonImmutable::parse($d)->subDay()->toDateString(), $dates)];
+        }
         foreach (array_unique($dates) as $date) {
+            [$from, $to] = $this->window($date, $shift);
             $times = AttendancePunch::query()->where('employee_id', $employeeId)->whereNull('voided_at')
-                ->whereBetween('punched_at', [$date.' 00:00:00', $date.' 23:59:59'])->orderBy('punched_at')->pluck('punched_at');
+                ->whereBetween('punched_at', [$from, $to])->orderBy('punched_at')->pluck('punched_at');
             if ($times->isEmpty()) {
                 AttendanceDay::query()->where('employee_id', $employeeId)->whereDate('work_date', $date)->delete();
 
                 continue;
             }
-            AttendanceDay::query()->updateOrCreate(['employee_id' => $employeeId, 'work_date' => $date], $this->day($date, $times->map(fn ($t) => CarbonImmutable::instance($t))->all(), $grace));
+            AttendanceDay::query()->updateOrCreate(['employee_id' => $employeeId, 'work_date' => $date],
+                $this->day($date, $times->map(fn ($t) => CarbonImmutable::instance($t))->all(), $policyGrace, $shift));
         }
     }
 
     /**
-     * Works out one day: first in, last out, late, early leave and overtime
-     * against the shift; one punch only is a missing punch.
+     * The punches that belong to a work date: the calendar day, or for a night shift from four
+     * hours before it starts to six hours after it ends the next morning.
+     *
+     * @return array{0: string, 1: string}
+     */
+    private function window(string $date, ?Shift $shift): array
+    {
+        if ($shift === null || ! $shift->isOvernight()) {
+            return [$date.' 00:00:00', $date.' 23:59:59'];
+        }
+        $start = CarbonImmutable::parse($date.' '.$shift->start_time)->subHours(4);
+        $end = CarbonImmutable::parse($date.' '.$shift->end_time)->addDay()->addHours(6);
+
+        return [$start->format('Y-m-d H:i:s'), $end->format('Y-m-d H:i:s')];
+    }
+
+    /**
+     * Works out one day: first in, last out, late, early leave and overtime against the
+     * employee's shift (or Settings › Attendance without one); one punch only is a missing punch.
      *
      * @param  list<CarbonImmutable>  $times  sorted
      * @return array<string, mixed>
      */
-    public function day(string $date, array $times, int $lateGrace): array
+    public function day(string $date, array $times, int $lateGrace, ?Shift $shift = null): array
     {
-        $start = CarbonImmutable::parse($date.' '.$this->setting('attendance.shift_start'));
-        $end = CarbonImmutable::parse($date.' '.$this->setting('attendance.shift_end'));
+        $start = CarbonImmutable::parse($date.' '.($shift !== null ? $shift->start_time : $this->setting('attendance.shift_start')));
+        $end = CarbonImmutable::parse($date.' '.($shift !== null ? $shift->end_time : $this->setting('attendance.shift_end')));
+        if ($shift?->isOvernight()) {
+            $end = $end->addDay();
+        }
+        // The shift's own grace, else the payroll policy's.
+        $lateGrace = $shift !== null && $shift->late_grace_minutes > 0 ? $shift->late_grace_minutes : $lateGrace;
+        $earlyGrace = $shift !== null ? $shift->early_grace_minutes : (int) $this->setting('attendance.early_grace_minutes');
+        $overtimeAfter = $shift !== null ? $shift->overtime_after_minutes : (int) $this->setting('attendance.overtime_after_minutes');
         $in = $times[0];
         $out = count($times) > 1 ? $times[count($times) - 1] : null;
         $late = max(0, (int) $start->diffInMinutes($in, false));
         $late = $late > $lateGrace ? $late : 0;
         $early = $out ? max(0, (int) $out->diffInMinutes($end, false)) : 0;
-        $early = $early > (int) $this->setting('attendance.early_grace_minutes') ? $early : 0;
+        $early = $early > $earlyGrace ? $early : 0;
         $overtime = $out ? max(0, (int) $end->diffInMinutes($out, false)) : 0;
-        $overtime = $overtime >= max(1, (int) $this->setting('attendance.overtime_after_minutes')) ? $overtime : 0;
+        $overtime = $overtime >= max(1, $overtimeAfter) ? $overtime : 0;
 
         return ['first_in' => $in->format('H:i:s'), 'last_out' => $out?->format('H:i:s'), 'punches' => count($times),
             'worked_minutes' => $out ? (int) $in->diffInMinutes($out) : 0, 'late_minutes' => min(65535, $late), 'early_minutes' => min(65535, $early),
@@ -203,8 +236,9 @@ class AttendanceDevices
 
     /**
      * Puts the month's device attendance into the monthly attendance used by
-     * payroll: days present, late hours and count, overtime hours. Other
-     * fields (leave, rest days…) are kept. Days with a missing punch count as
+     * payroll: working days, days off, days present, absent days (working days not
+     * present and not on leave; payroll deducts them as unpaid), late and early-leave
+     * hours and counts, overtime hours. Leave and rest-day fields are kept. Days with a missing punch count as
      * present but are listed for checking.
      *
      * @return int employees updated
@@ -213,15 +247,27 @@ class AttendanceDevices
     {
         $month = Carbon::parse($month)->startOfMonth();
         $days = AttendanceDay::query()->whereBetween('work_date', [$month->toDateString(), $month->copy()->endOfMonth()->toDateString()])->get()->groupBy('employee_id');
+        $calendar = app(Shifts::class)->monthDays($month);
         $rows = [];
         foreach ($days as $employeeId => $list) {
             $existing = AttendanceSummary::query()->where('employee_id', $employeeId)->whereDate('month', $month)->first();
             $base = $existing ? $existing->only([...AttendanceSummary::FIELDS, 'notes']) : [];
             $late = $list->filter(fn ($d) => $d->late_minutes > 0);
+            $early = $list->filter(fn ($d) => $d->early_minutes > 0);
+            // Absence: working days (less weekly offs and public holidays) not present and not on leave.
+            $present = $list->count();
+            $leave = Decimal::add((string) ($base['paid_leaves'] ?? '0') ?: '0', (string) ($base['unpaid_leaves'] ?? '0') ?: '0');
+            $absent = Decimal::sub((string) $calendar['working'], Decimal::add((string) $present, $leave));
+            $absent = Decimal::isNegative($absent) ? '0' : $absent;
             $rows[(int) $employeeId] = array_merge($base, [
-                'days_present' => (string) $list->count(),
+                'working_days' => (string) $calendar['working'],
+                'days_off' => (string) ($calendar['offs'] + $calendar['holidays']),
+                'days_present' => (string) $present,
+                'absent_days' => Decimal::round($absent, 2),
                 'late_count' => (string) $late->count(),
                 'late_hours' => Decimal::round(Decimal::div((string) $late->sum('late_minutes'), '60', 4), 2),
+                'early_count' => (string) $early->count(),
+                'early_hours' => Decimal::round(Decimal::div((string) $early->sum('early_minutes'), '60', 4), 2),
                 'overtime_hours' => Decimal::round(Decimal::div((string) $list->sum('overtime_minutes'), '60', 4), 2),
             ]);
         }

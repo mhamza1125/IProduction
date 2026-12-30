@@ -3,6 +3,7 @@
 namespace App\Modules\Purchasing\Livewire\Bills;
 
 use App\Modules\Core\Services\DocumentNumber;
+use App\Modules\Finance\Models\GlAccount;
 use App\Modules\Finance\Models\TaxGroup;
 use App\Modules\Finance\Services\TaxEngine;
 use App\Modules\People\Models\Vendor;
@@ -19,7 +20,8 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /**
- * Draft vendor bill for a vendor's posted, not yet billed receipt lines.
+ * Draft vendor bill: a vendor's posted, not yet billed receipt lines, and expense or service
+ * lines charged to an account (rent, repairs, freight) with no goods receipt.
  */
 class Form extends Component
 {
@@ -51,6 +53,9 @@ class Form extends Component
     /** @var array<int, string> goods receipt line id => quantity to bill */
     public array $quantities = [];
 
+    /** @var list<array{gl_account_id: string, description: string, amount: string}> services and expenses with no goods receipt */
+    public array $expenseLines = [];
+
     public function mount(?VendorBill $bill = null): void
     {
         if ($bill?->exists) {
@@ -61,7 +66,8 @@ class Form extends Component
             $this->tax_group_id = $bill->tax_group_id;
             $this->bill_date = $bill->bill_date->format('Y-m-d');
             $this->due_date = $bill->due_date?->format('Y-m-d');
-            $this->quantities = $bill->lines->mapWithKeys(fn ($l) => [$l->goods_receipt_line_id => Decimal::round($l->quantity, 4)])->all();
+            $this->quantities = $bill->lines->whereNotNull('goods_receipt_line_id')->mapWithKeys(fn ($l) => [$l->goods_receipt_line_id => Decimal::round($l->quantity, 4)])->all();
+            $this->expenseLines = $bill->lines->whereNull('goods_receipt_line_id')->map(fn ($l) => ['gl_account_id' => (string) $l->gl_account_id, 'description' => (string) $l->description, 'amount' => (string) $l->amount])->values()->all();
 
             return;
         }
@@ -78,6 +84,17 @@ class Form extends Component
                 }
             }
         }
+    }
+
+    public function addExpenseLine(): void
+    {
+        $this->expenseLines[] = ['gl_account_id' => '', 'description' => '', 'amount' => ''];
+    }
+
+    public function removeExpenseLine(int $i): void
+    {
+        unset($this->expenseLines[$i]);
+        $this->expenseLines = array_values($this->expenseLines);
     }
 
     public function updatedVendorId(): void
@@ -102,6 +119,9 @@ class Form extends Component
             'notes' => ['nullable', 'string', 'max:2000'],
             'tax_group_id' => ['nullable', Rule::exists('tax_groups', 'id')->where('is_active', true)],
             'quantities.*' => ['nullable', 'numeric', 'min:0', 'decimal:0,4'],
+            'expenseLines.*.gl_account_id' => ['nullable', 'integer', Rule::exists('gl_accounts', 'id')->where('is_active', true)->where('is_group', false)->whereIn('type', ['expense', 'cost', 'asset'])],
+            'expenseLines.*.description' => ['nullable', 'string', 'max:255'],
+            'expenseLines.*.amount' => ['nullable', 'numeric', 'decimal:0,2', 'gt:0', 'max:9999999999999999'],
         ], [], ['vendor_invoice_number' => 'vendor invoice number']);
 
         $lines = [];
@@ -124,8 +144,24 @@ class Form extends Component
             $lines[] = ['goods_receipt_line_id' => $grnLine->id, 'item_variant_id' => $grnLine->item_variant_id, 'quantity' => $qty, 'rate' => $grnLine->rate, 'amount' => $amount];
         }
 
+        // Services and expenses: an account and an amount, no goods receipt.
+        foreach ($this->expenseLines as $i => $e) {
+            if ($e['gl_account_id'] === '' && $e['amount'] === '') {
+                continue;
+            }
+            if ($e['gl_account_id'] === '' || ! is_numeric($e['amount'])) {
+                $this->addError("expenseLines.$i.amount", __('Choose the account and enter the amount.'));
+
+                return;
+            }
+            $amount = Decimal::round((string) $e['amount']);
+            $goods = Decimal::add($goods, $amount);
+            $lines[] = ['goods_receipt_line_id' => null, 'item_variant_id' => null, 'gl_account_id' => (int) $e['gl_account_id'],
+                'description' => trim($e['description']) ?: null, 'quantity' => '1', 'rate' => $amount, 'amount' => $amount];
+        }
+
         if ($lines === []) {
-            $this->addError('quantities', __('Bill at least one received line.'));
+            $this->addError('quantities', __('Bill at least one received line or one expense line.'));
 
             return;
         }
@@ -178,6 +214,7 @@ class Form extends Component
             'vendors' => Vendor::query()->orderBy('name')->get()->mapWithKeys(fn ($v) => [$v->id => $v->label()]),
             'openLines' => $open,
             'taxGroups' => TaxGroup::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id'),
+            'expenseAccounts' => GlAccount::query()->postable()->whereIn('type', ['expense', 'cost', 'asset'])->orderBy('code')->get()->mapWithKeys(fn ($a) => [$a->id => "{$a->code} {$a->name}"]),
         ])->title($this->bill ? 'Edit '.$this->bill->number : 'New vendor bill');
     }
 }

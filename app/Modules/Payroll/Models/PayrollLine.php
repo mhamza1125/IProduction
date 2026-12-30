@@ -34,6 +34,10 @@ use Illuminate\Support\Carbon;
  * @property string $pf_employer provident fund, employer's share (X1)
  * @property string $overtime
  * @property string $allowances
+ * @property string $component_earnings allowances from pay components
+ * @property string $component_deductions deductions from pay components
+ * @property string $non_taxable_earnings
+ * @property string $gratuity_accrual
  * @property string $attendance_deduction
  * @property string $calculated_attendance_deduction
  * @property string|null $deduction_override_reason

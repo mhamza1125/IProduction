@@ -13,6 +13,7 @@ use App\Modules\Inventory\Models\StockBalance;
 use App\Modules\Inventory\Models\StockStatus;
 use App\Support\Barcodes\ScanLookup;
 use App\Support\Database\Atomic;
+use App\Support\Documents\DocumentException;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
@@ -128,6 +129,13 @@ class Form extends Component
         }
 
         $adjustment = Atomic::save(function () use ($data) {
+            // Someone may have approved or posted it since this screen opened: lines change only on a draft.
+            if ($this->adjustment !== null) {
+                $current = StockAdjustment::query()->lockForUpdate()->findOrFail($this->adjustment->id);
+                if (! $current->isDraft()) {
+                    throw new DocumentException("{$current->number} is {$current->status} and cannot be edited.");
+                }
+            }
             $adjustment = $this->adjustment ?? new StockAdjustment([
                 'number' => app(DocumentNumber::class)->next('stock_adjustment', Carbon::parse($data['adjustment_date'])),
                 'created_by' => auth()->id(),

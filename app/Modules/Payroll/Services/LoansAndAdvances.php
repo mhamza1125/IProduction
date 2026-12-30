@@ -78,7 +78,7 @@ class LoansAndAdvances
     {
         return $this->workflow->post($loan, function (EmployeeLoan $l) {
             $money = $l->moneyAccount()->firstOrFail();
-            $this->accounts->assertCanPay($money, $l->amount);
+            $this->accounts->assertCanPay($money, $l->amount, $l->loan_date);
             $this->journals->post((new JournalEntry($l->loan_date, base_currency(), "{$l->number} loan to {$l->employee->name}", $l))
                 ->debit('employee_loans', $l->amount, $l->employee)->credit($money, $l->amount));
         }, $overrideReason);
@@ -149,7 +149,7 @@ class LoansAndAdvances
     {
         return $this->workflow->post($advance, function (SalaryAdvance $a) {
             $money = $a->moneyAccount()->firstOrFail();
-            $this->accounts->assertCanPay($money, $a->amount);
+            $this->accounts->assertCanPay($money, $a->amount, $a->advance_date);
             $this->journals->post((new JournalEntry($a->advance_date, base_currency(), "{$a->number} salary advance to {$a->employee->name} for ".$a->salary_month->format('M Y'), $a))
                 ->debit('employee_advances', $a->amount, $a->employee)->credit($money, $a->amount));
         }, $overrideReason);

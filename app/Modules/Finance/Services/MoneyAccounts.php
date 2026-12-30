@@ -6,6 +6,8 @@ use App\Modules\Finance\Models\GlAccount;
 use App\Modules\Finance\Models\MoneyAccount;
 use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
+use App\Support\Format;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
 class MoneyAccounts
@@ -37,9 +39,10 @@ class MoneyAccounts
     }
 
     /**
-     * Throws when paying $amount would take the account below zero, unless overdraft is allowed.
+     * Throws when paying $amount on $date would take the account below zero on that day
+     * or any later day, unless overdraft is allowed. Without a date: today.
      */
-    public function assertCanPay(MoneyAccount $account, string $amount): void
+    public function assertCanPay(MoneyAccount $account, string $amount, ?CarbonInterface $date = null): void
     {
         if ($account->allow_overdraft) {
             return;
@@ -48,11 +51,18 @@ class MoneyAccounts
         // Serialise payments from the same account.
         MoneyAccount::query()->whereKey($account->id)->lockForUpdate()->first();
 
-        $balance = $this->ledgers->moneyBalance($account);
+        $lowest = $this->ledgers->lowestMoneyBalanceFrom($account, $date ?? now());
 
-        if (Decimal::compare($amount, $balance) > 0) {
-            throw new DocumentException("{$account->name} has {$account->currency_code} {$balance}; cannot pay {$amount}.");
+        if (Decimal::compare($amount, $lowest['balance']) > 0) {
+            throw new DocumentException(self::overdraftMessage($account, $lowest['balance'], $lowest['date'], $amount));
         }
+    }
+
+    public static function overdraftMessage(MoneyAccount $account, string $available, string $date, string $amount): string
+    {
+        $on = $date === now()->format('Y-m-d') ? '' : ' on '.Format::date($date);
+
+        return "{$account->name} has {$account->currency_code} ".Decimal::round($available)."{$on}; cannot pay ".Decimal::round($amount).'.';
     }
 
     private function nextChildCode(GlAccount $parent): string

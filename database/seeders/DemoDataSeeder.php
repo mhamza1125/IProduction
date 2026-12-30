@@ -33,23 +33,34 @@ use App\Modules\Finance\Models\DimensionValue;
 use App\Modules\Finance\Models\GlAccount;
 use App\Modules\Finance\Models\MoneyAccount;
 use App\Modules\Finance\Models\Payment;
+use App\Modules\Finance\Services\BankReconciliations;
 use App\Modules\Finance\Services\Budgets;
+use App\Modules\Finance\Services\CashClosings;
+use App\Modules\Finance\Services\Depreciation;
 use App\Modules\Finance\Services\Dimensions;
 use App\Modules\Finance\Services\ExchangeRates;
+use App\Modules\Finance\Services\FxRevaluation;
+use App\Modules\Finance\Services\Ledgers;
 use App\Modules\Finance\Services\MoneyAccounts;
 use App\Modules\Finance\Services\MoneyMovements;
 use App\Modules\Finance\Services\Receipts;
+use App\Modules\Finance\Services\TaxSetup;
 use App\Modules\Inventory\Actions\PostStockAdjustment;
 use App\Modules\Inventory\Models\Location;
 use App\Modules\Inventory\Models\StockAdjustment;
+use App\Modules\Opening\Services\Openings;
 use App\Modules\Payroll\Models\AttendanceDevice;
 use App\Modules\Payroll\Models\BankFileTemplate;
+use App\Modules\Payroll\Models\Holiday;
 use App\Modules\Payroll\Models\LeaveType;
 use App\Modules\Payroll\Models\PayrollLine;
+use App\Modules\Payroll\Models\Shift;
 use App\Modules\Payroll\Services\Attendance;
 use App\Modules\Payroll\Services\AttendanceDevices;
 use App\Modules\Payroll\Services\Leave;
 use App\Modules\Payroll\Services\LoansAndAdvances;
+use App\Modules\Payroll\Services\PayComponents;
+use App\Modules\Payroll\Services\PayrollPolicies;
 use App\Modules\Payroll\Services\Payrolls;
 use App\Modules\Payroll\Services\ProvidentFund;
 use App\Modules\Payroll\Services\Settlements;
@@ -60,12 +71,15 @@ use App\Modules\People\Models\Employee;
 use App\Modules\People\Models\SalaryRevision;
 use App\Modules\People\Models\Vendor;
 use App\Modules\People\Services\SalaryHistory;
+use App\Modules\Production\Actions\PostMaterialProcess;
 use App\Modules\Production\Models\Ptc;
+use App\Modules\Production\Models\Rejection;
 use App\Modules\Production\Models\WageWork;
 use App\Modules\Production\Models\WorkerRate;
 use App\Modules\Production\Services\ContractorJobs;
 use App\Modules\Production\Services\Ptcs;
 use App\Modules\Production\Services\PtcTransactions;
+use App\Modules\Production\Services\Rejections;
 use App\Modules\Production\Services\WageWorks;
 use App\Modules\Production\Services\Worker;
 use App\Modules\Purchasing\Actions\PostGoodsReceipt;
@@ -87,6 +101,7 @@ use App\Modules\Sales\Services\SalesOrders;
 use App\Support\Decimal;
 use App\Support\Documents\Document;
 use App\Support\Documents\DocumentWorkflow;
+use App\Support\Documents\Reversals;
 use App\Support\Printing\Templates\PrintTemplates;
 use App\Support\Regional\PackField;
 use Carbon\Carbon;
@@ -190,8 +205,11 @@ class DemoDataSeeder extends Seeder
             $this->seedProduction();
             $this->seedDeliveries();
             $this->seedFinance();
+            $this->seedPayrollSetup();
             $this->seedPayroll();
             $this->seedExtras();
+            $this->seedStandards();
+            $this->seedRemainingScreens();
         });
 
         $this->command?->info('Demo data loaded. Every demo user has the password: '.self::PASSWORD);
@@ -401,6 +419,12 @@ class DemoDataSeeder extends Seeder
         $this->money['pkr'] = $accounts->create(['name' => 'Meezan Bank '.base_currency(), 'type' => MoneyAccount::BANK, 'currency_code' => base_currency(), 'bank_name' => 'Meezan Bank', 'account_number' => '0000-0000001']);
         $this->money['usd'] = $accounts->create(['name' => 'Meezan Bank USD', 'type' => MoneyAccount::BANK, 'currency_code' => 'USD', 'bank_name' => 'Meezan Bank', 'account_number' => '0000-0000002']);
         $this->money['eur'] = $accounts->create(['name' => 'Meezan Bank EUR', 'type' => MoneyAccount::BANK, 'currency_code' => 'EUR', 'bank_name' => 'Meezan Bank', 'account_number' => '0000-0000003']);
+
+        // Exchange rates (P8): foreign documents are recorded at the rate on their date (FX accounting is on).
+        foreach (['USD' => ['279.10', '279.50'], 'EUR' => ['301.40', '302.10'], 'GBP' => ['354.80', '355.40'], 'AED' => ['75.90', '76.10']] as $currency => [$september, $november]) {
+            app(ExchangeRates::class)->set($currency, Carbon::parse('2026-08-01'), $september);
+            app(ExchangeRates::class)->set($currency, Carbon::parse('2026-11-01'), $november);
+        }
 
         $moves = app(MoneyMovements::class);
         $moves->postVoucher($this->approve($moves->saveVoucher(null, ['voucher_date' => '2026-09-01', 'description' => 'Owner capital introduced'], [
@@ -716,7 +740,14 @@ class DemoDataSeeder extends Seeder
             $moves->postExpense($this->approve($moves->saveExpense(null, ['expense_date' => $date, 'expense_account_id' => $rent, 'money_account_id' => $this->money['pkr']->id, 'amount' => '150000'])));
         }
 
-        $power = $moves->postExpense($this->approve($moves->saveExpense(null, ['expense_date' => '2026-10-10', 'expense_account_id' => GlAccount::system('utilities')->id, 'vendor_id' => $this->vendors['utility']->id, 'amount' => '48500'])));
+        // The electricity bill: a vendor bill with an expense line (no goods receipt).
+        $power = VendorBill::query()->create([
+            'number' => $this->numbers->next('vendor_bill', Carbon::parse('2026-10-10')), 'vendor_id' => $this->vendors['utility']->id, 'vendor_invoice_number' => 'LESCO-OCT-26',
+            'bill_date' => '2026-10-10', 'goods_amount' => '48500', 'tax_amount' => '0', 'charges_amount' => '0', 'deductions_amount' => '0', 'total' => '48500',
+        ]);
+        $power->lines()->create(['gl_account_id' => GlAccount::system('utilities')->id, 'description' => 'Electricity, October', 'quantity' => '1', 'rate' => '48500', 'amount' => '48500']);
+        $this->approve($power);
+        $power = app(PostVendorBill::class)($power)->fresh();
         $this->pay('vendor', $this->vendors['utility'], '2026-10-22', '48500', 'cash', [['allocatable' => $power, 'amount' => '48500']]);
         $moves->saveExpense(null, ['expense_date' => '2026-11-09', 'expense_account_id' => GlAccount::system('other_expenses')->id, 'money_account_id' => $this->money['cash']->id, 'amount' => '7500']);
 
@@ -735,6 +766,136 @@ class DemoDataSeeder extends Seeder
         $adjustment->lines()->create(['item_variant_id' => $this->variants['leather']->id, 'stage_id' => null, 'status' => 'available', 'location_id' => Location::mainStore()->id, 'lot_id' => null, 'quantity' => '-2', 'unit_cost' => null]);
         $this->approve($adjustment);
         app(PostStockAdjustment::class)($adjustment);
+    }
+
+    /**
+     * Pay setup (allowance and deduction types, shifts, holidays) and the gratuity accrual,
+     * before the October payroll so the posted run shows them.
+     */
+    private function seedPayrollSetup(): void
+    {
+        $components = app(PayComponents::class);
+        $house = $components->saveComponent(null, ['name' => 'House rent', 'kind' => 'earning', 'calc' => 'percent', 'value' => '10', 'taxable' => true]);
+        $conveyance = $components->saveComponent(null, ['name' => 'Conveyance', 'kind' => 'earning', 'calc' => 'fixed', 'value' => '3000', 'taxable' => false]);
+        $canteen = $components->saveComponent(null, ['name' => 'Canteen', 'kind' => 'deduction', 'calc' => 'fixed', 'value' => '1000', 'taxable' => true]);
+        $components->assign($this->employees['supervisor'], $house, Carbon::parse('2026-10-01'));
+        $components->assign($this->employees['clerk'], $conveyance, Carbon::parse('2026-10-01'));
+        $components->assign($this->employees['cutter'], $canteen, Carbon::parse('2026-11-01'));
+
+        $night = Shift::query()->create(['name' => 'Night', 'start_time' => '22:00', 'end_time' => '06:00', 'late_grace_minutes' => 10, 'early_grace_minutes' => 10, 'overtime_after_minutes' => 30, 'is_active' => true]);
+        Shift::query()->create(['name' => 'Morning', 'start_time' => '07:00', 'end_time' => '15:00', 'late_grace_minutes' => 5, 'early_grace_minutes' => 5, 'overtime_after_minutes' => 30, 'is_active' => true]);
+        $this->employees['storekeeper']->forceFill(['shift_id' => $night->id])->save();
+        DB::table('department_shifts')->insert(['department_id' => Lookup::query()->where('type', 'department')->where('name', 'Production')->value('id'),
+            'shift_id' => Shift::query()->where('name', 'Morning')->value('id'), 'created_at' => now(), 'updated_at' => now()]);
+        foreach (['2026-11-09' => 'Iqbal Day', '2026-12-25' => 'Quaid-e-Azam Day'] as $date => $name) {
+            Holiday::query()->create(['holiday_date' => $date, 'name' => $name]);
+        }
+
+        app(Settings::class)->setMany(['payroll.gratuity_enabled' => true, 'payroll.gratuity_accrual' => true]);
+    }
+
+    /**
+     * Standardization features (docs/STANDARDIZATION.md): a receipt from other sources over
+     * several lines, a reversed voucher, and October's cash counted and closed.
+     */
+    private function seedStandards(): void
+    {
+        $moves = app(MoneyMovements::class);
+        $moves->postVoucher($this->approve($moves->saveVoucher(null, ['voucher_date' => '2026-11-14', 'description' => 'Scrap leather sold and a damage claim recovered'], [
+            ['account' => 'money:'.$this->money['cash']->id, 'debit' => '12500'],
+            ['account' => 'gl:'.GlAccount::system('sales_rejected')->id, 'credit' => '12000', 'memo' => 'Scrap leather offcuts'],
+            ['account' => 'gl:'.GlAccount::system('damage_recoveries')->id, 'credit' => '500', 'memo' => 'Transport damage claim'],
+        ])));
+
+        $mistake = $moves->postVoucher($this->approve($moves->saveVoucher(null, ['voucher_date' => '2026-11-15', 'description' => 'Utilities booked to rent by mistake'], [
+            ['account' => 'gl:'.GlAccount::system('utilities')->id, 'debit' => '2000'], ['account' => 'gl:'.GlAccount::system('rent')->id, 'credit' => '2000'],
+        ])));
+        app(Reversals::class)->reverse($mistake, Carbon::parse('2026-11-16'), 'Booked twice');
+
+        // October's cash count: counted by the accountant, closed by the manager.
+        $closings = app(CashClosings::class);
+        $count = $closings->count($this->money['cash'], Carbon::parse('2026-10-01'), Decimal::sub(app(Ledgers::class)->moneyBalance($this->money['cash'], Carbon::parse('2026-10-31')), '250'), 'One note short');
+        $this->asApprover(fn () => $closings->close($count));
+    }
+
+    /**
+     * The screens the earlier sections left empty: tax codes, a payroll policy, a leave adjustment,
+     * a rejection decision, a material process, a depreciating asset, a currency revaluation, a bank
+     * statement matched to the books, a label template, a note, and a draft opening batch.
+     */
+    private function seedRemainingScreens(): void
+    {
+        // Taxes (Finance › Taxes): the country pack's codes, groups and rules, ready to use.
+        app(TaxSetup::class)->loadPackDefaults();
+
+        // A payroll policy for the piece-rate workers (Payroll › Policies).
+        app(PayrollPolicies::class)->save(null, ['name' => 'Piece-rate stitchers', 'is_active' => true, 'overtime_multiplier' => '1.5', 'deduct_late_hours' => false],
+            [$this->employees['stitcher']->id, $this->employees['stitcher2']->id]);
+
+        // Two extra days of annual leave for the clerk (Payroll › Leave › Adjustments).
+        $leave = app(Leave::class);
+        $leave->adjust($this->employees['clerk'], LeaveType::query()->where('code', 'AL')->firstOrFail(), $leave->yearOf(Carbon::parse('2026-11-01')), '2', 'Long service award');
+
+        // A decision on a rejection from the delivery return: scrapped (Production › Rejections).
+        $rejection = Rejection::query()->where('status', 'open')->oldest('id')->first();
+        if ($rejection !== null) {
+            $rejections = app(Rejections::class);
+            $rejections->post($this->approve($rejections->decide($rejection, ['decision' => 'scrap', 'quantity' => '1', 'reason' => 'Stitching beyond repair', 'decision_date' => '2026-11-20'])));
+        }
+
+        // Material processing (Production › Material Processing): leather cut into panels by the cutter.
+        $process = app(PostMaterialProcess::class);
+        $cut = $process->save(null, ['process_date' => '2026-11-12', 'process_name' => 'Cut leather into football panels', 'worker_type' => 'employee',
+            'employee_id' => $this->employees['cutter']->id, 'labor_cost' => '1200', 'recoverable_value' => '0'],
+            [['item_variant_id' => $this->variants['leather']->id, 'quantity' => '4']],
+            [['item_variant_id' => $this->variants['panel']->id, 'expected_qty' => '130', 'quantity' => '126']],
+            [['quantity' => '0.2', 'loss_type' => 'wastage', 'reason' => 'Edges and offcuts']]);
+        $process($this->approve($cut));
+
+        // A cutting table bought in July, with August to November depreciation posted (Finance › Assets).
+        Asset::query()->create(['code' => $this->numbers->next('asset'), 'name' => 'Leather cutting table', 'category' => 'Furniture and fittings',
+            'purchase_date' => '2026-07-15', 'value' => '180000', 'salvage_value' => '0', 'useful_life_months' => 60, 'depreciation_start' => '2026-08-01',
+            'location' => 'Cutting hall', 'status' => 'in_use']);
+        foreach (['2026-08-01', '2026-09-01', '2026-10-01', '2026-11-01'] as $month) {
+            app(Depreciation::class)->run(Carbon::parse($month));
+        }
+
+        // October's foreign balances revalued at the month-end rate (Finance › Month-end).
+        app(FxRevaluation::class)->run(Carbon::parse('2026-10-31'));
+
+        // The bank's October statement, imported and matched to the books where amounts agree; the bank
+        // charge is in the statement only, waiting to be booked (Finance › Bank Reconciliation).
+        $bank = $this->money['pkr'];
+        $recs = app(BankReconciliations::class);
+        $recs->saveMapping($bank, ['date' => 'Date', 'description' => 'Narration', 'reference' => 'Ref', 'debit' => 'Withdrawal', 'credit' => 'Deposit', 'balance' => 'Balance'], 'Y-m-d');
+        $file = tempnam(sys_get_temp_dir(), 'demo-stm').'.csv';
+        $out = fopen($file, 'w');
+        fputcsv($out, ['Date', 'Narration', 'Ref', 'Withdrawal', 'Deposit', 'Balance']);
+        foreach ($recs->openBookLines($bank)->filter(fn ($l) => $l->line_date->format('Y-m') === '2026-10')->take(6) as $line) {
+            fputcsv($out, [$line->line_date->toDateString(), $line->memo ?? 'Transaction', '', Decimal::isZero((string) $line->credit) ? '' : (string) $line->credit, Decimal::isZero((string) $line->debit) ? '' : (string) $line->debit, '']);
+        }
+        fputcsv($out, ['2026-10-31', 'Bank charges October', 'CHG', '850.00', '', '']);
+        fclose($out);
+        $recs->import($bank, $file, 'meezan-october-2026.csv');
+        @unlink($file);
+        $recs->autoMatch($bank);
+
+        // A shelf label for item variants (Settings › Labels).
+        DB::table('label_templates')->insert(['name' => 'Shelf label 50 × 25', 'entity' => 'variant', 'layout' => 'roll', 'width_mm' => '50', 'height_mm' => '25',
+            'per_row' => 3, 'barcode' => 'code128', 'fields' => json_encode(['sku', 'name', 'barcode']), 'is_active' => true, 'created_at' => now(), 'updated_at' => now()]);
+
+        // A note on the first sales order (the notes panel on every document).
+        $order = SalesOrder::query()->oldest('id')->first();
+        $order?->notes()->create(['body' => 'Buyer asked for the shipping marks to show the PO number on every carton.', 'user_id' => auth()->id()]);
+
+        // A draft opening batch, validated but not posted (Opening › Opening Balances), to show the go-live import.
+        $file = tempnam(sys_get_temp_dir(), 'demo-opening').'.csv';
+        $out = fopen($file, 'w');
+        fputcsv($out, ['customer_code', 'side', 'amount', 'reference', 'currency']);
+        fputcsv($out, [$this->customers['lahore']->code, 'debit', '125000.00', 'Open invoices brought forward', $this->customers['lahore']->currency_code]);
+        fclose($out);
+        app(Openings::class)->import('customer_balances', $file, 'customer-balances-example.csv', '2026-06-30', 'Example only: not posted');
+        @unlink($file);
     }
 
     private function seedPayroll(): void
@@ -796,11 +957,6 @@ class DemoDataSeeder extends Seeder
             [['item_variant_id' => $this->variants['football']->id, 'quantity' => '2000', 'unit_price' => '7.20'], ['item_variant_id' => $this->variants['keeper']->id, 'quantity' => '500', 'unit_price' => '9.50']]));
         $quotes->save(null, ['customer_id' => $this->customers['gulf']->id, 'quote_date' => '2026-11-20', 'valid_until' => '2027-01-15'],
             [['item_variant_id' => $this->variants['football']->id, 'quantity' => '1000', 'unit_price' => '7.00']]);
-
-        // Reference exchange rates (P8); FX accounting itself stays off.
-        foreach (['USD' => '279.50', 'EUR' => '302.10', 'GBP' => '355.40', 'AED' => '76.10'] as $currency => $rate) {
-            app(ExchangeRates::class)->set($currency, $date('2026-11-01'), $rate);
-        }
 
         // Cost centres (P11).
         $dimension = Dimension::query()->create(['slot' => 1, 'name' => 'Department', 'is_active' => true]);

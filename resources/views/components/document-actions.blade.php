@@ -34,15 +34,20 @@
     @if (! $document->isPosted() && ! $document->isCancelled() && $user->can("$key.cancel"))
         <x-button variant="ghost" x-on:click="ask = 'cancel'">{{ __('Cancel document') }}</x-button>
     @endif
+    @if (app(\App\Support\Documents\Reversals::class)->canReverse($document) && $user->can("$key.reverse"))
+        <x-button variant="ghost" x-on:click="ask = 'reverse'">{{ __('Reverse') }}</x-button>
+    @endif
     @if ($printRoute && $user->can("$key.print"))
         <x-print-button :url="$printRoute" :type="$document->documentType()" />
     @endif
 
     <div x-show="ask" x-cloak class="mt-2 flex w-full flex-wrap items-end gap-2 rounded-md bg-sunken p-3">
+        <div x-show="ask === 'reverse'"><x-date-input :label="__('Reversal date')" wire:model="reverseDate" /></div>
         <x-input :label="__('Reason')" wire:model="actionReason" class="min-w-64 flex-1" />
         <x-button x-show="ask === 'cancel'" variant="danger" wire:click="cancelDocument" x-on:click="ask = null">{{ __('Cancel document') }}</x-button>
         <x-button x-show="ask === 'draft'" wire:click="returnDocumentToDraft" x-on:click="ask = null">{{ __('Return to draft') }}</x-button>
         <x-button x-show="ask === 'post'" wire:click="postDocumentAction" x-on:click="ask = null">{{ __('Override lock and post') }}</x-button>
+        <x-button x-show="ask === 'reverse'" variant="danger" wire:click="reverseDocument" x-on:click="ask = null">{{ __('Reverse document') }}</x-button>
         <x-button variant="ghost" x-on:click="ask = null">{{ __('Close') }}</x-button>
     </div>
 </div>

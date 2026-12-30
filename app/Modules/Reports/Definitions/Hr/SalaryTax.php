@@ -36,7 +36,7 @@ class SalaryTax extends Report
 
     public function filters(): array
     {
-        return $this->dateRange(now()->startOfYear()->toDateString(), now()->endOfMonth()->toDateString());
+        return $this->dateRange($this->fiscalYearStart(), now()->endOfMonth()->toDateString());
     }
 
     public function columns(): array

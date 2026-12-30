@@ -36,12 +36,12 @@ class Index extends DocumentList
 
     protected function title(): string
     {
-        return 'Journal vouchers';
+        return 'Journal and other vouchers';
     }
 
     protected function description(): string
     {
-        return 'Manual balanced debit and credit entries for adjustments and charges.';
+        return 'Balanced entries over several lines: adjustments (JV), and receipts or payments from any source. A voucher with a cash or bank line posts as a CRV, BRV, CPV or BPV.';
     }
 
     protected function showRoute(): string
@@ -71,5 +71,10 @@ class Index extends DocumentList
     protected function rightAligned(): array
     {
         return ['Total'];
+    }
+
+    protected function headerPartial(): ?string
+    {
+        return 'finance::partials.voucher-tabs';
     }
 }

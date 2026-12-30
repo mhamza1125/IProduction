@@ -79,7 +79,8 @@ it('adds freight to the cost of the goods, by value, payable to the transporter'
         ->and($doc->allocations()->sum('to_stock'))->toEqual(400)
         ->and($this->ledgers->accountBalance(GlAccount::system('inventory')))->toBe('4400.00')
         ->and($this->ledgers->partyBalance($this->transporter))->toBe('-400.00')
-        ->and($this->ledgers->partyBalance($this->vendor))->toBe('-4000.00');
+        // The goods themselves wait in GRNI for the vendor's bill.
+        ->and($this->ledgers->accountBalance(GlAccount::system('grni')))->toBe('-4000.00');
 
     // It is payable: a payment to the transporter settles it.
     $cash = MoneyAccount::cashBook();

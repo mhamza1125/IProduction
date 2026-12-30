@@ -57,6 +57,36 @@ final class JournalEntry
         return $this;
     }
 
+    /**
+     * Lets this journal take a cash or bank account below zero. Only for entries that record
+     * what the bank already did (a bounced cheque, a bank statement line); payments never use it.
+     */
+    public bool $allowOverdraft = false;
+
+    /** Voucher type (CPV, BPV, CRV, BRV, CV, JV) when not derived from the lines, and a number to share. */
+    public ?string $voucherType = null;
+
+    public ?string $voucherNumber = null;
+
+    /** A year-end closing entry (left out of the profit and loss). */
+    public bool $closing = false;
+
+    /** Posts as this voucher type, optionally under a number already given (the second journal of a conversion). */
+    public function asVoucher(string $type, ?string $number = null): self
+    {
+        $this->voucherType = $type;
+        $this->voucherNumber = $number;
+
+        return $this;
+    }
+
+    public function allowOverdraft(): self
+    {
+        $this->allowOverdraft = true;
+
+        return $this;
+    }
+
     public function withRate(?string $rate): self
     {
         $this->rate = $rate === null || $rate === '' ? null : $rate;

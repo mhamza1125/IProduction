@@ -36,12 +36,12 @@ class Index extends DocumentList
 
     protected function title(): string
     {
-        return 'Expenses';
+        return 'Expense bills';
     }
 
     protected function description(): string
     {
-        return 'Expenses paid now from cash or bank, or recorded as payable to a vendor.';
+        return 'Expense bills saved before vendor bills took expense lines. New bills for services and expenses are vendor bills (Purchasing › Vendor Bills, expense lines); expenses paid on the spot are payments to an expense head.';
     }
 
     protected function showRoute(): string
@@ -51,7 +51,8 @@ class Index extends DocumentList
 
     protected function createRoute(): ?string
     {
-        return 'finance.expenses.create';
+        // New bills for services and expenses are vendor bills with expense lines (Purchasing).
+        return modules()->enabled('purchasing') ? null : 'finance.expenses.create';
     }
 
     protected function statuses(): array
@@ -72,5 +73,10 @@ class Index extends DocumentList
     protected function rightAligned(): array
     {
         return ['Amount'];
+    }
+
+    protected function headerPartial(): ?string
+    {
+        return 'finance::partials.voucher-tabs';
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Modules\Finance\Livewire\Ledgers;
 
 use App\Modules\Core\Models\Currency;
+use App\Modules\Core\Services\FiscalYear;
 use App\Modules\Finance\Models\GlAccount;
 use App\Modules\Finance\Models\JournalLine;
 use App\Modules\Finance\Models\MoneyAccount;
@@ -43,6 +44,17 @@ class Index extends Component
 
     #[Url(except: '')]
     public string $currency = ''; // the base currency until chosen (see boot)
+
+    /**
+     * A ledger opened without dates starts at the fiscal year's first day; everything earlier is the
+     * opening balance row, so a long history is not loaded in full.
+     */
+    public function mount(): void
+    {
+        if ($this->dateFrom === '' && $this->dateTo === '') {
+            $this->dateFrom = app(FiscalYear::class)->start(now())->toDateString();
+        }
+    }
 
     /** Starts on the base currency (a property default cannot read settings). */
     public function boot(): void

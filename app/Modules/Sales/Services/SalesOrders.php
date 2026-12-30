@@ -136,6 +136,7 @@ class SalesOrders
         if (trim($reason) === '') {
             throw new DocumentException('A reason is required.');
         }
+        $this->assertNoPendingDeliveries($order);
 
         DB::transaction(function () use ($order, $reason) {
             $this->releaseAll($order, "Order cancelled: {$reason}");
@@ -184,6 +185,23 @@ class SalesOrders
     }
 
     /**
+     * A delivery still being prepared (draft, allocated or packed) would dispatch goods against a
+     * cancelled or closed order: it must be dispatched or cancelled first.
+     */
+    private function assertNoPendingDeliveries(SalesOrder $order): void
+    {
+        if (! modules()->enabled('delivery')) {
+            return;
+        }
+        $numbers = DB::table('delivery_lines as dl')->join('deliveries as d', 'd.id', '=', 'dl.delivery_id')
+            ->whereIn('dl.sales_order_line_id', $order->lines()->pluck('id'))->whereIn('d.status', ['draft', 'allocated', 'packed'])
+            ->distinct()->pluck('d.number');
+        if ($numbers->isNotEmpty()) {
+            throw new DocumentException("{$order->number} has deliveries in progress ({$numbers->implode(', ')}). Dispatch or cancel them first.");
+        }
+    }
+
+    /**
      * Closes everything not yet delivered.
      */
     public function close(SalesOrder $order, string $reason): void
@@ -197,6 +215,7 @@ class SalesOrders
             if (! $locked->isOpen()) {
                 throw new DocumentException("{$locked->number} is not open.");
             }
+            $this->assertNoPendingDeliveries($locked);
 
             foreach ($locked->lines()->lockForUpdate()->get() as $line) {
                 $line->update(['closed_qty' => Decimal::add($line->closed_qty, $line->remaining(), 4)]);

@@ -104,9 +104,11 @@ it('renders every report, prints and exports them', function () {
 it('builds a trial balance that balances in each currency', function () {
     $report = app(Reports::class)->find('trial-balance');
     foreach (['PKR', 'USD'] as $currency) {
-        $rows = $report->rows(['to' => '2026-12-31', 'currency' => $currency]);
-        $t = $report->totals($rows);
-        expect($t['debit'][''])->toBe($t['credit'][''])->and($rows)->not->toBeEmpty();
+        $rows = $report->rows(['from' => '2026-01-01', 'to' => '2026-12-31', 'currency' => $currency]);
+        $t = $rows->firstWhere('account', 'Total');
+        // Opening, period and closing debits and credits agree.
+        expect($t['closing_dr'])->toBe($t['closing_cr'])->and($t['period_dr'])->toBe($t['period_cr'])->and($t['opening_dr'])->toBe($t['opening_cr'])
+            ->and($rows->count())->toBeGreaterThan(1);
     }
 });
 

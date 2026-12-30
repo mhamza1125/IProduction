@@ -40,7 +40,7 @@ class PayHistory extends Report
 
     public function filters(): array
     {
-        return [...$this->dateRange(now()->startOfYear()->toDateString(), now()->endOfYear()->toDateString()),
+        return [...$this->dateRange($this->fiscalYearStart(), $this->fiscalYearEnd()),
             new Filter('department', 'Department', options: DB::table('lookups')->where('type', 'department')->orderBy('name')->pluck('name', 'id')->all())];
     }
 

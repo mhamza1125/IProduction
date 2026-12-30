@@ -38,6 +38,7 @@ class PostPurchaseReturn
             }
 
             $total = '0';
+            $fromGrni = '0';
             foreach ($lines as $line) {
                 $grnLine = GoodsReceiptLine::query()->lockForUpdate()->findOrFail($line->goods_receipt_line_id);
 
@@ -52,7 +53,14 @@ class PostPurchaseReturn
                 );
 
                 $total = Decimal::add($total, $line->amount);
-                $grnLine->forceFill(['returned_qty' => Decimal::add($grnLine->returned_qty, $line->quantity, Decimal::QUANTITY)])->save();
+                $fill = ['returned_qty' => Decimal::add($grnLine->returned_qty, $line->quantity, Decimal::QUANTITY)];
+                // Goods not billed yet come off GRNI; once billed, the vendor owes us (Accounts Payable).
+                if ($grnLine->grni_open !== null && Decimal::compare((string) $grnLine->grni_open, '0') > 0) {
+                    $take = Decimal::compare((string) $line->amount, (string) $grnLine->grni_open) > 0 ? (string) $grnLine->grni_open : (string) $line->amount;
+                    $fill['grni_open'] = Decimal::sub((string) $grnLine->grni_open, $take);
+                    $fromGrni = Decimal::add($fromGrni, $take);
+                }
+                $grnLine->forceFill($fill)->save();
 
                 $poLine = PurchaseOrderLine::query()->lockForUpdate()->findOrFail($grnLine->purchase_order_line_id);
                 $orderQty = Decimal::div($line->quantity, $poLine->unit_factor, Decimal::QUANTITY);
@@ -65,11 +73,15 @@ class PostPurchaseReturn
 
             $doc->forceFill(['total' => $total])->save();
 
-            $this->journals->post(
-                (new JournalEntry($doc->return_date, base_currency(), "{$doc->number} purchase return", $doc))
-                    ->debit('accounts_payable', $total, $doc->vendor)
-                    ->credit('inventory', $total),
-            );
+            $fromPayable = Decimal::sub($total, $fromGrni);
+            $entry = (new JournalEntry($doc->return_date, base_currency(), "{$doc->number} purchase return", $doc))->credit('inventory', $total);
+            if (Decimal::compare($fromGrni, '0') > 0) {
+                $entry->debit('grni', $fromGrni, null, 'Returned before billing');
+            }
+            if (Decimal::compare($fromPayable, '0') > 0) {
+                $entry->debit('accounts_payable', $fromPayable, $doc->vendor);
+            }
+            $this->journals->post($entry);
 
             if ($doc->replacement_required) {
                 $order = PurchaseOrder::query()->lockForUpdate()->findOrFail($doc->receipt->purchase_order_id);

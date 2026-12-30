@@ -26,7 +26,7 @@
                         @foreach ($lines as $i => $line)
                             <tr wire:key="sol-{{ $i }}-{{ $line['id'] ?? 'n' }}" class="align-top">
                                 <td class="px-3 py-2">
-                                    <select wire:model.live="lines.{{ $i }}.item_variant_id" x-on:change="$fillLineDefault($event, 'Unit price')" aria-label="{{ __('Item') }}" class="w-80 rounded-md border-0 py-1.5 text-sm ring-1 ring-line-strong bg-surface">
+                                    <select wire:model="lines.{{ $i }}.item_variant_id" x-on:change="$fillLineDefault($event, 'Unit price')" aria-label="{{ __('Item') }}" class="w-80 rounded-md border-0 py-1.5 text-sm ring-1 ring-line-strong bg-surface">
                                         <option value="">{{ __('Choose…') }}</option>@foreach ($variants as $variant)<option value="{{ $variant->id }}" data-default="{{ $prices[$variant->id] ?? '' }}">{{ $variant->fullLabel() }}</option>@endforeach
                                     </select>
                                     @error("lines.$i.item_variant_id") <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror

@@ -84,7 +84,7 @@ class Show extends Component
     public function issue(ContractorJobs $jobs): void
     {
         $this->authorize('contractor_jobs.post');
-        $this->validate(['issue_variant_id' => ['required', 'exists:item_variants,id'], 'issue_qty' => ['required', 'numeric', 'gt:0'], 'date' => ['required', 'date']]);
+        $this->validate(['issue_variant_id' => ['required', 'exists:item_variants,id'], 'issue_qty' => ['required', 'numeric', 'decimal:0,4', 'gt:0', 'max:99999999999999'], 'date' => ['required', 'date']]);
         if ($this->attempt(fn () => $jobs->issueMaterial($this->job, (int) $this->issue_variant_id, (string) $this->issue_qty, Carbon::parse($this->date)), 'Material issued to the contractor.')) {
             $this->reset('issue_qty');
         }
