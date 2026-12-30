@@ -25,6 +25,7 @@ class PtcCost extends Model
         'stock_in' => 'Stock entered',
         'wage' => 'Wage work',
         'contractor' => 'Contractor',
+        'commission' => 'Contractor commission',
         'rework' => 'Rework',
         'transfer_in' => 'Moved in',
         'transfer_out' => 'Moved out',

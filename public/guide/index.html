@@ -661,10 +661,10 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
             <tr><td class="menu">Contractor Jobs</td><td>Send work to an outside workshop: issue materials, receive finished pieces, and reconcile what was issued against what was used, returned, wasted or still held.</td></tr>
             <tr><td class="menu">Material Processing</td><td>Turn one material into others (for example cutting hides into panels), recording inputs, outputs and losses. Shows the yield.</td></tr>
             <tr><td class="menu">Rejections</td><td>Decide what happens to rejected pieces (rework, scrap, sell), with the reason and who was responsible.</td></tr>
-            <tr><td class="menu">Piece Work</td><td>See and approve pieces done by wage workers and contractors. Nothing is owed until another user approves it.</td></tr>
-            <tr><td class="menu">Worker Rates</td><td>Give a worker their own rate per piece for a stage (optionally one item), from a date.</td></tr>
+            <tr><td class="menu">Piece Work</td><td>See and approve pieces done by wage workers, contractors and makers, with each entry's rate (and a contractor's commission). Nothing is owed until another user approves it.</td></tr>
+            <tr><td class="menu">Worker Rates</td><td>Give a worker their own rate per piece for a stage (optionally one item), from a date; for a contractor, also their own commission per piece.</td></tr>
           </tbody></table></div>
-<div class="note"><b>How piece rates are chosen.</b> The worker's own rate for that stage and item, else their rate for the stage, else the stage rate on the PTC. The newest active rate on the work date wins. The rate used is stored with the work, so later rate changes never alter past pay. Rates and amounts are visible only with the salary permission.</div>
+<div class="note"><b>How piece rates are chosen.</b> The worker's own rate for that stage and item, else their rate for the stage, else the stage's standard rate on the PTC: the wage rate for an employee, the contractor rate plus commission for a contractor, the maker rate for a maker. The newest active rate on the work date wins. The rate used (and any commission) is stored with the work, so later rate changes never alter past pay. Rates and amounts are visible only with the salary permission.</div>
 </div><div class="shots">
 <figure><img decoding="async" src="img/production.webp" width="1280" height="1200" loading="lazy" alt="Contractor job CJ-26-0001 with output received, accepted and rejected, an issue material form, a receive output form and a material reconciliation table."><figcaption>A contractor job: what came back, and the material still held by the workshop.</figcaption></figure>
 </div></div>
@@ -691,7 +691,7 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
             <tr><td class="menu">Items</td><td>Raw materials, components and finished goods: type, category, units, prices, tax, minimum stock, lot tracking, HS code and origin for export, and an image. Mark whether you buy, make or sell it.</td></tr>
             <tr><td class="menu">Variants</td><td>Each sellable or stockable version of an item (for example a glove in 10oz, 12oz, 16oz), with its own SKU, barcode and price.</td></tr>
             <tr><td class="menu">Attributes</td><td>Size, weight, colour and so on. On an item, <b>Attributes &amp; combinations</b> → <b>Generate variants</b> creates the combinations; remove the ones you don't use.</td></tr>
-            <tr><td class="menu">Routes</td><td>The stages an item goes through, with who does each (employee or contractor), wage and contractor rates, machine, and optional stages.</td></tr>
+            <tr><td class="menu">Routes</td><td>The stages an item goes through, with the standard piece rates for each kind of worker: <b>Wage rate</b> (employees), <b>Contractor rate</b> plus <b>Commission</b> (contractors), and <b>Maker rate</b> (makers); the machine, and optional stages. Who actually does a stage is chosen when the work is received, and that person's rate is used.</td></tr>
             <tr><td class="menu">BOMs</td><td>The materials and quantities for one piece. BOMs are versioned and must be approved before use. Where sizes or other variants use different amounts, the <b>Variant quantities</b> grid shows one column per size (or per variant): every cell starts with the base quantity, so you type only what differs, mark a component <b>Not used</b> for a column, or <b>Copy</b> one column into another. Changes that swap a component (red thread for Red) go in <b>Variant overrides</b>.</td></tr>
           </tbody></table></div>
 </div><div class="shots">
@@ -735,7 +735,7 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
             <tr><td class="menu">Loans, Salary Advances</td><td>Money lent to employees, recovered through payroll in installments. One paid by mistake can be reversed until payroll starts recovering it.</td></tr>
             <tr><td class="menu">Final Settlements</td><td>Settle an employee who is leaving: last days' pay, leave encashment, gratuity, and recovery of loans and advances.</td></tr>
             <tr><td class="menu">Bank File Layouts</td><td>The column layout of your bank's salary transfer file.</td></tr>
-            <tr><td class="menu">Contractors</td><td>Outside workshops and contract workers, with their work types.</td></tr>
+            <tr><td class="menu">Contractors</td><td>Contractors and makers, with their work types. A <b>contractor</b> leads a team and is paid a labour rate plus a commission per piece, together as one amount; both count in the product's cost. A <b>maker</b> is an outside workshop paid its own rate, without commission. Both work on your material and are paid through Contractor Payable.</td></tr>
           </tbody></table></div>
 </div><div class="shots">
 <figure><img decoding="async" src="img/hr.webp" width="1280" height="1100" loading="lazy" alt="Employee Tariq Mehmood with details, bank account, pay history table and a Record a change form."><figcaption>An employee's page with <b>Pay history</b>. Salary figures need the salary permission.</figcaption></figure>

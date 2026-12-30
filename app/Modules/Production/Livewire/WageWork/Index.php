@@ -96,7 +96,7 @@ class Index extends Component
         $cols = ['Date' => fn (WageWork $w) => Format::date($w->work_date), 'Worker' => fn (WageWork $w) => $w->worker()->name,
             'PTC' => fn (WageWork $w) => $w->ptc?->number, 'Stage' => fn (WageWork $w) => $w->stage?->name, 'Accepted' => 'quantity', 'Rejected' => 'rejected_qty', 'Status' => 'status'];
 
-        return auth()->user()?->can('salary.view') ? $cols + ['Rate' => 'rate', 'Amount' => 'amount'] : $cols;
+        return auth()->user()?->can('salary.view') ? $cols + ['Rate' => 'rate', 'Commission' => fn ($w) => $w->commission_rate === null ? '' : (string) $w->commission_rate, 'Amount' => 'amount'] : $cols;
     }
 
     public function render(): View

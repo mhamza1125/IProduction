@@ -12,6 +12,10 @@
                 <option value="inactive">{{ __('Inactive') }}</option>
                 <option value="">{{ __('All') }}</option>
             </select>
+            <select wire:model.live="kind" aria-label="{{ __('Kind') }}" class="rounded-md border-0 bg-surface py-2 ps-3 pe-8 text-sm ring-1 ring-inset ring-line-strong">
+                <option value="">{{ __('Contractors and makers') }}</option>
+                @foreach (\App\Modules\People\Models\Contractor::KINDS as $k => $label) <option value="{{ $k }}">{{ $label }}</option> @endforeach
+            </select>
         </x-table.toolbar>
 
         <x-table :empty="__('No contractors found.')">
@@ -25,7 +29,7 @@
             @foreach ($contractors as $c)
                 <tr wire:key="c-{{ $c->id }}" class="hover:bg-hover">
                     <x-table.td class="font-mono"><a href="{{ route('people.contractors.show', $c) }}" wire:navigate class="text-link hover:underline">{{ $c->code }}</a></x-table.td>
-                    <x-table.td class="font-medium">{{ $c->name }}</x-table.td>
+                    <x-table.td class="font-medium">{{ $c->name }} @if ($c->isMaker())<x-badge color="blue">{{ __('Maker') }}</x-badge>@endif</x-table.td>
                     <x-table.td>
                         <div class="flex flex-wrap gap-1">
                             @foreach ($c->work_types ?? [] as $type) <x-badge>{{ $type }}</x-badge> @endforeach

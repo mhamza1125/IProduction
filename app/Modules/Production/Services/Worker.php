@@ -41,6 +41,12 @@ final readonly class Worker
         return $this->model instanceof Contractor;
     }
 
+    /** A maker: an outside workshop on its own rate (a contractor with kind "maker"). */
+    public function isMaker(): bool
+    {
+        return $this->model instanceof Contractor && $this->model->isMaker();
+    }
+
     /** Where stock issued to this worker is held. */
     public function location(): Location
     {

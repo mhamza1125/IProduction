@@ -145,7 +145,7 @@ class Ptcs
             foreach ($stages->slice((int) $from, (int) $to - (int) $from + 1)->values() as $i => $rs) {
                 PtcStage::query()->create([
                     'ptc_id' => $ptc->id, 'stage_id' => $rs->stage_id, 'sequence' => $i + 1, 'is_optional' => $rs->is_optional,
-                    'work_type' => $rs->default_work_type, 'wage_rate' => $rs->wage_rate, 'contractor_rate' => $rs->contractor_rate, 'machine' => $rs->machine,
+                    'work_type' => $rs->default_work_type, 'wage_rate' => $rs->wage_rate, 'contractor_rate' => $rs->contractor_rate, 'contractor_commission' => $rs->contractor_commission, 'maker_rate' => $rs->maker_rate, 'machine' => $rs->machine,
                 ]);
             }
 

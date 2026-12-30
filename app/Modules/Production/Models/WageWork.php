@@ -28,7 +28,8 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property string $quantity
  * @property string $rejected_qty
  * @property string $paid_rejected_qty
- * @property string $rate
+ * @property string $rate labour rate per piece
+ * @property string|null $commission_rate contractor commission per piece, part of the product's cost
  * @property string $amount
  * @property string $status
  * @property int|null $journal_id
@@ -50,7 +51,7 @@ class WageWork extends Model
     protected function casts(): array
     {
         return ['work_date' => 'date', 'quantity' => 'decimal:4', 'rejected_qty' => 'decimal:4', 'paid_rejected_qty' => 'decimal:4',
-            'rate' => 'decimal:4', 'amount' => 'decimal:2', 'approved_at' => 'datetime'];
+            'rate' => 'decimal:4', 'commission_rate' => 'decimal:4', 'amount' => 'decimal:2', 'approved_at' => 'datetime'];
     }
 
     /** @return BelongsTo<Employee, $this> */

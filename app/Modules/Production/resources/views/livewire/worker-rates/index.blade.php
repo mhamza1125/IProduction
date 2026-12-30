@@ -33,7 +33,7 @@
                     <x-table.td class="font-medium text-fg">{{ $r->workerName() }} <x-badge :color="$r->worker_type === 'employee' ? 'blue' : 'amber'">{{ $r->worker_type === 'employee' ? 'Employee' : 'Contractor' }}</x-badge></x-table.td>
                     <x-table.td>{{ $r->stage->name }}</x-table.td>
                     <x-table.td wide>{{ $r->item ? $r->item->code.' · '.$r->item->name : 'All items' }}</x-table.td>
-                    @can('salary.view') <x-table.td align="right">@qty($r->rate)</x-table.td> @endcan
+                    @can('salary.view') <x-table.td align="right">@qty($r->rate)@if ($r->commission !== null && (float) $r->commission > 0)<div class="text-xs text-subtle">+ @qty($r->commission) {{ __('commission') }}</div>@endif</x-table.td> @endcan
                     <x-table.td>@date($r->effective_from)</x-table.td>
                     <x-table.td><x-status :status="$r->is_active ? 'active' : 'inactive'" /></x-table.td>
                     <x-table.td align="right">
@@ -49,7 +49,7 @@
     <x-modal wire:model="showForm" :title="$editingId ? 'Edit rate' : 'New rate'">
         <form wire:submit="save" id="rate-form" class="grid gap-4" data-save-shortcut>
 <x-form-errors />
-            <x-select :label="__('Worker type')" wire:model.live="worker_type" :options="['employee' => 'Wage employee', 'contractor' => 'Contractor']" required />
+            <x-select :label="__('Worker type')" wire:model.live="worker_type" :options="['employee' => __('Wage employee'), 'contractor' => __('Contractor or maker')]" required />
             @if ($worker_type === 'employee')
                 <x-select :label="__('Employee')" wire:model="employee_id" :options="$employees" :placeholder="__('Choose…')" required :help="__('Only wage (piece-rate) employees are listed.')" />
             @else
@@ -60,6 +60,10 @@
             <div class="grid gap-4 sm:grid-cols-2">
                 <x-input :label="'Rate per piece ('.base_currency().')'" wire:model="rate" inputmode="decimal" required />
                 <x-date-input :label="__('Effective from')" wire:model="effective_from" required />
+                @if ($worker_type === 'contractor')
+                    <x-input :label="'Commission per piece ('.base_currency().')'" wire:model="commission" inputmode="decimal"
+                             :help="__('Contractors only: paid with the rate as one amount and counted in the product cost. Leave empty for makers.')" />
+                @endif
             </div>
             <x-input :label="__('Notes')" wire:model="notes" />
             <x-checkbox wire:model="is_active" :label="__('Active')" />

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Contractors, makers and commission** (Production): contractors have a *Kind*, Contractor or Maker. A route stage has a contractor rate plus a fixed **commission** per piece and a **maker rate**; Worker Rates take a contractor's own commission. A contractor is owed rate plus commission in one amount, and the PTC records labour and commission separately, both in the product cost; makers are paid their rate only. The route's *Done by* choice is removed: who does a stage is chosen when the work is received, and that person's rate applies.
 - **BOM variant quantities grid** (Catalog › BOMs): one column per size, attribute value or variant; cells start at the base quantity, so only differences are typed; *Not used* per column, *Copy* a column into another, *Clear*. Saved in one go as the existing variant overrides (no database change); overrides that swap a component or change wastage stay in the overrides list.
 - **Standardization (accounting first), following SAP Business One, Odoo, ERPNext, Tally, QuickBooks and Xero** (`docs/STANDARDIZATION.md`):
   - **Controls:** the period lock is checked on every journal, with overrides passing from the document; no cash or bank account below zero on any day, backdated payments included; control accounts need a party; a cash or bank ledger only through its cash or bank account.

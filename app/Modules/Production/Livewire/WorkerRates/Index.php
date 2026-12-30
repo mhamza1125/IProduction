@@ -54,6 +54,9 @@ class Index extends Component
 
     public string $rate = '';
 
+    /** A contractor's commission per piece, on top of the rate (makers and employees have none). */
+    public string $commission = '';
+
     public string $effective_from = '';
 
     public string $notes = '';
@@ -71,7 +74,7 @@ class Index extends Component
         $this->authorize('worker_rates.create');
         $this->authorize('salary.view'); // setting pay needs seeing pay
         $this->resetValidation();
-        $this->reset('editingId', 'employee_id', 'contractor_id', 'stage_id', 'item_id', 'rate', 'notes', 'is_active');
+        $this->reset('editingId', 'employee_id', 'contractor_id', 'stage_id', 'item_id', 'rate', 'commission', 'notes', 'is_active');
         $this->worker_type = 'employee';
         $this->effective_from = now()->toDateString();
         $this->showForm = true;
@@ -90,6 +93,7 @@ class Index extends Component
         $this->stage_id = $r->stage_id;
         $this->item_id = $r->item_id;
         $this->rate = Format::qty($r->rate);
+        $this->commission = $r->commission === null ? '' : Format::qty($r->commission);
         $this->effective_from = $r->effective_from->toDateString();
         $this->notes = (string) $r->notes;
         $this->is_active = $r->is_active;
@@ -101,6 +105,7 @@ class Index extends Component
         $this->authorize($this->editingId ? 'worker_rates.edit' : 'worker_rates.create');
         $this->authorize('salary.view');
         $this->rate = str_replace(',', '', $this->rate);
+        $this->commission = str_replace(',', '', $this->commission);
 
         $employee = $this->worker_type === 'employee';
         $data = $this->validate([
@@ -110,11 +115,19 @@ class Index extends Component
             'stage_id' => ['required', Rule::exists('stages', 'id')],
             'item_id' => ['nullable', Rule::exists('items', 'id')],
             'rate' => ['required', 'numeric', 'min:0', 'max:99999999'],
+            'commission' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
             'effective_from' => ['required', 'date'],
             'notes' => ['nullable', 'string', 'max:255'],
             'is_active' => ['boolean'],
         ], ['employee_id.exists' => 'Choose a wage (piece-rate) employee; salaried staff are not paid by piece.']);
 
+        $maker = ! $employee && Contractor::query()->whereKey($data['contractor_id'])->value('kind') === 'maker';
+        if (($employee || $maker) && ($data['commission'] ?? '') !== '' && (float) $data['commission'] > 0) {
+            $this->addError('commission', $employee ? __('Employees are paid their rate only; commission is for contractors.') : __('Makers are paid their rate only; commission is for contractors.'));
+
+            return;
+        }
+        $data['commission'] = $employee || $maker || ($data['commission'] ?? '') === '' ? null : $data['commission'];
         $data['employee_id'] = $employee ? $data['employee_id'] : null;
         $data['contractor_id'] = $employee ? null : $data['contractor_id'];
         $data['notes'] = $data['notes'] ?: null;
@@ -191,7 +204,7 @@ class Index extends Component
             'Effective from' => fn (WorkerRate $r) => Format::date($r->effective_from),
             'Active' => fn (WorkerRate $r) => $r->is_active ? 'Yes' : 'No',
             'Notes' => 'notes',
-        ] + (auth()->user()?->can('salary.view') ? ['Rate' => fn (WorkerRate $r) => (string) $r->rate] : []);
+        ] + (auth()->user()?->can('salary.view') ? ['Rate' => fn (WorkerRate $r) => (string) $r->rate, 'Commission' => fn (WorkerRate $r) => $r->commission === null ? '' : (string) $r->commission] : []);
     }
 
     public function render(): View
@@ -200,7 +213,7 @@ class Index extends Component
             'rates' => $this->applySorting($this->query(), 'effective_from', 'desc')->paginate($this->perPage),
             'stages' => Stage::query()->ordered()->pluck('name', 'id'),
             'employees' => Employee::query()->where('employee_type', Employee::TYPE_WAGE)->where('is_active', true)->orderBy('name')->pluck('name', 'id'),
-            'contractors' => Contractor::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id'),
+            'contractors' => Contractor::pickerOptions(),
             'items' => Item::query()->where('is_active', true)->orderBy('code')->get(['id', 'code', 'name'])->mapWithKeys(fn ($i) => [$i->id => $i->code.' · '.$i->name]),
         ]);
     }

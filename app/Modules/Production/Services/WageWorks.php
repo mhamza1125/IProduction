@@ -25,13 +25,16 @@ class WageWorks
 {
     public function __construct(private readonly ProductionAccounting $accounting, private readonly PtcCosting $costing) {}
 
-    public function record(Employee|Contractor $worker, Ptc $ptc, PtcStage $stage, PtcTransaction $receive, string $good, string $rejected, string $rate, CarbonInterface $date): WageWork
+    /** $commission: a contractor's commission per piece (null for employees and makers); stored with the rate so later changes never alter past pay. */
+    public function record(Employee|Contractor $worker, Ptc $ptc, PtcStage $stage, PtcTransaction $receive, string $good, string $rejected, string $rate, CarbonInterface $date, ?string $commission = null): WageWork
     {
+        $commission = $worker instanceof Contractor && ! $worker->isMaker() && $commission !== null && Decimal::compare($commission, '0') > 0 ? $commission : null;
+
         return WageWork::query()->create([
             'employee_id' => $worker instanceof Employee ? $worker->id : null, 'contractor_id' => $worker instanceof Contractor ? $worker->id : null,
             'created_by' => auth()->id(), 'ptc_id' => $ptc->id, 'ptc_stage_id' => $stage->id, 'stage_id' => $stage->stage_id,
             'ptc_transaction_id' => $receive->id, 'work_date' => $date->format('Y-m-d'), 'quantity' => $good, 'rejected_qty' => $rejected,
-            'rate' => $rate, 'amount' => Decimal::mul($good, $rate), 'status' => 'pending',
+            'rate' => $rate, 'commission_rate' => $commission, 'amount' => Decimal::mul($good, Decimal::add($rate, $commission ?? '0', 4)), 'status' => 'pending',
         ]);
     }
 
@@ -55,7 +58,10 @@ class WageWorks
                 }
             }
 
-            $amount = Decimal::mul(Decimal::add($work->quantity, $paidRejected, 4), $work->rate);
+            $pieces = Decimal::add($work->quantity, $paidRejected, 4);
+            // A contractor is owed labour plus commission in one amount; the PTC records the two apart.
+            $commission = $work->commission_rate === null ? '0' : Decimal::mul($pieces, (string) $work->commission_rate);
+            $amount = Decimal::add(Decimal::mul($pieces, $work->rate), $commission);
             $worker = $work->worker();
             $journal = $this->accounting->labor($worker, $amount, $work->work_date, $work,
                 ($worker instanceof Contractor ? 'Contractor work ' : 'Wage work ').$worker->name.($work->ptc ? " {$work->ptc->number}" : '').($work->stage ? " {$work->stage->name}" : ''), onStock: $work->ptc !== null);
@@ -63,7 +69,11 @@ class WageWorks
             $work->update(['status' => 'approved', 'paid_rejected_qty' => $paidRejected, 'amount' => $amount, 'approved_by' => auth()->id(), 'approved_at' => now(), 'journal_id' => $journal?->id]);
 
             if ($work->ptc) {
-                $this->costing->add($work->ptc, $worker instanceof Contractor ? 'contractor' : 'wage', $amount, $work, $worker->name);
+                $labour = Decimal::sub($amount, $commission);
+                $this->costing->add($work->ptc, $worker instanceof Contractor ? 'contractor' : 'wage', $labour, $work, $worker->name);
+                if (Decimal::compare($commission, '0') > 0) {
+                    $this->costing->add($work->ptc, 'commission', $commission, $work, $worker->name);
+                }
                 if ($work->ptc->isFinished()) {
                     // Arrived after the PTC finished: goes straight onto the output lot.
                     app(PtcTransactions::class)->settleLateCost($work->ptc);

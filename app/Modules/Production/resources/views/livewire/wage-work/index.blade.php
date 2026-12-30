@@ -1,5 +1,5 @@
 <div>
-    <x-page-header :title="__('Piece work')" :description="__('Pieces accepted from wage employees and contractors at the rate in force. Nothing is owed until another user approves it: approval posts the wages payable or the contractor payable. The person who recorded the work cannot approve it. Rejected pieces are unpaid unless approved.')" />
+    <x-page-header :title="__('Piece work')" :description="__('Pieces accepted from wage employees, contractors and makers at the rate in force (contractors: rate plus commission). Nothing is owed until another user approves it: approval posts the wages payable or the contractor payable. The person who recorded the work cannot approve it. Rejected pieces are unpaid unless approved.')" />
     @can('wage_work.create')
         <x-card class="mb-6" :title="__('Add work done (not from a PTC)')">
             <form wire:submit="addManual" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
@@ -31,11 +31,11 @@
             @foreach ($rows as $w)
                 <tr wire:key="ww-{{ $w->id }}">
                     <x-table.td>@date($w->work_date)</x-table.td>
-                    <x-table.td>{{ $w->worker()->name }}@if ($w->contractor_id)<div class="text-xs text-subtle">{{ __('Contractor') }}</div>@endif</x-table.td>
+                    <x-table.td>{{ $w->worker()->name }}@if ($w->contractor_id)<div class="text-xs text-subtle">{{ $w->contractor?->isMaker() ? __('Maker') : __('Contractor') }}</div>@endif</x-table.td>
                     <x-table.td class="text-xs">{{ $w->description }} @if ($w->ptc)<a href="{{ route('production.ptcs.show', $w->ptc) }}" wire:navigate class="font-mono text-link hover:underline">{{ $w->ptc->number }}</a>@endif {{ $w->stage?->name }}</x-table.td>
                     <x-table.td align="right">@qty($w->quantity)</x-table.td>
                     <x-table.td align="right">@qty($w->rejected_qty)@if ((float) $w->paid_rejected_qty)<div class="text-xs">{{ __('paid') }} @qty($w->paid_rejected_qty)</div>@endif</x-table.td>
-                    @can('salary.view')<x-table.td align="right">@money($w->rate, null, 4)</x-table.td><x-table.td align="right">@money($w->amount)</x-table.td>@endcan
+                    @can('salary.view')<x-table.td align="right">@money($w->rate, null, 4)@if ($w->commission_rate !== null)<div class="text-xs text-subtle">+ @money($w->commission_rate, null, 4) {{ __('commission') }}</div>@endif</x-table.td><x-table.td align="right">@money($w->amount)</x-table.td>@endcan
                     <x-table.td><x-status :status="$w->status" /></x-table.td>
                     <x-table.td class="whitespace-nowrap">
                         @if ($w->status === 'pending')

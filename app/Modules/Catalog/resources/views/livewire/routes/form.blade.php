@@ -26,10 +26,11 @@
                         <tr>
                             <th class="px-3 py-2 text-start">#</th>
                             <th class="px-3 py-2 text-start">{{ __('Stage') }}</th>
-                            <th class="px-3 py-2 text-start">{{ __('Done by') }}</th>
                             @if ($canSeeCost)
                                 <th class="px-3 py-2 text-end">{{ __('Wage rate') }}</th>
                                 <th class="px-3 py-2 text-end">{{ __('Contractor rate') }}</th>
+                                <th class="px-3 py-2 text-end">{{ __('Commission') }}</th>
+                                <th class="px-3 py-2 text-end">{{ __('Maker rate') }}</th>
                             @endif
                             <th class="px-3 py-2 text-start">{{ __('Machine') }}</th>
                             <th class="px-3 py-2 text-center">{{ __('Optional') }}</th>
@@ -48,14 +49,11 @@
                                     @error("lines.$i.stage_id") <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
                                     <input type="text" wire:model="lines.{{ $i }}.instructions" placeholder="{{ __('Instructions') }}" aria-label="{{ __('Instructions') }}" class="mt-1 block w-44 rounded-md border-0 py-1 text-xs ring-1 ring-line bg-surface">
                                 </td>
-                                <td class="px-3 py-2">
-                                    <select wire:model="lines.{{ $i }}.default_work_type" aria-label="{{ __('Done by') }}" class="rounded-md border-0 py-1.5 text-sm ring-1 ring-line-strong bg-surface">
-                                        @foreach ($workTypes as $k => $v) <option value="{{ $k }}">{{ $v }}</option> @endforeach
-                                    </select>
-                                </td>
                                 @if ($canSeeCost)
                                     <td class="px-3 py-2"><input type="number" step="any" min="0" wire:model="lines.{{ $i }}.wage_rate" aria-label="{{ __('Wage rate') }}" class="w-28 rounded-md border-0 py-1.5 text-end text-sm ring-1 ring-line-strong bg-surface"></td>
-                                    <td class="px-3 py-2"><input type="number" step="any" min="0" wire:model="lines.{{ $i }}.contractor_rate" aria-label="{{ __('Contractor rate') }}" class="w-28 rounded-md border-0 py-1.5 text-end text-sm ring-1 ring-line-strong bg-surface"></td>
+                                    <td class="px-3 py-2"><input type="number" step="any" min="0" wire:model="lines.{{ $i }}.contractor_rate" aria-label="{{ __('Contractor rate') }}" class="w-28 rounded-md border-0 py-1.5 text-end text-sm ring-1 ring-line-strong bg-surface">@error("lines.$i.contractor_rate") <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror</td>
+                                    <td class="px-3 py-2"><input type="number" step="any" min="0" wire:model="lines.{{ $i }}.contractor_commission" aria-label="{{ __('Commission') }}" class="w-24 rounded-md border-0 py-1.5 text-end text-sm ring-1 ring-line-strong bg-surface">@error("lines.$i.contractor_commission") <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror</td>
+                                    <td class="px-3 py-2"><input type="number" step="any" min="0" wire:model="lines.{{ $i }}.maker_rate" aria-label="{{ __('Maker rate') }}" class="w-28 rounded-md border-0 py-1.5 text-end text-sm ring-1 ring-line-strong bg-surface">@error("lines.$i.maker_rate") <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror</td>
                                 @endif
                                 <td class="px-3 py-2"><input type="text" wire:model="lines.{{ $i }}.machine" aria-label="{{ __('Machine') }}" class="w-32 rounded-md border-0 py-1.5 text-sm ring-1 ring-line-strong bg-surface"></td>
                                 <td class="px-3 py-2 text-center"><input type="checkbox" wire:model="lines.{{ $i }}.is_optional" aria-label="{{ __('Optional') }}" class="size-4 rounded border-line-strong bg-surface text-brand-600"></td>

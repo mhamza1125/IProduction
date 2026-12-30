@@ -109,7 +109,7 @@ class Form extends Component
         $variants = ItemVariant::query()->active()->with('item')->get()->sortBy('sku')->mapWithKeys(fn ($v) => [$v->id => $v->fullLabel()]);
 
         return view('production::livewire.jobs.form', [
-            'contractors' => Contractor::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id'),
+            'contractors' => Contractor::pickerOptions(),
             'variants' => $variants,
             'stages' => Stage::query()->where('is_active', true)->orderBy('sort_order')->pluck('name', 'id'),
             'orderLines' => SalesOrderLine::query()->with(['order.customer', 'variant'])->whereHas('order', fn ($o) => $o->whereIn('status', SalesOrder::OPEN))->get()

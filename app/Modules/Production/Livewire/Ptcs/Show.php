@@ -250,7 +250,7 @@ class Show extends Component
             'total' => auth()->user()->can('cost.view') ? $costing->total($ptc) : null,
             'materialOptions' => ItemVariant::query()->active()->where('id', '!=', $ptc->item_variant_id)->with('item')->get()->sortBy('sku')->mapWithKeys(fn ($v) => [$v->id => $v->fullLabel()]),
             'employees' => Employee::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id'),
-            'contractors' => Contractor::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id'),
+            'contractors' => Contractor::pickerOptions(),
             'links' => PtcLink::query()->with(['ptc', 'source', 'stage'])->where(fn ($q) => $q->where('ptc_id', $ptc->id)->orWhere('source_ptc_id', $ptc->id))->get(),
             'mergeTargets' => Ptc::query()->whereIn('status', Ptc::ACTIVE)->where('id', '!=', $ptc->id)->where('item_variant_id', $ptc->item_variant_id)->where('route_id', $ptc->route_id)
                 ->where(fn ($q) => $ptc->sales_order_line_id ? $q->where('sales_order_line_id', $ptc->sales_order_line_id) : $q->whereNull('sales_order_line_id'))->pluck('number', 'id'),
