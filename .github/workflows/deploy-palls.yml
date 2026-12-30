@@ -1,0 +1,87 @@
+name: Deploy Palls
+
+# Deploys claude/palls to the Palls site on Hostinger, only after CI has passed on that commit.
+# Setup (once) is in docs/DEPLOY.md. Until the repository variable HOSTINGER_HOST is set, this does nothing.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [claude/palls]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-palls
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to Hostinger
+    runs-on: ubuntu-latest
+    if: >-
+      vars.HOSTINGER_HOST != '' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
+    env:
+      HOST: ${{ vars.HOSTINGER_HOST }}
+      PORT: ${{ vars.HOSTINGER_PORT || '65002' }}
+      USER_NAME: ${{ vars.HOSTINGER_USER }}
+      APP_PATH: ${{ vars.HOSTINGER_PATH }}
+      PHP_BIN: ${{ vars.HOSTINGER_PHP || 'php' }}
+      COMPOSER_BIN: ${{ vars.HOSTINGER_COMPOSER || 'composer' }}
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - name: Checkout the tested commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+
+      - name: Build front-end assets
+        run: |
+          npm ci
+          npm run build
+
+      - name: Set up SSH
+        env:
+          SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.HOSTINGER_KNOWN_HOSTS }}
+        run: |
+          test -n "$SSH_KEY" || { echo "::error::Add the HOSTINGER_SSH_KEY secret (docs/DEPLOY.md)."; exit 1; }
+          test -n "$USER_NAME" && test -n "$APP_PATH" || { echo "::error::Set HOSTINGER_USER and HOSTINGER_PATH (docs/DEPLOY.md)."; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          if [ -n "$KNOWN_HOSTS" ]; then printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts; else ssh-keyscan -p "$PORT" "$HOST" > ~/.ssh/known_hosts; fi
+          printf 'Host deploy\n  HostName %s\n  Port %s\n  User %s\n  IdentityFile ~/.ssh/id_deploy\n  IdentitiesOnly yes\n' "$HOST" "$PORT" "$USER_NAME" > ~/.ssh/config
+
+      - name: Update the code on the server
+        run: |
+          ssh deploy "set -e; cd '$APP_PATH'; git fetch --quiet origin claude/palls; git checkout --quiet claude/palls; git merge --ff-only --quiet '$SHA'; git log -1 --oneline"
+
+      - name: Upload front-end assets
+        run: |
+          tar -czf build.tgz -C public build
+          scp -q build.tgz "deploy:$APP_PATH/build.tgz"
+          ssh deploy "set -e; cd '$APP_PATH'; rm -rf public/build.new; mkdir public/build.new; tar -xzf build.tgz -C public/build.new --strip-components=1; rm -rf public/build.old; [ -d public/build ] && mv public/build public/build.old; mv public/build.new public/build; rm -rf public/build.old build.tgz"
+
+      - name: Install, back up, migrate and cache
+        run: |
+          ssh deploy "set -e; cd '$APP_PATH'
+            $COMPOSER_BIN install --no-dev --optimize-autoloader --no-interaction --no-progress
+            $PHP_BIN artisan down --retry=15 || true
+            trap '$PHP_BIN artisan up' EXIT
+            $PHP_BIN artisan db:backup
+            $PHP_BIN artisan migrate --force
+            $PHP_BIN artisan permissions:sync
+            $PHP_BIN artisan optimize:clear
+            $PHP_BIN artisan optimize"
+
+      - name: Check the site answers
+        if: vars.HOSTINGER_URL != ''
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' -L "${{ vars.HOSTINGER_URL }}/login")
+          echo "Login page answered HTTP $code"
+          test "$code" = "200"
