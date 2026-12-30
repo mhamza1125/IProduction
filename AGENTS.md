@@ -146,9 +146,8 @@ app/Modules/Inventory/
 ## Git workflow
 
 - **Three branches.** `main` is the default branch and the stable, standard product. `claude/dev` is where general work for every customer is developed; it reaches `main` through a pull request. `claude/palls` is the installation of one customer (Palls), deployed live: it holds their custom work and is **never merged into `main` or `claude/dev`**.
-- **General work:** a short-lived branch made from `claude/dev` and named for the work (for example `claude/report-sql-paging`), then a pull request into `claude/dev`. `main` is updated only through pull requests from `claude/dev`, merged with a merge commit (no squash, no rebase). Start each session by bringing `claude/dev` up to date with `main` if it is behind.
-- **Palls work:** a short-lived branch made from `claude/palls`, then a pull request into `claude/palls`. Keep `claude/palls` current by merging `claude/dev` (or `main`) into it; anything useful to every customer belongs in `claude/dev` first, so the custom branch stays small.
-- **Only the owner merges** into `main`, `claude/dev` and `claude/palls`; Claude opens the pull request with the test results. Never push directly to `main`, force-push, or rewrite pushed history.
+- **Where Claude works:** directly on `claude/palls`; no other working branches are made. Work that is useful to every customer is offered to `claude/dev` by a pull request from `claude/palls` (while it holds no Palls-only commits) or by carrying those commits over; `main` is updated only through pull requests from `claude/dev`, merged with a merge commit (no squash, no rebase). Keep `claude/palls` current by merging `claude/dev` (or `main`) into it.
+- **Only the owner merges** into `main` and `claude/dev`; Claude opens the pull request with the test results. Never push directly to `main`, force-push, or rewrite pushed history.
 - Before merging: Pint, Larastan, the full suite and `--group=forms` green on MySQL. CI (`.github/workflows/ci.yml`) runs Pint, Larastan and the suite on MySQL 8 for every push.
 - Never commit secrets: `.env`, real licence keys (only the test pair in `tests/Fixtures/license` is in the repo), database dumps or customer data.
 - The user guide's videos live in `public/guide/videos` and are committed.
