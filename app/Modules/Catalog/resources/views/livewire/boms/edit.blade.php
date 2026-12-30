@@ -52,36 +52,36 @@
                         @forelse ($lines as $i => $line)
                             <tr wire:key="bl-{{ $i }}-{{ $line['id'] ?? 'new' }}" class="align-top">
                                 <td class="px-3 py-2">
-                                    <select wire:model.live="lines.{{ $i }}.component_item_id" @disabled(! $editable) aria-label="{{ __('Component') }}" class="w-64 rounded-md border-0 py-1.5 text-sm ring-1 ring-line-strong bg-surface">
+                                    <select wire:model.live="lines.{{ $i }}.component_item_id" @disabled(! $editable) aria-label="{{ __('Component') }}" class="w-64 rounded-md border-0 py-1.5 text-sm ring-1 ring-line-strong bg-surface disabled:bg-hover disabled:text-subtle disabled:cursor-not-allowed">
                                         <option value="">{{ __('Choose…') }}</option>
                                         @foreach ($components as $id => $label) <option value="{{ $id }}">{{ $label }}</option> @endforeach
                                     </select>
                                     @error("lines.$i.component_item_id") <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
                                 </td>
                                 <td class="px-3 py-2">
-                                    <select wire:model="lines.{{ $i }}.component_variant_id" @disabled(! $editable) aria-label="{{ __('Variant') }}" class="w-40 rounded-md border-0 py-1.5 text-sm ring-1 ring-line-strong bg-surface">
+                                    <select wire:model="lines.{{ $i }}.component_variant_id" @disabled(! $editable) aria-label="{{ __('Variant') }}" class="w-40 rounded-md border-0 py-1.5 text-sm ring-1 ring-line-strong bg-surface disabled:bg-hover disabled:text-subtle disabled:cursor-not-allowed">
                                         <option value="">{{ __('Any / by override') }}</option>
                                         @foreach ($variantsByItem[(int) $line['component_item_id']] ?? [] as $id => $label) <option value="{{ $id }}">{{ $label }}</option> @endforeach
                                     </select>
                                     @error("lines.$i.component_variant_id") <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
                                 </td>
                                 <td class="px-3 py-2">
-                                    <input type="number" step="any" min="0" wire:model="lines.{{ $i }}.quantity" @disabled(! $editable) aria-label="{{ __('Quantity') }}" class="w-24 rounded-md border-0 py-1.5 text-end text-sm ring-1 ring-line-strong bg-surface">
+                                    <input type="number" step="any" min="0" wire:model="lines.{{ $i }}.quantity" @disabled(! $editable) aria-label="{{ __('Quantity') }}" class="w-24 rounded-md border-0 py-1.5 text-end text-sm ring-1 ring-line-strong bg-surface disabled:bg-hover disabled:text-subtle disabled:cursor-not-allowed">
                                     @error("lines.$i.quantity") <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
                                 </td>
                                 <td class="px-3 py-2">
-                                    <select wire:model="lines.{{ $i }}.unit_id" @disabled(! $editable) aria-label="{{ __('Unit') }}" class="w-24 rounded-md border-0 py-1.5 text-sm ring-1 ring-line-strong bg-surface">
+                                    <select wire:model="lines.{{ $i }}.unit_id" @disabled(! $editable) aria-label="{{ __('Unit') }}" class="w-24 rounded-md border-0 py-1.5 text-sm ring-1 ring-line-strong bg-surface disabled:bg-hover disabled:text-subtle disabled:cursor-not-allowed">
                                         @foreach ($units as $id => $symbol) <option value="{{ $id }}">{{ $symbol }}</option> @endforeach
                                     </select>
                                 </td>
-                                <td class="px-3 py-2"><input type="number" step="any" min="0" wire:model="lines.{{ $i }}.wastage_percent" @disabled(! $editable) aria-label="{{ __('Wastage percent') }}" class="w-20 rounded-md border-0 py-1.5 text-end text-sm ring-1 ring-line-strong bg-surface"></td>
+                                <td class="px-3 py-2"><input type="number" step="any" min="0" wire:model="lines.{{ $i }}.wastage_percent" @disabled(! $editable) aria-label="{{ __('Wastage percent') }}" class="w-20 rounded-md border-0 py-1.5 text-end text-sm ring-1 ring-line-strong bg-surface disabled:bg-hover disabled:text-subtle disabled:cursor-not-allowed"></td>
                                 <td class="px-3 py-2">
-                                    <select wire:model="lines.{{ $i }}.stage_id" @disabled(! $editable) aria-label="{{ __('Stage') }}" class="w-36 rounded-md border-0 py-1.5 text-sm ring-1 ring-line-strong bg-surface">
+                                    <select wire:model="lines.{{ $i }}.stage_id" @disabled(! $editable) aria-label="{{ __('Stage') }}" class="w-36 rounded-md border-0 py-1.5 text-sm ring-1 ring-line-strong bg-surface disabled:bg-hover disabled:text-subtle disabled:cursor-not-allowed">
                                         <option value="">—</option>
                                         @foreach ($stages as $id => $name) <option value="{{ $id }}">{{ $name }}</option> @endforeach
                                     </select>
                                 </td>
-                                <td class="px-3 py-2 text-center"><input type="checkbox" wire:model="lines.{{ $i }}.is_optional" @disabled(! $editable) aria-label="{{ __('Optional') }}" class="size-4 rounded border-line-strong bg-surface text-brand-600"></td>
+                                <td class="px-3 py-2 text-center"><input type="checkbox" wire:model="lines.{{ $i }}.is_optional" @disabled(! $editable) aria-label="{{ __('Optional') }}" class="size-4 rounded border-line-strong bg-surface text-brand-600 disabled:opacity-50"></td>
                                 <td class="px-3 py-2 text-end">
                                     @if ($editable)
                                         <button type="button" wire:click="removeLine({{ $i }})" class="p-1 text-subtle hover:text-danger" aria-label="{{ __('Remove') }}"><x-icon name="trash" class="size-4" /></button>
@@ -113,8 +113,21 @@
             <x-form-errors :for="['grid']" />
             <x-card :title="__('Variant quantities')" :description="__('Every cell starts with the base quantity. Type only what differs for a size or variant; leave a cell empty to use the base. Saved as variant overrides.')">
                 <x-slot:actions>
-                    <x-select :label="__('Columns')" wire:model.live="gridBy" :options="$gridModes" class="w-44" />
+                    <label class="flex items-center gap-2 text-sm text-muted">
+                        {{ __('Columns') }}
+                        <select wire:model.live="gridBy" class="rounded-md border-0 py-1.5 ps-3 pe-8 text-sm ring-1 ring-line-strong bg-surface text-fg">
+                            @foreach ($gridModes as $k => $label) <option value="{{ $k }}">{{ $label }}</option> @endforeach
+                        </select>
+                    </label>
                 </x-slot:actions>
+                @unless ($editable)
+                    <div class="mb-4 flex items-center justify-between gap-4 rounded-md bg-sunken px-4 py-2.5 text-sm text-muted">
+                        <span class="min-w-0">{{ $bom->isDraft() ? __('You can view these quantities but not change them.') : __('This version is approved, so its quantities are locked. Make a new version to change them; this one stays in use until that one is approved.') }}</span>
+                        @if (! $bom->isDraft() && auth()->user()?->can('boms.create'))
+                            <x-button size="sm" variant="secondary" wire:click="newVersion" icon="plus" class="shrink-0">{{ __('New version') }}</x-button>
+                        @endif
+                    </div>
+                @endunless
                 <div class="overflow-x-auto">
                     <table class="min-w-full text-sm">
                         <thead class="bg-sunken text-xs uppercase text-subtle">

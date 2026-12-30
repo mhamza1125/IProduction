@@ -51,10 +51,10 @@ class Form extends Component
                 $this->lines[] = [
                     'stage_id' => $s->stage_id,
                     'is_optional' => $s->is_optional,
-                    'wage_rate' => $canSeeCost ? (string) $s->wage_rate : '',
-                    'contractor_rate' => $canSeeCost ? (string) $s->contractor_rate : '',
-                    'contractor_commission' => $canSeeCost ? (string) $s->contractor_commission : '',
-                    'maker_rate' => $canSeeCost ? (string) $s->maker_rate : '',
+                    'wage_rate' => $canSeeCost ? self::plain($s->wage_rate) : '',
+                    'contractor_rate' => $canSeeCost ? self::plain($s->contractor_rate) : '',
+                    'contractor_commission' => $canSeeCost ? self::plain($s->contractor_commission) : '',
+                    'maker_rate' => $canSeeCost ? self::plain($s->maker_rate) : '',
                     'machine' => (string) $s->machine,
                     'instructions' => (string) $s->instructions,
                 ];
@@ -63,6 +63,12 @@ class Form extends Component
             $this->is_default = $this->item_id === null || ! ProductionRoute::query()->where('item_id', $this->item_id)->exists();
             $this->addLine();
         }
+    }
+
+    /** A stored rate as typed: no trailing zeros, empty when none. */
+    private static function plain(?string $value): string
+    {
+        return $value === null ? '' : rtrim(rtrim($value, '0'), '.');
     }
 
     public function addLine(): void

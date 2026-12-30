@@ -57,14 +57,27 @@
             @endif
             <x-select :label="__('Stage')" wire:model="stage_id" :options="$stages" :placeholder="__('Choose…')" required />
             <x-select :label="__('Item')" wire:model="item_id" :options="$items" :placeholder="__('All items')" :help="__('Leave as All items unless this worker is paid differently for one product.')" />
-            <div class="grid gap-4 sm:grid-cols-2">
-                <x-input :label="'Rate per piece ('.base_currency().')'" wire:model="rate" inputmode="decimal" required />
+            @if ($worker_type === 'contractor')
+                <div x-data="{ r: @js($rate), c: @js($commission), get total() { const t = (parseFloat(String(this.r).replace(/,/g, '')) || 0) + (parseFloat(String(this.c).replace(/,/g, '')) || 0); return t ? (Math.round(t * 10000) / 10000).toLocaleString() : '—'; } }">
+                    <p class="mb-1 text-sm font-medium text-muted">{{ __('Per piece') }} ({{ base_currency() }}) <span class="text-danger">*</span></p>
+                    <div class="flex items-center gap-2">
+                        <input type="text" inputmode="decimal" x-model="r" wire:model="rate" placeholder="{{ __('Rate') }}" aria-label="{{ __('Rate per piece') }}" class="w-28 rounded-md border-0 py-1.5 text-end text-sm ring-1 ring-line-strong bg-surface placeholder:text-subtle">
+                        <span class="text-subtle">+</span>
+                        <input type="text" inputmode="decimal" x-model="c" wire:model="commission" placeholder="{{ __('Commission') }}" aria-label="{{ __('Commission per piece') }}" class="w-28 rounded-md border-0 py-1.5 text-end text-sm ring-1 ring-line-strong bg-surface placeholder:text-subtle">
+                        <span class="text-subtle">=</span>
+                        <span class="w-28 rounded-md bg-sunken py-1.5 pe-2 text-end text-sm font-semibold tabular text-fg" x-text="total"></span>
+                    </div>
+                    @error('rate') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
+                    @error('commission') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
+                    <p class="mt-1 text-xs text-subtle">{{ __('Commission is for contractors: paid with the rate as one amount and counted in the product cost. Leave it empty for makers.') }}</p>
+                </div>
                 <x-date-input :label="__('Effective from')" wire:model="effective_from" required />
-                @if ($worker_type === 'contractor')
-                    <x-input :label="'Commission per piece ('.base_currency().')'" wire:model="commission" inputmode="decimal"
-                             :help="__('Contractors only: paid with the rate as one amount and counted in the product cost. Leave empty for makers.')" />
-                @endif
-            </div>
+            @else
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <x-input :label="'Rate per piece ('.base_currency().')'" wire:model="rate" inputmode="decimal" required />
+                    <x-date-input :label="__('Effective from')" wire:model="effective_from" required />
+                </div>
+            @endif
             <x-input :label="__('Notes')" wire:model="notes" />
             <x-checkbox wire:model="is_active" :label="__('Active')" />
             <p class="text-xs text-subtle">{{ __('To change a rate from a later date, add a new rate with that date instead of editing this one; the old rate stays on record for earlier work.') }}</p>

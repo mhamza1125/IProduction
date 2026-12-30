@@ -28,7 +28,7 @@ main() {
     $PHP artisan package:discover --ansi
 
     # Front-end assets: built here if Node is available, otherwise upload public/build yourself
-    # (npm run build on your computer) or use the GitHub "Deploy Palls" workflow, which builds them.
+    # (npm run build on your computer, then upload public/build).
     if command -v npm >/dev/null 2>&1; then
         npm ci --no-audit --no-fund && npm run build
     else
