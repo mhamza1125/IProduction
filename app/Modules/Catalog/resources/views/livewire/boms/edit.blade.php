@@ -104,6 +104,82 @@
         </x-card>
     </form>
 
+    @if ($savedLines->isNotEmpty() && $gridColumns)
+        <form class="mt-6" wire:key="bom-grid-{{ $gridBy }}-{{ $gridVersion }}"
+              x-data="{ cells: @js($grid['cells']), from: {},
+                        copy(to) { const f = this.from[to]; if (! f) return; for (const l in this.cells) { this.cells[l][to] = this.cells[l][f]; } this.from[to] = ''; },
+                        clear(col) { for (const l in this.cells) { this.cells[l][col] = ''; } } }"
+              x-on:submit.prevent="$wire.saveGrid(cells)" data-save-shortcut>
+            <x-form-errors :for="['grid']" />
+            <x-card :title="__('Variant quantities')" :description="__('Every cell starts with the base quantity. Type only what differs for a size or variant; leave a cell empty to use the base. Saved as variant overrides.')">
+                <x-slot:actions>
+                    <x-select :label="__('Columns')" wire:model.live="gridBy" :options="$gridModes" class="w-44" />
+                </x-slot:actions>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full text-sm">
+                        <thead class="bg-sunken text-xs uppercase text-subtle">
+                            <tr>
+                                <th class="px-3 py-2 text-start">{{ __('Component') }}</th>
+                                <th class="px-3 py-2 text-end">{{ __('Base') }}</th>
+                                @foreach ($gridColumns as $key => $label)
+                                    <th class="px-2 py-2 text-center align-bottom">
+                                        <div class="font-semibold text-fg normal-case">{{ $label }}</div>
+                                        @if ($editable)
+                                            <div class="mt-1 flex items-center justify-center gap-1 normal-case">
+                                                <select x-model="from['{{ $key }}']" x-on:change="copy('{{ $key }}')" aria-label="{{ __('Copy column from') }}" class="w-20 rounded border-0 py-0.5 text-xs ring-1 ring-line bg-surface">
+                                                    <option value="">{{ __('Copy…') }}</option>
+                                                    @foreach ($gridColumns as $k2 => $l2) @if ($k2 !== $key) <option value="{{ $k2 }}">{{ $l2 }}</option> @endif @endforeach
+                                                </select>
+                                                <button type="button" x-on:click="clear('{{ $key }}')" class="text-xs text-subtle hover:text-danger" title="{{ __('Use the base for this column') }}">{{ __('Clear') }}</button>
+                                            </div>
+                                        @endif
+                                    </th>
+                                @endforeach
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-line">
+                            @foreach ($savedLines as $line)
+                                <tr wire:key="grid-line-{{ $line->id }}">
+                                    <td class="px-3 py-2 whitespace-nowrap">{{ $line->componentItem->code }} <span class="text-muted">{{ $line->componentItem->name }}</span></td>
+                                    <td class="px-3 py-2 text-end tabular whitespace-nowrap">@qty($line->quantity) <span class="text-subtle">{{ $units[$line->unit_id] ?? '' }}</span></td>
+                                    @foreach ($gridColumns as $key => $label)
+                                        <td class="px-2 py-1.5 text-center">
+                                            @if ($grid['locked'][$line->id][$key] ?? false)
+                                                <span class="text-xs text-warning" title="{{ __('Changed in the overrides list below (component or wastage).') }}">{{ __('see overrides') }}</span>
+                                            @elseif ($editable)
+                                                <template x-if="cells[{{ $line->id }}]['{{ $key }}'] === 'x'">
+                                                    <button type="button" x-on:click="cells[{{ $line->id }}]['{{ $key }}'] = ''" class="rounded bg-sunken px-2 py-1 text-xs text-muted" title="{{ __('Select to use it again') }}">{{ __('Not used') }}</button>
+                                                </template>
+                                                <template x-if="cells[{{ $line->id }}]['{{ $key }}'] !== 'x'">
+                                                    <span class="inline-flex items-center gap-1">
+                                                        <input type="number" step="any" min="0" x-model="cells[{{ $line->id }}]['{{ $key }}']" placeholder="{{ \App\Support\Format::qty($line->quantity) }}"
+                                                               aria-label="{{ $line->componentItem->code }} {{ $label }}"
+                                                               x-bind:class="(cells[{{ $line->id }}]['{{ $key }}'] ?? '') !== '' ? 'bg-selected text-selected-fg font-semibold' : 'bg-surface'"
+                                                               class="w-20 rounded-md border-0 py-1 text-end text-sm ring-1 ring-line-strong placeholder:italic placeholder:text-subtle">
+                                                        <button type="button" x-on:click="cells[{{ $line->id }}]['{{ $key }}'] = 'x'" class="text-subtle hover:text-danger" title="{{ __('Not used for this column') }}" aria-label="{{ __('Not used for this column') }}"><x-icon name="x" class="size-3.5" /></button>
+                                                    </span>
+                                                </template>
+                                            @else
+                                                @php($v = $grid['cells'][$line->id][$key] ?? '')
+                                                <span class="tabular {{ $v === '' ? 'italic text-subtle' : 'font-semibold' }}">{{ $v === 'x' ? __('Not used') : ($v === '' ? \App\Support\Format::qty($line->quantity) : \App\Support\Format::qty($v)) }}</span>
+                                            @endif
+                                        </td>
+                                    @endforeach
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                <p class="px-4 py-2 text-xs text-subtle">{{ __('Numbers in italics are the base quantity; highlighted cells differ from it. A variant column beats a size or colour column. Save the components above before adding new ones here.') }}</p>
+                @if ($editable)
+                    <x-slot:footer>
+                        <x-button type="submit" wire:loading.attr="disabled">{{ __('Save variant quantities') }}</x-button>
+                    </x-slot:footer>
+                @endif
+            </x-card>
+        </form>
+    @endif
+
     <div class="mt-6 grid gap-6 xl:grid-cols-2">
         <x-card :title="__('Variant overrides')" :description="__('Changes for some variants only, e.g. more leather for Large or red thread for Red.')">
             @if ($editable)

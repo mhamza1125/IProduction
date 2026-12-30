@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **BOM variant quantities grid** (Catalog › BOMs): one column per size, attribute value or variant; cells start at the base quantity, so only differences are typed; *Not used* per column, *Copy* a column into another, *Clear*. Saved in one go as the existing variant overrides (no database change); overrides that swap a component or change wastage stay in the overrides list.
 - **Standardization (accounting first), following SAP Business One, Odoo, ERPNext, Tally, QuickBooks and Xero** (`docs/STANDARDIZATION.md`):
   - **Controls:** the period lock is checked on every journal, with overrides passing from the document; no cash or bank account below zero on any day, backdated payments included; control accounts need a party; a cash or bank ledger only through its cash or bank account.
   - **Chart of accounts:** a tree with group accounts that add up the accounts under them and take no postings.
