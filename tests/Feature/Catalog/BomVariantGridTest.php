@@ -112,3 +112,16 @@ it('refuses bad cells, foreign lines and columns, approved BOMs and users withou
         ->call('saveGrid', [$this->leatherLine->id => [$sKey => '0.3']]);
     expect($this->bom->overrides()->count())->toBe(0);
 });
+
+it('explains why the grid is empty instead of hiding it', function () {
+    $single = Item::factory()->finished()->create(['code' => 'PLAIN']);
+    $bom = app(BomService::class)->newVersion($single);
+
+    Livewire::test(BomEdit::class, ['bom' => $bom])->assertSee('Variant quantities')->assertSee('Add the components above and select Save');
+
+    $bom->lines()->create(['component_item_id' => $this->leather->id, 'quantity' => '1', 'unit_id' => Unit::where('symbol', 'kg')->value('id'), 'wastage_percent' => 0]);
+    Livewire::test(BomEdit::class, ['bom' => $bom->fresh()])->assertSee('This item has only one variant');
+
+    // An item with sizes opens on the size columns.
+    Livewire::test(BomEdit::class, ['bom' => $this->bom])->assertSet('gridBy', (string) $this->size->id)->assertSee('Save variant quantities');
+});

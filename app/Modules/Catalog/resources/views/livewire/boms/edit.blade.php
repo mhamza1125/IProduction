@@ -104,7 +104,7 @@
         </x-card>
     </form>
 
-    @if ($savedLines->isNotEmpty() && $gridColumns)
+    @if ($savedLines->isNotEmpty() && $variantCount > 1)
         <form class="mt-6" wire:key="bom-grid-{{ $gridBy }}-{{ $gridVersion }}"
               x-data="{ cells: @js($grid['cells']), from: {},
                         copy(to) { const f = this.from[to]; if (! f) return; for (const l in this.cells) { this.cells[l][to] = this.cells[l][f]; } this.from[to] = ''; },
@@ -191,6 +191,16 @@
                 @endif
             </x-card>
         </form>
+    @else
+        <x-card class="mt-6" :title="__('Variant quantities')" :description="__('Different quantities for each size or other variant.')">
+            <p class="text-sm text-muted">
+                @if ($savedLines->isEmpty())
+                    {{ __('Add the components above and select Save; the grid then shows them here with one column per size or variant.') }}
+                @else
+                    {{ __('This item has only one variant, so there is nothing to vary. Give the item attributes such as Size (Catalog › Items, Attributes & combinations › Generate variants) to set quantities per size.') }}
+                @endif
+            </p>
+        </x-card>
     @endif
 
     <div class="mt-6 grid gap-6 xl:grid-cols-2">

@@ -77,7 +77,19 @@ class Edit extends Component
         $this->notes = (string) $bom->notes;
         $this->loadLines();
         $this->preview_variant_id = $bom->item->variants()->where('is_active', true)->value('id');
-        $this->gridBy = (string) (array_key_first($this->gridModes($bom->item)) ?? 'variant');
+        // Open on the attribute with the most values (usually Size); each variant when there is none.
+        $best = 'variant';
+        $most = 1;
+        foreach (array_keys($this->gridModes($bom->item)) as $mode) {
+            if ($mode === 'variant') {
+                continue;
+            }
+            $this->gridBy = (string) $mode;
+            if (($n = count($this->gridColumns($bom->item))) > $most) {
+                [$best, $most] = [(string) $mode, $n];
+            }
+        }
+        $this->gridBy = $best;
     }
 
     private function loadLines(): void
@@ -480,6 +492,7 @@ class Edit extends Component
             'gridModes' => $gridModes,
             'gridColumns' => $gridColumns,
             'grid' => $this->gridCells($gridColumns),
+            'variantCount' => $item->variants()->where('is_active', true)->count(),
             'components' => Item::query()->where('is_active', true)->whereKeyNot($item->id)->orderBy('code')->get()
                 ->mapWithKeys(fn (Item $i) => [$i->id => $i->label()]),
             'variantsByItem' => ItemVariant::query()->whereIn('item_id', $componentIds)->where('is_active', true)->orderBy('label')->get()
