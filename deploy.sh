@@ -6,34 +6,44 @@
 # with the site in maintenance mode meanwhile. Never seeds data or wipes the database.
 set -euo pipefail
 
-BRANCH="${1:-$(git rev-parse --abbrev-ref HEAD)}"
-PHP="${PHP_BIN:-php}"
-COMPOSER="${COMPOSER_BIN:-composer}"
+# Everything runs inside main(), so bash reads the whole script before the git pull below
+# can replace this file with a newer version.
+main() {
 
-cd "$(dirname "$0")"
-echo "Deploying $BRANCH in $(pwd)"
+    BRANCH="${1:-$(git rev-parse --abbrev-ref HEAD)}"
+    PHP="${PHP_BIN:-php}"
+    COMPOSER="${COMPOSER_BIN:-composer}"
 
-git fetch --quiet origin "$BRANCH"
-git checkout --quiet "$BRANCH"
-git merge --ff-only --quiet "origin/$BRANCH"
-echo "Code: $(git log -1 --oneline)"
+    cd "$(dirname "$0")"
+    echo "Deploying $BRANCH in $(pwd)"
 
-$COMPOSER install --no-dev --optimize-autoloader --no-interaction --no-progress
+    git fetch --quiet origin "$BRANCH"
+    git checkout --quiet "$BRANCH"
+    git merge --ff-only --quiet "origin/$BRANCH"
+    echo "Code: $(git log -1 --oneline)"
 
-# Front-end assets: built here if Node is available, otherwise upload public/build yourself
-# (npm run build on your computer) or use the GitHub "Deploy Palls" workflow, which builds them.
-if command -v npm >/dev/null 2>&1; then
-    npm ci --no-audit --no-fund && npm run build
-else
-    echo "Note: npm is not available here; public/build was not rebuilt."
-fi
+    # --no-scripts: shared hosting disables proc_open, which Composer needs to run artisan;
+    # package discovery is run directly instead.
+    $COMPOSER install --no-dev --optimize-autoloader --no-interaction --no-progress --no-scripts
+    $PHP artisan package:discover --ansi
 
-$PHP artisan down --retry=15 || true
-trap '$PHP artisan up' EXIT
-$PHP artisan db:backup
-$PHP artisan migrate --force
-$PHP artisan permissions:sync
-$PHP artisan optimize:clear
-$PHP artisan optimize
+    # Front-end assets: built here if Node is available, otherwise upload public/build yourself
+    # (npm run build on your computer) or use the GitHub "Deploy Palls" workflow, which builds them.
+    if command -v npm >/dev/null 2>&1; then
+        npm ci --no-audit --no-fund && npm run build
+    else
+        echo "Note: npm is not available here; public/build was not rebuilt."
+    fi
 
-echo "Done: $(git log -1 --oneline)"
+    $PHP artisan down --retry=15 || true
+    trap '$PHP artisan up' EXIT
+    $PHP artisan db:backup
+    $PHP artisan migrate --force
+    $PHP artisan permissions:sync
+    $PHP artisan optimize:clear
+    $PHP artisan optimize
+
+    echo "Done: $(git log -1 --oneline)"
+}
+
+main "$@"

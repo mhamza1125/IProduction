@@ -70,7 +70,8 @@ jobs:
       - name: Install, back up, migrate and cache
         run: |
           ssh deploy "set -e; cd '$APP_PATH'
-            $COMPOSER_BIN install --no-dev --optimize-autoloader --no-interaction --no-progress
+            $COMPOSER_BIN install --no-dev --optimize-autoloader --no-interaction --no-progress --no-scripts
+            $PHP_BIN artisan package:discover --ansi
             $PHP_BIN artisan down --retry=15 || true
             trap '$PHP_BIN artisan up' EXIT
             $PHP_BIN artisan db:backup
