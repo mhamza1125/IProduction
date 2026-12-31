@@ -50,7 +50,7 @@
                     <thead class="bg-sunken text-xs uppercase text-subtle">
                         <tr>
                             <th class="px-3 py-2 text-start">{{ __('Component') }}</th>
-                            <th class="px-3 py-2 text-start">{{ __('Variant') }}</th>
+                            <th class="px-3 py-2 text-start">{{ __('Component variant') }}<div class="font-normal normal-case text-subtle">{{ __('only if it has several') }}</div></th>
                             <th class="px-3 py-2 text-end">{{ __('Base quantity') }}<div class="font-normal normal-case text-subtle">{{ $showVariants ? __('default for all') : '' }}</div></th>
                             @if ($showVariants)
                                 @foreach ($gridColumns as $key => $label)
@@ -86,10 +86,15 @@
                                     @error("lines.$i.component_item_id") <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
                                 </td>
                                 <td class="px-3 py-2">
-                                    <select wire:model="lines.{{ $i }}.component_variant_id" @disabled(! $editable) aria-label="{{ __('Variant') }}" class="w-40 rounded-md border-0 py-1.5 text-sm ring-1 ring-line-strong bg-surface disabled:bg-hover disabled:text-subtle disabled:cursor-not-allowed">
-                                        <option value="">{{ __('Any / by override') }}</option>
-                                        @foreach ($variantsByItem[(int) $line['component_item_id']] ?? [] as $id => $label) <option value="{{ $id }}">{{ $label }}</option> @endforeach
-                                    </select>
+                                    @php($componentVariants = $variantsByItem[(int) $line['component_item_id']] ?? collect())
+                                    @if ($componentVariants->count() > 1)
+                                        <select wire:model="lines.{{ $i }}.component_variant_id" @disabled(! $editable) aria-label="{{ __('Component variant') }}" class="w-40 rounded-md border-0 py-1.5 text-sm ring-1 ring-line-strong bg-surface disabled:bg-hover disabled:text-subtle disabled:cursor-not-allowed">
+                                            <option value="">{{ __('Same size as product') }}</option>
+                                            @foreach ($componentVariants as $id => $label) <option value="{{ $id }}">{{ __('Always') }} {{ $label }}</option> @endforeach
+                                        </select>
+                                    @else
+                                        <span class="text-subtle">—</span>
+                                    @endif
                                     @error("lines.$i.component_variant_id") <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
                                 </td>
                                 <td class="px-3 py-2">
@@ -146,35 +151,75 @@
         </x-card>
     </form>
 
-    <div class="mt-6 grid gap-6 xl:grid-cols-2">
-        <x-card :title="__('Variant overrides')" :description="__('Changes for some variants only, e.g. more leather for Large or red thread for Red.')">
-            @if ($editable)
-                <x-slot:actions><x-button size="sm" variant="secondary" wire:click="openOverride" icon="plus">{{ __('Add') }}</x-button></x-slot:actions>
+    <div class="mt-6 grid gap-6 xl:grid-cols-2" x-data="{ showFor: '' }">
+        <x-card class="xl:col-span-2" :padding="false" :title="__('Variant overrides')" :description="__('Changes for some variants only that the size columns cannot hold: another component (red thread for Red), other wastage, or an extra component.')">
+            <x-slot:actions>
+                <div class="flex items-center gap-2">
+                    @if ($overrides->isNotEmpty() && $productVariants->count() > 1)
+                        <label class="flex items-center gap-2 whitespace-nowrap text-sm text-muted">{{ __('Show for') }}
+                            <select x-model="showFor" class="rounded-md border-0 bg-surface py-1.5 ps-3 pe-8 text-sm text-fg ring-1 ring-line-strong">
+                                <option value="">{{ __('All variants') }}</option>
+                                @foreach ($productVariants as $pv) <option value="{{ $pv->id }}">{{ $pv->label !== '' ? $pv->label : $pv->sku }}</option> @endforeach
+                            </select>
+                        </label>
+                    @endif
+                    @if ($editable)
+                        <x-button size="sm" variant="secondary" wire:click="openOverride" icon="plus">{{ __('Add') }}</x-button>
+                    @endif
+                </div>
+            </x-slot:actions>
+            @if ($overrides->isEmpty())
+                <p class="px-4 py-4 text-sm text-subtle">{{ __('No overrides.') }}</p>
+            @else
+                <div class="overflow-x-auto">
+                    <table class="min-w-full text-sm">
+                        <thead class="bg-sunken text-xs uppercase text-subtle">
+                            <tr>
+                                <th class="px-4 py-2 text-start">{{ __('Applies to') }}</th>
+                                <th class="px-4 py-2 text-start">{{ __('Component') }}</th>
+                                <th class="px-4 py-2 text-start">{{ __('Change') }}</th>
+                                <th class="px-4 py-2 text-end">{{ __('Quantity') }}</th>
+                                <th class="px-4 py-2 text-end">{{ __('Wastage') }}</th>
+                                <th class="px-4 py-2"><span class="sr-only">{{ __('Remove') }}</span></th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-line">
+                            @foreach ($overrides as $o)
+                                @php($unit = $o->unit?->symbol ?? $o->line?->unit?->symbol ?? $o->componentItem?->stockUnit?->symbol)
+                                <tr wire:key="o-{{ $o->id }}" x-show="showFor === '' || @js($overrideTargets[$o->id] ?? []).includes(Number(showFor))">
+                                    <td class="px-4 py-2">
+                                        @if ($o->matchVariant)
+                                            <span class="font-medium">{{ $o->matchVariant->label }}</span> <span class="text-xs text-subtle">{{ __('only') }}</span>
+                                        @else
+                                            <span class="font-medium">{{ $o->matchAttributeValue?->attribute->name }} = {{ $o->matchAttributeValue?->value }}</span>
+                                            <span class="text-xs text-subtle">{{ trans_choice(':count variant|:count variants', count($overrideTargets[$o->id] ?? []), ['count' => count($overrideTargets[$o->id] ?? [])]) }}</span>
+                                        @endif
+                                    </td>
+                                    <td class="px-4 py-2">{{ $o->line?->componentItem->code ?? $o->componentItem?->code }} <span class="text-xs text-subtle">{{ $o->line?->componentItem->name ?? $o->componentItem?->name }}</span></td>
+                                    <td class="px-4 py-2">
+                                        @if ($o->removes_line)
+                                            <span class="text-danger">{{ __('Not used') }}</span> <span class="text-xs text-subtle">{{ __('size column') }}</span>
+                                        @elseif (! $o->line)
+                                            <span class="text-success">{{ __('Extra component') }}</span>{{ $o->componentVariant ? ' · '.$o->componentVariant->label : '' }}
+                                        @elseif ($o->componentItem || $o->componentVariant)
+                                            {{ __('Use') }} {{ $o->componentItem?->code ?? $o->line->componentItem->code }}{{ $o->componentVariant ? ' '.$o->componentVariant->label : '' }}
+                                        @else
+                                            <span class="text-muted">{{ __('Other quantity') }}</span> <span class="text-xs text-subtle">{{ __('size column') }}</span>
+                                        @endif
+                                    </td>
+                                    <td class="px-4 py-2 text-end tabular">@if ($o->quantity !== null) @qty($o->quantity) <span class="text-xs text-subtle">{{ $unit }}</span> @else <span class="text-subtle">—</span> @endif</td>
+                                    <td class="px-4 py-2 text-end tabular">{{ $o->wastage_percent !== null ? rtrim(rtrim((string) $o->wastage_percent, '0'), '.').'%' : '—' }}</td>
+                                    <td class="px-4 py-2 text-end">
+                                        @if ($editable)
+                                            <button type="button" wire:click="removeOverride({{ $o->id }})" class="text-xs text-subtle hover:text-danger">{{ __('Remove') }}</button>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
             @endif
-            <ul class="divide-y divide-line text-sm">
-                @forelse ($overrides as $o)
-                    <li class="flex items-start justify-between gap-3 py-2" wire:key="o-{{ $o->id }}">
-                        <span>
-                            <span class="font-medium">{{ $o->matchVariant ? 'Only '.$o->matchVariant->label : 'All '.$o->matchAttributeValue?->attribute->name.' = '.$o->matchAttributeValue?->value }}:</span>
-                            @if ($o->removes_line)
-                                {{ __('remove') }} {{ $o->line?->componentItem->code }}
-                            @elseif ($o->line)
-                                {{ $o->line->componentItem->code }} →
-                                {{ $o->componentItem ? $o->componentItem->code : '' }}{{ $o->componentVariant ? ' '.$o->componentVariant->label : '' }}
-                                {{ $o->quantity !== null ? 'qty '.\App\Support\Format::qty($o->quantity) : '' }}
-                                {{ $o->wastage_percent !== null ? 'wastage '.$o->wastage_percent.'%' : '' }}
-                            @else
-                                {{ __('add') }} {{ $o->componentItem?->code }}{{ $o->componentVariant ? ' '.$o->componentVariant->label : '' }} × @qty($o->quantity)
-                            @endif
-                        </span>
-                        @if ($editable)
-                            <button type="button" wire:click="removeOverride({{ $o->id }})" class="text-xs text-subtle hover:text-danger">{{ __('Remove') }}</button>
-                        @endif
-                    </li>
-                @empty
-                    <li class="py-2 text-subtle">{{ __('No overrides.') }}</li>
-                @endforelse
-            </ul>
         </x-card>
 
         <x-card :title="__('Requirement preview')" :description="__('Required = quantity × component quantity ÷ output quantity × (1 + wastage %). Multi-level BOMs are expanded.')">

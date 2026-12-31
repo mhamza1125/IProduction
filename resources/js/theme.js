@@ -57,3 +57,23 @@ const applyNav = () => {
 };
 document.addEventListener('livewire:navigating', (event) => event.detail?.onSwap?.(applyNav));
 document.addEventListener('livewire:navigated', applyNav);
+
+// Sidebar scroll: the menu is drawn again on every page change, which used to send it back to
+// the top. Keep where it was and make sure the open page's link is in view.
+const menu = () => document.querySelector('aside nav');
+document.addEventListener('livewire:navigating', () => {
+    const nav = menu();
+    if (nav) sessionStorage.setItem('nav-scroll', String(nav.scrollTop));
+});
+const showActiveLink = () => {
+    const nav = menu();
+    if (! nav) return;
+    const saved = Number(sessionStorage.getItem('nav-scroll'));
+    if (saved) nav.scrollTop = saved;
+    const active = nav.querySelector('a[aria-current="page"]');
+    if (! active) return;
+    const a = active.getBoundingClientRect(), n = nav.getBoundingClientRect();
+    if (a.top < n.top || a.bottom > n.bottom) nav.scrollTop += a.top - n.top - n.height / 3;
+};
+// After Alpine has opened the active group (it may animate), on first load and every page change.
+document.addEventListener('livewire:navigated', () => { requestAnimationFrame(showActiveLink); setTimeout(showActiveLink, 250); });

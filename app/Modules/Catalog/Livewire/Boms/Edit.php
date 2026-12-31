@@ -526,7 +526,12 @@ class Edit extends Component
             'parentVariants' => $item->variants()->where('is_active', true)->orderBy('label')->get()
                 ->mapWithKeys(fn (ItemVariant $v) => [$v->id => $v->label !== '' ? $v->label : $v->sku]),
             'matchOptions' => $this->matchOptions($item),
-            'overrides' => $this->bom->overrides()->with(['matchAttributeValue.attribute', 'matchVariant', 'line.componentItem', 'componentItem', 'componentVariant'])->get(),
+            'overrides' => $overrides = $this->bom->overrides()->with(['matchAttributeValue.attribute', 'matchVariant', 'line.componentItem', 'line.unit', 'unit', 'componentItem', 'componentVariant'])->get(),
+            'productVariants' => $productVariants = $item->variants()->where('is_active', true)->with('attributeValues')->orderBy('label')->get(),
+            // Which of the product's variants each override applies to (for the "Show for" filter).
+            'overrideTargets' => $overrides->mapWithKeys(fn ($o) => [$o->id => $o->match_variant_id !== null
+                ? [$o->match_variant_id]
+                : $productVariants->filter(fn ($v) => $v->attributeValues->contains('id', $o->match_attribute_value_id))->pluck('id')->values()->all()]),
             'savedLines' => $this->bom->lines()->with('componentItem')->get(),
             'editable' => $this->bom->isDraft() && (auth()->user()?->can('boms.edit') ?? false),
         ])->title(__('BOM :code v:version', ['code' => $item->code, 'version' => $this->bom->version]));
