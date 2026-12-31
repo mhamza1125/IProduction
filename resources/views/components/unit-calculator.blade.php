@@ -104,12 +104,12 @@
                 <template x-if="result === ''"><p class="text-subtle">{{ __('Choose both units.') }}</p></template>
             </div>
             <div class="flex items-center justify-between gap-3">
-                <p class="text-xs text-subtle">
-                    {{ __('Unit missing?') }}
+                <p class="text-xs leading-5 text-subtle">
+                    <span class="block">{{ __('Unit missing?') }}</span>
                     @if ($calcUnitsUrl)
-                        <a href="{{ $calcUnitsUrl }}" wire:navigate class="text-link hover:underline">{{ __('Add a conversion in Settings › Units') }}</a>
+                        <a href="{{ $calcUnitsUrl }}" wire:navigate class="block text-link hover:underline">{{ __('Add a conversion in Settings › Units') }}</a>
                     @else
-                        {{ __('Ask an administrator to add a conversion in Settings › Units.') }}
+                        <span class="block">{{ __('Ask an administrator to add a conversion in Settings › Units.') }}</span>
                     @endif
                 </p>
                 <button type="button" x-on:click="clear()" class="shrink-0 rounded-md px-2 py-1 text-xs font-medium text-muted ring-1 ring-line-strong hover:bg-hover hover:text-fg">{{ __('Clear') }}</button>
