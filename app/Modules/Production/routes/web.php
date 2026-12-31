@@ -15,6 +15,7 @@ Route::middleware('auth')->prefix('production')->name('production.')->group(func
     Route::get('ptcs/{ptc}', Ptcs\Show::class)->middleware('can:ptcs.view')->name('ptcs.show');
     Route::get('ptcs/{ptc}/edit', Ptcs\Form::class)->middleware('can:ptcs.edit')->name('ptcs.edit');
     Route::get('ptcs/{ptc}/print', [PrintController::class, 'ptc'])->middleware('can:ptcs.print')->name('ptcs.print');
+    Route::get('ptcs/{ptc}/slips/{transaction}', [PrintController::class, 'slip'])->middleware('can:ptcs.print')->name('ptcs.slip');
 
     Route::get('jobs', Jobs\Index::class)->middleware('can:contractor_jobs.view')->name('jobs.index');
     Route::get('jobs/create', Jobs\Form::class)->middleware('can:contractor_jobs.create')->name('jobs.create');

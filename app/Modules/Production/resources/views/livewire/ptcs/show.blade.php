@@ -154,7 +154,11 @@
                             <x-table.td class="text-xs">{{ $t->variant->sku }}@if ($t->lot) · {{ $t->lot->lot_number }}@endif</x-table.td>
                             <x-table.td align="right">@qty($t->quantity)</x-table.td>
                             @can('cost.view')<x-table.td align="right">@if ($t->amount !== null)@money($t->amount)@endif</x-table.td>@endcan
-                            <x-table.td class="text-xs">{{ $t->reason }} · {{ $t->creator?->name }}</x-table.td>
+                            <x-table.td class="text-xs">{{ $t->reason }} · {{ $t->creator?->name }}
+                                @if ($t->type === 'stage_issue' && auth()->user()->can('ptcs.print'))
+                                    <a href="{{ route('production.ptcs.slip', [$ptc, $t]) }}" target="_blank" class="ms-1 inline-flex items-center gap-1 text-link hover:underline"><x-icon name="printer" class="size-3.5" />{{ __('Slip') }}</a>
+                                @endif
+                            </x-table.td>
                         </tr>
                     @endforeach
                 </x-table>
