@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **BOM: one table.** Size or variant quantities are typed in columns of the Components table itself, saved together with the components in one Save (the separate Variant quantities grid is gone). Columns can be copied or cleared; overrides that swap a component stay in Variant overrides.
+- **Sales order: Add by size.** Choose a product, type a quantity under each size and add them: one order line per size at its usual price and the order's due date; a size already on the order gets the quantity added.
 - **Products and Materials** (Catalog): two lists of items with their own menu links and tabs (finished and semi-finished goods; raw materials); *New product* and *New material* open with that type. *Track by lot* is removed from the item form (it had no effect; every item is tracked by lot).
 - **BOM base quantity may be 0** (empty saves 0): the component is then used only by variants that give a quantity in the grid; zero lines are left out of production cards and planning.
 - **Unit converter** in the top bar: a small draggable window converting between units with the conversions of Settings › Units (chained where needed); it reads only.

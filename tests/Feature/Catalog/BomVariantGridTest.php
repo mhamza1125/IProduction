@@ -8,6 +8,7 @@ use App\Modules\Catalog\Services\BomService;
 use App\Modules\Catalog\Services\VariantGenerator;
 use App\Modules\Core\Database\Seeders\CoreSeeder;
 use App\Modules\Core\Models\Unit;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -40,17 +41,19 @@ function gridNeed(Item $ball, string $label): array
         ->mapWithKeys(fn ($r) => [$r['variant']->item->code => $r['quantity']])->all();
 }
 
-it('saves size quantities from the grid as overrides that production uses', function () {
+/** The BOM page with the size columns; rows are 0 = leather, 1 = thread. */
+function gridPage(): Testable
+{
+    return Livewire::test(BomEdit::class, ['bom' => test()->bom->fresh()])->set('gridBy', (string) test()->size->id);
+}
+
+it('saves size quantities typed in the components table, which production then uses', function () {
     $sKey = 'value:'.$this->s->id;
     $lKey = 'value:'.$this->l->id;
 
-    Livewire::test(BomEdit::class, ['bom' => $this->bom])
-        ->set('gridBy', (string) $this->size->id)
-        ->assertSee('Variant quantities')
-        ->call('saveGrid', [
-            $this->leatherLine->id => [$sKey => '0.15', 'value:'.$this->m->id => '', $lKey => '0.25'],
-            $this->threadLine->id => [$sKey => 'x', $lKey => ''],
-        ])->assertHasNoErrors();
+    gridPage()->assertSee('Base quantity')->assertSee('S')->assertSee('L')
+        ->set("cells.0.$sKey", '0.15')->set("cells.0.$lKey", '0.25')->set("cells.1.$sKey", '0')
+        ->call('save')->assertHasNoErrors();
 
     expect($this->bom->overrides()->count())->toBe(3);
     approver(BomService::class)->approve($this->bom->fresh());
@@ -60,19 +63,34 @@ it('saves size quantities from the grid as overrides that production uses', func
         ->and(gridNeed($this->ball, 'Blue / L'))->toBe(['LEATHER' => '2.5000', 'THREAD' => '20.0000']);
 });
 
-it('updates and clears cells, and offers a column per variant', function () {
+it('saves a new component and its size quantities in one go, with a zero base', function () {
+    $lining = Item::factory()->rawMaterial('m')->create(['code' => 'LINING']);
+    $mKey = 'value:'.$this->m->id;
+    $page = gridPage()->call('addLine');
+    $page->set('lines.2.component_item_id', $lining->id)->set('lines.2.unit_id', Unit::where('symbol', 'm')->value('id'))->set('lines.2.quantity', '')
+        ->set("cells.2.$mKey", '0.5')->call('save')->assertHasNoErrors();
+
+    $line = $this->bom->lines()->where('component_item_id', $lining->id)->sole();
+    expect($line->quantity)->toBe('0.0000')
+        ->and($this->bom->overrides()->where('bom_line_id', $line->id)->sole()->quantity)->toBe('0.5000');
+    approver(BomService::class)->approve($this->bom->fresh());
+    expect(gridNeed($this->ball, 'Red / M'))->toHaveKey('LINING')->and(gridNeed($this->ball, 'Red / S'))->not->toHaveKey('LINING');
+});
+
+it('updates, copies and clears columns, and offers a column per variant', function () {
     $sKey = 'value:'.$this->s->id;
-    $page = Livewire::test(BomEdit::class, ['bom' => $this->bom])->set('gridBy', (string) $this->size->id);
-    $page->call('saveGrid', [$this->leatherLine->id => [$sKey => '0.15']])->assertHasNoErrors();
-    $page->call('saveGrid', [$this->leatherLine->id => [$sKey => '0.16']])->assertHasNoErrors();
+    $mKey = 'value:'.$this->m->id;
+    $page = gridPage()->set("cells.0.$sKey", '0.15')->call('save');
+    $page->set("cells.0.$sKey", '0.16')->call('save')->assertHasNoErrors();
     expect($this->bom->overrides()->sole()->quantity)->toBe('0.1600');
 
-    $page->call('saveGrid', [$this->leatherLine->id => [$sKey => '']])->assertHasNoErrors();
+    $page->call('copyColumn', $sKey, $mKey)->assertSet("cells.0.$mKey", '0.16')->call('save');
+    expect($this->bom->overrides()->count())->toBe(2);
+    $page->call('clearColumn', $sKey)->call('clearColumn', $mKey)->call('save');
     expect($this->bom->overrides()->count())->toBe(0);
 
     $redS = $this->ball->variants()->where('label', 'Red / S')->firstOrFail();
-    $page->set('gridBy', 'variant')->assertSee('Red / S')
-        ->call('saveGrid', [$this->leatherLine->id => ['variant:'.$redS->id => '0.3']])->assertHasNoErrors();
+    $page->set('gridBy', 'variant')->assertSee('Red / S')->set('cells.0.variant:'.$redS->id, '0.3')->call('save')->assertHasNoErrors();
     expect($this->bom->overrides()->sole()->match_variant_id)->toBe($redS->id);
 });
 
@@ -81,47 +99,34 @@ it('leaves overrides that change the component to the overrides list', function 
     $other = Item::factory()->rawMaterial('m')->create(['code' => 'NYLON']);
     $this->bom->overrides()->create(['match_attribute_value_id' => $this->s->id, 'bom_line_id' => $this->threadLine->id, 'component_item_id' => $other->id]);
 
-    Livewire::test(BomEdit::class, ['bom' => $this->bom])->set('gridBy', (string) $this->size->id)
-        ->assertSee('see overrides')
-        ->call('saveGrid', [$this->threadLine->id => [$sKey => '5']])->assertHasNoErrors();
+    gridPage()->assertSee('see overrides')->set("cells.1.$sKey", '5')->call('save')->assertHasNoErrors();
 
     expect($this->bom->overrides()->sole()->component_item_id)->toBe($other->id)
         ->and($this->bom->overrides()->sole()->quantity)->toBeNull();
 });
 
-it('refuses bad cells, foreign lines and columns, approved BOMs and users without permission', function () {
+it('refuses bad quantities, users without permission and approved versions', function () {
     $sKey = 'value:'.$this->s->id;
-    $page = Livewire::test(BomEdit::class, ['bom' => $this->bom])->set('gridBy', (string) $this->size->id);
-
-    foreach (['-1', '0', 'abc', '1.123456', '99999999999'] as $bad) {
-        $page->call('saveGrid', [$this->leatherLine->id => [$sKey => $bad]])->assertHasErrors('grid');
+    foreach (['-1', 'abc', '1.123456', '99999999999'] as $bad) {
+        gridPage()->set("cells.0.$sKey", $bad)->call('save')->assertHasErrors("cells.0.$sKey");
     }
-    $page->call('saveGrid', [999999 => [$sKey => '1']])->assertHasErrors('grid');
-    $page->call('saveGrid', [$this->leatherLine->id => ['value:999999' => '1']])->assertHasErrors('grid');
-    $page->call('saveGrid', 'junk')->assertHasErrors('grid');
+    gridPage()->set('cells.0.value:999999', '1')->call('save')->assertHasNoErrors();   // a column not on screen is ignored
     expect($this->bom->overrides()->count())->toBe(0);
 
     $this->actingAs(userWith(['boms.view']));
-    Livewire::test(BomEdit::class, ['bom' => $this->bom])->call('saveGrid', [])->assertForbidden();
+    gridPage()->call('save')->assertForbidden();
 
     $this->actingAs(admin());
     approver(BomService::class)->approve($this->bom->fresh());
-    // Refused on an approved version (shown to the user as an error); nothing is stored.
-    Livewire::test(BomEdit::class, ['bom' => $this->bom->fresh()])->set('gridBy', (string) $this->size->id)
-        ->assertDontSee('Save variant quantities')
-        ->call('saveGrid', [$this->leatherLine->id => [$sKey => '0.3']]);
+    gridPage()->assertDontSee('Copy…')->set("cells.0.$sKey", '0.3')->call('save');
     expect($this->bom->overrides()->count())->toBe(0);
 });
 
-it('explains why the grid is empty instead of hiding it', function () {
+it('shows no size columns for an item with one variant', function () {
     $single = Item::factory()->finished()->create(['code' => 'PLAIN']);
     $bom = app(BomService::class)->newVersion($single);
-
-    Livewire::test(BomEdit::class, ['bom' => $bom])->assertSee('Variant quantities')->assertSee('Add the components above and select Save');
-
     $bom->lines()->create(['component_item_id' => $this->leather->id, 'quantity' => '1', 'unit_id' => Unit::where('symbol', 'kg')->value('id'), 'wastage_percent' => 0]);
-    Livewire::test(BomEdit::class, ['bom' => $bom->fresh()])->assertSee('This item has only one variant');
 
-    // An item with sizes opens on the size columns.
-    Livewire::test(BomEdit::class, ['bom' => $this->bom])->assertSet('gridBy', (string) $this->size->id)->assertSee('Save variant quantities');
+    Livewire::test(BomEdit::class, ['bom' => $bom])->assertDontSee('Copy…')->assertDontSee('Columns');
+    Livewire::test(BomEdit::class, ['bom' => $this->bom])->assertSet('gridBy', (string) $this->size->id)->assertSee('Copy…');
 });

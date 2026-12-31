@@ -4,12 +4,14 @@ namespace App\Modules\Catalog\Livewire\Boms;
 
 use App\Modules\Catalog\Models\AttributeValue;
 use App\Modules\Catalog\Models\Bom;
+use App\Modules\Catalog\Models\BomLine;
 use App\Modules\Catalog\Models\Item;
 use App\Modules\Catalog\Models\ItemVariant;
 use App\Modules\Catalog\Services\BomExplosion;
 use App\Modules\Catalog\Services\BomService;
 use App\Modules\Core\Models\Stage;
 use App\Modules\Core\Models\Unit;
+use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
@@ -55,9 +57,14 @@ class Edit extends Component
     // Variant quantity grid: columns by one attribute ("12" = attribute id) or "variant" (each variant).
     public string $gridBy = '';
 
-    /** Bumped after a save so the browser grid reloads what was stored. */
-    #[Locked]
-    public int $gridVersion = 0;
+    /**
+     * Variant quantities typed in the components table, by row (same index as $lines) and
+     * column ("value:12" or "variant:34"): "" = base quantity, a number = that quantity,
+     * "0" = not used for that column.
+     *
+     * @var array<int, array<string, string>>
+     */
+    public array $cells = [];
 
     // Explosion preview
     public ?int $preview_variant_id = null;
@@ -90,6 +97,43 @@ class Edit extends Component
             }
         }
         $this->gridBy = $best;
+        $this->loadCells();
+    }
+
+    /** The stored variant quantities of the saved lines, for the current columns. */
+    private function loadCells(): void
+    {
+        $stored = $this->gridCells($this->gridColumns($this->bom->item))['cells'];
+        $this->cells = array_map(fn (array $line) => array_map(fn (string $v) => $v === 'x' ? '0' : $v, $stored[$line['id'] ?? 0] ?? []), $this->lines);
+    }
+
+    /** Another column layout: show what is stored for it (unsaved figures of the old columns are dropped). */
+    public function updatedGridBy(): void
+    {
+        $this->loadCells();
+    }
+
+    /** Copies one variant column into another (nothing is saved until Save). */
+    public function copyColumn(string $from, string $to): void
+    {
+        $columns = $this->gridColumns($this->bom->item);
+        if (! isset($columns[$from], $columns[$to]) || $from === $to) {
+            return;
+        }
+        foreach (array_keys($this->lines) as $i) {
+            $this->cells[$i][$to] = (string) ($this->cells[$i][$from] ?? '');
+        }
+    }
+
+    /** Puts a variant column back on the base quantity (nothing is saved until Save). */
+    public function clearColumn(string $column): void
+    {
+        if (! isset($this->gridColumns($this->bom->item)[$column])) {
+            return;
+        }
+        foreach (array_keys($this->lines) as $i) {
+            $this->cells[$i][$column] = '';
+        }
     }
 
     private function loadLines(): void
@@ -110,12 +154,14 @@ class Edit extends Component
     public function addLine(): void
     {
         $this->lines[] = ['id' => null, 'component_item_id' => null, 'component_variant_id' => null, 'quantity' => '0', 'unit_id' => null, 'wastage_percent' => '0', 'stage_id' => null, 'is_optional' => false, 'notes' => ''];
+        $this->cells[] = [];
     }
 
     public function removeLine(int $index): void
     {
-        unset($this->lines[$index]);
+        unset($this->lines[$index], $this->cells[$index]);
         $this->lines = array_values($this->lines);
+        $this->cells = array_values($this->cells);
     }
 
     /** Default the unit to the component's stock unit when the component changes. */
@@ -169,7 +215,25 @@ class Edit extends Component
             return;
         }
 
-        DB::transaction(function () use ($data) {
+        // Variant quantities: "" = base, 0 = not used, otherwise a quantity above zero.
+        $columns = $this->gridColumns($this->bom->item);
+        $cellChanges = [];
+        foreach (array_keys($data['lines']) as $i) {
+            foreach ($this->cells[$i] ?? [] as $key => $value) {
+                if (! isset($columns[$key])) {
+                    continue;   // a column of another layout: not shown, not saved
+                }
+                $value = trim((string) $value);
+                if ($value !== '' && (! is_numeric($value) || (float) $value < 0 || (float) $value > 999999999 || ! preg_match('/^\d+(\.\d{1,4})?$/', $value))) {
+                    $this->addError("cells.$i.$key", __('Enter a quantity (up to 4 decimals), 0 for not used, or leave it empty for the base quantity.'));
+
+                    return;
+                }
+                $cellChanges[$i][$key] = $value === '' ? '' : (Decimal::isZero($value) ? 'x' : $value);
+            }
+        }
+
+        DB::transaction(function () use ($data, $cellChanges) {
             $this->bom->update([
                 'effective_date' => $data['effective_date'],
                 'output_quantity' => $data['output_quantity'],
@@ -194,12 +258,16 @@ class Edit extends Component
                 $model = $id ? $this->bom->lines()->findOrFail($id) : $this->bom->lines()->make();
                 $model->fill($attributes)->save();
                 $keep[] = $model->id;
+                foreach ($cellChanges[$i] ?? [] as $key => $value) {
+                    $this->applyCell($model, $key, $value);
+                }
             }
 
             $this->bom->lines()->whereNotIn('id', $keep)->get()->each->delete();
         });
 
         $this->loadLines();
+        $this->loadCells();
         $this->dispatch('toast', message: __('BOM saved.'));
     }
 
@@ -302,84 +370,39 @@ class Edit extends Component
     }
 
     /**
-     * Saves the variant quantity grid in one go. Each cell is "" (use the base line),
-     * a quantity, or "x" (component not used for that column). Cells are stored as
-     * plain quantity or remove overrides, so production and costing read them as before;
-     * overrides that swap a component or change wastage stay in the overrides list.
+     * Stores one variant cell as the line's plain override for that column: "" removes it,
+     * "x" marks the component not used, a quantity sets it. A column whose override swaps the
+     * component or changes wastage belongs to the overrides list and is left alone.
      */
-    public function saveGrid(mixed $cells = null): void
+    private function applyCell(BomLine $line, string $key, string $value): void
     {
-        $this->authorize('boms.edit');
-        $this->ensureDraft();
-        $this->resetErrorBag('grid');
+        [$kind, $id] = explode(':', $key);
+        $match = fn ($q) => $q->where('bom_line_id', $line->id)
+            ->where($kind === 'value' ? 'match_attribute_value_id' : 'match_variant_id', (int) $id)
+            ->whereNull($kind === 'value' ? 'match_variant_id' : 'match_attribute_value_id');
+        $simple = $this->bom->overrides()->where($match)->whereNull('component_item_id')->whereNull('component_variant_id')
+            ->whereNull('wastage_percent')->whereNull('unit_id')->lockForUpdate()->first();
+        $complex = $this->bom->overrides()->where($match)->where(fn ($q) => $q->whereNotNull('component_item_id')
+            ->orWhereNotNull('component_variant_id')->orWhereNotNull('wastage_percent'))->exists();
 
-        $item = $this->bom->item;
-        $columns = $this->gridColumns($item);
-        $lines = $this->bom->lines()->with('componentItem')->get()->keyBy('id');
-        if (! is_array($cells)) {
-            $this->addError('grid', __('Nothing to save.'));
+        if ($value === '') {
+            $simple?->delete();
 
             return;
         }
-
-        $changes = [];
-        foreach ($cells as $lineId => $row) {
-            $line = is_numeric($lineId) ? $lines->get((int) $lineId) : null;
-            if ($line === null || ! is_array($row)) {
-                $this->addError('grid', __('The grid is out of date: reload the page and try again.'));
-
-                return;
-            }
-            foreach ($row as $key => $value) {
-                if (! is_string($key) || ! isset($columns[$key]) || ! (is_string($value) || is_numeric($value) || $value === null)) {
-                    $this->addError('grid', __('The grid is out of date: reload the page and try again.'));
-
-                    return;
-                }
-                $value = trim((string) $value);
-                if ($value !== '' && $value !== 'x' && (! is_numeric($value) || (float) $value <= 0 || (float) $value > 999999999 || ! preg_match('/^\d+(\.\d{1,4})?$/', $value))) {
-                    $this->addError('grid', __(':component for :column: enter a quantity above zero with up to 4 decimals, or leave it empty.', ['component' => $line->componentItem->code, 'column' => $columns[$key]]));
-
-                    return;
-                }
-                $changes[] = [$line, $key, $value];
-            }
+        if ($complex) {
+            return;
         }
-
-        DB::transaction(function () use ($changes) {
-            foreach ($changes as [$line, $key, $value]) {
-                [$kind, $id] = explode(':', $key);
-                $match = fn ($q) => $q->where('bom_line_id', $line->id)
-                    ->where($kind === 'value' ? 'match_attribute_value_id' : 'match_variant_id', (int) $id)
-                    ->whereNull($kind === 'value' ? 'match_variant_id' : 'match_attribute_value_id');
-                $simple = $this->bom->overrides()->where($match)->whereNull('component_item_id')->whereNull('component_variant_id')
-                    ->whereNull('wastage_percent')->whereNull('unit_id')->lockForUpdate()->first();
-                $complex = $this->bom->overrides()->where($match)->where(fn ($q) => $q->whereNotNull('component_item_id')
-                    ->orWhereNotNull('component_variant_id')->orWhereNotNull('wastage_percent'))->exists();
-
-                if ($value === '') {
-                    $simple?->delete();
-
-                    continue;
-                }
-                if ($complex) {
-                    continue;   // the overrides list owns this cell
-                }
-                $values = ['quantity' => $value === 'x' ? null : $value, 'removes_line' => $value === 'x'];
-                if ($simple) {
-                    $simple->update($values);
-                } else {
-                    $this->bom->overrides()->create($values + [
-                        'bom_line_id' => $line->id,
-                        'match_attribute_value_id' => $kind === 'value' ? (int) $id : null,
-                        'match_variant_id' => $kind === 'variant' ? (int) $id : null,
-                    ]);
-                }
-            }
-        });
-
-        $this->gridVersion++;
-        $this->dispatch('toast', message: __('Variant quantities saved.'));
+        $values = ['quantity' => $value === 'x' ? null : $value, 'removes_line' => $value === 'x'];
+        if ($simple) {
+            $simple->update($values);
+        } else {
+            $this->bom->overrides()->create($values + [
+                'bom_line_id' => $line->id,
+                'match_attribute_value_id' => $kind === 'value' ? (int) $id : null,
+                'match_variant_id' => $kind === 'variant' ? (int) $id : null,
+            ]);
+        }
     }
 
     /**

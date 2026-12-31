@@ -16,6 +16,23 @@
             </div>
                     <x-custom-fields.inputs entity="sales_order" class="mt-4" />
 </x-card>
+        <x-card :title="__('Add by size')" :description="__('Choose a product and type a quantity under each size; one order line per size is added at its usual price.')" class="mb-4">
+            <div class="flex flex-wrap items-end gap-3">
+                <x-select :label="__('Product')" wire:model.live="matrixItemId" :options="$matrixItems" :placeholder="__('Choose…')" class="w-72" />
+                @foreach ($matrixVariants as $variant)
+                    <label class="grid gap-1 text-center" wire:key="mx-{{ $variant->id }}">
+                        <span class="text-xs font-semibold text-muted">{{ $variant->label !== '' ? $variant->label : $variant->sku }}</span>
+                        <input type="number" step="any" min="0" wire:model="matrixQty.{{ $variant->id }}" x-on:keydown.enter.prevent="$wire.addMatrixLines()" aria-label="{{ __('Quantity') }} {{ $variant->label }}"
+                               class="w-20 rounded-md border-0 py-1.5 text-end text-sm ring-1 ring-line-strong bg-surface">
+                    </label>
+                @endforeach
+                @if ($matrixVariants->isNotEmpty())
+                    <x-button type="button" variant="secondary" wire:click="addMatrixLines" icon="plus">{{ __('Add to order') }}</x-button>
+                @endif
+            </div>
+            @error('matrix') <p class="mt-2 text-sm text-danger">{{ $message }}</p> @enderror
+        </x-card>
+
         <x-card :title="__('Lines')" :padding="false">
             <div class="relative overflow-x-auto">
                 <table class="min-w-full text-sm">
