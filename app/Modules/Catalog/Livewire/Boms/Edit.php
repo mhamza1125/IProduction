@@ -529,7 +529,7 @@ class Edit extends Component
             'overrides' => $this->bom->overrides()->with(['matchAttributeValue.attribute', 'matchVariant', 'line.componentItem', 'componentItem', 'componentVariant'])->get(),
             'savedLines' => $this->bom->lines()->with('componentItem')->get(),
             'editable' => $this->bom->isDraft() && (auth()->user()?->can('boms.edit') ?? false),
-        ])->title("BOM {$item->code} v{$this->bom->version}");
+        ])->title(__('BOM :code v:version', ['code' => $item->code, 'version' => $this->bom->version]));
     }
 
     /**

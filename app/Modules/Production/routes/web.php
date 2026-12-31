@@ -31,5 +31,6 @@ Route::middleware('auth')->prefix('production')->name('production.')->group(func
     Route::get('rejections/{rejection}', Rejections\Show::class)->middleware('can:rejections.view')->name('rejections.show');
 
     Route::get('wage-work', WageWork\Index::class)->middleware('can:wage_work.view')->name('wage-work');
+    Route::get('contractors/{contractor}/pay-sheet', [PrintController::class, 'paySheet'])->middleware('can:wage_work.print')->name('pay-sheet');
     Route::get('worker-rates', WorkerRates\Index::class)->middleware('can:worker_rates.view')->name('worker-rates');
 });

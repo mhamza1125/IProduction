@@ -31,6 +31,12 @@ final readonly class Worker
         return new self($model);
     }
 
+    /** A worker for a known employee or contractor (no checks: used to price work already done). */
+    public static function of(Employee|Contractor $model): self
+    {
+        return new self($model);
+    }
+
     public function type(): string
     {
         return $this->model instanceof Employee ? 'employee' : 'contractor';

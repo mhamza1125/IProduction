@@ -20,6 +20,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property int $id
  * @property int|null $employee_id
  * @property int|null $contractor_id
+ * @property int|null $paid_to_contractor_id
  * @property int|null $created_by
  * @property int|null $ptc_id
  * @property int|null $ptc_stage_id
@@ -70,6 +71,16 @@ class WageWork extends Model
     public function worker(): Employee|Contractor
     {
         return $this->employee ?? $this->contractor ?? throw new \LogicException("Wage work {$this->id} has no worker.");
+    }
+
+    /**
+     * The team head (contractor) this employee's work is owed to; null when paid to the worker.
+     *
+     * @return BelongsTo<Contractor, $this>
+     */
+    public function paidTo(): BelongsTo
+    {
+        return $this->belongsTo(Contractor::class, 'paid_to_contractor_id');
     }
 
     /** @return BelongsTo<Ptc, $this> */

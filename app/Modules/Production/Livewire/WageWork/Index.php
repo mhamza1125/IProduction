@@ -2,6 +2,7 @@
 
 namespace App\Modules\Production\Livewire\WageWork;
 
+use App\Modules\People\Models\Contractor;
 use App\Modules\People\Models\Employee;
 use App\Modules\Production\Livewire\Concerns\RunsActions;
 use App\Modules\Production\Models\WageWork;
@@ -58,12 +59,13 @@ class Index extends Component
     /** @return Builder<WageWork> */
     private function query(): Builder
     {
-        $query = WageWork::query()->with(['employee', 'contractor', 'ptc', 'stage'])->when($this->status !== '', fn ($q) => $q->where('status', $this->status));
+        $query = WageWork::query()->with(['employee', 'contractor', 'paidTo', 'ptc', 'stage'])->when($this->status !== '', fn ($q) => $q->where('status', $this->status));
         $term = trim($this->search);
         if ($term !== '') {
             $like = '%'.addcslashes($term, '%_\\').'%';
             $query->where(fn ($q) => $q->whereHas('employee', fn ($e) => $e->where('name', 'like', $like)->orWhere('code', 'like', $like))
-                ->orWhereHas('contractor', fn ($e) => $e->where('name', 'like', $like)->orWhere('code', 'like', $like))->orWhereHas('ptc', fn ($p) => $p->where('number', 'like', $like)));
+                ->orWhereHas('contractor', fn ($e) => $e->where('name', 'like', $like)->orWhere('code', 'like', $like))
+                ->orWhereHas('paidTo', fn ($e) => $e->where('name', 'like', $like)->orWhere('code', 'like', $like))->orWhereHas('ptc', fn ($p) => $p->where('number', 'like', $like)));
         }
 
         return $this->applyDateRange($query, 'work_date');
@@ -93,7 +95,7 @@ class Index extends Component
 
     protected function exportColumns(): array
     {
-        $cols = ['Date' => fn (WageWork $w) => Format::date($w->work_date), 'Worker' => fn (WageWork $w) => $w->worker()->name,
+        $cols = ['Date' => fn (WageWork $w) => Format::date($w->work_date), 'Worker' => fn (WageWork $w) => $w->worker()->name, 'Paid to' => fn (WageWork $w) => $w->paidTo->name ?? $w->worker()->name,
             'PTC' => fn (WageWork $w) => $w->ptc?->number, 'Stage' => fn (WageWork $w) => $w->stage?->name, 'Accepted' => 'quantity', 'Rejected' => 'rejected_qty', 'Status' => 'status'];
 
         return auth()->user()?->can('salary.view') ? $cols + ['Rate' => 'rate', 'Commission' => fn ($w) => $w->commission_rate === null ? '' : (string) $w->commission_rate, 'Amount' => 'amount'] : $cols;
@@ -104,6 +106,7 @@ class Index extends Component
         $this->new_date = $this->new_date ?: now()->format('Y-m-d');
 
         return view('production::livewire.wage-work.index', [
+            'contractors' => Contractor::pickerOptions(),
             'wageEmployees' => Employee::query()->where('is_active', true)->where('employee_type', 'wage')->orderBy('name')->pluck('name', 'id'),
             'rows' => $this->applySorting($this->query(), 'work_date', 'desc')->orderByDesc('id')->paginate($this->perPage),
         ]);

@@ -36,7 +36,7 @@ class BomLine extends Model
     {
         $guard = function (BomLine $line) {
             if (Bom::query()->whereKey($line->bom_id)->value('status') !== Bom::DRAFT) {
-                throw new DocumentException('Lines of an approved BOM cannot be changed. Create a new version.');
+                throw new DocumentException(__('Lines of an approved BOM cannot be changed. Create a new version.'));
             }
         };
 

@@ -225,7 +225,7 @@ it('rejects circular BOMs', function () {
     $bom = app(BomService::class)->newVersion($c);
     $bom->lines()->create(['component_item_id' => $a->id, 'quantity' => '1', 'unit_id' => unitId('pcs'), 'wastage_percent' => 0]);
 
-    expect(fn () => approver(BomService::class)->approve($bom))->toThrow(DocumentException::class, 'Circular BOM: C → A → B → C');
+    expect(fn () => approver(BomService::class)->approve($bom))->toThrow(DocumentException::class, 'Circular material list: C → A → B → C');
 
     Livewire::test(BomEdit::class, ['bom' => $bom])->call('save')->assertHasErrors('lines');
 });

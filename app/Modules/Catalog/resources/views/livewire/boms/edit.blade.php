@@ -1,5 +1,5 @@
 <div>
-    <x-page-header :title="'BOM · '.$item->name.' · version '.$bom->version" :description="$item->code">
+    <x-page-header :title="__('BOM · :name · version :version', ['name' => $item->name, 'version' => $bom->version])" :description="$item->code">
         <x-status :status="$bom->is_active ? 'active' : $bom->status" />
         @if ($bom->isDraft())
             @can('boms.approve')

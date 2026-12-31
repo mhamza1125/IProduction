@@ -65,16 +65,16 @@ class Ptcs
 
         $route = ProductionRoute::query()->with('stages')->findOrFail($data['route_id']);
         if ($route->item_id !== $variant->item_id) {
-            throw new DocumentException('The route belongs to another item.');
+            throw new DocumentException(__('The route belongs to another item.'));
         }
         $stageIds = $route->stages->sortBy('sequence')->pluck('stage_id')->values();
         if ($stageIds->isEmpty()) {
-            throw new DocumentException("Route {$route->name} has no stages.");
+            throw new DocumentException(__('Route :name has no stages.', ['name' => $route->name]));
         }
         $start = $data['start_stage_id'] ?? null ?: $stageIds->first();
         $end = $data['end_stage_id'] ?? null ?: $stageIds->last();
         if ($stageIds->search($start) === false || $stageIds->search($end) === false || $stageIds->search($start) > $stageIds->search($end)) {
-            throw new DocumentException('Start and end stages must be on the route, start before end.');
+            throw new DocumentException(__('Start and end stages must be on the route, start before end.'));
         }
 
         if (! empty($data['sales_order_line_id'])) {
@@ -275,7 +275,7 @@ class Ptcs
             throw new DocumentException('PTCs from different orders cannot merge.');
         }
         if ($source->item_variant_id !== $target->item_variant_id || $source->route_id !== $target->route_id) {
-            throw new DocumentException('PTCs can only merge with the same variant and route.');
+            throw new DocumentException(__('PTCs can only merge with the same variant and route.'));
         }
         foreach ([$source, $target] as $p) {
             if (! $p->isActive()) {

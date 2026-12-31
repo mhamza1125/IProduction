@@ -4,6 +4,7 @@ namespace App\Modules\People;
 
 use App\Modules\Core\Models\Lookup;
 use App\Modules\Core\Services\CustomFields;
+use App\Modules\People\Models\Contractor;
 use App\Modules\People\Models\Customer;
 use App\Modules\People\Models\Employee;
 use App\Modules\People\Models\Vendor;
@@ -31,6 +32,7 @@ class PeopleServiceProvider extends ModuleServiceProvider
         // Records shown on customer / vendor / employee / contractor profiles.
         Profile\Sections::register();
 
+        Contractor::whenUsed('people.team_head', fn (Contractor $c) => Employee::query()->where('team_contractor_id', $c->id)->exists());
         Lookup::whenUsed('people.lookup', fn (Lookup $l) => DB::table('employees')
             ->where(fn ($q) => $q->where('department_id', $l->id)->orWhere('designation_id', $l->id)->orWhere('payment_method_id', $l->id))->exists());
         // Custom fields (Y1).

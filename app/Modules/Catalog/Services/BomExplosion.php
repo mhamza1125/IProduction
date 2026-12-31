@@ -36,11 +36,11 @@ class BomExplosion
         $bom ??= $variant->item->activeBom();
 
         if ($bom === null) {
-            throw new DocumentException("{$variant->fullLabel()} has no approved BOM.");
+            throw new DocumentException(__(':variant has no approved BOM.', ['variant' => $variant->fullLabel()]));
         }
 
         if (in_array($variant->item_id, $path, true)) {
-            throw new DocumentException('Circular BOM found while exploding '.$variant->fullLabel().'.');
+            throw new DocumentException(__('Circular BOM found while exploding :variant.', ['variant' => $variant->fullLabel()]));
         }
 
         $rows = [];
@@ -176,6 +176,6 @@ class BomExplosion
             return $only;
         }
 
-        throw new DocumentException("The BOM for {$parent->fullLabel()} uses {$item->code}, which has several variants. Choose the variant on the BOM line or with an override.");
+        throw new DocumentException(__('The BOM for :parent uses :code, which has several variants. Choose the variant on the BOM line or with an override.', ['parent' => $parent->fullLabel(), 'code' => $item->code]));
     }
 }

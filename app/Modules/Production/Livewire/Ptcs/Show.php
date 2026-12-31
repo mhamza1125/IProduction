@@ -103,7 +103,7 @@ class Show extends Component
     public function approve(Ptcs $ptcs): void
     {
         $this->authorize('ptcs.approve');
-        $this->attempt(fn () => $ptcs->approve($this->ptc), 'Approved: route and BOM copied, output lot created.');
+        $this->attempt(fn () => $ptcs->approve($this->ptc), __('Approved: route and BOM copied, output lot created.'));
         $this->ptc->refresh();
     }
 

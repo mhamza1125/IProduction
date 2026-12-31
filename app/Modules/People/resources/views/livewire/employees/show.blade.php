@@ -9,6 +9,9 @@
             <x-people::detail :label="__('Department')" :value="$employee->department?->name" />
             <x-people::detail :label="__('Designation')" :value="$employee->designation?->name" />
             <x-people::detail :label="__('Type')" :value="\App\Modules\People\Models\Employee::TYPES[$employee->employee_type] ?? ''" />
+            @if ($employee->teamContractor)
+                <x-people::detail :label="__('Team head (contractor)')" :value="$employee->teamContractor->name" />
+            @endif
             <x-people::detail :label="__('Join date')" :value="\App\Support\Format::date($employee->join_date)" />
             <x-people::detail :label="__('Exit date')" :value="\App\Support\Format::date($employee->exit_date)" />
             @can('salary.view')

@@ -23,15 +23,27 @@ use Illuminate\Support\Facades\DB;
  */
 class WageWorks
 {
-    public function __construct(private readonly ProductionAccounting $accounting, private readonly PtcCosting $costing) {}
+    public function __construct(private readonly ProductionAccounting $accounting, private readonly PtcCosting $costing, private readonly StageRates $rates) {}
 
-    /** $commission: a contractor's commission per piece (null for employees and makers); stored with the rate so later changes never alter past pay. */
+    /**
+     * $commission: a contractor's commission per piece (null for employees and makers); stored with the rate so later changes never alter past pay.
+     * A wage employee with a team head (a contractor) is paid through that contractor: the entry keeps the employee
+     * (for the record and the pay sheet) and the contractor it is owed to, with the commission the contractor earns
+     * at this stage (the contractor's own Worker Rate commission for the stage, else the stage commission).
+     */
     public function record(Employee|Contractor $worker, Ptc $ptc, PtcStage $stage, PtcTransaction $receive, string $good, string $rejected, string $rate, CarbonInterface $date, ?string $commission = null): WageWork
     {
-        $commission = $worker instanceof Contractor && ! $worker->isMaker() && $commission !== null && Decimal::compare($commission, '0') > 0 ? $commission : null;
+        $paidTo = $worker instanceof Employee ? $this->teamHead($worker) : null;
+        if ($paidTo !== null) {
+            $commission = $this->rates->resolve(Worker::of($paidTo), $ptc, $stage, $date)['commission'];
+        } elseif (! $worker instanceof Contractor || $worker->isMaker()) {
+            $commission = null;
+        }
+        $commission = $commission !== null && Decimal::compare($commission, '0') > 0 ? $commission : null;
 
         return WageWork::query()->create([
             'employee_id' => $worker instanceof Employee ? $worker->id : null, 'contractor_id' => $worker instanceof Contractor ? $worker->id : null,
+            'paid_to_contractor_id' => $paidTo?->id,
             'created_by' => auth()->id(), 'ptc_id' => $ptc->id, 'ptc_stage_id' => $stage->id, 'stage_id' => $stage->stage_id,
             'ptc_transaction_id' => $receive->id, 'work_date' => $date->format('Y-m-d'), 'quantity' => $good, 'rejected_qty' => $rejected,
             'rate' => $rate, 'commission_rate' => $commission, 'amount' => Decimal::mul($good, Decimal::add($rate, $commission ?? '0', 4)), 'status' => 'pending',
@@ -44,7 +56,7 @@ class WageWorks
     public function approve(WageWork $work, string $paidRejected = '0'): WageWork
     {
         return DB::transaction(function () use ($work, $paidRejected) {
-            $work = WageWork::query()->with(['employee', 'contractor', 'ptc', 'stage'])->lockForUpdate()->findOrFail($work->id);
+            $work = WageWork::query()->with(['employee', 'contractor', 'paidTo', 'ptc', 'stage'])->lockForUpdate()->findOrFail($work->id);
             if ($work->status !== 'pending') {
                 throw new DocumentException('This wage work was already reviewed.');
             }
@@ -63,16 +75,19 @@ class WageWorks
             $commission = $work->commission_rate === null ? '0' : Decimal::mul($pieces, (string) $work->commission_rate);
             $amount = Decimal::add(Decimal::mul($pieces, $work->rate), $commission);
             $worker = $work->worker();
-            $journal = $this->accounting->labor($worker, $amount, $work->work_date, $work,
-                ($worker instanceof Contractor ? 'Contractor work ' : 'Wage work ').$worker->name.($work->ptc ? " {$work->ptc->number}" : '').($work->stage ? " {$work->stage->name}" : ''), onStock: $work->ptc !== null);
+            // Owed to the team head when the employee works under a contractor, else to the worker.
+            $payee = $work->paidTo ?? $worker;
+            $who = $work->paidTo ? $work->paidTo->name.' ('.$worker->name.')' : $worker->name;
+            $journal = $this->accounting->labor($payee, $amount, $work->work_date, $work,
+                ($payee instanceof Contractor ? 'Contractor work ' : 'Wage work ').$who.($work->ptc ? " {$work->ptc->number}" : '').($work->stage ? " {$work->stage->name}" : ''), onStock: $work->ptc !== null);
 
             $work->update(['status' => 'approved', 'paid_rejected_qty' => $paidRejected, 'amount' => $amount, 'approved_by' => auth()->id(), 'approved_at' => now(), 'journal_id' => $journal?->id]);
 
             if ($work->ptc) {
                 $labour = Decimal::sub($amount, $commission);
-                $this->costing->add($work->ptc, $worker instanceof Contractor ? 'contractor' : 'wage', $labour, $work, $worker->name);
+                $this->costing->add($work->ptc, $payee instanceof Contractor ? 'contractor' : 'wage', $labour, $work, $who);
                 if (Decimal::compare($commission, '0') > 0) {
-                    $this->costing->add($work->ptc, 'commission', $commission, $work, $worker->name);
+                    $this->costing->add($work->ptc, 'commission', $commission, $work, $payee->name);
                 }
                 if ($work->ptc->isFinished()) {
                     // Arrived after the PTC finished: goes straight onto the output lot.
@@ -95,7 +110,8 @@ class WageWorks
         }
 
         return WageWork::query()->create([
-            'employee_id' => $employee->id, 'created_by' => auth()->id(), 'work_date' => $date->format('Y-m-d'), 'description' => $description,
+            'employee_id' => $employee->id, 'paid_to_contractor_id' => $this->teamHead($employee)?->id,
+            'created_by' => auth()->id(), 'work_date' => $date->format('Y-m-d'), 'description' => $description,
             'quantity' => $quantity, 'rate' => $rate, 'amount' => Decimal::mul($quantity, $rate), 'status' => 'pending',
         ]);
     }
@@ -107,8 +123,9 @@ class WageWorks
      */
     public function unpaidFor(Employee $employee, CarbonInterface $until): Collection
     {
+        // Work paid through a team head is owed to the contractor, never paid again by payroll.
         return WageWork::query()->with(['ptc', 'stage'])->where('employee_id', $employee->id)->where('status', 'approved')
-            ->whereNull('payroll_line_id')->whereDate('work_date', '<=', $until)->orderBy('work_date')->get();
+            ->whereNull('paid_to_contractor_id')->whereNull('payroll_line_id')->whereDate('work_date', '<=', $until)->orderBy('work_date')->get();
     }
 
     /**
@@ -125,6 +142,17 @@ class WageWorks
             }
         }
         WageWork::query()->whereIn('id', $ids)->update(['payroll_line_id' => $payrollLineId]);
+    }
+
+    /** The active contractor a wage employee works under, if any. */
+    private function teamHead(Employee $employee): ?Contractor
+    {
+        if ($employee->team_contractor_id === null || $employee->employee_type !== Employee::TYPE_WAGE) {
+            return null;
+        }
+        $head = Contractor::query()->find($employee->team_contractor_id);
+
+        return $head !== null && $head->is_active && ! $head->isMaker() ? $head : null;
     }
 
     public function reject(WageWork $work, string $reason): void

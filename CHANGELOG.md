@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Team commission:** a wage employee can have a *Team head (contractor)*. Their piece work is still recorded employee by employee, but is owed to the contractor: the employee's stage rate plus the commission the contractor earns at that stage (their own Worker Rate commission, else the stage commission), good pieces only. It stays out of payroll. **Contractor pay sheet** (Production › Piece Work, permission `wage_work.print` plus `salary.view`): approved work for a period, employee by employee, with the total payable to the contractor.
+- **Names (Palls):** BOM is shown as *Material List* and Route as *Process Flow* everywhere on screen and in the guide, through the English translation file; permission names and web addresses are unchanged. Messages that named them are now translatable.
 - **Menu:** the top-bar menu button collapses the sidebar to icons on wide screens (names on hover; remembered per browser, kept across pages). **Search menu** above Dashboard filters the links by name or group; Enter opens the first match, Ctrl+K jumps to it from anywhere.
 - **BOM: one table.** Size or variant quantities are typed in columns of the Components table itself, saved together with the components in one Save (the separate Variant quantities grid is gone). Columns can be copied or cleared; overrides that swap a component stay in Variant overrides.
 - **Sales order: Add by size.** Choose a product, type a quantity under each size and add them: one order line per size at its usual price and the order's due date; a size already on the order gets the quantity added.

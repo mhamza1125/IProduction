@@ -117,7 +117,7 @@ class Form extends Component
             'lines.*.maker_rate' => ['nullable', 'numeric', 'min:0', 'max:99999999', 'decimal:0,4'],
             'lines.*.machine' => ['nullable', 'string', 'max:100'],
             'lines.*.instructions' => ['nullable', 'string', 'max:2000'],
-        ], ['lines.*.stage_id.distinct' => 'A stage can appear only once in a route.', 'item_id.exists' => 'Choose an active item that can be made.'], ['lines.*.stage_id' => 'stage']);
+        ], ['lines.*.stage_id.distinct' => __('A stage can appear only once in a route.'), 'item_id.exists' => 'Choose an active item that can be made.'], ['lines.*.stage_id' => 'stage']);
 
         $route = DB::transaction(function () use ($data, $canSeeCost) {
             $route = $this->productionRoute ?? new ProductionRoute;
@@ -190,6 +190,6 @@ class Form extends Component
             'stages' => Stage::query()->active()->ordered()->pluck('name', 'id'),
             'canSeeCost' => auth()->user()?->can('cost.view') ?? false,
             'canEdit' => auth()->user()?->can($this->productionRoute ? 'routes.edit' : 'routes.create') ?? false,
-        ])->title($this->productionRoute ? 'Route: '.$this->productionRoute->name : 'New route');
+        ])->title($this->productionRoute ? __('Route: :name', ['name' => $this->productionRoute->name]) : 'New route');
     }
 }
