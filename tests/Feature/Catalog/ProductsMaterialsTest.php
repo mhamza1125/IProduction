@@ -27,6 +27,8 @@ it('lists products and materials apart, each with its own menu link', function (
     $this->get(route('catalog.products.index'))->assertDontSee('Cut palm');
     $this->get(route('catalog.semi-finished.index'))->assertDontSee('All types');   // one type per tab: no type filter
     $this->get(route('catalog.items.index'))->assertSee('All types');
+    // Each item page offers a new item of its own kind.
+    $this->get(route('catalog.items.show', $palm))->assertSee('New semi-finished')->assertSee(route('catalog.items.create', ['type' => 'semi_finished']), false);
     $this->get(route('dashboard'))->assertSee(route('catalog.products.index'))->assertSee(route('catalog.materials.index'));
 });
 
