@@ -299,3 +299,17 @@ it('lists attributes and their values on the attributes page', function () {
         ->set('newValue.'.$a['color']->id, 'Green')->call('addValue', $a['color']->id)
         ->assertSee('Green');
 });
+
+it('lets a process flow move to another item until a PTC uses it', function () {
+    $a = Item::factory()->finished()->create(['code' => 'A']);
+    $b = Item::factory()->finished()->create(['code' => 'B']);
+    $route = ProductionRoute::create(['item_id' => $a->id, 'name' => 'Std', 'is_default' => true, 'is_active' => true]);
+    $route->stages()->create(['stage_id' => Stage::query()->firstOrCreate(['name' => 'Cutting'], ['sort_order' => 1])->id, 'sequence' => 1]);
+
+    Livewire::test(RouteForm::class, ['productionRoute' => $route])->set('item_id', $b->id)->call('save')->assertHasNoErrors();
+    expect($route->fresh()->item_id)->toBe($b->id);
+
+    markUsedWhen(ProductionRoute::class, fn ($r) => $r->is($route));
+    Livewire::test(RouteForm::class, ['productionRoute' => $route->fresh()])->set('item_id', $a->id)->call('save');
+    expect($route->fresh()->item_id)->toBe($b->id);
+});

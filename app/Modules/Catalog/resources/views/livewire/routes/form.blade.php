@@ -11,7 +11,7 @@
 <x-form-errors />
         <x-card class="max-w-4xl">
             <div class="grid gap-4 sm:grid-cols-2">
-                <x-select :label="__('Item')" wire:model="item_id" :options="$items" :placeholder="__('Choose an item that can be made…')" required :disabled="(bool) $productionRoute" />
+                <x-select :label="__('Item')" wire:model="item_id" :options="$items" :placeholder="__('Choose an item that can be made…')" required :disabled="$this->itemLocked()" />
                 <x-input :label="__('Route name')" wire:model="name" required />
                 <x-checkbox wire:model="is_default" :label="__('Default route for this item')" />
                 <x-checkbox wire:model="is_active" :label="__('Active')" />

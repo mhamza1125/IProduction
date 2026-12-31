@@ -95,9 +95,9 @@ class Form extends Component
     {
         $this->authorize($this->productionRoute ? 'routes.edit' : 'routes.create');
 
-        // A route always stays with the item it was created for.
-        if ($this->productionRoute) {
-            $this->item_id = $this->productionRoute->item_id;
+        // The item can change until a PTC uses this process flow (PTCs copy it when created).
+        if ($this->itemLocked()) {
+            $this->item_id = $this->productionRoute?->item_id;
         }
 
         $canSeeCost = auth()->user()?->can('cost.view') ?? false;
@@ -179,6 +179,12 @@ class Form extends Component
 
         session()->flash('toast', __('Route deleted.'));
         $this->redirectRoute('catalog.items.show', $itemId, navigate: true);
+    }
+
+    /** Fixed once a PTC was made with this process flow. */
+    public function itemLocked(): bool
+    {
+        return $this->productionRoute !== null && $this->productionRoute->isInUse();
     }
 
     public function render(): View

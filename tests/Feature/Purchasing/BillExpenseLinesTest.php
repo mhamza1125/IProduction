@@ -79,3 +79,14 @@ it('checks each expense line against its account budget', function () {
 
     expect(collect(WorkflowWarnings::pull())->implode(' '))->toContain('Utilities budget');
 });
+
+it('lets a draft bill change its vendor', function () {
+    Livewire::test(BillForm::class)->set('vendor_id', $this->vendor->id)->set('vendor_invoice_number', 'E-21')->set('bill_date', '2026-11-10')
+        ->call('addExpenseLine')->set('expenseLines.0', ['gl_account_id' => (string) GlAccount::system('utilities')->id, 'description' => 'Electricity', 'amount' => '4500'])
+        ->call('save')->assertHasNoErrors();
+    $bill = VendorBill::query()->sole();
+    $other = Vendor::factory()->create(['name' => 'Power Co']);
+
+    Livewire::test(BillForm::class, ['bill' => $bill])->set('vendor_id', $other->id)->call('save')->assertHasNoErrors();
+    expect($bill->fresh()->vendor_id)->toBe($other->id)->and($bill->fresh()->lines()->count())->toBe(1);
+});
