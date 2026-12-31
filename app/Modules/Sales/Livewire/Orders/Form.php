@@ -134,7 +134,7 @@ class Form extends Component
             return;
         }
         // Drop the empty starter line once real lines are there.
-        $this->lines = array_values(array_filter($this->lines, fn ($l) => ! empty($l['item_variant_id']) || trim((string) ($l['quantity'] ?? '')) !== ''));
+        $this->lines = array_values(array_filter($this->lines, fn ($l) => ! empty($l['item_variant_id']) || trim((string) $l['quantity']) !== ''));
         $this->matrixQty = [];
         $this->dispatch('toast', message: trans_choice(':count line added|:count lines added', $added, ['count' => $added]));
     }
