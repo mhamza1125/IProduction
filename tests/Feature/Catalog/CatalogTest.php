@@ -117,8 +117,9 @@ it('lets users remove unwanted variants but not used ones, and keeps at least on
     Livewire::test(Items\Variants::class, ['item' => $glove])->call('edit', $red->id)->set('is_active', false)->call('save')->assertHasErrors('is_active');
 });
 
-it('keeps the stock unit fixed after creation', function () {
+it('keeps the stock unit fixed once the item is used', function () {
     $item = Item::factory()->rawMaterial('kg')->create();
+    markUsedWhen(Item::class, fn (Item $i) => $i->is($item));
 
     Livewire::test(Items\Form::class, ['item' => $item])->set('stock_unit_id', unitId('pcs'))->call('save')->assertHasNoErrors();
 

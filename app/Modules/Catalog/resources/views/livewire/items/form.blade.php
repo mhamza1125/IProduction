@@ -25,7 +25,9 @@
 
         <x-card :title="__('Units')">
             <div class="grid gap-4 sm:grid-cols-3">
-                <x-select :label="__('Stock unit')" wire:model="stock_unit_id" :options="$units" required :disabled="(bool) $item" :help="$item ? 'Fixed after creation.' : null" />
+                @php($unitLocked = $this->unitLocked())
+                <x-select :label="__('Stock unit')" wire:model="stock_unit_id" :options="$units" required :disabled="$unitLocked"
+                          :help="$unitLocked ? __('Fixed: this item is already used (stock, documents, material lists or production), whose quantities are in this unit.') : ($item ? __('Can be changed until the item is used anywhere.') : null)" />
                 <x-select :label="__('Purchase unit')" wire:model="purchase_unit_id" :options="$units" :placeholder="__('Same as stock')" />
                 <x-select :label="__('Sales unit')" wire:model="sales_unit_id" :options="$units" :placeholder="__('Same as stock')" />
             </div>

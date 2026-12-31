@@ -174,8 +174,9 @@ class Form extends Component
             unset($data['default_purchase_cost']);
         }
 
-        // The stock unit is fixed once the item exists: stock quantities are kept in it.
-        if ($this->item) {
+        // The stock unit can change until the item is used anywhere (stock, documents, material lists,
+        // PTCs, rates): after that, quantities already recorded are in it.
+        if ($this->unitLocked()) {
             unset($data['stock_unit_id']);
         }
 
@@ -211,6 +212,12 @@ class Form extends Component
         }
 
         return $path;
+    }
+
+    /** The stock unit is fixed once the item (or any of its variants) is used. */
+    public function unitLocked(): bool
+    {
+        return $this->item !== null && $this->item->isInUse();
     }
 
     public function render(): View

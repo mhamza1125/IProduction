@@ -62,3 +62,17 @@ it('puts a unit converter with the configured conversions in the top bar', funct
 
     $this->get(route('dashboard'))->assertOk()->assertSee('Unit converter')->assertSee('1000.000000', false);
 });
+
+it('lets the stock unit change until the item is used', function () {
+    $item = Item::factory()->rawMaterial('kg')->create(['code' => 'FOAM']);
+    $metre = Unit::where('symbol', 'm')->value('id');
+
+    Livewire::test(Items\Form::class, ['item' => $item])->assertSee('Can be changed until the item is used anywhere.')
+        ->set('stock_unit_id', $metre)->call('save')->assertHasNoErrors();
+    expect($item->fresh()->stock_unit_id)->toBe($metre);
+
+    markUsedWhen(Item::class, fn (Item $i) => $i->is($item));
+    Livewire::test(Items\Form::class, ['item' => $item->fresh()])->assertSee('Fixed: this item is already used')
+        ->set('stock_unit_id', Unit::where('symbol', 'kg')->value('id'))->call('save');
+    expect($item->fresh()->stock_unit_id)->toBe($metre);
+});
