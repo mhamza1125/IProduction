@@ -25,6 +25,8 @@ it('lists products and materials apart, each with its own menu link', function (
     $palm = Item::factory()->finished()->create(['code' => 'PALM', 'name' => 'Cut palm', 'type' => Item::SEMI_FINISHED, 'can_sell' => false]);
     $this->get(route('catalog.semi-finished.index'))->assertOk()->assertSee('Cut palm')->assertDontSee('Football')->assertDontSee('Leather')->assertSee('New semi-finished');
     $this->get(route('catalog.products.index'))->assertDontSee('Cut palm');
+    $this->get(route('catalog.semi-finished.index'))->assertDontSee('All types');   // one type per tab: no type filter
+    $this->get(route('catalog.items.index'))->assertSee('All types');
     $this->get(route('dashboard'))->assertSee(route('catalog.products.index'))->assertSee(route('catalog.materials.index'));
 });
 

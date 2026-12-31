@@ -20,10 +20,13 @@
 
     <x-card :padding="false">
         <x-table.toolbar :placeholder="__('Search code, name, description…')" :export="auth()->user()->can('items.export')">
+            {{-- Each tab is one type already; the filter is only for All items. --}}
+            @if ($group === '')
             <select wire:model.live="type" aria-label="{{ __('Type') }}" class="rounded-md border-0 bg-surface py-2 ps-3 pe-8 text-sm ring-1 ring-inset ring-line-strong">
                 <option value="">{{ __('All types') }}</option>
                 @foreach ($types as $key => $label) <option value="{{ $key }}">{{ $label }}</option> @endforeach
             </select>
+            @endif
             <select wire:model.live="category" aria-label="{{ __('Category') }}" class="rounded-md border-0 bg-surface py-2 ps-3 pe-8 text-sm ring-1 ring-inset ring-line-strong">
                 <option value="">{{ __('All categories') }}</option>
                 @foreach ($categories as $id => $name) <option value="{{ $id }}">{{ $name }}</option> @endforeach
@@ -40,7 +43,9 @@
             <x-slot:head>
                 <x-table.th sortable="code" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('Code') }}</x-table.th>
                 <x-table.th sortable="name" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('Name') }}</x-table.th>
+                @if ($group === '')
                 <x-table.th sortable="type" :sort-field="$sortField" :sort-direction="$sortDirection">{{ __('Type') }}</x-table.th>
+                @endif
                 <x-table.th>{{ __('Category') }}</x-table.th>
                 <x-table.th>{{ __('Unit') }}</x-table.th>
                 <x-table.th>{{ __('Use') }}</x-table.th>
@@ -52,7 +57,7 @@
                 <tr wire:key="i-{{ $item->id }}" class="hover:bg-hover">
                     <x-table.td class="font-mono"><a href="{{ route('catalog.items.show', $item) }}" wire:navigate class="text-link hover:underline">{{ $item->code }}</a></x-table.td>
                     <x-table.td class="font-medium">{{ $item->name }}</x-table.td>
-                    <x-table.td>{{ $types[$item->type] }}</x-table.td>
+                    @if ($group === '')<x-table.td>{{ $types[$item->type] }}</x-table.td>@endif
                     <x-table.td>{{ $item->category?->name }}</x-table.td>
                     <x-table.td>{{ $item->stockUnit->symbol }}</x-table.td>
                     <x-table.td class="whitespace-nowrap text-xs text-subtle">{{ collect(['Buy' => $item->can_buy, 'Make' => $item->can_make, 'Sell' => $item->can_sell])->filter()->keys()->implode(' · ') }}</x-table.td>

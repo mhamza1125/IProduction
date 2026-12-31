@@ -32,18 +32,19 @@ class PrintController
     }
 
     /**
-     * Hand-over slip for one Stage Issue: goes with the pieces to the worker, who returns it with the
-     * good and rejected counts filled in (then typed in as the Stage Receive).
+     * Slip for one PTC transaction. A Stage Issue slip goes with the pieces to the worker, who returns
+     * it with the good and rejected counts filled in; the others record what moved (material issued,
+     * pieces received or rejected, released to store...) for signing.
      */
     public function slip(Request $request, Ptc $ptc, PtcTransaction $transaction, Printer $printer): Response
     {
-        abort_unless($transaction->ptc_id === $ptc->id && $transaction->type === 'stage_issue', 404);
-        $transaction->load(['ptcStage.stage', 'employee', 'contractor', 'variant.item.stockUnit', 'creator']);
+        abort_unless($transaction->ptc_id === $ptc->id, 404);
+        $transaction->load(['ptcStage.stage', 'employee', 'contractor', 'variant.item.stockUnit', 'lot', 'creator']);
         $ptc->load(['orderLine.order.customer']);
 
         return $printer->respond($request, 'production::print.slip', ['ptc' => $ptc, 't' => $transaction,
             'next' => $ptc->stages()->with('stage')->where('sequence', '>', $transaction->ptcStage->sequence ?? 0)->orderBy('sequence')->first()],
-            $ptc->number.' '.__('slip'));
+            $ptc->number.' '.$transaction->label());
     }
 
     /**

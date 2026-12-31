@@ -73,6 +73,12 @@ it('prints a hand-over slip for a stage issue', function () {
     $this->get(route('production.ptcs.slip', [$ptc, $issue]))->assertOk()
         ->assertSee('Hand-over Slip')->assertSee('Ali Cutter')->assertSee('Cutting')->assertSee('Embossing')->assertSee('60')->assertSee($ptc->number);
 
+    // Every transaction has a slip, worded for what it records.
+    app(PtcTransactions::class)->receiveStage($ptc, $ptc->stages()->orderBy('sequence')->first(), Worker::from('employee', $ali->id, null), '60', '0', Carbon::parse('2026-11-05'));
+    $receive = PtcTransaction::query()->where('type', 'stage_receive')->sole();
+    $this->get(route('production.ptcs.show', $ptc))->assertSee(route('production.ptcs.slip', [$ptc, $receive]));
+    $this->get(route('production.ptcs.slip', [$ptc, $receive]))->assertOk()->assertSee('Stage Receive Slip')->assertSee('Ali Cutter')->assertSee('60');
+
     $this->actingAs(userWith(['ptcs.view']));
     $this->get(route('production.ptcs.slip', [$ptc, $issue]))->assertForbidden();
 });

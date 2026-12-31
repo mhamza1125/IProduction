@@ -59,7 +59,7 @@ class Index extends Component implements HasCustomFieldList
         return $this->applyCustomFieldFilters($this->applySearch(Item::query()->with(['category', 'stockUnit'])->withCount('variants'), ['code', 'name', 'description'])
             ->when(isset(Item::GROUPS[$this->group]), fn ($q) => $q->whereIn('type', Item::GROUPS[$this->group]['types']))
             ->when($this->status !== '', fn ($q) => $q->where('is_active', $this->status === 'active'))
-            ->when($this->type !== '', fn ($q) => $q->where('type', $this->type))
+            ->when($this->type !== '' && $this->group === '', fn ($q) => $q->where('type', $this->type))
             ->when($this->category !== '', fn ($q) => $q->where('category_id', (int) $this->category)));
     }
 
