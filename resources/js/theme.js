@@ -46,3 +46,14 @@ window.addEventListener('storage', (event) => {
         applyTheme();
     }
 });
+
+// The collapsed sidebar (layouts/app) lives on <html> too: keep it when Livewire swaps the page,
+// before the new page is shown, so it never springs open.
+const applyNav = () => {
+    let collapsed = false;
+    try { collapsed = localStorage.getItem('nav-collapsed') === '1'; } catch (e) {}
+    if (collapsed) document.documentElement.dataset.nav = 'collapsed';
+    else delete document.documentElement.dataset.nav;
+};
+document.addEventListener('livewire:navigating', (event) => event.detail?.onSwap?.(applyNav));
+document.addEventListener('livewire:navigated', applyNav);
