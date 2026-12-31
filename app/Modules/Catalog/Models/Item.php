@@ -68,14 +68,26 @@ class Item extends Model implements Attachable
         self::FINISHED_GOOD => 'Finished Good',
     ];
 
+    /** The list (and menu link) an item type belongs to. */
+    public static function groupRoute(string $type): string
+    {
+        return match ($type) {
+            self::FINISHED_GOOD => 'catalog.products.index',
+            self::SEMI_FINISHED => 'catalog.semi-finished.index',
+            default => 'catalog.materials.index',
+        };
+    }
+
     /**
-     * Products are what the company makes (finished and semi-finished goods); materials are what it
-     * buys in to make them. The two lists are kept apart because different people look after them.
+     * Products are the finished goods the company sells, semi-finished goods are parts it makes and
+     * uses in them, materials are what it buys in. The lists are kept apart because different people
+     * look after them.
      *
      * @var array<string, array{label: string, types: list<string>}>
      */
     public const GROUPS = [
-        'products' => ['label' => 'Products', 'types' => [self::FINISHED_GOOD, self::SEMI_FINISHED]],
+        'products' => ['label' => 'Products', 'types' => [self::FINISHED_GOOD]],
+        'semi-finished' => ['label' => 'Semi-finished', 'types' => [self::SEMI_FINISHED]],
         'materials' => ['label' => 'Materials', 'types' => [self::RAW_MATERIAL]],
     ];
 

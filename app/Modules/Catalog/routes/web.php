@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth')->prefix('catalog')->name('catalog.')->group(function () {
     Route::get('items', Items\Index::class)->middleware('can:items.view')->name('items.index');
     Route::get('products', Items\Index::class)->middleware('can:items.view')->name('products.index');
+    Route::get('semi-finished', Items\Index::class)->middleware('can:items.view')->name('semi-finished.index');
     Route::get('materials', Items\Index::class)->middleware('can:items.view')->name('materials.index');
     Route::get('items/create', Items\Form::class)->middleware('can:items.create')->name('items.create');
     Route::get('items/{item}', Items\Show::class)->middleware('can:items.view')->name('items.show');

@@ -63,7 +63,7 @@
         <x-card>
             <x-checkbox wire:model="is_active" :label="__('Active')" :help="__('Inactive items cannot be used on new documents.')" />
             <x-slot:footer>
-                <x-button variant="secondary" :href="$item ? route('catalog.items.show', $item) : route(in_array($type, ['finished_good', 'semi_finished'], true) ? 'catalog.products.index' : 'catalog.materials.index')">{{ __('Cancel') }}</x-button>
+                <x-button variant="secondary" :href="$item ? route('catalog.items.show', $item) : route(\App\Modules\Catalog\Models\Item::groupRoute((string) $type))">{{ __('Cancel') }}</x-button>
                 <x-button type="submit" wire:loading.attr="disabled">{{ __('Save') }}</x-button>
             </x-slot:footer>
         </x-card>

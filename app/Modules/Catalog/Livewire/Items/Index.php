@@ -20,7 +20,7 @@ class Index extends Component implements HasCustomFieldList
 {
     use WithCustomFieldFilters, WithDataTable, WithExport;
 
-    /** products | materials | "" (all items), from the address: Catalog › Products or Materials. */
+    /** products | semi-finished | materials | "" (all items), from the address: Catalog › Products or Materials. */
     #[Locked]
     public string $group = '';
 
@@ -37,6 +37,7 @@ class Index extends Component implements HasCustomFieldList
     {
         $this->group = match (request()->route()?->getName()) {
             'catalog.products.index' => 'products',
+            'catalog.semi-finished.index' => 'semi-finished',
             'catalog.materials.index' => 'materials',
             default => '',
         };

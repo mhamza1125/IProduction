@@ -99,6 +99,7 @@ class CatalogServiceProvider extends ModuleServiceProvider
     {
         return [
             new NavItem('Products', 'catalog.products.index', 'cube', 'items.view', 'Catalog', 500, 'catalog.products.*'),
+            new NavItem('Semi-finished', 'catalog.semi-finished.index', 'archive', 'items.view', 'Catalog', 502, 'catalog.semi-finished.*'),
             new NavItem('Materials', 'catalog.materials.index', 'squares', 'items.view', 'Catalog', 505, 'catalog.materials.*'),
             new NavItem('Variants', 'catalog.variants.index', 'tag', 'items.view', 'Catalog', 510),
             new NavItem('Attributes', 'catalog.attributes.index', 'list', 'attributes.view', 'Catalog', 520),

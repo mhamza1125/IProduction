@@ -22,6 +22,9 @@ it('lists products and materials apart, each with its own menu link', function (
     $this->get(route('catalog.products.index'))->assertOk()->assertSee('Football')->assertDontSee('Leather')->assertSee('New product');
     $this->get(route('catalog.materials.index'))->assertOk()->assertSee('Leather')->assertDontSee('Football')->assertSee('New material');
     $this->get(route('catalog.items.index'))->assertOk()->assertSee('Football')->assertSee('Leather');
+    $palm = Item::factory()->finished()->create(['code' => 'PALM', 'name' => 'Cut palm', 'type' => Item::SEMI_FINISHED, 'can_sell' => false]);
+    $this->get(route('catalog.semi-finished.index'))->assertOk()->assertSee('Cut palm')->assertDontSee('Football')->assertDontSee('Leather')->assertSee('New semi-finished');
+    $this->get(route('catalog.products.index'))->assertDontSee('Cut palm');
     $this->get(route('dashboard'))->assertSee(route('catalog.products.index'))->assertSee(route('catalog.materials.index'));
 });
 

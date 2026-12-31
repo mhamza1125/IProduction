@@ -38,7 +38,7 @@ class Show extends Component
         }
 
         session()->flash('toast', __('Item deleted.'));
-        $this->redirectRoute(in_array($this->item->type, Item::GROUPS['products']['types'], true) ? 'catalog.products.index' : 'catalog.materials.index', navigate: true);
+        $this->redirectRoute(Item::groupRoute($this->item->type), navigate: true);
     }
 
     public function newBomVersion(BomService $boms): void

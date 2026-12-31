@@ -1,18 +1,19 @@
 <div>
     <x-page-header :title="$title" :description="match ($group) {
-        'products' => __('What you make and sell: finished and semi-finished goods.'),
+        'products' => __('Finished goods you make and sell.'),
+        'semi-finished' => __('Parts and part-made goods you make and use in other products (e.g. cut palms), kept in stock.'),
         'materials' => __('What you buy in to make your products: raw materials, trims and packing.'),
         default => __('Raw materials, semi-finished and finished goods. Stock and documents use each item\'s variants.'),
     }">
         @can('items.create')
-            <x-button :href="route('catalog.items.create', $group === 'materials' ? ['type' => 'raw_material'] : ($group === 'products' ? ['type' => 'finished_good'] : []))" icon="plus">
-                {{ match ($group) { 'products' => __('New product'), 'materials' => __('New material'), default => __('New item') } }}
+            <x-button :href="route('catalog.items.create', match ($group) { 'materials' => ['type' => 'raw_material'], 'products' => ['type' => 'finished_good'], 'semi-finished' => ['type' => 'semi_finished'], default => [] })" icon="plus">
+                {{ match ($group) { 'products' => __('New product'), 'semi-finished' => __('New semi-finished'), 'materials' => __('New material'), default => __('New item') } }}
             </x-button>
         @endcan
     </x-page-header>
 
     <nav class="mb-4 flex gap-1 border-b border-line text-sm" aria-label="{{ __('Item lists') }}">
-        @foreach (['products' => [__('Products'), 'catalog.products.index'], 'materials' => [__('Materials'), 'catalog.materials.index'], '' => [__('All items'), 'catalog.items.index']] as $key => [$label, $route])
+        @foreach (['products' => [__('Products'), 'catalog.products.index'], 'semi-finished' => [__('Semi-finished'), 'catalog.semi-finished.index'], 'materials' => [__('Materials'), 'catalog.materials.index'], '' => [__('All items'), 'catalog.items.index']] as $key => [$label, $route])
             <a href="{{ route($route) }}" wire:navigate @class(['-mb-px border-b-2 px-3 py-2', 'border-primary font-semibold text-fg' => $group === $key, 'border-transparent text-muted hover:text-fg' => $group !== $key])>{{ $label }}</a>
         @endforeach
     </nav>
