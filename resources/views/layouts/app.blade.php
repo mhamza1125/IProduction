@@ -52,11 +52,10 @@
             <div class="pb-2 lg:navc:hidden">
                 <label for="nav-search" class="sr-only">{{ __('Search menu') }}</label>
                 <div class="relative">
-                    <x-icon name="search" class="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-subtle" />
-                    <input id="nav-search" type="search" x-model="q" autocomplete="off" placeholder="{{ __('Search menu…') }}"
+                    <span class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-2.5 text-subtle"><x-icon name="search" class="size-4" /></span>
+                    <input id="nav-search" type="search" x-model="q" autocomplete="off" placeholder="{{ __('Search menu (Ctrl+K)') }}"
                            x-on:keydown.enter.prevent="go()" x-on:keydown.escape="q = ''; $el.blur()"
-                           class="w-full rounded-md border-0 bg-surface py-1.5 ps-8 pe-12 text-sm text-fg ring-1 ring-line-strong placeholder:text-subtle focus:ring-2 focus:ring-brand-500">
-                    <kbd x-show="q === ''" class="pointer-events-none absolute end-2 top-1/2 hidden -translate-y-1/2 rounded border border-line px-1 text-[10px] text-subtle sm:block">{{ __('Ctrl K') }}</kbd>
+                           class="w-full rounded-md border-0 bg-surface py-1.5 ps-8 pe-2 text-sm text-fg ring-1 ring-line-strong placeholder:text-subtle focus:ring-2 focus:ring-brand-500">
                 </div>
             </div>
             <button type="button" x-on:click="findMenu()" title="{{ __('Search menu') }} (Ctrl+K)"

@@ -8,7 +8,7 @@ Over SSH, in the site's app folder (a git clone of this repository on `claude/pa
 bash deploy.sh
 ```
 
-It pulls the latest `claude/palls`, runs `composer install --no-dev`, puts the site in maintenance mode, backs up the database, migrates, syncs permissions, rebuilds the caches and brings the site back. It builds the front-end assets too when Node is available on the server; otherwise run `npm run build` on your own computer and upload `public/build` when screens change. Set `PHP_BIN` or `COMPOSER_BIN` if your plan uses other commands, for example `COMPOSER_BIN=composer2 bash deploy.sh`.
+It pulls the latest `claude/palls`, runs `composer install --no-dev`, puts the site in maintenance mode, backs up the database, migrates, syncs permissions, rebuilds the caches and brings the site back. On `claude/palls` the built front-end files (`public/build`) are committed, so the pull brings them and nothing has to be uploaded (the server has no Node). Whoever changes screens runs `npm run build` and commits the result with `git add -f public/build` (the folder is in `.gitignore` for the other branches). The first time, remove the hand-uploaded copy on the server first: `rm -rf public/build`, otherwise git refuses to overwrite it. Set `PHP_BIN` or `COMPOSER_BIN` if your plan uses other commands, for example `COMPOSER_BIN=composer2 bash deploy.sh`.
 
 ## Notes
 
