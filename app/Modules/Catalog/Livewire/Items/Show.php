@@ -16,12 +16,13 @@ class Show extends Component
 
     public function mount(Item $item): void
     {
+        $this->authorize(Item::ability($item->type, 'view'));
         $this->item = $item;
     }
 
     public function toggleActive(): void
     {
-        $this->authorize('items.edit');
+        $this->authorize(Item::ability($this->item->type, 'edit'));
         $this->item->update(['is_active' => ! $this->item->is_active]);
     }
 
@@ -38,7 +39,7 @@ class Show extends Component
         }
 
         session()->flash('toast', __('Item deleted.'));
-        $this->redirectRoute('catalog.items.index', navigate: true);
+        $this->redirectRoute(Item::groupRoute($this->item->type), navigate: true);
     }
 
     public function newBomVersion(BomService $boms): void

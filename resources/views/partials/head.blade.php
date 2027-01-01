@@ -14,6 +14,8 @@
         const dark = saved === 'dark' || saved === 'dim'
             || (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.classList.toggle('dark', dark);
+        // Collapsed sidebar (icons only), remembered per browser; see layouts/app.
+        try { if (localStorage.getItem('nav-collapsed') === '1') document.documentElement.dataset.nav = 'collapsed'; } catch (e) {}
     })();
 </script>
 @vite(['resources/css/app.css', 'resources/js/app.js'])

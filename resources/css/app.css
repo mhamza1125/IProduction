@@ -7,6 +7,8 @@
 
 /* Dark mode follows the "dark" class on <html>, set by the theme toggle. */
 @custom-variant dark (&:where(.dark, .dark *));
+/* Sidebar collapsed to icons (wide screens only; set on <html> by partials/head and the layout). */
+@custom-variant navc (&:where([data-nav=collapsed], [data-nav=collapsed] *));
 
 @theme {
     /* System fonts: nothing to download, fast on every machine. */

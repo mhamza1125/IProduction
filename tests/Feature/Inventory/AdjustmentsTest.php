@@ -23,7 +23,7 @@ beforeEach(function () {
 
 function makeAdjustment(array $lines): StockAdjustment
 {
-    $component = Livewire::test(Adjustments\Form::class)->set('reason_id', test()->reason->id)->set('lines', array_map(fn ($l) => $l + [
+    $component = Livewire::test(Adjustments\Form::class)->set('adjustment_date', '2026-11-10')->set('reason_id', test()->reason->id)->set('lines', array_map(fn ($l) => $l + [
         'item_variant_id' => test()->variant->id, 'stage_id' => null, 'status' => 'available',
         'location_id' => Location::mainStore()->id, 'lot_id' => null, 'unit_cost' => '', 'notes' => '',
     ], $lines))->call('save')->assertHasNoErrors();

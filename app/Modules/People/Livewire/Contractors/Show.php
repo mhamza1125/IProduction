@@ -3,6 +3,7 @@
 namespace App\Modules\People\Livewire\Contractors;
 
 use App\Modules\People\Models\Contractor;
+use App\Modules\People\Models\Employee;
 use App\Modules\People\Models\Vendor;
 use App\Support\Documents\DocumentException;
 use Illuminate\Contracts\View\View;
@@ -45,6 +46,7 @@ class Show extends Component
     {
         return view('people::livewire.contractors.show', [
             'linkedVendor' => Vendor::query()->where('party_id', $this->contractor->party_id)->first(),
+            'team' => Employee::query()->where('team_contractor_id', $this->contractor->id)->where('is_active', true)->orderBy('name')->pluck('name'),
         ])->title($this->contractor->name);
     }
 }

@@ -15,20 +15,23 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $default_work_type
  * @property string|null $wage_rate
  * @property string|null $contractor_rate
+ * @property string|null $contractor_commission
+ * @property string|null $maker_rate
  * @property string|null $machine
  * @property string|null $instructions
  */
 class RouteStage extends Model
 {
+    /** Kept for existing data; no longer shown. Who does a stage is decided when work is received. */
     public const WORK_TYPES = ['employee' => 'Employee', 'contractor' => 'Contractor'];
 
     protected $fillable = [
-        'route_id', 'stage_id', 'sequence', 'is_optional', 'default_work_type', 'wage_rate', 'contractor_rate', 'machine', 'instructions',
+        'route_id', 'stage_id', 'sequence', 'is_optional', 'default_work_type', 'wage_rate', 'contractor_rate', 'contractor_commission', 'maker_rate', 'machine', 'instructions',
     ];
 
     protected function casts(): array
     {
-        return ['is_optional' => 'boolean', 'wage_rate' => 'decimal:4', 'contractor_rate' => 'decimal:4'];
+        return ['is_optional' => 'boolean', 'wage_rate' => 'decimal:4', 'contractor_rate' => 'decimal:4', 'contractor_commission' => 'decimal:4', 'maker_rate' => 'decimal:4'];
     }
 
     /** @return BelongsTo<Stage, $this> */

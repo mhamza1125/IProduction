@@ -48,7 +48,7 @@ class Index extends Component
 
         if (DB::table('variant_attribute_values')->where('attribute_value_id', $value->id)->exists()
             || DB::table('bom_overrides')->where('match_attribute_value_id', $value->id)->exists()) {
-            $this->dispatch('toast', type: 'error', message: "{$value->value} is used by variants or BOM overrides.");
+            $this->dispatch('toast', type: 'error', message: __(':value is used by variants or BOM overrides.', ['value' => $value->value]));
 
             return;
         }

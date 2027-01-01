@@ -29,6 +29,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $address
  * @property int|null $department_id
  * @property int|null $designation_id
+ * @property int|null $team_contractor_id
  * @property string $employee_type
  * @property Carbon $join_date
  * @property Carbon|null $exit_date
@@ -58,7 +59,7 @@ class Employee extends Model implements Attachable
     protected $fillable = [
         'dimension1_id', 'dimension2_id',
         'party_id', 'code', 'name', 'father_name', 'tax_ids', 'phone', 'address', 'department_id',
-        'designation_id', 'employee_type', 'join_date', 'exit_date', 'monthly_salary', 'daily_rate',
+        'designation_id', 'employee_type', 'team_contractor_id', 'join_date', 'exit_date', 'monthly_salary', 'daily_rate',
         'payment_method_id', 'bank_name', 'bank_branch', 'bank_account_title', 'bank_account_number', 'iban', 'is_active',
     ];
 
@@ -91,6 +92,13 @@ class Employee extends Model implements Attachable
     public function sensitiveAttributes(): array
     {
         return ['monthly_salary' => 'salary.view', 'daily_rate' => 'salary.view'];
+    }
+
+    /** The contractor this wage employee works under: their piece work is paid to that contractor. */
+    /** @return BelongsTo<Contractor, $this> */
+    public function teamContractor(): BelongsTo
+    {
+        return $this->belongsTo(Contractor::class, 'team_contractor_id');
     }
 
     /** @return HasMany<SalaryRevision, $this> */

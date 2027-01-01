@@ -24,6 +24,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property int $stage_id
  * @property int|null $item_id
  * @property string $rate
+ * @property string|null $commission contractor commission per piece (not for makers)
  * @property Carbon $effective_from
  * @property string|null $notes
  * @property bool $is_active
@@ -40,7 +41,7 @@ class WorkerRate extends Model
 
     protected function casts(): array
     {
-        return ['effective_from' => 'date', 'is_active' => 'boolean', 'rate' => 'decimal:4'];
+        return ['effective_from' => 'date', 'is_active' => 'boolean', 'rate' => 'decimal:4', 'commission' => 'decimal:4'];
     }
 
     /** @return BelongsTo<Employee, $this> */
@@ -74,6 +75,6 @@ class WorkerRate extends Model
 
     public function getActivitylogOptions(): LogOptions
     {
-        return LogOptions::defaults()->logOnly(['rate', 'effective_from', 'item_id', 'is_active', 'notes'])->logOnlyDirty();
+        return LogOptions::defaults()->logOnly(['rate', 'commission', 'effective_from', 'item_id', 'is_active', 'notes'])->logOnlyDirty();
     }
 }

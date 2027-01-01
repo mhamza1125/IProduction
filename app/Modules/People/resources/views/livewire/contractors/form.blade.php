@@ -7,6 +7,8 @@
             <div class="grid gap-4 sm:grid-cols-2">
                 <x-input :label="__('Code')" wire:model="code" :help="$contractor ? null : 'Leave empty to number automatically.'" />
                 <x-input :label="__('Name')" wire:model="name" required autofocus />
+                <x-select :label="__('Kind')" wire:model="kind" :options="\App\Modules\People\Models\Contractor::KINDS" required
+                          :help="__('Contractor: leads a team and is paid labour plus a commission per piece. Maker: an outside workshop paid its own rate.')" />
                 <x-input :label="__('Contact person')" wire:model="contact_person" />
                 @foreach (regional()->pack()->taxIdFields('contractor') as $field)<x-input :label="$field->label" wire:model="tax_ids.{{ $field->key }}" :help="$field->help" wire:key="tax-{{ $field->key }}" />@endforeach
                 <x-input :label="__('Phone')" wire:model="phone" />

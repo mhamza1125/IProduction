@@ -44,7 +44,7 @@ class BomOverride extends Model
     {
         $guard = function (BomOverride $override) {
             if (Bom::query()->whereKey($override->bom_id)->value('status') !== Bom::DRAFT) {
-                throw new DocumentException('Overrides of an approved BOM cannot be changed. Create a new version.');
+                throw new DocumentException(__('Overrides of an approved BOM cannot be changed. Create a new version.'));
             }
         };
 

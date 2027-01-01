@@ -7,6 +7,10 @@
             <div class="grid gap-4 sm:grid-cols-2">
                 <x-input :label="__('Code')" wire:model="code" :help="$employee ? null : 'Leave empty to number automatically.'" />
                 <x-select :label="__('Employee type')" wire:model.live="employee_type" :options="$types" required :help="__('Salary: fixed monthly. Daily wage: daily rate × days present. Wage: paid for recorded piece work.')" />
+                @if ($employee_type === 'wage')
+                    <x-select :label="__('Team head (contractor)')" wire:model="team_contractor_id" :options="$teamHeads" placeholder="—"
+                              :help="__('Works under this contractor: their piece work is paid to the contractor (rate plus the stage commission), not through payroll.')" />
+                @endif
                 <x-input :label="__('Name')" wire:model="name" required autofocus />
                 <x-input :label="__('Father name')" wire:model="father_name" />
                 @foreach (regional()->pack()->taxIdFields('employee') as $field)<x-input :label="$field->label" wire:model="tax_ids.{{ $field->key }}" :help="$field->help" wire:key="tax-{{ $field->key }}" />@endforeach

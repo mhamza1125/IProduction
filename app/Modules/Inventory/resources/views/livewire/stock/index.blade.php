@@ -43,7 +43,14 @@
                         <x-table.td align="right">@qty($q['in_production'])</x-table.td>
                         <x-table.td align="right" @class(['text-danger' => (float) $q['rejected'] > 0])>@qty($q['rejected'])</x-table.td>
                         <x-table.td align="right">@qty($q['returned'])</x-table.td>
-                        <x-table.td align="right">@qty($q['reserved'])</x-table.td>
+                        <x-table.td align="right">
+                            @if ((float) $q['reserved'] > 0 && auth()->user()->can('reservations.view'))
+                                {{-- Which orders hold it: the reservations of this variant. --}}
+                                <a href="{{ route('inventory.reservations', ['q' => $v->sku]) }}" wire:navigate class="text-link hover:underline" title="{{ __('See which orders this is reserved for') }}">@qty($q['reserved'])</a>
+                            @else
+                                @qty($q['reserved'])
+                            @endif
+                        </x-table.td>
                         <x-table.td align="right" class="font-semibold">@qty($q['free'])</x-table.td>
                         <x-table.td>{{ $v->item->stockUnit->symbol }}</x-table.td>
                     </tr>

@@ -33,7 +33,7 @@
                     <x-table.td class="font-medium text-fg">{{ $r->workerName() }} <x-badge :color="$r->worker_type === 'employee' ? 'blue' : 'amber'">{{ $r->worker_type === 'employee' ? 'Employee' : 'Contractor' }}</x-badge></x-table.td>
                     <x-table.td>{{ $r->stage->name }}</x-table.td>
                     <x-table.td wide>{{ $r->item ? $r->item->code.' · '.$r->item->name : 'All items' }}</x-table.td>
-                    @can('salary.view') <x-table.td align="right">@qty($r->rate)</x-table.td> @endcan
+                    @can('salary.view') <x-table.td align="right">@qty($r->rate)@if ($r->commission !== null && (float) $r->commission > 0)<div class="text-xs text-subtle">+ @qty($r->commission) {{ __('commission') }}</div>@endif</x-table.td> @endcan
                     <x-table.td>@date($r->effective_from)</x-table.td>
                     <x-table.td><x-status :status="$r->is_active ? 'active' : 'inactive'" /></x-table.td>
                     <x-table.td align="right">
@@ -49,7 +49,7 @@
     <x-modal wire:model="showForm" :title="$editingId ? 'Edit rate' : 'New rate'">
         <form wire:submit="save" id="rate-form" class="grid gap-4" data-save-shortcut>
 <x-form-errors />
-            <x-select :label="__('Worker type')" wire:model.live="worker_type" :options="['employee' => 'Wage employee', 'contractor' => 'Contractor']" required />
+            <x-select :label="__('Worker type')" wire:model.live="worker_type" :options="['employee' => __('Wage employee'), 'contractor' => __('Contractor or maker')]" required />
             @if ($worker_type === 'employee')
                 <x-select :label="__('Employee')" wire:model="employee_id" :options="$employees" :placeholder="__('Choose…')" required :help="__('Only wage (piece-rate) employees are listed.')" />
             @else
@@ -57,10 +57,27 @@
             @endif
             <x-select :label="__('Stage')" wire:model="stage_id" :options="$stages" :placeholder="__('Choose…')" required />
             <x-select :label="__('Item')" wire:model="item_id" :options="$items" :placeholder="__('All items')" :help="__('Leave as All items unless this worker is paid differently for one product.')" />
-            <div class="grid gap-4 sm:grid-cols-2">
-                <x-input :label="'Rate per piece ('.base_currency().')'" wire:model="rate" inputmode="decimal" required />
+            @if ($worker_type === 'contractor')
+                <div x-data="{ r: @js($rate), c: @js($commission), get total() { const t = (parseFloat(String(this.r).replace(/,/g, '')) || 0) + (parseFloat(String(this.c).replace(/,/g, '')) || 0); return t ? (Math.round(t * 10000) / 10000).toLocaleString() : '—'; } }">
+                    <p class="mb-1 text-sm font-medium text-muted">{{ __('Per piece') }} ({{ base_currency() }}) <span class="text-danger">*</span></p>
+                    <div class="flex items-center gap-2">
+                        <input type="text" inputmode="decimal" x-model="r" wire:model="rate" placeholder="{{ __('Rate') }}" aria-label="{{ __('Rate per piece') }}" class="w-28 rounded-md border-0 py-1.5 text-end text-sm ring-1 ring-line-strong bg-surface placeholder:text-subtle">
+                        <span class="text-subtle">+</span>
+                        <input type="text" inputmode="decimal" x-model="c" wire:model="commission" placeholder="{{ __('Commission') }}" aria-label="{{ __('Commission per piece') }}" class="w-28 rounded-md border-0 py-1.5 text-end text-sm ring-1 ring-line-strong bg-surface placeholder:text-subtle">
+                        <span class="text-subtle">=</span>
+                        <span class="w-28 rounded-md bg-sunken py-1.5 pe-2 text-end text-sm font-semibold tabular text-fg" x-text="total"></span>
+                    </div>
+                    @error('rate') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
+                    @error('commission') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
+                    <p class="mt-1 text-xs text-subtle">{{ __('Commission is for contractors: paid with the rate as one amount and counted in the product cost. Leave it empty for makers.') }}</p>
+                </div>
                 <x-date-input :label="__('Effective from')" wire:model="effective_from" required />
-            </div>
+            @else
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <x-input :label="'Rate per piece ('.base_currency().')'" wire:model="rate" inputmode="decimal" required />
+                    <x-date-input :label="__('Effective from')" wire:model="effective_from" required />
+                </div>
+            @endif
             <x-input :label="__('Notes')" wire:model="notes" />
             <x-checkbox wire:model="is_active" :label="__('Active')" />
             <p class="text-xs text-subtle">{{ __('To change a rate from a later date, add a new rate with that date instead of editing this one; the old rate stays on record for earlier work.') }}</p>

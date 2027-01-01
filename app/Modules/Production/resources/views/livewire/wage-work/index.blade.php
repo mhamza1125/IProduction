@@ -1,5 +1,5 @@
 <div>
-    <x-page-header :title="__('Piece work')" :description="__('Pieces accepted from wage employees and contractors at the rate in force. Nothing is owed until another user approves it: approval posts the wages payable or the contractor payable. The person who recorded the work cannot approve it. Rejected pieces are unpaid unless approved.')" />
+    <x-page-header :title="__('Piece work')" :description="__('Pieces accepted from wage employees, contractors and makers at the rate in force (contractors: rate plus commission). Nothing is owed until another user approves it: approval posts the wages payable or the contractor payable. The person who recorded the work cannot approve it. Rejected pieces are unpaid unless approved.')" />
     @can('wage_work.create')
         <x-card class="mb-6" :title="__('Add work done (not from a PTC)')">
             <form wire:submit="addManual" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
@@ -13,6 +13,26 @@
             </form>
         </x-card>
     @endcan
+    @if (auth()->user()->can('wage_work.print') && auth()->user()->can('salary.view'))
+        {{-- A plain GET form: the pay sheet opens as a printout in a new tab. --}}
+        <x-card class="mb-6" :title="__('Contractor pay sheet')" :description="__('Approved piece work owed to a contractor for a period: their team employee by employee and their own work, with the total to pay the contractor.')">
+            <form method="GET" target="_blank" class="flex flex-wrap items-end gap-3"
+                  x-data="{ contractor: '' }" x-bind:action="contractor ? @js(url('production/contractors')) + '/' + contractor + '/pay-sheet' : ''"
+                  x-on:submit="if (! contractor) $event.preventDefault()">
+                <label class="grid gap-1 text-sm"><span class="font-medium text-fg">{{ __('Contractor') }}</span>
+                    <select x-model="contractor" class="w-64 rounded-md border-0 bg-surface py-1.5 text-sm ring-1 ring-line-strong">
+                        <option value="">{{ __('Choose…') }}</option>
+                        @foreach ($contractors as $id => $label) <option value="{{ $id }}">{{ $label }}</option> @endforeach
+                    </select>
+                </label>
+                <label class="grid gap-1 text-sm"><span class="font-medium text-fg">{{ __('From') }}</span>
+                    <input type="date" name="from" value="{{ now()->startOfMonth()->toDateString() }}" class="rounded-md border-0 bg-surface py-1.5 text-sm ring-1 ring-line-strong"></label>
+                <label class="grid gap-1 text-sm"><span class="font-medium text-fg">{{ __('To') }}</span>
+                    <input type="date" name="to" value="{{ now()->toDateString() }}" class="rounded-md border-0 bg-surface py-1.5 text-sm ring-1 ring-line-strong"></label>
+                <x-button type="submit" size="sm" variant="secondary" icon="printer" x-bind:disabled="! contractor">{{ __('Print pay sheet') }}</x-button>
+            </form>
+        </x-card>
+    @endif
     <x-card :padding="false">
         <x-table.toolbar :placeholder="__('Search worker, PTC…')" dates :export="auth()->user()->can('wage_work.export')">
             <select wire:model.live="status" aria-label="{{ __('Status') }}" class="rounded-md border-0 bg-surface py-2 ps-3 pe-8 text-sm ring-1 ring-inset ring-line-strong">
@@ -31,11 +51,12 @@
             @foreach ($rows as $w)
                 <tr wire:key="ww-{{ $w->id }}">
                     <x-table.td>@date($w->work_date)</x-table.td>
-                    <x-table.td>{{ $w->worker()->name }}@if ($w->contractor_id)<div class="text-xs text-subtle">{{ __('Contractor') }}</div>@endif</x-table.td>
+                    <x-table.td>{{ $w->worker()->name }}@if ($w->contractor_id)<div class="text-xs text-subtle">{{ $w->contractor?->isMaker() ? __('Maker') : __('Contractor') }}</div>@endif
+                        @if ($w->paidTo)<div class="text-xs text-subtle">{{ __('paid to :name', ['name' => $w->paidTo->name]) }}</div>@endif</x-table.td>
                     <x-table.td class="text-xs">{{ $w->description }} @if ($w->ptc)<a href="{{ route('production.ptcs.show', $w->ptc) }}" wire:navigate class="font-mono text-link hover:underline">{{ $w->ptc->number }}</a>@endif {{ $w->stage?->name }}</x-table.td>
                     <x-table.td align="right">@qty($w->quantity)</x-table.td>
                     <x-table.td align="right">@qty($w->rejected_qty)@if ((float) $w->paid_rejected_qty)<div class="text-xs">{{ __('paid') }} @qty($w->paid_rejected_qty)</div>@endif</x-table.td>
-                    @can('salary.view')<x-table.td align="right">@money($w->rate, null, 4)</x-table.td><x-table.td align="right">@money($w->amount)</x-table.td>@endcan
+                    @can('salary.view')<x-table.td align="right">@money($w->rate, null, 4)@if ($w->commission_rate !== null)<div class="text-xs text-subtle">+ @money($w->commission_rate, null, 4) {{ __('commission') }}</div>@endif</x-table.td><x-table.td align="right">@money($w->amount)</x-table.td>@endcan
                     <x-table.td><x-status :status="$w->status" /></x-table.td>
                     <x-table.td class="whitespace-nowrap">
                         @if ($w->status === 'pending')

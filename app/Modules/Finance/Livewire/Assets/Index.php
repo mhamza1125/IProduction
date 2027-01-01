@@ -42,7 +42,7 @@ class Index extends Component
         $this->authorize('assets.post');
         $this->validate(['runMonth' => ['required', 'date_format:Y-m']]);
         try {
-            $journal = $depreciation->run(Carbon::createFromFormat('Y-m', $this->runMonth)->startOfMonth());
+            $journal = $depreciation->run(Carbon::createFromFormat('!Y-m', $this->runMonth)->startOfMonth());
         } catch (DocumentException $e) {
             $this->addError('runMonth', $e->getMessage());
 
@@ -94,7 +94,7 @@ class Index extends Component
         return view('finance::livewire.assets.index', [
             'assets' => $this->applySorting($this->query(), 'code')->paginate($this->perPage),
             'preview' => $this->showRun && preg_match('/^\d{4}-\d{2}$/', $this->runMonth)
-                ? app(Depreciation::class)->due(Carbon::createFromFormat('Y-m', $this->runMonth)->startOfMonth()) : collect(),
+                ? app(Depreciation::class)->due(Carbon::createFromFormat('!Y-m', $this->runMonth)->startOfMonth()) : collect(),
         ]);
     }
 }

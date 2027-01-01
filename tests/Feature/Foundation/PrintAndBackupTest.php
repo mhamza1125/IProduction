@@ -52,3 +52,20 @@ it('copies the backup to a second disk, and alerts in the app when it cannot', f
     File::deleteDirectory($copy);
     File::delete($blocked);
 })->skip(fn () => trim((string) shell_exec('command -v mysqldump')) === '', 'mysqldump is not installed');
+
+it('writes the backup with PHP where programs cannot be started', function () {
+    seedBase();
+    $dir = storage_path('framework/testing/backups-php');
+    File::deleteDirectory($dir);
+    config(['iproduction.backup.path' => $dir]);
+
+    $this->artisan('db:backup', ['--php' => true])->assertSuccessful();
+
+    $file = collect(File::glob($dir.'/*.sql.gz'))->sole();
+    $sql = gzdecode((string) file_get_contents($file));
+    expect($sql)->toContain('SET FOREIGN_KEY_CHECKS=0;')
+        ->toContain('CREATE TABLE `gl_accounts`')
+        ->toContain('INSERT INTO `gl_accounts` VALUES')
+        ->toContain("'Accounts Receivable'");
+    File::deleteDirectory($dir);
+});

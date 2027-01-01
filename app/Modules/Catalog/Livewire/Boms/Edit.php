@@ -4,12 +4,14 @@ namespace App\Modules\Catalog\Livewire\Boms;
 
 use App\Modules\Catalog\Models\AttributeValue;
 use App\Modules\Catalog\Models\Bom;
+use App\Modules\Catalog\Models\BomLine;
 use App\Modules\Catalog\Models\Item;
 use App\Modules\Catalog\Models\ItemVariant;
 use App\Modules\Catalog\Services\BomExplosion;
 use App\Modules\Catalog\Services\BomService;
 use App\Modules\Core\Models\Stage;
 use App\Modules\Core\Models\Unit;
+use App\Support\Decimal;
 use App\Support\Documents\DocumentException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
@@ -52,6 +54,18 @@ class Edit extends Component
 
     public bool $override_removes = false;
 
+    // Variant quantity grid: columns by one attribute ("12" = attribute id) or "variant" (each variant).
+    public string $gridBy = '';
+
+    /**
+     * Variant quantities typed in the components table, by row (same index as $lines) and
+     * column ("value:12" or "variant:34"): "" = base quantity, a number = that quantity,
+     * "0" = not used for that column.
+     *
+     * @var array<int, array<string, string>>
+     */
+    public array $cells = [];
+
     // Explosion preview
     public ?int $preview_variant_id = null;
 
@@ -70,6 +84,56 @@ class Edit extends Component
         $this->notes = (string) $bom->notes;
         $this->loadLines();
         $this->preview_variant_id = $bom->item->variants()->where('is_active', true)->value('id');
+        // Open on the attribute with the most values (usually Size); each variant when there is none.
+        $best = 'variant';
+        $most = 1;
+        foreach (array_keys($this->gridModes($bom->item)) as $mode) {
+            if ($mode === 'variant') {
+                continue;
+            }
+            $this->gridBy = (string) $mode;
+            if (($n = count($this->gridColumns($bom->item))) > $most) {
+                [$best, $most] = [(string) $mode, $n];
+            }
+        }
+        $this->gridBy = $best;
+        $this->loadCells();
+    }
+
+    /** The stored variant quantities of the saved lines, for the current columns. */
+    private function loadCells(): void
+    {
+        $stored = $this->gridCells($this->gridColumns($this->bom->item))['cells'];
+        $this->cells = array_map(fn (array $line) => array_map(fn (string $v) => $v === 'x' ? '0' : $v, $stored[$line['id'] ?? 0] ?? []), $this->lines);
+    }
+
+    /** Another column layout: show what is stored for it (unsaved figures of the old columns are dropped). */
+    public function updatedGridBy(): void
+    {
+        $this->loadCells();
+    }
+
+    /** Copies one variant column into another (nothing is saved until Save). */
+    public function copyColumn(string $from, string $to): void
+    {
+        $columns = $this->gridColumns($this->bom->item);
+        if (! isset($columns[$from], $columns[$to]) || $from === $to) {
+            return;
+        }
+        foreach (array_keys($this->lines) as $i) {
+            $this->cells[$i][$to] = (string) ($this->cells[$i][$from] ?? '');
+        }
+    }
+
+    /** Puts a variant column back on the base quantity (nothing is saved until Save). */
+    public function clearColumn(string $column): void
+    {
+        if (! isset($this->gridColumns($this->bom->item)[$column])) {
+            return;
+        }
+        foreach (array_keys($this->lines) as $i) {
+            $this->cells[$i][$column] = '';
+        }
     }
 
     private function loadLines(): void
@@ -78,7 +142,7 @@ class Edit extends Component
             'id' => $l->id,
             'component_item_id' => $l->component_item_id,
             'component_variant_id' => $l->component_variant_id,
-            'quantity' => rtrim(rtrim($l->quantity, '0'), '.'),
+            'quantity' => rtrim(rtrim($l->quantity, '0'), '.') ?: '0',
             'unit_id' => $l->unit_id,
             'wastage_percent' => rtrim(rtrim($l->wastage_percent, '0'), '.') ?: '0',
             'stage_id' => $l->stage_id,
@@ -89,13 +153,15 @@ class Edit extends Component
 
     public function addLine(): void
     {
-        $this->lines[] = ['id' => null, 'component_item_id' => null, 'component_variant_id' => null, 'quantity' => '', 'unit_id' => null, 'wastage_percent' => '0', 'stage_id' => null, 'is_optional' => false, 'notes' => ''];
+        $this->lines[] = ['id' => null, 'component_item_id' => null, 'component_variant_id' => null, 'quantity' => '0', 'unit_id' => null, 'wastage_percent' => '0', 'stage_id' => null, 'is_optional' => false, 'notes' => ''];
+        $this->cells[] = [];
     }
 
     public function removeLine(int $index): void
     {
-        unset($this->lines[$index]);
+        unset($this->lines[$index], $this->cells[$index]);
         $this->lines = array_values($this->lines);
+        $this->cells = array_values($this->cells);
     }
 
     /** Default the unit to the component's stock unit when the component changes. */
@@ -125,7 +191,7 @@ class Edit extends Component
             'lines' => ['array'],
             'lines.*.component_item_id' => ['required', Rule::exists('items', 'id')->where('is_active', true)->whereNull('deleted_at'), Rule::notIn([$this->bom->item_id])],
             'lines.*.component_variant_id' => ['nullable', Rule::exists('item_variants', 'id')->whereNull('deleted_at')],
-            'lines.*.quantity' => ['required', 'numeric', 'gt:0', 'decimal:0,4'],
+            'lines.*.quantity' => ['nullable', 'numeric', 'min:0', 'max:999999999', 'decimal:0,4'],
             'lines.*.unit_id' => ['required', Rule::exists('units', 'id')->whereNull('deleted_at')],
             'lines.*.wastage_percent' => ['required', 'numeric', 'min:0', 'max:1000', 'decimal:0,2'],
             'lines.*.stage_id' => ['nullable', Rule::exists('stages', 'id')],
@@ -149,7 +215,25 @@ class Edit extends Component
             return;
         }
 
-        DB::transaction(function () use ($data) {
+        // Variant quantities: "" = base, 0 = not used, otherwise a quantity above zero.
+        $columns = $this->gridColumns($this->bom->item);
+        $cellChanges = [];
+        foreach (array_keys($data['lines']) as $i) {
+            foreach ($this->cells[$i] ?? [] as $key => $value) {
+                if (! isset($columns[$key])) {
+                    continue;   // a column of another layout: not shown, not saved
+                }
+                $value = trim((string) $value);
+                if ($value !== '' && (! is_numeric($value) || (float) $value < 0 || (float) $value > 999999999 || ! preg_match('/^\d+(\.\d{1,4})?$/', $value))) {
+                    $this->addError("cells.$i.$key", __('Enter a quantity (up to 4 decimals), 0 for not used, or leave it empty for the base quantity.'));
+
+                    return;
+                }
+                $cellChanges[$i][$key] = $value === '' ? '' : (Decimal::isZero($value) ? 'x' : $value);
+            }
+        }
+
+        DB::transaction(function () use ($data, $cellChanges) {
             $this->bom->update([
                 'effective_date' => $data['effective_date'],
                 'output_quantity' => $data['output_quantity'],
@@ -161,7 +245,8 @@ class Edit extends Component
                 $attributes = [
                     'component_item_id' => $line['component_item_id'],
                     'component_variant_id' => $line['component_variant_id'] ?: null,
-                    'quantity' => $line['quantity'],
+                    // Empty = 0: the component is used only where the variant grid gives a quantity.
+                    'quantity' => ($line['quantity'] ?? '') === '' || $line['quantity'] === null ? '0' : $line['quantity'],
                     'unit_id' => $line['unit_id'],
                     'wastage_percent' => $line['wastage_percent'],
                     'stage_id' => $line['stage_id'] ?: null,
@@ -173,12 +258,16 @@ class Edit extends Component
                 $model = $id ? $this->bom->lines()->findOrFail($id) : $this->bom->lines()->make();
                 $model->fill($attributes)->save();
                 $keep[] = $model->id;
+                foreach ($cellChanges[$i] ?? [] as $key => $value) {
+                    $this->applyCell($model, $key, $value);
+                }
             }
 
             $this->bom->lines()->whereNotIn('id', $keep)->get()->each->delete();
         });
 
         $this->loadLines();
+        $this->loadCells();
         $this->dispatch('toast', message: __('BOM saved.'));
     }
 
@@ -280,6 +369,100 @@ class Edit extends Component
         $this->bom->overrides()->findOrFail($id)->delete();
     }
 
+    /**
+     * Stores one variant cell as the line's plain override for that column: "" removes it,
+     * "x" marks the component not used, a quantity sets it. A column whose override swaps the
+     * component or changes wastage belongs to the overrides list and is left alone.
+     */
+    private function applyCell(BomLine $line, string $key, string $value): void
+    {
+        [$kind, $id] = explode(':', $key);
+        $match = fn ($q) => $q->where('bom_line_id', $line->id)
+            ->where($kind === 'value' ? 'match_attribute_value_id' : 'match_variant_id', (int) $id)
+            ->whereNull($kind === 'value' ? 'match_variant_id' : 'match_attribute_value_id');
+        $simple = $this->bom->overrides()->where($match)->whereNull('component_item_id')->whereNull('component_variant_id')
+            ->whereNull('wastage_percent')->whereNull('unit_id')->lockForUpdate()->first();
+        $complex = $this->bom->overrides()->where($match)->where(fn ($q) => $q->whereNotNull('component_item_id')
+            ->orWhereNotNull('component_variant_id')->orWhereNotNull('wastage_percent'))->exists();
+
+        if ($value === '') {
+            $simple?->delete();
+
+            return;
+        }
+        if ($complex) {
+            return;
+        }
+        $values = ['quantity' => $value === 'x' ? null : $value, 'removes_line' => $value === 'x'];
+        if ($simple) {
+            $simple->update($values);
+        } else {
+            $this->bom->overrides()->create($values + [
+                'bom_line_id' => $line->id,
+                'match_attribute_value_id' => $kind === 'value' ? (int) $id : null,
+                'match_variant_id' => $kind === 'variant' ? (int) $id : null,
+            ]);
+        }
+    }
+
+    /**
+     * How the grid can be laid out: one option per attribute the item's variants use, then each variant.
+     *
+     * @return array<string, string>
+     */
+    private function gridModes(Item $item): array
+    {
+        $modes = AttributeValue::query()->with('attribute')
+            ->whereIn('id', DB::table('variant_attribute_values')->whereIn('item_variant_id', $item->variants()->select('id'))->select('attribute_value_id'))
+            ->get()->pluck('attribute')->unique('id')->sortBy('name')
+            ->mapWithKeys(fn ($a) => [(string) $a->id => __('Each :attribute', ['attribute' => $a->name])])->all();
+
+        return $modes + ['variant' => __('Each variant')];
+    }
+
+    /**
+     * The grid's columns for the chosen layout: "value:ID" => label, or "variant:ID" => label.
+     *
+     * @return array<string, string>
+     */
+    private function gridColumns(Item $item): array
+    {
+        if ($this->gridBy !== 'variant' && ctype_digit($this->gridBy)) {
+            return AttributeValue::query()->where('attribute_id', (int) $this->gridBy)
+                ->whereIn('id', DB::table('variant_attribute_values')->whereIn('item_variant_id', $item->variants()->select('id'))->select('attribute_value_id'))
+                ->orderBy('sort_order')->orderBy('id')->get()
+                ->mapWithKeys(fn (AttributeValue $v) => ['value:'.$v->id => $v->value])->all();
+        }
+
+        return $item->variants()->where('is_active', true)->orderBy('label')->get()
+            ->mapWithKeys(fn (ItemVariant $v) => ['variant:'.$v->id => $v->label !== '' ? $v->label : $v->sku])->all();
+    }
+
+    /**
+     * Current cell values ("" base, quantity, "x" not used) and the cells an override that
+     * changes the component or wastage controls (shown read-only, edited in the overrides list).
+     *
+     * @param  array<string, string>  $columns
+     * @return array{cells: array<int, array<string, string>>, locked: array<int, array<string, bool>>}
+     */
+    private function gridCells(array $columns): array
+    {
+        $cells = $locked = [];
+        $overrides = $this->bom->overrides()->whereNotNull('bom_line_id')->get();
+        foreach ($this->bom->lines()->pluck('id') as $lineId) {
+            foreach (array_keys($columns) as $key) {
+                [$kind, $id] = explode(':', $key);
+                $mine = $overrides->filter(fn ($o) => $o->bom_line_id === $lineId
+                    && ($kind === 'value' ? $o->match_attribute_value_id === (int) $id && $o->match_variant_id === null : $o->match_variant_id === (int) $id));
+                $simple = $mine->first(fn ($o) => $o->component_item_id === null && $o->component_variant_id === null && $o->wastage_percent === null && $o->unit_id === null);
+                $cells[$lineId][$key] = $simple === null ? '' : ($simple->removes_line ? 'x' : rtrim(rtrim((string) $simple->quantity, '0'), '.'));
+                $locked[$lineId][$key] = $mine->contains(fn ($o) => $o->component_item_id !== null || $o->component_variant_id !== null || $o->wastage_percent !== null);
+            }
+        }
+
+        return ['cells' => $cells, 'locked' => $locked];
+    }
+
     public function explode(BomExplosion $explosion): void
     {
         $this->previewError = '';
@@ -322,8 +505,18 @@ class Edit extends Component
         $componentIds = collect($this->lines)->pluck('component_item_id')->filter()->map(fn ($id) => (int) $id)
             ->push($this->override_item_id)->filter()->unique()->all();
 
+        $gridModes = $this->gridModes($item);
+        if (! isset($gridModes[$this->gridBy])) {
+            $this->gridBy = (string) array_key_first($gridModes);
+        }
+        $gridColumns = $this->gridColumns($item);
+
         return view('catalog::livewire.boms.edit', [
             'item' => $item,
+            'gridModes' => $gridModes,
+            'gridColumns' => $gridColumns,
+            'grid' => $this->gridCells($gridColumns),
+            'variantCount' => $item->variants()->where('is_active', true)->count(),
             'components' => Item::query()->where('is_active', true)->whereKeyNot($item->id)->orderBy('code')->get()
                 ->mapWithKeys(fn (Item $i) => [$i->id => $i->label()]),
             'variantsByItem' => ItemVariant::query()->whereIn('item_id', $componentIds)->where('is_active', true)->orderBy('label')->get()
@@ -333,10 +526,15 @@ class Edit extends Component
             'parentVariants' => $item->variants()->where('is_active', true)->orderBy('label')->get()
                 ->mapWithKeys(fn (ItemVariant $v) => [$v->id => $v->label !== '' ? $v->label : $v->sku]),
             'matchOptions' => $this->matchOptions($item),
-            'overrides' => $this->bom->overrides()->with(['matchAttributeValue.attribute', 'matchVariant', 'line.componentItem', 'componentItem', 'componentVariant'])->get(),
+            'overrides' => $overrides = $this->bom->overrides()->with(['matchAttributeValue.attribute', 'matchVariant', 'line.componentItem', 'line.unit', 'unit', 'componentItem', 'componentVariant'])->get(),
+            'productVariants' => $productVariants = $item->variants()->where('is_active', true)->with('attributeValues')->orderBy('label')->get(),
+            // Which of the product's variants each override applies to (for the "Show for" filter).
+            'overrideTargets' => $overrides->mapWithKeys(fn ($o) => [$o->id => $o->match_variant_id !== null
+                ? [$o->match_variant_id]
+                : $productVariants->filter(fn ($v) => $v->attributeValues->contains('id', $o->match_attribute_value_id))->pluck('id')->values()->all()]),
             'savedLines' => $this->bom->lines()->with('componentItem')->get(),
             'editable' => $this->bom->isDraft() && (auth()->user()?->can('boms.edit') ?? false),
-        ])->title("BOM {$item->code} v{$this->bom->version}");
+        ])->title(__('BOM :code v:version', ['code' => $item->code, 'version' => $this->bom->version]));
     }
 
     /**

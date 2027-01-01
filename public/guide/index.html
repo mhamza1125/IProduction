@@ -372,7 +372,7 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
         <li><b>Bell.</b> Shows notifications: documents waiting for your approval, documents of yours that were returned or rejected, cheques coming due, and system alerts for administrators.</li>
         <li><b>Theme.</b> The sun and moon switch changes between Light and Dark. Until you choose, it follows your computer.</li>
         <li><b>Your name.</b> Opens your Profile and Sign out.</li>
-      </ul>
+      <li><b>Menu</b>: the ☰ button in the top bar shrinks the menu to icons (point at an icon to see its name) and opens it again; your choice is remembered. Type in <b>Search menu</b> above Dashboard (or press <b>Ctrl+K</b>) to find a screen by name or by menu group, and press Enter to open the first match.</li><li><b>Unit converter</b> (calculator icon in the top bar): type a quantity and two units to convert, for example dozens to pieces or kilograms to grams, using the conversions in Settings › Units. The window can be dragged anywhere.</li></ul>
 </div><div class="shots">
 <figure><img decoding="async" src="img/layout.webp" width="1280" height="1500" loading="lazy" alt="A production card screen showing the sidebar with Sales, Purchasing and Production groups open, the top bar, and the page with its action buttons, stage board, transaction form and details panel."><figcaption><b>Every screen has the same parts:</b> the sidebar on the left, the top bar, the page title with its status and action buttons, the main content, and a side panel with details.</figcaption></figure>
 </div></div>
@@ -479,7 +479,7 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
 <div class="head"><p class="crumb">Do a task</p><h2>Sell: order to payment</h2><p class="who">Who: <span>Sales</span> <span>Store</span> <span>Accountant</span></p></div>
 <div class="cols two"><div class="txt">
 <ol class="steps">
-            <li><div><b>Create the sales order.</b> <span class="where"><b>Sales › Sales Orders › New sales order</b></span><br>Pick the customer (the currency comes from the customer), add the customer's PO number, and add a line per item with quantity, price and optional tax. Save. Or create it from an accepted quotation.</div></li>
+            <li><div><b>Create the sales order.</b> <span class="where"><b>Sales › Sales Orders › New sales order</b></span><br>Pick the customer (the currency comes from the customer), add the customer's PO number, and add a line per item with quantity, price and optional tax. For a product in several sizes use <b>Add by size</b>: choose the product, type a quantity under each size and select <b>Add to order</b> to get one line per size. Save. Or create it from an accepted quotation.</div></li>
             <li><div><b>Get it approved.</b> Another user approves it from their Inbox. Approving changes nothing in stock or the books; the order is now open for supply and delivery.</div></li>
             <li><div><b>Plan supply.</b> <span class="where"><b>Plan</b> on the order, or <b>Sales › Planning</b></span><br>For each line: <b>Reserve free stock</b>, create a purchase order, or create a PTC to make it. Supply created this way is linked to the line and counts as incoming, never as stock.</div></li>
             <li><div><b>Deliver.</b> <span class="where"><b>Deliver</b> on the order, or <b>Sales › Deliveries</b></span><br>Save the delivery, then <b>Allocate</b> (picks the lot you choose, else the order's reserved lots, else the oldest free stock), <b>Pack</b> into cartons, and <b>Dispatch</b> when the goods leave.</div></li>
@@ -661,10 +661,10 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
             <tr><td class="menu">Contractor Jobs</td><td>Send work to an outside workshop: issue materials, receive finished pieces, and reconcile what was issued against what was used, returned, wasted or still held.</td></tr>
             <tr><td class="menu">Material Processing</td><td>Turn one material into others (for example cutting hides into panels), recording inputs, outputs and losses. Shows the yield.</td></tr>
             <tr><td class="menu">Rejections</td><td>Decide what happens to rejected pieces (rework, scrap, sell), with the reason and who was responsible.</td></tr>
-            <tr><td class="menu">Piece Work</td><td>See and approve pieces done by wage workers and contractors. Nothing is owed until another user approves it.</td></tr>
-            <tr><td class="menu">Worker Rates</td><td>Give a worker their own rate per piece for a stage (optionally one item), from a date.</td></tr>
+            <tr><td class="menu">Piece Work</td><td>See and approve pieces done by wage workers, contractors and makers, with each entry's rate (and a contractor's commission). Nothing is owed until another user approves it.</td></tr>
+            <tr><td class="menu">Worker Rates</td><td>Give a worker their own rate per piece for a stage (optionally one item), from a date; for a contractor, also their own commission per piece.</td></tr>
           </tbody></table></div>
-<div class="note"><b>How piece rates are chosen.</b> The worker's own rate for that stage and item, else their rate for the stage, else the stage rate on the PTC. The newest active rate on the work date wins. The rate used is stored with the work, so later rate changes never alter past pay. Rates and amounts are visible only with the salary permission.</div>
+<div class="note"><b>How piece rates are chosen.</b> The worker's own rate for that stage and item, else their rate for the stage, else the stage's standard rate on the PTC: the wage rate for an employee, the contractor rate plus commission for a contractor, the maker rate for a maker. The newest active rate on the work date wins. The rate used (and any commission) is stored with the work, so later rate changes never alter past pay. Rates and amounts are visible only with the salary permission.</div>
 </div><div class="shots">
 <figure><img decoding="async" src="img/production.webp" width="1280" height="1200" loading="lazy" alt="Contractor job CJ-26-0001 with output received, accepted and rejected, an issue material form, a receive output form and a material reconciliation table."><figcaption>A contractor job: what came back, and the material still held by the workshop.</figcaption></figure>
 </div></div>
@@ -688,11 +688,11 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
 <div class="head"><p class="crumb">Every screen, by menu</p><h2>Catalog</h2><p class="lead">What you buy, make and sell, and how it is made.</p></div>
 <div class="cols two notes"><div class="txt">
 <div class="tw"><table class="stack"><thead><tr><th>Screen</th><th>Use it to</th></tr></thead><tbody>
-            <tr><td class="menu">Items</td><td>Raw materials, components and finished goods: type, category, units, prices, tax, minimum stock, lot tracking, HS code and origin for export, and an image. Mark whether you buy, make or sell it.</td></tr>
+            <tr><td class="menu">Products, Materials</td><td>Two lists of the same items, so the people who look after each see only theirs: <b>Products</b> are finished and semi-finished goods you make; <b>Materials</b> are what you buy in to make them. Each item has its type, category, units, prices, tax, minimum stock, HS code and origin for export, and an image. Mark whether you buy, make or sell it. <b>All items</b> shows both.</td></tr>
             <tr><td class="menu">Variants</td><td>Each sellable or stockable version of an item (for example a glove in 10oz, 12oz, 16oz), with its own SKU, barcode and price.</td></tr>
             <tr><td class="menu">Attributes</td><td>Size, weight, colour and so on. On an item, <b>Attributes &amp; combinations</b> → <b>Generate variants</b> creates the combinations; remove the ones you don't use.</td></tr>
-            <tr><td class="menu">Routes</td><td>The stages an item goes through, with who does each (employee or contractor), wage and contractor rates, machine, and optional stages.</td></tr>
-            <tr><td class="menu">BOMs</td><td>The materials and quantities for one piece. BOMs are versioned and must be approved before use.</td></tr>
+            <tr><td class="menu">Routes</td><td>The stages an item goes through, with the standard piece rates for each kind of worker: <b>Wage rate</b> (employees), <b>Contractor rate</b> plus <b>Commission</b> (contractors), and <b>Maker rate</b> (makers); the machine, and optional stages. Who actually does a stage is chosen when the work is received, and that person's rate is used.</td></tr>
+            <tr><td class="menu">BOMs</td><td>The materials and quantities for one piece. BOMs are versioned and must be approved before use. Where sizes or other variants use different amounts, type them straight into the size columns of the <b>Components</b> table (empty uses the base quantity, 0 means not used for that size; the base may stay 0). Choose <b>Columns</b> (per size, colour or each variant); every cell shows the base quantity in grey, so you type only what differs, and <b>Copy</b> or <b>Clear</b> a whole column. One <b>Save</b> stores the components and their sizes together. Changes that swap a component (red thread for Red) go in <b>Variant overrides</b>.</td></tr>
           </tbody></table></div>
 </div><div class="shots">
 <div class="tip"><b>Approving a PTC copies the route and BOM onto the card.</b> Later catalog changes don't affect work already started.</div>
@@ -735,7 +735,7 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
             <tr><td class="menu">Loans, Salary Advances</td><td>Money lent to employees, recovered through payroll in installments. One paid by mistake can be reversed until payroll starts recovering it.</td></tr>
             <tr><td class="menu">Final Settlements</td><td>Settle an employee who is leaving: last days' pay, leave encashment, gratuity, and recovery of loans and advances.</td></tr>
             <tr><td class="menu">Bank File Layouts</td><td>The column layout of your bank's salary transfer file.</td></tr>
-            <tr><td class="menu">Contractors</td><td>Outside workshops and contract workers, with their work types.</td></tr>
+            <tr><td class="menu">Contractors</td><td>Contractors and makers, with their work types. A <b>contractor</b> leads a team and is paid a labour rate plus a commission per piece, together as one amount; both count in the product's cost. A <b>maker</b> is an outside workshop paid its own rate, without commission. Both work on your material and are paid through Contractor Payable.</td></tr>
           </tbody></table></div>
 </div><div class="shots">
 <figure><img decoding="async" src="img/hr.webp" width="1280" height="1100" loading="lazy" alt="Employee Tariq Mehmood with details, bank account, pay history table and a Record a change form."><figcaption>An employee's page with <b>Pay history</b>. Salary figures need the salary permission.</figcaption></figure>

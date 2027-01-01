@@ -2,6 +2,7 @@
 
 namespace App\Modules\Sales\Livewire\Orders;
 
+use App\Modules\Catalog\Models\Item;
 use App\Modules\Catalog\Models\ItemVariant;
 use App\Modules\People\Models\Customer;
 use App\Modules\Sales\Models\SalesOrder;
@@ -40,6 +41,12 @@ class Form extends Component
     /** @var list<array{id: int|null, item_variant_id: int|string|null, description: string, quantity: string, unit_price: string, tax_rate: string, due_date: string|null}> */
     public array $lines = [];
 
+    /** Add by size: the product chosen, and a quantity per variant id. */
+    public ?int $matrixItemId = null;
+
+    /** @var array<int|string, string> */
+    public array $matrixQty = [];
+
     public function customFieldEntity(): string
     {
         return 'sales_order';
@@ -77,6 +84,59 @@ class Form extends Component
     public function addLine(): void
     {
         $this->lines[] = ['id' => null, 'item_variant_id' => null, 'description' => '', 'quantity' => '', 'unit_price' => '', 'tax_rate' => '', 'due_date' => null];
+    }
+
+    public function updatedMatrixItemId(): void
+    {
+        $this->matrixQty = [];
+        $this->resetErrorBag('matrix');
+    }
+
+    /**
+     * Adds one order line per size typed in the Add by size row, at each variant's default price
+     * and the order's due date; a size already on the order gets the quantity added to its line.
+     */
+    public function addMatrixLines(): void
+    {
+        $this->resetErrorBag('matrix');
+        $item = Item::query()->where('can_sell', true)->where('is_active', true)->find($this->matrixItemId);
+        if ($item === null) {
+            $this->addError('matrix', __('Choose a product.'));
+
+            return;
+        }
+        $variants = $item->variants()->with('item')->where('is_active', true)->get()->keyBy('id');
+        $added = 0;
+        foreach ($this->matrixQty as $variantId => $qty) {
+            $qty = trim((string) $qty);
+            if ($qty === '' || ! $variants->has((int) $variantId)) {
+                continue;
+            }
+            if (! is_numeric($qty) || (float) $qty <= 0 || (float) $qty > 999999999 || ! preg_match('/^\d+(\.\d{1,4})?$/', $qty)) {
+                $this->addError('matrix', __('Quantities must be above zero, with up to 4 decimals.'));
+
+                return;
+            }
+            $existing = collect($this->lines)->search(fn ($l) => (int) ($l['item_variant_id'] ?? 0) === (int) $variantId);
+            if ($existing !== false) {
+                $current = is_numeric($this->lines[$existing]['quantity']) ? (string) $this->lines[$existing]['quantity'] : '0';
+                $this->lines[$existing]['quantity'] = Decimal::add($current, $qty, 4);
+            } else {
+                $price = $variants[(int) $variantId]->sellingPrice();
+                $this->lines[] = ['id' => null, 'item_variant_id' => (int) $variantId, 'description' => '', 'quantity' => $qty,
+                    'unit_price' => $price === null ? '' : (string) $price, 'tax_rate' => '', 'due_date' => $this->due_date ?: null];
+            }
+            $added++;
+        }
+        if ($added === 0) {
+            $this->addError('matrix', __('Type a quantity under at least one size.'));
+
+            return;
+        }
+        // Drop the empty starter line once real lines are there.
+        $this->lines = array_values(array_filter($this->lines, fn ($l) => ! empty($l['item_variant_id']) || trim((string) $l['quantity']) !== ''));
+        $this->matrixQty = [];
+        $this->dispatch('toast', message: trans_choice(':count line added|:count lines added', $added, ['count' => $added]));
     }
 
     public function removeLine(int $i): void
@@ -154,6 +214,9 @@ class Form extends Component
             'variants' => $variants = ItemVariant::query()->active()->whereHas('item', fn ($i) => $i->where('can_sell', true))->with('item')->get()->sortBy('sku'),
             'prices' => $variants->mapWithKeys(fn ($v) => [$v->id => $v->sellingPrice()]),
             'currency' => $customer->currency_code ?? '',
+            'matrixItems' => Item::query()->where('can_sell', true)->where('is_active', true)->orderBy('code')->get(['id', 'code', 'name'])
+                ->mapWithKeys(fn (Item $i) => [$i->id => $i->code.' · '.$i->name]),
+            'matrixVariants' => $this->matrixItemId ? ItemVariant::query()->active()->where('item_id', $this->matrixItemId)->orderBy('label')->get() : collect(),
             'total' => Decimal::sum(array_map(fn ($l) => is_numeric($l['quantity']) && is_numeric($l['unit_price']) ? Decimal::mul($l['quantity'], $l['unit_price']) : '0', $this->lines)),
         ])->title($this->order ? 'Edit '.$this->order->number : 'New sales order');
     }

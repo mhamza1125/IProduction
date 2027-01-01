@@ -15,6 +15,7 @@ Route::middleware('auth')->prefix('production')->name('production.')->group(func
     Route::get('ptcs/{ptc}', Ptcs\Show::class)->middleware('can:ptcs.view')->name('ptcs.show');
     Route::get('ptcs/{ptc}/edit', Ptcs\Form::class)->middleware('can:ptcs.edit')->name('ptcs.edit');
     Route::get('ptcs/{ptc}/print', [PrintController::class, 'ptc'])->middleware('can:ptcs.print')->name('ptcs.print');
+    Route::get('ptcs/{ptc}/slips/{transaction}', [PrintController::class, 'slip'])->middleware('can:ptcs.print')->name('ptcs.slip');
 
     Route::get('jobs', Jobs\Index::class)->middleware('can:contractor_jobs.view')->name('jobs.index');
     Route::get('jobs/create', Jobs\Form::class)->middleware('can:contractor_jobs.create')->name('jobs.create');
@@ -31,5 +32,6 @@ Route::middleware('auth')->prefix('production')->name('production.')->group(func
     Route::get('rejections/{rejection}', Rejections\Show::class)->middleware('can:rejections.view')->name('rejections.show');
 
     Route::get('wage-work', WageWork\Index::class)->middleware('can:wage_work.view')->name('wage-work');
+    Route::get('contractors/{contractor}/pay-sheet', [PrintController::class, 'paySheet'])->middleware('can:wage_work.print')->name('pay-sheet');
     Route::get('worker-rates', WorkerRates\Index::class)->middleware('can:worker_rates.view')->name('worker-rates');
 });

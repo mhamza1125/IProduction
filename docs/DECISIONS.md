@@ -346,3 +346,17 @@ Why things are built the way they are, per feature: the choice, the alternatives
 - **Report rows are cached by data version, not by time alone.** The version is the latest activity-log, journal and stock-movement ids, so a posting or any logged change shows at once, and paging through an unchanged report reuses the rows. SQL paging per report would have meant rewriting every report's build().
 - **The FX backfill stays in one transaction but is set-based.** A queued job would leave the ledger half-valued while it runs. The set-based update is fast enough for a web request at the volumes measured (`perf:seed`).
 - **Loans and advances can be reversed only while payroll has not touched them.** Once an installment is recovered, or sits on a draft payroll, undoing the loan would need undoing the payroll too, so the screen says to settle it with a voucher instead.
+
+## Contractors, makers and commission (January 2027)
+- **Makers are contractors with Kind = Maker**, not a new kind of party: they work on the company's material, are paid per piece through Contractor Payable and appear on contractor jobs exactly like contractors, so a separate party type would only duplicate that.
+- **Commission is a fixed amount per piece**, stored on each piece-work entry next to the labour rate, so a later change never alters past pay. The contractor is owed both as one amount (one payable line); the PTC records labour and commission as separate cost rows (`contractor`, `commission`), both part of the product's cost, so order cost shows them apart.
+- **The route's "Done by" is no longer shown or used.** It never decided who could do a stage or how they were paid; the rate always follows the person who did the work. Its one remaining use, the planned labour on Order cost, now takes the wage rate, else the contractor rate plus commission, else the maker rate. The column stays in the database for existing data.
+- **A maker on a stage without a maker rate records no piece work** (as for any worker with no rate), rather than falling back to the contractor rate, so a maker is never paid a contractor's rate by accident.
+
+## Team heads are paid for their team's piece work (December 2026)
+
+A wage employee can work under a contractor (`employees.team_contractor_id`). Their piece work keeps the employee on the entry, for the record and the pay sheet, and stores the contractor it is owed to (`wage_work.paid_to_contractor_id`) when it is recorded, so moving the employee to another team never changes past pay. Approval posts the whole amount (employee rate plus the contractor's stage commission, good pieces only) to the contractor payable; payroll skips these entries. Rejected pieces stay unpaid unless an approver with `wage_work.override` pays them. Chosen over paying employees through payroll and the contractor only the commission, because the company pays the contractor and the contractor pays the team.
+
+## Customer wording through the English translation file (December 2026)
+
+A customer may call things by other names (a BOM a *Material List*, a route a *Process Flow*). The code keeps its own words and that customer's branch puts their wording in `lang/en.json` as the English translation (the catalog command keeps existing values), which keeps merges from `claude/dev` small. Messages that built a name into the text were changed to translatable strings with placeholders so this works for them too.

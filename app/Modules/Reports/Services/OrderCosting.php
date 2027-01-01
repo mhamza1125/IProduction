@@ -96,7 +96,7 @@ class OrderCosting
             }
         }
         $labels = ['material' => 'Materials issued to production', 'stock_in' => 'Part-made stock entered production', 'extra_material' => 'Extra material issued',
-            'wage' => 'Wage worker cost', 'contractor' => 'Contractor cost (in PTCs)', 'rework' => 'Rework cost'];
+            'wage' => 'Wage worker cost', 'contractor' => 'Contractor cost (in PTCs)', 'commission' => 'Contractor commission', 'rework' => 'Rework cost'];
         foreach ($costs->whereIn('category', array_keys($labels))->groupBy('category') as $k => $rows) {
             $cat[$labels[$k]] = Decimal::add($cat[$labels[$k]] ?? '0', Decimal::sum($rows->pluck('amount')));
         }
@@ -161,7 +161,13 @@ class OrderCosting
         }
         $materials = Decimal::sum(collect($rows)->filter(fn ($r) => ! $r['has_bom'])->map(fn ($r) => Decimal::mul($r['quantity'], $r['variant']->purchaseCost() ?? '0')));
         $route = ProductionRoute::query()->with('stages')->where('item_id', $variant->item_id)->where('is_default', true)->first();
-        $labour = $route ? Decimal::sum($route->stages->map(fn ($s) => Decimal::mul($quantity, ($s->default_work_type === 'contractor' ? $s->contractor_rate : $s->wage_rate) ?? '0'))) : '0';
+        // Planned labour per stage: the wage rate, else the contractor rate plus commission, else the maker rate
+        // (who actually does a stage is only known when the work is received).
+        $labour = $route ? Decimal::sum($route->stages->map(fn ($s) => Decimal::mul($quantity, match (true) {
+            $s->wage_rate !== null => (string) $s->wage_rate,
+            $s->contractor_rate !== null => Decimal::add((string) $s->contractor_rate, (string) ($s->contractor_commission ?? '0'), 4),
+            default => (string) ($s->maker_rate ?? '0'),
+        }))) : '0';
 
         return Decimal::add($materials, $labour);
     }
