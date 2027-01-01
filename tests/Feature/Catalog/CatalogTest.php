@@ -227,7 +227,7 @@ it('rejects circular BOMs', function () {
     $bom = app(BomService::class)->newVersion($c);
     $bom->lines()->create(['component_item_id' => $a->id, 'quantity' => '1', 'unit_id' => unitId('pcs'), 'wastage_percent' => 0]);
 
-    expect(fn () => approver(BomService::class)->approve($bom))->toThrow(DocumentException::class, 'Circular material list: C → A → B → C');
+    expect(fn () => approver(BomService::class)->approve($bom))->toThrow(DocumentException::class, 'Circular BOM: C → A → B → C');
 
     Livewire::test(BomEdit::class, ['bom' => $bom])->call('save')->assertHasErrors('lines');
 });
@@ -301,7 +301,7 @@ it('lists attributes and their values on the attributes page', function () {
         ->assertSee('Green');
 });
 
-it('lets a process flow move to another item until a PTC uses it', function () {
+it('lets a route move to another item until a PTC uses it', function () {
     $a = Item::factory()->finished()->create(['code' => 'A']);
     $b = Item::factory()->finished()->create(['code' => 'B']);
     $route = ProductionRoute::create(['item_id' => $a->id, 'name' => 'Std', 'is_default' => true, 'is_active' => true]);
@@ -315,7 +315,7 @@ it('lets a process flow move to another item until a PTC uses it', function () {
     expect($route->fresh()->item_id)->toBe($b->id);
 });
 
-it('records changes to a process flow\'s standard stage rates, old to new', function () {
+it('records changes to a route\'s standard stage rates, old to new', function () {
     $item = Item::factory()->finished()->create(['code' => 'RATE']);
     $cut = Stage::query()->firstOrCreate(['name' => 'Cutting'], ['sort_order' => 1]);
     $route = ProductionRoute::create(['item_id' => $item->id, 'name' => 'Std', 'is_default' => true, 'is_active' => true]);

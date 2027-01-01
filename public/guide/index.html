@@ -267,7 +267,7 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
 <div class="block"><h3>What is your job?</h3><div class="jobs">
 <div class="job"><h4>Sales</h4><ul><li><a href="#wf-o2c">Take an order through to payment</a></li><li><a href="#wf-returns">Handle a return or credit note</a></li><li><a href="#profiles">Look up a customer</a></li><li><a href="#sales">Every Sales screen</a></li></ul></div>
 <div class="job"><h4>Purchase and store</h4><ul><li><a href="#wf-p2p">Buy, receive and pay for materials</a></li><li><a href="#wf-count">Count and correct stock</a></li><li><a href="#purchasing">Every Purchasing screen</a></li><li><a href="#inventory">Every Inventory screen</a></li></ul></div>
-<div class="job"><h4>Production</h4><ul><li><a href="#wf-ptc">Run a batch through its stages</a></li><li><a href="#catalog">Items, process flows and Material List</a></li><li><a href="#production">Every Production screen</a></li><li><a href="#inbox">Approve work</a></li></ul></div>
+<div class="job"><h4>Production</h4><ul><li><a href="#wf-ptc">Run a batch through its stages</a></li><li><a href="#catalog">Items, routes and bills of materials</a></li><li><a href="#production">Every Production screen</a></li><li><a href="#inbox">Approve work</a></li></ul></div>
 <div class="job"><h4>Accounts</h4><ul><li><a href="#wf-cheques">Handle cheques</a></li><li><a href="#wf-convert">Convert foreign currency to rupees</a></li><li><a href="#wf-month">Close the month</a></li><li><a href="#finance">Every Finance screen</a></li></ul></div>
 <div class="job"><h4>HR and payroll</h4><ul><li><a href="#wf-payroll">Run monthly payroll</a></li><li><a href="#wf-exit">Settle an employee who leaves</a></li><li><a href="#hr">Every HR screen</a></li><li><a href="#r-use">Run a report</a></li></ul></div>
 <div class="job"><h4>Manager or administrator</h4><ul><li><a href="#inbox">Approve documents</a></li><li><a href="#reports-list">Find a report</a></li><li><a href="#a-setup">Set the company up</a></li><li><a href="#a-users">Add users and roles</a></li></ul></div>
@@ -276,7 +276,7 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
 <li><a href="#sales"><b>Quote and take the order</b><span>Sales › Quotations, Sales Orders</span></a></li>
 <li><a href="#wf-o2c"><b>Plan supply</b><span>Sales › Planning. Reserve free stock, buy, or make.</span></a></li>
 <li><a href="#wf-p2p"><b>Buy materials</b><span>Purchasing. Requisition, purchase order, goods receipt, inspection.</span></a></li>
-<li><a href="#wf-ptc"><b>Make the goods</b><span>Production › production cards. A production card follows the batch through its stages.</span></a></li>
+<li><a href="#wf-ptc"><b>Make the goods</b><span>Production › PTCs. A PTC follows the batch through its stages.</span></a></li>
 <li><a href="#wf-o2c"><b>Pack and dispatch</b><span>Sales › Deliveries</span></a></li>
 <li><a href="#wf-o2c"><b>Invoice and collect</b><span>Sales › Invoices, Finance › Vouchers › Customer receipts</span></a></li>
 </ol></div>
@@ -314,9 +314,9 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
 <div class="grid">
         <a class="card" href="#sales"><h3>Sales</h3><p>Customers, quotations, sales orders, planning, deliveries, invoices, returns and credit notes.</p></a>
         <a class="card" href="#purchasing"><h3>Purchasing</h3><p>Vendors, requisitions, purchase orders, goods receipts, quality inspections, vendor bills, debit notes, returns and landed costs.</p></a>
-        <a class="card" href="#production"><h3>Production</h3><p>Production cards (production cards), contractor jobs, material processing, rejections, piece work and worker rates.</p></a>
+        <a class="card" href="#production"><h3>Production</h3><p>PTCs (production cards), contractor jobs, material processing, rejections, piece work and worker rates.</p></a>
         <a class="card" href="#inventory"><h3>Inventory</h3><p>Stock by item, stage, status, location and lot; movements, reservations, counts and adjustments.</p></a>
-        <a class="card" href="#catalog"><h3>Catalog</h3><p>Items, variants, attributes, process flows and material lists.</p></a>
+        <a class="card" href="#catalog"><h3>Catalog</h3><p>Items, variants, attributes, production routes and bills of materials (BOMs).</p></a>
         <a class="card" href="#finance"><h3>Finance</h3><p>Vouchers (payments, receipts, contra, journal), cash and bank, cheques, ledgers, chart of accounts, month-end and year-end close, taxes, assets and budgets.</p></a>
         <a class="card" href="#hr"><h3>HR and payroll</h3><p>Employees, attendance, leave, payroll, loans, advances, final settlements and contractors.</p></a>
         <a class="card" href="#reports-list"><h3>Reports</h3><p>Over 50 reports from trial balance to order cost, stock valuation and lot tracing.</p></a>
@@ -343,7 +343,7 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
           <tr><td>Sales</td><td>Customers, quotations, sales orders, planning, deliveries, packing, invoices, returns and credit notes.</td></tr>
           <tr><td>Purchase</td><td>Vendors, requisitions, purchase orders and purchase returns.</td></tr>
           <tr><td>Store</td><td>Stock, lots, reservations, goods receipts, issues to production and stock adjustments.</td></tr>
-          <tr><td>Production</td><td>Production cards, stage work, contractor jobs, material processing, rejections and piece work.</td></tr>
+          <tr><td>Production</td><td>PTCs, stage work, contractor jobs, material processing, rejections and piece work.</td></tr>
           <tr><td>Accountant</td><td>Cash and bank, receipts, payments, cheques, transfers, conversions, expenses, vouchers, bills, assets, ledgers and reports.</td></tr>
           <tr><td>HR</td><td>Employees, attendance, leave, loans, advances, payroll and final settlements.</td></tr>
         </tbody>
@@ -481,7 +481,7 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
 <ol class="steps">
             <li><div><b>Create the sales order.</b> <span class="where"><b>Sales › Sales Orders › New sales order</b></span><br>Pick the customer (the currency comes from the customer), add the customer's PO number, and add a line per item with quantity, price and optional tax. For a product in several sizes use <b>Add by size</b>: choose the product, type a quantity under each size and select <b>Add to order</b> to get one line per size. Save. Or create it from an accepted quotation.</div></li>
             <li><div><b>Get it approved.</b> Another user approves it from their Inbox. Approving changes nothing in stock or the books; the order is now open for supply and delivery.</div></li>
-            <li><div><b>Plan supply.</b> <span class="where"><b>Plan</b> on the order, or <b>Sales › Planning</b></span><br>For each line: <b>Reserve free stock</b>, create a purchase order, or create a production card to make it. Supply created this way is linked to the line and counts as incoming, never as stock.</div></li>
+            <li><div><b>Plan supply.</b> <span class="where"><b>Plan</b> on the order, or <b>Sales › Planning</b></span><br>For each line: <b>Reserve free stock</b>, create a purchase order, or create a PTC to make it. Supply created this way is linked to the line and counts as incoming, never as stock.</div></li>
             <li><div><b>Deliver.</b> <span class="where"><b>Deliver</b> on the order, or <b>Sales › Deliveries</b></span><br>Save the delivery, then <b>Allocate</b> (picks the lot you choose, else the order's reserved lots, else the oldest free stock), <b>Pack</b> into cartons, and <b>Dispatch</b> when the goods leave.</div></li>
             <li><div><b>Invoice.</b> <span class="where"><b>Sales › Invoices › New invoice</b></span><br>Choose dispatched lines (each line is invoiced once). Tax is optional per line. Approve and post. Add shipping details (Incoterm, ports, vessel, BL/AWB, FI and GD numbers) any time, even after posting.</div></li>
             <li><div><b>Record the receipt.</b> <span class="where"><b>Finance › Vouchers › Customer receipts › New</b></span><br>Enter it in the customer's currency into an account of that currency, add deductions such as bank charges, and allocate it to invoices. Anything left is a customer advance for a later invoice.</div></li>
@@ -514,17 +514,17 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
 <div class="head"><p class="crumb">Do a task</p><h2>Make a batch</h2><p class="who">Who: <span>Production</span> <span>Store</span></p></div>
 <div class="cols two"><div class="txt">
 <ol class="steps">
-            <li><div><b>Create the production card.</b> <span class="where"><b>Production › production cards › New production card</b>, or from Planning</span><br>Choose the item, quantity, process flow, the order line (or for stock), responsible person and dates. Another user approves it; approval copies the process flow and Material List onto the card.</div></li>
-            <li><div><b>Issue material.</b> On the production card, under <b>Record a transaction</b>, choose <b>Material Issue</b>, the material and quantity, then <b>Record</b>. Use <b>Extra Issue (reason)</b> for anything beyond the Material List.</div></li>
+            <li><div><b>Create the PTC.</b> <span class="where"><b>Production › PTCs › New PTC</b>, or from Planning</span><br>Choose the item, quantity, route, the order line (or for stock), responsible person and dates. Another user approves it; approval copies the route and BOM onto the card.</div></li>
+            <li><div><b>Issue material.</b> On the PTC, under <b>Record a transaction</b>, choose <b>Material Issue</b>, the material and quantity, then <b>Record</b>. Use <b>Extra Issue (reason)</b> for anything beyond the BOM.</div></li>
             <li><div><b>Issue to a stage and receive from it.</b> Choose <b>Stage Issue</b> or <b>Stage Receive</b>, the stage, and the employee or contractor. Receiving records their piece work at their rate.</div></li>
             <li><div><b>Reject</b> bad pieces at a stage with a reason, or <b>Skip optional stage</b>.</div></li>
-            <li><div><b>Release to store</b> when pieces finish the last stage. Released pieces join the production card's output lot; for an order line they are reserved to it.</div></li>
-            <li><div><b>Return or waste material</b> still held, then <b>Complete</b> the production card (or <b>Close early</b> with a reason).</div></li>
+            <li><div><b>Release to store</b> when pieces finish the last stage. Released pieces join the PTC's output lot; for an order line they are reserved to it.</div></li>
+            <li><div><b>Return or waste material</b> still held, then <b>Complete</b> the PTC (or <b>Close early</b> with a reason).</div></li>
           </ol>
 <p>The <b>stage board</b> shows issued, received, rejected, pending with workers and available at each stage, and who has the pieces. <b>Cost so far</b> collects material, wages and contractor charges.</p>
-<div class="note"><b>Splitting work.</b> <b>Create child</b> moves part of a production card to a new card; <b>Merge</b> joins cards for the same item. <b>Put on hold</b> pauses one.</div>
+<div class="note"><b>Splitting work.</b> <b>Create child</b> moves part of a PTC to a new card; <b>Merge</b> joins cards for the same item. <b>Put on hold</b> pauses one.</div>
 </div><div class="shots">
-<figure><img decoding="async" src="img/wf-ptc.webp" width="1280" height="800" loading="lazy" alt="Piece work list with worker, production card and stage, accepted, rejected, rate, amount and status, and a form to add work not from a production card."><figcaption><b>Piece work</b> waits here until another user approves it; then it is owed to the worker and paid through payroll or a payment.</figcaption></figure>
+<figure><img decoding="async" src="img/wf-ptc.webp" width="1280" height="800" loading="lazy" alt="Piece work list with worker, PTC and stage, accepted, rejected, rate, amount and status, and a form to add work not from a PTC."><figcaption><b>Piece work</b> waits here until another user approves it; then it is owed to the worker and paid through payroll or a payment.</figcaption></figure>
 </div></div>
 </section>
 <section class="topic" id="wf-payroll" data-s="Monthly payroll Monthly payroll: attendance, leave, payroll, approval, bank file, payslips" hidden>
@@ -657,14 +657,14 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
 <div class="head"><p class="crumb">Every screen, by menu</p><h2>Production</h2><p class="lead">Follow every batch through its stages, with its materials, workers and cost.</p></div>
 <div class="cols two"><div class="txt">
 <div class="tw"><table class="stack"><thead><tr><th>Screen</th><th>Use it to</th></tr></thead><tbody>
-            <tr><td class="menu">Production cards</td><td>A production card (production card) follows one batch through its process flow of stages. Record material issues, stage issue and receive, rejects, releases to store, returns and wastage on its stage board. Print the <b>Production card card</b> for the floor.</td></tr>
+            <tr><td class="menu">PTCs</td><td>A PTC (production card) follows one batch through its route of stages. Record material issues, stage issue and receive, rejects, releases to store, returns and wastage on its stage board. Print the <b>PTC card</b> for the floor.</td></tr>
             <tr><td class="menu">Contractor Jobs</td><td>Send work to an outside workshop: issue materials, receive finished pieces, and reconcile what was issued against what was used, returned, wasted or still held.</td></tr>
             <tr><td class="menu">Material Processing</td><td>Turn one material into others (for example cutting hides into panels), recording inputs, outputs and losses. Shows the yield.</td></tr>
             <tr><td class="menu">Rejections</td><td>Decide what happens to rejected pieces (rework, scrap, sell), with the reason and who was responsible.</td></tr>
             <tr><td class="menu">Piece Work</td><td>See and approve pieces done by wage workers, contractors and makers, with each entry's rate (and a contractor's commission). Nothing is owed until another user approves it.</td></tr>
             <tr><td class="menu">Worker Rates</td><td>Give a worker their own rate per piece for a stage (optionally one item), from a date; for a contractor, also their own commission per piece.</td></tr>
           </tbody></table></div>
-<div class="note"><b>How piece rates are chosen.</b> The worker's own rate for that stage and item, else their rate for the stage, else the stage's standard rate on the production card: the wage rate for an employee, the contractor rate plus commission for a contractor, the maker rate for a maker. The newest active rate on the work date wins. The rate used (and any commission) is stored with the work, so later rate changes never alter past pay. Rates and amounts are visible only with the salary permission.</div>
+<div class="note"><b>How piece rates are chosen.</b> The worker's own rate for that stage and item, else their rate for the stage, else the stage's standard rate on the PTC: the wage rate for an employee, the contractor rate plus commission for a contractor, the maker rate for a maker. The newest active rate on the work date wins. The rate used (and any commission) is stored with the work, so later rate changes never alter past pay. Rates and amounts are visible only with the salary permission.</div>
 </div><div class="shots">
 <figure><img decoding="async" src="img/production.webp" width="1280" height="1200" loading="lazy" alt="Contractor job CJ-26-0001 with output received, accepted and rejected, an issue material form, a receive output form and a material reconciliation table."><figcaption>A contractor job: what came back, and the material still held by the workshop.</figcaption></figure>
 </div></div>
@@ -684,18 +684,18 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
 <figure><img decoding="async" src="img/inventory.webp" width="1280" height="800" loading="lazy" alt="Stock summary with columns SKU, item, idle, in production, rejected, returned, reserved, free and unit."><figcaption><b>Free</b> = available stock that is not reserved. Only free stock can be reserved or issued to a new demand.</figcaption></figure>
 </div></div>
 </section>
-<section class="topic" id="catalog" data-s="Catalog module: items, variants, attributes, process flows, material lists, routes, BOMs" hidden>
+<section class="topic" id="catalog" data-s="Catalog module: items, variants, attributes, routes, BOMs" hidden>
 <div class="head"><p class="crumb">Every screen, by menu</p><h2>Catalog</h2><p class="lead">What you buy, make and sell, and how it is made.</p></div>
 <div class="cols two notes"><div class="txt">
 <div class="tw"><table class="stack"><thead><tr><th>Screen</th><th>Use it to</th></tr></thead><tbody>
             <tr><td class="menu">Products, Materials</td><td>Two lists of the same items, so the people who look after each see only theirs: <b>Products</b> are finished and semi-finished goods you make; <b>Materials</b> are what you buy in to make them. Each item has its type, category, units, prices, tax, minimum stock, HS code and origin for export, and an image. Mark whether you buy, make or sell it. <b>All items</b> shows both.</td></tr>
             <tr><td class="menu">Variants</td><td>Each sellable or stockable version of an item (for example a glove in 10oz, 12oz, 16oz), with its own SKU, barcode and price.</td></tr>
             <tr><td class="menu">Attributes</td><td>Size, weight, colour and so on. On an item, <b>Attributes &amp; combinations</b> → <b>Generate variants</b> creates the combinations; remove the ones you don't use.</td></tr>
-            <tr><td class="menu">Process Flows</td><td>The stages an item goes through, with the standard piece rates for each kind of worker: <b>Wage rate</b> (employees), <b>Contractor rate</b> plus <b>Commission</b> (contractors), and <b>Maker rate</b> (makers); the machine, and optional stages. Who actually does a stage is chosen when the work is received, and that person's rate is used.</td></tr>
-            <tr><td class="menu">Material Lists</td><td>The materials and quantities for one piece. Material Lists are versioned and must be approved before use. Where sizes or other variants use different amounts, type them straight into the size columns of the <b>Components</b> table (empty uses the base quantity, 0 means not used for that size; the base may stay 0). Choose <b>Columns</b> (per size, colour or each variant); every cell shows the base quantity in grey, so you type only what differs, and <b>Copy</b> or <b>Clear</b> a whole column. One <b>Save</b> stores the components and their sizes together. Changes that swap a component (red thread for Red) go in <b>Variant overrides</b>.</td></tr>
+            <tr><td class="menu">Routes</td><td>The stages an item goes through, with the standard piece rates for each kind of worker: <b>Wage rate</b> (employees), <b>Contractor rate</b> plus <b>Commission</b> (contractors), and <b>Maker rate</b> (makers); the machine, and optional stages. Who actually does a stage is chosen when the work is received, and that person's rate is used.</td></tr>
+            <tr><td class="menu">BOMs</td><td>The materials and quantities for one piece. BOMs are versioned and must be approved before use. Where sizes or other variants use different amounts, type them straight into the size columns of the <b>Components</b> table (empty uses the base quantity, 0 means not used for that size; the base may stay 0). Choose <b>Columns</b> (per size, colour or each variant); every cell shows the base quantity in grey, so you type only what differs, and <b>Copy</b> or <b>Clear</b> a whole column. One <b>Save</b> stores the components and their sizes together. Changes that swap a component (red thread for Red) go in <b>Variant overrides</b>.</td></tr>
           </tbody></table></div>
 </div><div class="shots">
-<div class="tip"><b>Approving a production card copies the process flow and Material List onto the card.</b> Later catalog changes don't affect work already started.</div>
+<div class="tip"><b>Approving a PTC copies the route and BOM onto the card.</b> Later catalog changes don't affect work already started.</div>
 </div></div>
 </section>
 <section class="topic" id="finance" data-s="Finance module: vouchers, CPV BPV CRV BRV JV contra, receipts, payments, cheques, conversions, ledgers, chart of accounts, month-end close, year-end close, taxes, assets, budgets" hidden>
@@ -755,7 +755,7 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
 <div class="txt">
 <div class="grid">
         <div class="card"><h3>Master records</h3><p>Customers, vendors, employees, contractors, items, accounts, units, stages. Edited any time. Once used in a document they can only be <b>deactivated</b>, not deleted; inactive records can't be picked in new documents and their history is kept.</p></div>
-        <div class="card"><h3>Documents</h3><p>Orders, receipts, production cards, deliveries, invoices, payments, payroll. They follow Draft → Approved → Posted, get a number like <code>SO-26-0001</code>, and are locked after Draft.</p></div>
+        <div class="card"><h3>Documents</h3><p>Orders, receipts, PTCs, deliveries, invoices, payments, payroll. They follow Draft → Approved → Posted, get a number like <code>SO-26-0001</code>, and are locked after Draft.</p></div>
       </div>
 </div>
 </section>
@@ -806,9 +806,9 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
 <div class="head"><p class="crumb">Create, change, correct</p><h2>Import, export and print</h2></div>
 <div class="txt">
 <ul>
-        <li><b>Import data</b> (Settings › Import Data): load items, units, Material Lists, customers, vendors, employees, price lists or budget lines from Excel or CSV. Rows are matched by code: existing codes are updated, new ones created. Download the template first.</li>
+        <li><b>Import data</b> (Settings › Import Data): load items, units, BOMs, customers, vendors, employees, price lists or budget lines from Excel or CSV. Rows are matched by code: existing codes are updated, new ones created. Download the template first.</li>
         <li><b>Export</b>: every list exports to Excel or CSV; every report too.</li>
-        <li><b>Print</b>: orders, proformas, receipts, delivery notes, packing lists, invoices, production card cards, payslips, bank letters and reports. Printouts can be saved as PDF.</li>
+        <li><b>Print</b>: orders, proformas, receipts, delivery notes, packing lists, invoices, PTC cards, payslips, bank letters and reports. Printouts can be saved as PDF.</li>
         <li><b>Labels</b> (Settings › Labels): label layouts with barcodes for items, lots, locations and job cards, for label printers or A4 sheets.</li>
       </ul>
 </div>
@@ -841,9 +841,9 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
         <tbody>
           <tr><td>Free stock</td><td>Available stock − reserved. Rejected and returned stock never count.</td></tr>
           <tr><td>Shortfall (Planning)</td><td>Required − free − reserved − on order − in production.</td></tr>
-          <tr><td>Stock value</td><td>Quantity × lot unit cost. Pieces still inside a production card count once released.</td></tr>
+          <tr><td>Stock value</td><td>Quantity × lot unit cost. Pieces still inside a PTC count once released.</td></tr>
           <tr><td>Amount cleared (receipt)</td><td>Deductions + net received.</td></tr>
-          <tr><td>Order cost</td><td>Direct cost of what was delivered (material, wages, contractor charges), compared with planned cost from the Material List and process flow rates. Overheads such as rent are not allocated.</td></tr>
+          <tr><td>Order cost</td><td>Direct cost of what was delivered (material, wages, contractor charges), compared with planned cost from the BOM and route rates. Overheads such as rent are not allocated.</td></tr>
           <tr><td>Estimated profit</td><td>On Order cost, type a reference PKR value or rate for the revenue. For reporting only; it posts nothing.</td></tr>
           <tr><td>Customer profitability</td><td>Foreign revenue valued at the rate your actual conversions achieved.</td></tr>
           <tr><td>Depreciation</td><td>(Cost − salvage) ÷ useful life in months, each month, never beyond cost less salvage.</td></tr>
@@ -870,7 +870,7 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
         <tbody>
           <tr><td>Company</td><td>Name, address, tax numbers, regional format (country pack, base currency, timezone), printed and export document text, and logo.</td></tr>
           <tr><td>Approvals</td><td>Which document types need approval, and a further approval level above an amount.</td></tr>
-          <tr><td>Custom fields</td><td>Extra fields on customers, vendors, employees, items, orders, production cards, invoices and deliveries, without programming.</td></tr>
+          <tr><td>Custom fields</td><td>Extra fields on customers, vendors, employees, items, orders, PTCs, invoices and deliveries, without programming.</td></tr>
           <tr><td>Print templates</td><td>Extra layouts for printed documents, such as a compact export invoice.</td></tr>
           <tr><td>Period lock</td><td>The date on or before which nothing can be posted or changed.</td></tr>
           <tr><td>Modules</td><td>Which modules run (edition Trading, Manufacturing, or Manufacturing + Payroll). Switching one off hides it; data is kept.</td></tr>
@@ -915,7 +915,7 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;border-r
 <div class="txt">
 <ol class="steps">
         <li><div>Pick a month end as the cut-over date. Print the old system's closing figures as control totals.</div></li>
-        <li><div><b>Settings › Opening Balances</b>: choose the type (cash and bank, stock, contractor stock, customer, vendor, contractor and employee balances, loans, advances, open orders, running production cards), <b>Download template</b>, fill it in, and <b>Import and check</b>.</div></li>
+        <li><div><b>Settings › Opening Balances</b>: choose the type (cash and bank, stock, contractor stock, customer, vendor, contractor and employee balances, loans, advances, open orders, running PTCs), <b>Download template</b>, fill it in, and <b>Import and check</b>.</div></li>
         <li><div>Fix every row with an error; a file with errors can't be posted, and the same file can't be imported twice. Post each opening document.</div></li>
         <li><div>Check <b>Reports › Cutover report</b> matches your control totals.</div></li>
         <li><div><b>Lock go-live</b>. No more opening documents can be added, and the period up to the opening date is locked.</div></li>
@@ -978,7 +978,7 @@ const faqs = [
 ];
 document.getElementById('faqs').innerHTML = faqs.map(([q,a])=>`<details><summary><div class="t"><h3>${q}</h3></div></summary><div class="in"><p class="prose">${a}</p></div></details>`).join('');
 
-const gl = [['Allocation','On a delivery, the lots picked for each line. In planning, a link between an order line and its supply.'],['Approval','Another user’s check that locks a draft before posting.'],['Material List (BOM)','The materials and quantities for one piece.'],['COGS','Cost of goods sold, posted when a delivery is dispatched.'],['Contractor job','Work sent to an outside workshop with materials, received back as pieces.'],['Free stock','Available stock not reserved for any order.'],['GRN','Goods receipt note: goods arriving against a purchase order.'],['Landed cost','Freight, duty and similar charges added to the cost of received goods.'],['Lot','A batch of stock from one source, with its own unit cost.'],['Period lock','A date on or before which nothing can be posted or changed.'],['Piece work','Pieces done by a wage worker or contractor at a stage, paid per piece once approved.'],['Posting','Applying a document’s effects to stock and accounts. Done once; corrected only by another document.'],['Production card (PTC)','Production card: one batch’s process flow, materials, workers, rejections, cost and output lot.'],['Reservation','Available stock held for one order line.'],['Process Flow (route)','The ordered stages an item goes through.'],['Stage','One step of production. Pieces in production are held by stage.']];
+const gl = [['Allocation','On a delivery, the lots picked for each line. In planning, a link between an order line and its supply.'],['Approval','Another user’s check that locks a draft before posting.'],['BOM','Bill of materials: the materials and quantities for one piece.'],['COGS','Cost of goods sold, posted when a delivery is dispatched.'],['Contractor job','Work sent to an outside workshop with materials, received back as pieces.'],['Free stock','Available stock not reserved for any order.'],['GRN','Goods receipt note: goods arriving against a purchase order.'],['Landed cost','Freight, duty and similar charges added to the cost of received goods.'],['Lot','A batch of stock from one source, with its own unit cost.'],['Period lock','A date on or before which nothing can be posted or changed.'],['Piece work','Pieces done by a wage worker or contractor at a stage, paid per piece once approved.'],['Posting','Applying a document’s effects to stock and accounts. Done once; corrected only by another document.'],['PTC','Production card: one batch’s route, materials, workers, rejections, cost and output lot.'],['Reservation','Available stock held for one order line.'],['Route','The ordered stages an item goes through.'],['Stage','One step of production. Pieces in production are held by stage.']];
 document.getElementById('gl').innerHTML = gl.map(([t,d])=>`<div><dt>${t}</dt><dd>${d}</dd></div>`).join('');
 
 

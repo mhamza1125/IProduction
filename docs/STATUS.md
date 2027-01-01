@@ -6,7 +6,7 @@ The current state of IProduction: what is built, what is open, and what a live i
 
 - **Version:** 1.0.0 plus unreleased work (`CHANGELOG.md`).
 - **Tests:** see the standardization pull request for the latest full run on MySQL 8 (including the form-submission harness). Larastan level 6 and Pint are clean. CI (`.github/workflows/ci.yml`) runs the same checks on every push.
-- **Branches:** `main` is the default branch and the stable product; `claude/dev` is general development (renamed from `claude/development` in December 2026); `claude/palls` is the custom installation for Palls, deployed live and never merged into `main` (see "Git workflow" in `AGENTS.md`). `claude/standardization` was the December 2026 standardization branch; its work is in `claude/palls`.
+- **Branches:** `main` is the default branch and the stable product; `claude/dev` is general development (renamed from `claude/development` in December 2026); customer branches (`claude/<customer>`) hold one customer's custom work, are deployed live and are never merged into `main` (see "Git workflow" in `AGENTS.md`).
 - **Installations:** one demo installation on shared hosting. There are no customer installations yet.
 
 ## What is built
