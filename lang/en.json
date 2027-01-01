@@ -1,5 +1,6 @@
 {
     "(choose a component above)": "(choose a component above)",
+    "(cleared)": "(cleared)",
     "(revised)": "(revised)",
     "(your bank)": "(your bank)",
     "+ Deposits not on the statement": "+ Deposits not on the statement",
@@ -2812,6 +2813,7 @@
     "Waiting at": "Waiting at",
     "Waiting for approval": "Waiting for approval",
     "Waiting for my approval": "Waiting for my approval",
+    "was :value": "was :value",
     "Wastage": "Wastage",
     "wastage": "wastage",
     "Wastage %": "Wastage %",

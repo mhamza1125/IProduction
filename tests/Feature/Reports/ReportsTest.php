@@ -155,3 +155,20 @@ it('shows an item\'s selling prices over time with the latest and average price'
         ->and(collect($rows)->pluck('party')->all())->toContain('Hamburg Sports', 'Latest price', 'Average price (weighted by quantity)');
     expect(app(Reports::class)->find('item-price-history')->rows(['from' => '2026-01-01', 'to' => '2026-12-31'])->all())->toBe([]);   // no item chosen
 });
+
+it('lists changes to an item\'s set prices with who changed them', function () {
+    $item = $this->glove->item;
+    $item->update(['default_selling_price' => '20']);
+    $item->update(['default_selling_price' => '25', 'default_purchase_cost' => '15']);
+
+    $rows = collect(app(Reports::class)->find('item-price-history')->rows(['item' => (string) $item->id, 'from' => now()->startOfYear()->toDateString(), 'to' => now()->toDateString()])->all());
+    $set = $rows->where('side', 'Selling price set')->values();
+    expect($set)->toHaveCount(2)
+        ->and($set->pluck('price')->all())->toContain('25.0000', '20.0000')
+        ->and($set->firstWhere('price', '25.0000')['party'])->toContain('was 20.0000')
+        ->and($rows->where('side', 'Purchase cost set')->count())->toBe(1);
+
+    $this->actingAs(userWith(['reports.view', 'items.view']));
+    $rows = collect(app(Reports::class)->find('item-price-history')->rows(['item' => (string) $item->id, 'from' => now()->startOfYear()->toDateString(), 'to' => now()->toDateString()])->all());
+    expect($rows->where('side', 'Purchase cost set')->count())->toBe(0);   // costs need cost.view
+});
