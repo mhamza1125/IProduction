@@ -147,3 +147,11 @@ it('shows dashboard cards linked to their lists, by permission', function () {
     $this->get(route('dashboard'))->assertOk()->assertSee('Open orders')->assertSee('Late orders')->assertSee('Receivables')->assertSee('Top customers this year')->assertSee('Hamburg Sports');
     $this->actingAs(userWith(['sales_orders.view']))->get(route('dashboard'))->assertOk()->assertSee('Open orders')->assertDontSee('Cash and bank')->assertDontSee('Receivables');
 });
+
+it('shows an item\'s selling prices over time with the latest and average price', function () {
+    $rows = app(Reports::class)->find('item-price-history')->rows(['item' => (string) $this->glove->item_id, 'from' => '2026-01-01', 'to' => '2026-12-31'])->all();
+
+    expect($rows[0]['side'])->toBe('Sell')->and($rows[0]['currency'])->toBe('USD')->and($rows[0]['price'])->toBe('10.0000')
+        ->and(collect($rows)->pluck('party')->all())->toContain('Hamburg Sports', 'Latest price', 'Average price (weighted by quantity)');
+    expect(app(Reports::class)->find('item-price-history')->rows(['from' => '2026-01-01', 'to' => '2026-12-31'])->all())->toBe([]);   // no item chosen
+});

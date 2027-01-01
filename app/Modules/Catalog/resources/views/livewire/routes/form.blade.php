@@ -85,4 +85,9 @@
             </x-slot:footer>
         </x-card>
     </form>
+    @if ($productionRoute)
+        <x-card class="mt-6" :title="__('History')" :description="__('Changes to this process flow, including its standard stage rates (old → new).')">
+            <livewire:core::shared.activity-history :model="$productionRoute" :key="'h-'.$productionRoute->id" />
+        </x-card>
+    @endif
 </div>

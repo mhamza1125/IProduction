@@ -75,6 +75,6 @@ class WorkerRate extends Model
 
     public function getActivitylogOptions(): LogOptions
     {
-        return LogOptions::defaults()->logOnly(['rate', 'effective_from', 'item_id', 'is_active', 'notes'])->logOnlyDirty();
+        return LogOptions::defaults()->logOnly(['rate', 'commission', 'effective_from', 'item_id', 'is_active', 'notes'])->logOnlyDirty();
     }
 }

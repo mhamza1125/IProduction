@@ -121,7 +121,7 @@ class Form extends Component
 
         $route = DB::transaction(function () use ($data, $canSeeCost) {
             $route = $this->productionRoute ?? new ProductionRoute;
-            $oldRates = $route->exists ? $route->stages->keyBy('stage_id') : collect();
+            $oldRates = $route->exists ? $route->stages()->with('stage')->get()->keyBy('stage_id') : collect();
 
             $route->fill([
                 'item_id' => $data['item_id'],
@@ -155,6 +155,13 @@ class Form extends Component
 
             activity('routes')->performedOn($route)->event('saved')
                 ->withProperties(['stages' => array_column($data['lines'], 'stage_id')])->log('Saved route stages');
+
+            // Standard rates are re-created with the stages: record each change old → new, so the
+            // History card shows when a rate changed (shown only to users who may see rates).
+            $changes = ProductionRoute::rateChanges($oldRates, $route->stages()->with('stage')->get()->keyBy('stage_id'));
+            if ($changes['attributes'] !== []) {
+                activity('routes')->performedOn($route)->event('updated')->withProperties($changes)->log('Changed stage rates');
+            }
 
             return $route;
         });
