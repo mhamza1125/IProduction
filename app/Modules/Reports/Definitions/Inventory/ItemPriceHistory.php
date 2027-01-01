@@ -2,11 +2,14 @@
 
 namespace App\Modules\Reports\Definitions\Inventory;
 
+use App\Modules\Catalog\Models\Item;
+use App\Modules\Catalog\Models\ItemVariant;
 use App\Modules\Reports\Support\Column;
 use App\Modules\Reports\Support\Filter;
 use App\Modules\Reports\Support\Report;
 use App\Support\Decimal;
 use Illuminate\Support\Facades\DB;
+use Spatie\Activitylog\Models\Activity;
 
 /**
  * Buy and sell prices of one item over time: every posted goods receipt line (purchase rate,
@@ -33,7 +36,7 @@ class ItemPriceHistory extends Report
 
     public function description(): string
     {
-        return 'Purchase rates from posted goods receipts and selling prices from posted invoices for one item, with the latest and average price. Purchase rates need the cost permission.';
+        return 'For one item: changes to its set selling price and purchase cost (who and when), purchase rates from posted goods receipts and selling prices from posted invoices, with the latest and average price. Costs need the cost permission.';
     }
 
     public function permissions(): array
@@ -54,10 +57,55 @@ class ItemPriceHistory extends Report
     public function columns(): array
     {
         return [
-            new Column('date', 'Date', 'date'), new Column('side', 'Buy / sell'), new Column('document', 'Document'), new Column('party', 'Vendor / customer'),
+            new Column('date', 'Date', 'date'), new Column('side', 'Type'), new Column('document', 'Document'), new Column('party', 'Vendor / customer'),
             new Column('variant', 'Variant'), new Column('quantity', 'Quantity', 'qty'), new Column('price', 'Price'), new Column('currency', 'Currency'),
             new Column('base_price', 'Price ('.base_currency().')', 'money'),
         ];
+    }
+
+    /**
+     * Set-price changes: default selling price and purchase cost of the item, and the price or cost
+     * override of its variants, each with who changed it and the value before. Costs need cost.view.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function setPriceChanges(int $itemId, ?string $from, ?string $to, string $side): array
+    {
+        $fields = [];
+        if ($side !== 'buy') {
+            $fields += ['default_selling_price' => 'Selling price set', 'price_override' => 'Selling price set'];
+        }
+        if ($side !== 'sell' && auth()->user()?->can('cost.view')) {
+            $fields += ['default_purchase_cost' => 'Purchase cost set', 'cost_override' => 'Purchase cost set'];
+        }
+        if ($fields === []) {
+            return [];
+        }
+        $variants = DB::table('item_variants')->where('item_id', $itemId)->get(['id', 'label', 'sku'])->keyBy('id');
+        $logs = Activity::query()->with('causer')
+            ->where(fn ($q) => $q->where(fn ($i) => $i->where('subject_type', (new Item)->getMorphClass())->where('subject_id', $itemId))
+                ->orWhere(fn ($v) => $v->where('subject_type', (new ItemVariant)->getMorphClass())->whereIn('subject_id', $variants->keys())))
+            ->whereBetween('created_at', [$from.' 00:00:00', $to.' 23:59:59'])->orderBy('id')->get();
+
+        $rows = [];
+        foreach ($logs as $log) {
+            $new = (array) ($log->properties['attributes'] ?? []);
+            $old = (array) ($log->properties['old'] ?? []);
+            foreach ($fields as $field => $label) {
+                if (! array_key_exists($field, $new) || ($log->event === 'created' && ($new[$field] === null || $new[$field] === ''))) {
+                    continue;
+                }
+                $variant = $log->subject_type === (new ItemVariant)->getMorphClass() ? $variants->get($log->subject_id) : null;
+                $before = $old[$field] ?? null;
+                $rows[] = ['date' => $log->created_at?->toDateString(), 'side' => __($label), 'document' => '',
+                    'party' => ($log->causer->name ?? __('System')).($before !== null && $before !== '' ? ' · '.__('was :value', ['value' => Decimal::round((string) $before, 4)]) : ''),
+                    'variant' => $variant ? ($variant->label !== '' ? $variant->label : $variant->sku) : __('All variants'),
+                    'quantity' => null, 'price' => $new[$field] === null || $new[$field] === '' ? __('(cleared)') : Decimal::round((string) $new[$field], 4),
+                    'currency' => base_currency(), 'base_price' => $new[$field] === null || $new[$field] === '' ? null : (string) $new[$field]];
+            }
+        }
+
+        return $rows;
     }
 
     protected function build(array $filters): iterable
@@ -93,6 +141,9 @@ class ItemPriceHistory extends Report
                     'quantity' => (string) $s->quantity, 'price' => Decimal::round((string) $s->price, 4), 'currency' => $s->currency_code, 'base_price' => $base];
             }
         }
+
+        // Changes to the set prices (item defaults and variant overrides), from the change history.
+        array_push($rows, ...$this->setPriceChanges($itemId, $from, $to, $side));
 
         usort($rows, fn ($a, $b) => [$b['date'], $b['document']] <=> [$a['date'], $a['document']]);
 
