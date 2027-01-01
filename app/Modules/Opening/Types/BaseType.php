@@ -55,7 +55,7 @@ abstract class BaseType implements OpeningType
 
     protected function month(string $value): Carbon
     {
-        return preg_match('/^\d{4}-\d{2}$/', $value) ? Carbon::createFromFormat('Y-m', $value)->startOfMonth() : Carbon::parse($value)->startOfMonth();
+        return preg_match('/^\d{4}-\d{2}$/', $value) ? Carbon::createFromFormat('!Y-m', $value)->startOfMonth() : Carbon::parse($value)->startOfMonth();
     }
 
     protected function add(string $currency, string $amount): void

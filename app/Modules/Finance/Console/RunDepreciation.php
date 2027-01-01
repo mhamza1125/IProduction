@@ -28,7 +28,7 @@ class RunDepreciation extends Command
         }
 
         $month = $this->argument('month')
-            ? Carbon::createFromFormat('Y-m', (string) $this->argument('month'))->startOfMonth()
+            ? Carbon::createFromFormat('!Y-m', (string) $this->argument('month'))->startOfMonth()
             : now()->subMonthNoOverflow()->startOfMonth();
 
         try {

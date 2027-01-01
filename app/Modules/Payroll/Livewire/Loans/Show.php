@@ -44,7 +44,7 @@ class Show extends DocumentShow
         $this->authorize('loans.override');
         $this->validate(['change_month' => ['required', 'date_format:Y-m'], 'change_amount' => ['required', 'numeric', 'min:0'], 'change_reason' => ['required', 'string', 'max:500']]);
         try {
-            $service->changeInstallment($this->loan, Carbon::createFromFormat('Y-m', $this->change_month)->startOfMonth(), (string) $this->change_amount, $this->change_reason);
+            $service->changeInstallment($this->loan, Carbon::createFromFormat('!Y-m', $this->change_month)->startOfMonth(), (string) $this->change_amount, $this->change_reason);
         } catch (DocumentException $e) {
             $this->addError('change_amount', $e->getMessage());
 
