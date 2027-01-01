@@ -8,6 +8,7 @@ use App\Modules\Catalog\Services\BomService;
 use App\Modules\Core\Database\Seeders\CoreSeeder;
 use App\Modules\Core\Models\Unit;
 use App\Modules\Core\Models\UnitConversion;
+use Illuminate\Support\Facades\Artisan;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -75,4 +76,28 @@ it('lets the stock unit change until the item is used', function () {
     Livewire::test(Items\Form::class, ['item' => $item->fresh()])->assertSee('Fixed: this item is already used')
         ->set('stock_unit_id', Unit::where('symbol', 'kg')->value('id'))->call('save');
     expect($item->fresh()->stock_unit_id)->toBe($metre);
+});
+
+it('gives access to one kind of item with its own permissions', function () {
+    $ball = Item::factory()->finished()->create(['code' => 'BALL', 'name' => 'Football']);
+    $leather = Item::factory()->rawMaterial('kg')->create(['code' => 'LEA', 'name' => 'Leather']);
+    Artisan::call('permissions:sync');
+    $this->actingAs(userWith(['materials.view', 'materials.create', 'materials.edit']));
+
+    $this->get(route('catalog.materials.index'))->assertOk()->assertSee('Leather')->assertDontSee('>Products<', false);
+    $this->get(route('catalog.products.index'))->assertForbidden();
+    $this->get(route('catalog.items.index'))->assertForbidden();
+    $this->get(route('catalog.items.show', $leather))->assertOk();
+    $this->get(route('catalog.items.show', $ball))->assertForbidden();
+    $this->get(route('catalog.items.edit', $ball))->assertForbidden();
+
+    Livewire::test(Items\Form::class)->assertSet('type', Item::RAW_MATERIAL);   // starts with the kind allowed
+    Livewire::test(Items\Form::class, ['item' => $leather])->set('type', Item::FINISHED_GOOD)->call('save')->assertForbidden();
+    Livewire::test(Items\Form::class, ['item' => $leather])->set('name', 'Cow leather')->call('save')->assertHasNoErrors();
+    expect($leather->fresh()->name)->toBe('Cow leather');
+
+    // items.* still covers every kind.
+    $this->actingAs(userWith(['items.view']));
+    $this->get(route('catalog.products.index'))->assertOk();
+    $this->get(route('catalog.materials.index'))->assertOk();
 });

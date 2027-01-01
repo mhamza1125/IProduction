@@ -2,13 +2,13 @@
     <x-page-header :title="$item->name" :description="$item->code.' · '.(\App\Modules\Catalog\Models\Item::TYPES[$item->type] ?? '')">
         <x-status :status="$item->is_active ? 'active' : 'inactive'" />
         <x-print-labels entity="variant" :ids="$item->variants()->pluck('id')->all()" />
-        @can('items.create')
+        @can(\App\Modules\Catalog\Models\Item::ability($item->type, 'create'))
             {{-- Another item of the same kind: New material on a material, New product on a product… --}}
             <x-button variant="secondary" icon="plus" :href="route('catalog.items.create', ['type' => $item->type])">
                 {{ match ($item->type) { 'finished_good' => __('New product'), 'semi_finished' => __('New semi-finished'), 'raw_material' => __('New material'), default => __('New item') } }}
             </x-button>
         @endcan
-        @can('items.edit')
+        @can(\App\Modules\Catalog\Models\Item::ability($item->type, 'edit'))
             <x-button variant="secondary" wire:click="toggleActive" wire:confirm="{{ $item->is_active ? 'Deactivate' : 'Activate' }} {{ $item->code }}?">{{ $item->is_active ? 'Deactivate' : 'Activate' }}</x-button>
             <x-button :href="route('catalog.items.edit', $item)" icon="pencil">{{ __('Edit') }}</x-button>
         @endcan
@@ -34,7 +34,7 @@
                             <x-people::detail :label="__('Purchase cost')" :value="\App\Support\Format::money($item->default_purchase_cost, base_currency(), 4)" />
                         @endif
                         <x-people::detail :label="__('Minimum stock')" :value="\App\Support\Format::qty($item->min_stock)" />
-                        <x-people::detail :label="__('Tax')" :value="collect([$item->tax_rate !== null ? $item->tax_rate.'%' : null, $item->tax_notes])->filter()->implode(' · ')" />
+                        <x-people::detail :label="__('Tax')" :value="collect([\App\Modules\Finance\Models\TaxRule::ITEM_CATEGORIES[$item->tax_category ?? ''] ?? null, $item->tax_notes])->filter()->implode(' · ')" />
                         <x-people::detail :label="__('Description')" :value="$item->description" class="sm:col-span-2 lg:col-span-3" />
                     <x-custom-fields.details :model="$item" /></dl>
                 </div>

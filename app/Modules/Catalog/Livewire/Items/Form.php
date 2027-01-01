@@ -57,8 +57,6 @@ class Form extends Component
     /** X5: '' = as the category, '1' = inspect every receipt, '0' = never. */
     public string $inspection_required = '';
 
-    public string $tax_rate = '';
-
     public string $tax_notes = '';
 
     /** standard | reduced | zero | exempt: with the party's tax status it decides the default tax group (P7). */
@@ -90,9 +88,10 @@ class Form extends Component
     {
         $this->mountCustomFields($item?->exists ? $item : null);
         if ($item?->exists) {
+            $this->authorize(Item::ability($item->type, 'edit'));
             $this->item = $item;
             $this->fill(array_map(fn ($v) => $v ?? '', $item->only([
-                'code', 'name', 'hs_code', 'origin_country', 'type', 'description', 'default_selling_price', 'min_stock', 'tax_rate', 'tax_category', 'tax_notes',
+                'code', 'name', 'hs_code', 'origin_country', 'type', 'description', 'default_selling_price', 'min_stock', 'tax_category', 'tax_notes',
                 'over_receipt_percent', 'can_buy', 'can_make', 'can_sell', 'is_active',
             ])));
             $this->category_id = $item->category_id;
@@ -108,8 +107,18 @@ class Form extends Component
             // Opened from Products or Materials: start with that kind of item.
             $type = (string) request()->query('type', '');
             if (isset(Item::TYPES[$type])) {
+                $this->authorize(Item::ability($type, 'create'));
                 $this->type = $type;
                 $this->updatedType($type);
+            } elseif (! auth()->user()?->can('items.create')) {
+                // Only allowed one kind: start with it.
+                foreach ([Item::FINISHED_GOOD, Item::SEMI_FINISHED, Item::RAW_MATERIAL] as $kind) {
+                    if (auth()->user()?->can(Item::ability($kind, 'create'))) {
+                        $this->type = $kind;
+                        $this->updatedType($kind);
+                        break;
+                    }
+                }
             }
         }
     }
@@ -126,7 +135,11 @@ class Form extends Component
 
     public function save(): void
     {
-        $this->authorize($this->item ? 'items.edit' : 'items.create');
+        // Both the kind it was and the kind it becomes.
+        if ($this->item) {
+            $this->authorize(Item::ability($this->item->type, 'edit'));
+        }
+        $this->authorize(Item::ability(isset(Item::TYPES[$this->type]) ? $this->type : Item::RAW_MATERIAL, $this->item ? 'edit' : 'create'));
         $this->validateCustomFields();
 
         $canSeeCost = auth()->user()?->can('cost.view') ?? false;
@@ -147,7 +160,6 @@ class Form extends Component
             'default_purchase_cost' => $canSeeCost ? ['nullable', 'numeric', 'min:0', 'decimal:0,4'] : ['nullable'],
             'min_stock' => ['nullable', 'numeric', 'min:0', 'decimal:0,4'],
             'inspection_required' => ['nullable', Rule::in(['', '0', '1'])],
-            'tax_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'tax_notes' => ['nullable', 'string', 'max:255'],
             'tax_category' => ['nullable', Rule::in(array_keys(TaxRule::ITEM_CATEGORIES))],
             'dimension1_id' => ['nullable', Rule::exists('dimension_values', 'id')],

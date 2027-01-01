@@ -41,7 +41,6 @@
                     <x-input :label="'Default purchase cost ('.base_currency().')'" type="number" step="any" min="0" wire:model="default_purchase_cost" />
                 @endif
                 <x-input :label="__('Over-receipt tolerance (%)')" type="number" step="0.01" min="0" max="100" wire:model="over_receipt_percent" :help="__('Empty = vendor or company default.')" />
-                <x-input :label="__('Tax rate (%)')" type="number" step="0.01" min="0" max="100" wire:model="tax_rate" />
                 <x-select :label="__('Tax category')" wire:model="tax_category" :options="\App\Modules\Finance\Models\TaxRule::ITEM_CATEGORIES" :placeholder="__('Standard')" />
                 @include('finance::partials.dimension-defaults')
                 <x-input :label="__('Tax notes')" wire:model="tax_notes" class="sm:col-span-2" />

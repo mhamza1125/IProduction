@@ -68,6 +68,30 @@ class Item extends Model implements Attachable
         self::FINISHED_GOOD => 'Finished Good',
     ];
 
+    /** Permission set of each list: products.*, semi_finished.*, materials.* (items.* covers all kinds). */
+    public const GROUP_PERMISSIONS = ['products' => 'products', 'semi-finished' => 'semi_finished', 'materials' => 'materials'];
+
+    /** The list an item type belongs to: products, semi-finished or materials. */
+    public static function groupOf(string $type): string
+    {
+        return match ($type) {
+            self::FINISHED_GOOD => 'products',
+            self::SEMI_FINISHED => 'semi-finished',
+            default => 'materials',
+        };
+    }
+
+    /**
+     * Gate name for an action (view, create, edit) on one kind of item: allowed with items.{action}
+     * (every kind) or with that kind's own permission. "any" passes with any kind's permission.
+     */
+    public static function ability(string $typeOrGroup, string $action): string
+    {
+        $group = isset(self::GROUP_PERMISSIONS[$typeOrGroup]) || $typeOrGroup === 'any' ? $typeOrGroup : self::groupOf($typeOrGroup);
+
+        return "item-kind.{$group}.{$action}";
+    }
+
     /** The list (and menu link) an item type belongs to. */
     public static function groupRoute(string $type): string
     {
@@ -123,9 +147,16 @@ class Item extends Model implements Attachable
         });
     }
 
+    /**
+     * Permission set that guards this item's attachments, notes and history: items (all kinds), or
+     * the kind's own set for a user who is only allowed that kind.
+     */
     public function permissionKey(): string
     {
-        return 'items';
+        $kind = self::GROUP_PERMISSIONS[self::groupOf((string) $this->type)];
+        $user = auth()->user();
+
+        return $user !== null && ! $user->can('items.view') && $user->can($kind.'.view') ? $kind : 'items';
     }
 
     /** @return array<string, string> */

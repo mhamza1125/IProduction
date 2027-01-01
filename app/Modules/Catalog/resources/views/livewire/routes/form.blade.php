@@ -19,7 +19,7 @@
             </div>
         </x-card>
 
-        <x-card :title="__('Stages')" :padding="false">
+        <x-card :title="__('Stages')" :padding="false" :description="__('These are the standard piece rates. Which rate is paid: the worker\'s own rate for the stage and item (Production › Worker Rates), else their own rate for the stage, else the rate here. PTCs copy these rates when they are created.')">
             <div class="relative overflow-x-auto">
                 <table class="min-w-full text-sm">
                     <thead class="bg-sunken text-xs uppercase text-subtle">
