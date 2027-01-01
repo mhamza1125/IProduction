@@ -73,6 +73,7 @@ it('refuses to remove an asset with posted depreciation', function () {
 });
 
 it('gives a quotation its open quantity back when the order made from it is deleted or cancelled', function () {
+    Illuminate\Support\Carbon::setTestNow('2026-11-15 10:00:00');   // its dates and numbers are from late 2026
     $quote = Quotation::query()->where('number', 'QT-26-0001')->firstOrFail();
     $quotations = app(Quotations::class);
     $orders = app(SalesOrders::class);

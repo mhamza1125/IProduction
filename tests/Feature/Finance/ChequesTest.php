@@ -74,6 +74,7 @@ function chequeReceipt(Invoice $invoice, array $header): Receipt
 }
 
 it('keeps a post-dated cheque in hand, then moves it to the bank when it clears', function () {
+    Illuminate\Support\Carbon::setTestNow('2026-11-15 10:00:00');   // its dates and numbers are from late 2026
     $invoice = chequeInvoice();
     chequeReceipt($invoice, ['cheque_no' => '00123', 'cheque_bank' => 'HBL', 'cheque_date' => '2026-12-31', 'cheque_in_hand' => true, 'money_account_id' => null]);
 

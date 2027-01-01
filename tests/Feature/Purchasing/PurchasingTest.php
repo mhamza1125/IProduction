@@ -275,6 +275,7 @@ it('closes an order short or cancels it only when nothing was received', functio
 });
 
 it('creates orders and receipts through the screens', function () {
+    Illuminate\Support\Carbon::setTestNow('2026-11-15 10:00:00');   // its dates and numbers are from late 2026
     Livewire::test(Screens\Orders\Form::class)
         ->set('vendor_id', $this->vendor->id)
         ->set('lines.0.item_variant_id', $this->variant->id)->set('lines.0.quantity', '50')->set('lines.0.rate', '12.5')
