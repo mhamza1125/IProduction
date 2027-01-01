@@ -4,7 +4,6 @@ namespace App\Modules\Catalog\Livewire\Routes;
 
 use App\Modules\Catalog\Models\Item;
 use App\Modules\Catalog\Models\ProductionRoute;
-use App\Modules\Catalog\Models\RouteStage;
 use App\Modules\Core\Models\Stage;
 use App\Support\Documents\DocumentException;
 use Illuminate\Contracts\View\View;
@@ -34,7 +33,7 @@ class Form extends Component
 
     public string $notes = '';
 
-    /** @var list<array{stage_id: int|string|null, is_optional: bool, default_work_type: string, wage_rate: string, contractor_rate: string, machine: string, instructions: string}> */
+    /** @var list<array{stage_id: int|string|null, is_optional: bool, wage_rate: string, contractor_rate: string, contractor_commission: string, maker_rate: string, machine: string, instructions: string}> */
     public array $lines = [];
 
     public function mount(?ProductionRoute $productionRoute = null): void
@@ -52,9 +51,10 @@ class Form extends Component
                 $this->lines[] = [
                     'stage_id' => $s->stage_id,
                     'is_optional' => $s->is_optional,
-                    'default_work_type' => $s->default_work_type,
-                    'wage_rate' => $canSeeCost ? (string) $s->wage_rate : '',
-                    'contractor_rate' => $canSeeCost ? (string) $s->contractor_rate : '',
+                    'wage_rate' => $canSeeCost ? self::plain($s->wage_rate) : '',
+                    'contractor_rate' => $canSeeCost ? self::plain($s->contractor_rate) : '',
+                    'contractor_commission' => $canSeeCost ? self::plain($s->contractor_commission) : '',
+                    'maker_rate' => $canSeeCost ? self::plain($s->maker_rate) : '',
                     'machine' => (string) $s->machine,
                     'instructions' => (string) $s->instructions,
                 ];
@@ -65,9 +65,15 @@ class Form extends Component
         }
     }
 
+    /** A stored rate as typed: no trailing zeros, empty when none. */
+    private static function plain(?string $value): string
+    {
+        return $value === null ? '' : rtrim(rtrim($value, '0'), '.');
+    }
+
     public function addLine(): void
     {
-        $this->lines[] = ['stage_id' => null, 'is_optional' => false, 'default_work_type' => 'employee', 'wage_rate' => '', 'contractor_rate' => '', 'machine' => '', 'instructions' => ''];
+        $this->lines[] = ['stage_id' => null, 'is_optional' => false, 'wage_rate' => '', 'contractor_rate' => '', 'contractor_commission' => '', 'maker_rate' => '', 'machine' => '', 'instructions' => ''];
     }
 
     public function removeLine(int $index): void
@@ -89,9 +95,9 @@ class Form extends Component
     {
         $this->authorize($this->productionRoute ? 'routes.edit' : 'routes.create');
 
-        // A route always stays with the item it was created for.
-        if ($this->productionRoute) {
-            $this->item_id = $this->productionRoute->item_id;
+        // The item can change until a PTC uses this process flow (PTCs copy it when created).
+        if ($this->itemLocked()) {
+            $this->item_id = $this->productionRoute?->item_id;
         }
 
         $canSeeCost = auth()->user()?->can('cost.view') ?? false;
@@ -105,16 +111,17 @@ class Form extends Component
             'lines' => ['required', 'array', 'min:1'],
             'lines.*.stage_id' => ['required', 'distinct', Rule::exists('stages', 'id')->where('is_active', true)->whereNull('deleted_at')],
             'lines.*.is_optional' => ['boolean'],
-            'lines.*.default_work_type' => ['required', Rule::in(array_keys(RouteStage::WORK_TYPES))],
-            'lines.*.wage_rate' => ['nullable', 'numeric', 'min:0', 'decimal:0,4'],
-            'lines.*.contractor_rate' => ['nullable', 'numeric', 'min:0', 'decimal:0,4'],
+            'lines.*.wage_rate' => ['nullable', 'numeric', 'min:0', 'max:99999999', 'decimal:0,4'],
+            'lines.*.contractor_rate' => ['nullable', 'numeric', 'min:0', 'max:99999999', 'decimal:0,4'],
+            'lines.*.contractor_commission' => ['nullable', 'numeric', 'min:0', 'max:99999999', 'decimal:0,4'],
+            'lines.*.maker_rate' => ['nullable', 'numeric', 'min:0', 'max:99999999', 'decimal:0,4'],
             'lines.*.machine' => ['nullable', 'string', 'max:100'],
             'lines.*.instructions' => ['nullable', 'string', 'max:2000'],
-        ], ['lines.*.stage_id.distinct' => 'A stage can appear only once in a route.', 'item_id.exists' => 'Choose an active item that can be made.'], ['lines.*.stage_id' => 'stage']);
+        ], ['lines.*.stage_id.distinct' => __('A stage can appear only once in a route.'), 'item_id.exists' => 'Choose an active item that can be made.'], ['lines.*.stage_id' => 'stage']);
 
         $route = DB::transaction(function () use ($data, $canSeeCost) {
             $route = $this->productionRoute ?? new ProductionRoute;
-            $oldRates = $route->exists ? $route->stages->keyBy('stage_id') : collect();
+            $oldRates = $route->exists ? $route->stages()->with('stage')->get()->keyBy('stage_id') : collect();
 
             $route->fill([
                 'item_id' => $data['item_id'],
@@ -137,9 +144,10 @@ class Form extends Component
                     'stage_id' => $line['stage_id'],
                     'sequence' => $i + 1,
                     'is_optional' => $line['is_optional'],
-                    'default_work_type' => $line['default_work_type'],
                     'wage_rate' => $canSeeCost ? ($line['wage_rate'] === '' ? null : $line['wage_rate']) : $old?->wage_rate,
                     'contractor_rate' => $canSeeCost ? ($line['contractor_rate'] === '' ? null : $line['contractor_rate']) : $old?->contractor_rate,
+                    'contractor_commission' => $canSeeCost ? (($line['contractor_commission'] ?? '') === '' ? null : $line['contractor_commission']) : $old?->contractor_commission,
+                    'maker_rate' => $canSeeCost ? (($line['maker_rate'] ?? '') === '' ? null : $line['maker_rate']) : $old?->maker_rate,
                     'machine' => $line['machine'] ?: null,
                     'instructions' => $line['instructions'] ?: null,
                 ]);
@@ -147,6 +155,13 @@ class Form extends Component
 
             activity('routes')->performedOn($route)->event('saved')
                 ->withProperties(['stages' => array_column($data['lines'], 'stage_id')])->log('Saved route stages');
+
+            // Standard rates are re-created with the stages: record each change old → new, so the
+            // History card shows when a rate changed (shown only to users who may see rates).
+            $changes = ProductionRoute::rateChanges($oldRates, $route->stages()->with('stage')->get()->keyBy('stage_id'));
+            if ($changes['attributes'] !== []) {
+                activity('routes')->performedOn($route)->event('updated')->withProperties($changes)->log('Changed stage rates');
+            }
 
             return $route;
         });
@@ -173,6 +188,12 @@ class Form extends Component
         $this->redirectRoute('catalog.items.show', $itemId, navigate: true);
     }
 
+    /** Fixed once a PTC was made with this process flow. */
+    public function itemLocked(): bool
+    {
+        return $this->productionRoute !== null && $this->productionRoute->isInUse();
+    }
+
     public function render(): View
     {
         return view('catalog::livewire.routes.form', [
@@ -180,9 +201,8 @@ class Form extends Component
                 ->where(fn ($q) => $q->where('is_active', true)->when($this->item_id, fn ($q) => $q->orWhere('id', $this->item_id)))
                 ->orderBy('code')->get()->mapWithKeys(fn (Item $i) => [$i->id => $i->label()]),
             'stages' => Stage::query()->active()->ordered()->pluck('name', 'id'),
-            'workTypes' => RouteStage::WORK_TYPES,
             'canSeeCost' => auth()->user()?->can('cost.view') ?? false,
             'canEdit' => auth()->user()?->can($this->productionRoute ? 'routes.edit' : 'routes.create') ?? false,
-        ])->title($this->productionRoute ? 'Route: '.$this->productionRoute->name : 'New route');
+        ])->title($this->productionRoute ? __('Route: :name', ['name' => $this->productionRoute->name]) : 'New route');
     }
 }

@@ -123,7 +123,7 @@ it('plans materials with wastage, existing stock and open purchase orders', func
     soStockIn($leatherVariant, '5');
 
     $line = salesOrder($this->glove)->lines()->first();
-    expect(fn () => $this->planning->savePlan($line, '0', '100', '0', null))->toThrow(DocumentException::class, 'route');
+    expect(fn () => $this->planning->savePlan($line, '0', '100', '0', null))->toThrow(DocumentException::class, 'process flow');
     expect(fn () => $this->planning->savePlan($line, '50', '60', '0', $route->id))->toThrow(DocumentException::class);
     $this->planning->savePlan($line, '0', '100', '0', $route->id);
 

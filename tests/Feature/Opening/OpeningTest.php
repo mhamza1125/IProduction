@@ -133,6 +133,8 @@ it('prevents importing the same file twice', function () {
 });
 
 it('loads loans and advances that payroll then recovers', function () {
+    // On the 31st "2026-11" must still mean November (it once rolled over to December).
+    Illuminate\Support\Carbon::setTestNow('2026-12-31 10:00:00');
     importAndPost('employee_loans', [['employee_code' => 'EMP-0100', 'remaining' => '25000', 'installment' => '10000', 'start_month' => '2026-11']]);
     importAndPost('employee_advances', [['employee_code' => 'EMP-0100', 'remaining' => '5000', 'salary_month' => '2026-11']]);
 

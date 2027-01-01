@@ -29,7 +29,7 @@ class Index extends DocumentList
     {
         $this->authorize('payroll.create');
         $this->validate(['newMonth' => ['required', 'date_format:Y-m'], 'newDepartment' => ['nullable', 'exists:lookups,id'], 'newType' => ['nullable', 'in:salary,wage']]);
-        $run = $payrolls->create(Carbon::createFromFormat('Y-m', $this->newMonth)->startOfMonth(), $this->newDepartment !== '' ? (int) $this->newDepartment : null, $this->newType ?: null);
+        $run = $payrolls->create(Carbon::createFromFormat('!Y-m', $this->newMonth)->startOfMonth(), $this->newDepartment !== '' ? (int) $this->newDepartment : null, $this->newType ?: null);
         session()->flash('toast', "{$run->number} created with {$run->lines()->count()} employees.");
         $this->redirectRoute('payroll.runs.show', $run, navigate: true);
     }

@@ -17,6 +17,7 @@ use App\Modules\Core\Models\Stage;
 use App\Modules\Core\Models\Unit;
 use App\Support\Documents\DocumentException;
 use Livewire\Livewire;
+use Spatie\Activitylog\Models\Activity;
 
 beforeEach(function () {
     $this->seed(CoreSeeder::class);
@@ -117,8 +118,9 @@ it('lets users remove unwanted variants but not used ones, and keeps at least on
     Livewire::test(Items\Variants::class, ['item' => $glove])->call('edit', $red->id)->set('is_active', false)->call('save')->assertHasErrors('is_active');
 });
 
-it('keeps the stock unit fixed after creation', function () {
+it('keeps the stock unit fixed once the item is used', function () {
     $item = Item::factory()->rawMaterial('kg')->create();
+    markUsedWhen(Item::class, fn (Item $i) => $i->is($item));
 
     Livewire::test(Items\Form::class, ['item' => $item])->set('stock_unit_id', unitId('pcs'))->call('save')->assertHasNoErrors();
 
@@ -225,7 +227,7 @@ it('rejects circular BOMs', function () {
     $bom = app(BomService::class)->newVersion($c);
     $bom->lines()->create(['component_item_id' => $a->id, 'quantity' => '1', 'unit_id' => unitId('pcs'), 'wastage_percent' => 0]);
 
-    expect(fn () => approver(BomService::class)->approve($bom))->toThrow(DocumentException::class, 'Circular BOM: C → A → B → C');
+    expect(fn () => approver(BomService::class)->approve($bom))->toThrow(DocumentException::class, 'Circular material list: C → A → B → C');
 
     Livewire::test(BomEdit::class, ['bom' => $bom])->call('save')->assertHasErrors('lines');
 });
@@ -297,4 +299,35 @@ it('lists attributes and their values on the attributes page', function () {
         ->assertSee('Color')->assertSee('Red')->assertSee('Size')
         ->set('newValue.'.$a['color']->id, 'Green')->call('addValue', $a['color']->id)
         ->assertSee('Green');
+});
+
+it('lets a process flow move to another item until a PTC uses it', function () {
+    $a = Item::factory()->finished()->create(['code' => 'A']);
+    $b = Item::factory()->finished()->create(['code' => 'B']);
+    $route = ProductionRoute::create(['item_id' => $a->id, 'name' => 'Std', 'is_default' => true, 'is_active' => true]);
+    $route->stages()->create(['stage_id' => Stage::query()->firstOrCreate(['name' => 'Cutting'], ['sort_order' => 1])->id, 'sequence' => 1]);
+
+    Livewire::test(RouteForm::class, ['productionRoute' => $route])->set('item_id', $b->id)->call('save')->assertHasNoErrors();
+    expect($route->fresh()->item_id)->toBe($b->id);
+
+    markUsedWhen(ProductionRoute::class, fn ($r) => $r->is($route));
+    Livewire::test(RouteForm::class, ['productionRoute' => $route->fresh()])->set('item_id', $a->id)->call('save');
+    expect($route->fresh()->item_id)->toBe($b->id);
+});
+
+it('records changes to a process flow\'s standard stage rates, old to new', function () {
+    $item = Item::factory()->finished()->create(['code' => 'RATE']);
+    $cut = Stage::query()->firstOrCreate(['name' => 'Cutting'], ['sort_order' => 1]);
+    $route = ProductionRoute::create(['item_id' => $item->id, 'name' => 'Std', 'is_default' => true, 'is_active' => true]);
+    $route->stages()->create(['stage_id' => $cut->id, 'sequence' => 1, 'contractor_rate' => '40', 'contractor_commission' => '5']);
+
+    Livewire::test(RouteForm::class, ['productionRoute' => $route])->set('lines.0.contractor_rate', '42')->set('lines.0.contractor_commission', '6')->call('save')->assertHasNoErrors();
+
+    $log = Activity::query()->where('subject_id', $route->id)->where('description', 'Changed stage rates')->sole();
+    expect($log->properties['attributes'])->toEqualCanonicalizing(['Cutting: contractor rate' => '42', 'Cutting: commission' => '6'])
+        ->and($log->properties['old'])->toEqualCanonicalizing(['Cutting: contractor rate' => '40', 'Cutting: commission' => '5']);
+
+    $this->get(route('catalog.routes.edit', $route))->assertSee('Cutting: commission');
+    $this->actingAs(userWith(['routes.view', 'routes.edit']));
+    $this->get(route('catalog.routes.edit', $route))->assertDontSee('Cutting: commission');   // rates need cost.view
 });

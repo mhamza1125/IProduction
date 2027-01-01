@@ -16,7 +16,6 @@
                     <x-checkbox wire:model="can_buy" :label="__('Can be bought')" />
                     <x-checkbox wire:model="can_make" :label="__('Can be made')" />
                     <x-checkbox wire:model="can_sell" :label="__('Can be sold')" />
-                    <x-checkbox wire:model="track_by_lot" :label="__('Track by lot')" />
                 </div>
                 @error('can_buy') <p class="text-xs text-danger sm:col-span-2">{{ $message }}</p> @enderror
                 <p class="text-xs text-subtle sm:col-span-2">{{ __('An item can be both bought and made; whether to make or buy is decided when planning each order line.') }}</p>
@@ -26,7 +25,9 @@
 
         <x-card :title="__('Units')">
             <div class="grid gap-4 sm:grid-cols-3">
-                <x-select :label="__('Stock unit')" wire:model="stock_unit_id" :options="$units" required :disabled="(bool) $item" :help="$item ? 'Fixed after creation.' : null" />
+                @php($unitLocked = $this->unitLocked())
+                <x-select :label="__('Stock unit')" wire:model="stock_unit_id" :options="$units" required :disabled="$unitLocked"
+                          :help="$unitLocked ? __('Fixed: this item is already used (stock, documents, material lists or production), whose quantities are in this unit.') : ($item ? __('Can be changed until the item is used anywhere.') : null)" />
                 <x-select :label="__('Purchase unit')" wire:model="purchase_unit_id" :options="$units" :placeholder="__('Same as stock')" />
                 <x-select :label="__('Sales unit')" wire:model="sales_unit_id" :options="$units" :placeholder="__('Same as stock')" />
             </div>
@@ -40,7 +41,6 @@
                     <x-input :label="'Default purchase cost ('.base_currency().')'" type="number" step="any" min="0" wire:model="default_purchase_cost" />
                 @endif
                 <x-input :label="__('Over-receipt tolerance (%)')" type="number" step="0.01" min="0" max="100" wire:model="over_receipt_percent" :help="__('Empty = vendor or company default.')" />
-                <x-input :label="__('Tax rate (%)')" type="number" step="0.01" min="0" max="100" wire:model="tax_rate" />
                 <x-select :label="__('Tax category')" wire:model="tax_category" :options="\App\Modules\Finance\Models\TaxRule::ITEM_CATEGORIES" :placeholder="__('Standard')" />
                 @include('finance::partials.dimension-defaults')
                 <x-input :label="__('Tax notes')" wire:model="tax_notes" class="sm:col-span-2" />
@@ -64,7 +64,7 @@
         <x-card>
             <x-checkbox wire:model="is_active" :label="__('Active')" :help="__('Inactive items cannot be used on new documents.')" />
             <x-slot:footer>
-                <x-button variant="secondary" :href="$item ? route('catalog.items.show', $item) : route('catalog.items.index')">{{ __('Cancel') }}</x-button>
+                <x-button variant="secondary" :href="$item ? route('catalog.items.show', $item) : route(\App\Modules\Catalog\Models\Item::groupRoute((string) $type))">{{ __('Cancel') }}</x-button>
                 <x-button type="submit" wire:loading.attr="disabled">{{ __('Save') }}</x-button>
             </x-slot:footer>
         </x-card>

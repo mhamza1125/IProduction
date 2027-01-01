@@ -43,14 +43,14 @@
         <x-card :title="__('Stage board')" :padding="false" class="mb-6">
             <x-table>
                 <x-slot:head>
-                    <x-table.th>{{ __('Stage') }}</x-table.th><x-table.th>{{ __('Work') }}</x-table.th><x-table.th align="right">{{ __('Issued') }}</x-table.th><x-table.th align="right">{{ __('Received') }}</x-table.th>
+                    <x-table.th>{{ __('Stage') }}</x-table.th><x-table.th>{{ __('Machine and rates') }}</x-table.th><x-table.th align="right">{{ __('Issued') }}</x-table.th><x-table.th align="right">{{ __('Received') }}</x-table.th>
                     <x-table.th align="right">{{ __('Rejected') }}</x-table.th><x-table.th align="right">{{ __('Pending (with workers') }})</x-table.th><x-table.th align="right">{{ __('Available') }}</x-table.th><x-table.th>{{ __('Who has it') }}</x-table.th>
                 </x-slot:head>
                 @foreach ($board as $row)
                     @php($s = $row['stage'])
                     <tr wire:key="st-{{ $s->id }}" @class(['opacity-50' => $s->is_skipped])>
                         <x-table.td class="font-medium">{{ $s->sequence }}. {{ $s->stage->name }} @if ($s->is_optional)<x-badge color="zinc">{{ __('optional') }}</x-badge>@endif @if ($s->is_skipped)<div class="text-xs text-subtle">{{ __('Skipped:') }} {{ $s->skip_reason }}</div>@endif</x-table.td>
-                        <x-table.td class="text-xs">{{ ucfirst($s->work_type) }}@if ($s->machine) · {{ $s->machine }}@endif @can('cost.view')@if ($s->wage_rate)<div>{{ __('wage') }} @money($s->wage_rate, null, 4)</div>@endif @if ($s->contractor_rate)<div>{{ __('contractor') }} @money($s->contractor_rate, null, 4)</div>@endif @endcan</x-table.td>
+                        <x-table.td class="text-xs">@if ($s->machine){{ $s->machine }}@endif @can('cost.view')@if ($s->wage_rate)<div>{{ __('wage') }} @money($s->wage_rate, null, 4)</div>@endif @if ($s->contractor_rate)<div>{{ __('contractor') }} @money($s->contractor_rate, null, 4)@if ($s->contractor_commission) + @money($s->contractor_commission, null, 4) {{ __('commission') }}@endif</div>@endif @if ($s->maker_rate)<div>{{ __('maker') }} @money($s->maker_rate, null, 4)</div>@endif @endcan</x-table.td>
                         <x-table.td align="right">@qty($s->issued_qty)</x-table.td>
                         <x-table.td align="right">@qty($s->received_qty)</x-table.td>
                         <x-table.td align="right" @class(['text-danger' => (float) $row['rejected'] > 0])>@qty($s->rejected_qty)</x-table.td>
@@ -76,7 +76,7 @@
                                 <x-select :label="__('Stage')" wire:model="ptc_stage_id" :options="$stages->mapWithKeys(fn ($s) => [$s->id => $s->sequence.'. '.$s->stage->name])" :placeholder="$type === 'material_issue' ? 'Any' : 'Choose…'" />
                             @endif
                             @if (in_array($type, ['material_issue', 'extra_issue', 'stage_issue', 'stage_receive'], true))
-                                <x-select :label="__('Worker')" wire:model.live="worker_type" :options="['employee' => 'Employee', 'contractor' => 'Contractor']" />
+                                <x-select :label="__('Worker')" wire:model.live="worker_type" :options="['employee' => __('Employee'), 'contractor' => __('Contractor or maker')]" />
                                 @if ($worker_type === 'employee')
                                     <x-select :label="__('Employee')" wire:model="employee_id" :options="$employees" :placeholder="__('Choose…')" />
                                 @else
@@ -154,7 +154,11 @@
                             <x-table.td class="text-xs">{{ $t->variant->sku }}@if ($t->lot) · {{ $t->lot->lot_number }}@endif</x-table.td>
                             <x-table.td align="right">@qty($t->quantity)</x-table.td>
                             @can('cost.view')<x-table.td align="right">@if ($t->amount !== null)@money($t->amount)@endif</x-table.td>@endcan
-                            <x-table.td class="text-xs">{{ $t->reason }} · {{ $t->creator?->name }}</x-table.td>
+                            <x-table.td class="text-xs">{{ $t->reason }} · {{ $t->creator?->name }}
+                                @can('ptcs.print')
+                                    <a href="{{ route('production.ptcs.slip', [$ptc, $t]) }}" target="_blank" class="ms-1 inline-flex items-center gap-1 text-link hover:underline"><x-icon name="printer" class="size-3.5" />{{ __('Slip') }}</a>
+                                @endcan
+                            </x-table.td>
                         </tr>
                     @endforeach
                 </x-table>

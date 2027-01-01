@@ -24,12 +24,12 @@
                             @foreach ($sets as $set)
                                 @php($names = array_keys($set->permissions()))
                                 <tr wire:key="set-{{ $set->key }}">
-                                    <td class="whitespace-nowrap px-4 py-2 font-medium text-fg">{{ $set->label }}</td>
+                                    <td class="whitespace-nowrap px-4 py-2 font-medium text-fg">{{ __($set->label) }}</td>
                                     @foreach ($actions as $action)
                                         <td class="px-2 py-2 text-center">
                                             @if (in_array($action, $set->actions, true))
                                                 <input type="checkbox" wire:model="permissions" value="{{ $set->key }}.{{ $action }}"
-                                                       aria-label="{{ $action }} {{ $set->label }}"
+                                                       aria-label="{{ $action }} {{ __($set->label) }}"
                                                        class="size-4 rounded border-line-strong text-brand-600 focus:ring-brand-600 bg-surface">
                                             @endif
                                         </td>

@@ -70,7 +70,7 @@ class Index extends Component
         $types = $imports->available();
 
         return view('core::livewire.imports.index', [
-            'types' => array_map(fn ($t) => $t->label(), $types),
+            'types' => array_map(fn ($t) => __($t->label()), $types),
             'current' => $types[$this->type] ?? null,
             'history' => DB::table('master_imports as i')->leftJoin('users as u', 'u.id', '=', 'i.created_by')->orderByDesc('i.id')->limit(20)->get(['i.*', 'u.name as user']),
         ]);

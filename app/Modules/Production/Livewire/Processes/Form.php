@@ -150,7 +150,7 @@ class Form extends Component
         return view('production::livewire.processes.form', [
             'variants' => ItemVariant::query()->active()->with('item')->get()->sortBy('sku')->mapWithKeys(fn ($v) => [$v->id => $v->fullLabel()]),
             'employees' => Employee::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id'),
-            'contractors' => Contractor::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id'),
+            'contractors' => Contractor::pickerOptions(),
             'locations' => Location::query()->active()->where('type', 'store')->pluck('name', 'id'),
         ])->title($this->process ? 'Edit '.$this->process->number : 'New material processing');
     }

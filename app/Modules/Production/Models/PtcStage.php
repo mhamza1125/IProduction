@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $work_type
  * @property string|null $wage_rate
  * @property string|null $contractor_rate
+ * @property string|null $contractor_commission
+ * @property string|null $maker_rate
  * @property string|null $machine
  * @property string $issued_qty
  * @property string $received_qty
@@ -35,7 +37,7 @@ class PtcStage extends Model
 
     protected function casts(): array
     {
-        return ['is_optional' => 'boolean', 'is_skipped' => 'boolean', 'wage_rate' => 'decimal:4', 'contractor_rate' => 'decimal:4',
+        return ['is_optional' => 'boolean', 'is_skipped' => 'boolean', 'wage_rate' => 'decimal:4', 'contractor_rate' => 'decimal:4', 'contractor_commission' => 'decimal:4', 'maker_rate' => 'decimal:4',
             'issued_qty' => 'decimal:4', 'received_qty' => 'decimal:4', 'rejected_qty' => 'decimal:4'];
     }
 

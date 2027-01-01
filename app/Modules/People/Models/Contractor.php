@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $phone
  * @property string|null $address
  * @property list<string>|null $work_types
+ * @property string $kind contractor | maker
  * @property string|null $notes
  */
 #[UseFactory(ContractorFactory::class)]
@@ -27,8 +28,27 @@ class Contractor extends Model implements Attachable
     /** @use HasFactory<ContractorFactory> */
     use HasFactory, IsPartyProfile;
 
+    /** Contractor: a team leader paid labour plus a commission per piece. Maker: an outside workshop paid its own rate. */
+    public const KINDS = ['contractor' => 'Contractor', 'maker' => 'Maker'];
+
+    public function isMaker(): bool
+    {
+        return $this->kind === 'maker';
+    }
+
+    /**
+     * Active contractors and makers for a picker, makers marked.
+     *
+     * @return array<int, string>
+     */
+    public static function pickerOptions(): array
+    {
+        return self::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'kind'])
+            ->mapWithKeys(fn (self $c) => [$c->id => $c->name.($c->isMaker() ? ' ('.__('maker').')' : '')])->all();
+    }
+
     protected $fillable = [
-        'party_id', 'code', 'name', 'contact_person', 'tax_ids', 'phone', 'address', 'work_types', 'notes', 'is_active',
+        'party_id', 'code', 'name', 'kind', 'contact_person', 'tax_ids', 'phone', 'address', 'work_types', 'notes', 'is_active',
     ];
 
     protected function casts(): array

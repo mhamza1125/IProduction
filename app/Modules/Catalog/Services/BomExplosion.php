@@ -36,16 +36,20 @@ class BomExplosion
         $bom ??= $variant->item->activeBom();
 
         if ($bom === null) {
-            throw new DocumentException("{$variant->fullLabel()} has no approved BOM.");
+            throw new DocumentException(__(':variant has no approved BOM.', ['variant' => $variant->fullLabel()]));
         }
 
         if (in_array($variant->item_id, $path, true)) {
-            throw new DocumentException('Circular BOM found while exploding '.$variant->fullLabel().'.');
+            throw new DocumentException(__('Circular BOM found while exploding :variant.', ['variant' => $variant->fullLabel()]));
         }
 
         $rows = [];
 
         foreach ($this->resolveLines($bom, $variant) as $line) {
+            // A base quantity of 0 means "only where a variant says so": nothing for this variant.
+            if (Decimal::isZero((string) $line['quantity'])) {
+                continue;
+            }
             $component = $line['variant'];
             $item = $component->item;
 
@@ -172,6 +176,24 @@ class BomExplosion
             return $only;
         }
 
-        throw new DocumentException("The BOM for {$parent->fullLabel()} uses {$item->code}, which has several variants. Choose the variant on the BOM line or with an override.");
+        // Same size (colour…) as the product being made: a 12oz glove takes the 12oz palm. The
+        // component variant must carry, for every attribute it has, the parent's value of it.
+        $parentValues = $parent->attributeValues()->get(['attribute_values.id', 'attribute_values.attribute_id'])->pluck('id', 'attribute_id');
+        if ($parentValues->isNotEmpty()) {
+            $matches = $variants->filter(function (ItemVariant $v) use ($parentValues) {
+                $own = $v->attributeValues()->get(['attribute_values.id', 'attribute_values.attribute_id'])->pluck('id', 'attribute_id');
+                $shared = $own->keys()->intersect($parentValues->keys());
+
+                return $shared->isNotEmpty() && $shared->every(fn ($attr) => $own[$attr] === $parentValues[$attr]);
+            });
+            if ($matches->count() === 1) {
+                $match = $matches->first();
+                $match->setRelation('item', $item);
+
+                return $match;
+            }
+        }
+
+        throw new DocumentException(__('The BOM for :parent uses :code, which has several variants. Choose the variant on the BOM line or with an override, or give the component the same sizes as the product.', ['parent' => $parent->fullLabel(), 'code' => $item->code]));
     }
 }

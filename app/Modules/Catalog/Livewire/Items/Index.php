@@ -10,6 +10,7 @@ use App\Support\Livewire\WithDataTable;
 use App\Support\Livewire\WithExport;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -19,6 +20,10 @@ class Index extends Component implements HasCustomFieldList
 {
     use WithCustomFieldFilters, WithDataTable, WithExport;
 
+    /** products | semi-finished | materials | "" (all items), from the address: Catalog › Products or Materials. */
+    #[Locked]
+    public string $group = '';
+
     #[Url(except: 'active')]
     public string $status = 'active';
 
@@ -27,6 +32,16 @@ class Index extends Component implements HasCustomFieldList
 
     #[Url(except: '')]
     public string $category = '';
+
+    public function mount(): void
+    {
+        $this->group = match (request()->route()?->getName()) {
+            'catalog.products.index' => 'products',
+            'catalog.semi-finished.index' => 'semi-finished',
+            'catalog.materials.index' => 'materials',
+            default => '',
+        };
+    }
 
     protected function sortable(): array
     {
@@ -42,8 +57,9 @@ class Index extends Component implements HasCustomFieldList
     private function query(): Builder
     {
         return $this->applyCustomFieldFilters($this->applySearch(Item::query()->with(['category', 'stockUnit'])->withCount('variants'), ['code', 'name', 'description'])
+            ->when(isset(Item::GROUPS[$this->group]), fn ($q) => $q->whereIn('type', Item::GROUPS[$this->group]['types']))
             ->when($this->status !== '', fn ($q) => $q->where('is_active', $this->status === 'active'))
-            ->when($this->type !== '', fn ($q) => $q->where('type', $this->type))
+            ->when($this->type !== '' && $this->group === '', fn ($q) => $q->where('type', $this->type))
             ->when($this->category !== '', fn ($q) => $q->where('category_id', (int) $this->category)));
     }
 
@@ -82,10 +98,13 @@ class Index extends Component implements HasCustomFieldList
 
     public function render(): View
     {
+        $title = isset(Item::GROUPS[$this->group]) ? Item::GROUPS[$this->group]['label'] : 'Items';
+
         return view('catalog::livewire.items.index', [
+            'title' => __($title),
             'items' => $this->applySorting($this->query(), 'code')->paginate($this->perPage),
-            'types' => Item::TYPES,
+            'types' => isset(Item::GROUPS[$this->group]) ? array_intersect_key(Item::TYPES, array_flip(Item::GROUPS[$this->group]['types'])) : Item::TYPES,
             'categories' => Lookup::options('item_category'),
-        ]);
+        ])->title(__($title));
     }
 }

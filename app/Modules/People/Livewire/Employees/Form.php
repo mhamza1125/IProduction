@@ -3,6 +3,7 @@
 namespace App\Modules\People\Livewire\Employees;
 
 use App\Modules\Core\Models\Lookup;
+use App\Modules\People\Models\Contractor;
 use App\Modules\People\Models\Employee;
 use App\Modules\People\Models\SalaryRevision;
 use App\Modules\People\Services\SalaryHistory;
@@ -42,6 +43,9 @@ class Form extends Component
 
     public string $employee_type = Employee::TYPE_SALARY;
 
+    /** Team head: the contractor this wage employee works under (paid for their piece work). */
+    public ?int $team_contractor_id = null;
+
     public ?string $join_date = null;
 
     public ?string $exit_date = null;
@@ -75,6 +79,7 @@ class Form extends Component
         if ($employee?->exists) {
             $this->employee = $employee;
             $this->tax_ids = array_map('strval', $employee->tax_ids ?? []);
+            $this->team_contractor_id = $employee->team_contractor_id;
             $this->fill(array_map(fn ($v) => $v ?? '', $employee->only([
                 'code', 'name', 'father_name', 'phone', 'address', 'employee_type',
                 'bank_name', 'bank_branch', 'bank_account_title', 'bank_account_number', 'iban', 'is_active',
@@ -102,6 +107,9 @@ class Form extends Component
         $this->validate($taxRules, $taxMessages, $taxAttributes);
 
         $canSeeSalary = auth()->user()?->can('salary.view') ?? false;
+        if ($this->employee_type !== Employee::TYPE_WAGE) {
+            $this->team_contractor_id = null;   // the field is only shown for wage employees
+        }
 
         $data = $this->validate([
             'code' => ['nullable', 'string', 'max:30', Rule::unique('employees', 'code')->ignore($this->employee?->id)],
@@ -112,6 +120,9 @@ class Form extends Component
             'department_id' => ['nullable', Rule::exists('lookups', 'id')->where('type', 'department')],
             'designation_id' => ['nullable', Rule::exists('lookups', 'id')->where('type', 'designation')],
             'employee_type' => ['required', Rule::in(array_keys(Employee::TYPES))],
+            // Only a wage (piece-rate) employee can work under a contractor; makers earn no commission.
+            'team_contractor_id' => ['nullable', Rule::prohibitedIf($this->employee_type !== Employee::TYPE_WAGE),
+                Rule::exists('contractors', 'id')->where('kind', 'contractor')->where('is_active', true)],
             'join_date' => ['required', 'date_format:Y-m-d'],
             'exit_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:join_date'],
             'monthly_salary' => $canSeeSalary && ! $this->rateLocked(SalaryRevision::MONTHLY)
@@ -173,6 +184,8 @@ class Form extends Component
             'designations' => Lookup::options('designation', $this->designation_id),
             'paymentMethods' => Lookup::options('payment_method', $this->payment_method_id),
             'types' => Employee::TYPES,
+            'teamHeads' => Contractor::query()->where('kind', 'contractor')
+                ->where(fn ($q) => $q->where('is_active', true)->orWhere('id', $this->team_contractor_id))->orderBy('name')->pluck('name', 'id'),
             'canSeeSalary' => auth()->user()?->can('salary.view') ?? false,
             'monthlyLocked' => $this->rateLocked(SalaryRevision::MONTHLY),
             'dailyLocked' => $this->rateLocked(SalaryRevision::DAILY),

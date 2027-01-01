@@ -55,9 +55,9 @@ class RunningPtcs extends BaseType
         } else {
             $route = ProductionRoute::query()->where('item_id', $variant->item_id)->where('is_default', true)->first();
             if (! $route) {
-                $e[] = "{$row['sku']} has no default route.";
+                $e[] = __(':sku has no default route.', ['sku' => $row['sku']]);
             } elseif (! $stage || ! RouteStage::query()->where('route_id', $route->id)->where('stage_id', $stage->id)->exists()) {
-                $e[] = "Stage \"{$row['current_stage']}\" is not on the route of {$row['sku']}.";
+                $e[] = __('Stage ":stage" is not on the route of :sku.', ['stage' => $row['current_stage'], 'sku' => $row['sku']]);
             }
         }
         if (! $this->positive($row['quantity']) || ! $this->nonNegative($row['unit_cost'])) {

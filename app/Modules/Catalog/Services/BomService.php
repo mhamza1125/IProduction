@@ -21,11 +21,11 @@ class BomService
     public function newVersion(Item $item): Bom
     {
         if (! $item->can_make) {
-            throw new DocumentException("{$item->code} is not marked as 'can be made', so it has no BOM.");
+            throw new DocumentException(__(":code is not marked as 'can be made', so it has no BOM.", ['code' => $item->code]));
         }
 
         if ($item->boms()->where('status', Bom::DRAFT)->exists()) {
-            throw new DocumentException('This item already has a draft BOM version. Finish or delete it first.');
+            throw new DocumentException(__('This item already has a draft BOM version. Finish or delete it first.'));
         }
 
         return DB::transaction(function () use ($item) {
@@ -70,7 +70,7 @@ class BomService
             if (! $bom->isDraft()) {
                 throw new DocumentException("Version {$bom->version} is already approved.");
             }
-            SeparationOfDuties::assertNotCreator($bom->created_by, "BOM version {$bom->version}");
+            SeparationOfDuties::assertNotCreator($bom->created_by, __('BOM version :version', ['version' => $bom->version]));
 
             $lines = $bom->lines()->with('componentItem')->get();
 
@@ -116,7 +116,7 @@ class BomService
             $codes = Item::withTrashed()->whereIn('id', $path)->pluck('code', 'id');
             $chain = implode(' → ', array_map(fn ($id) => $codes[$id] ?? $id, [$parentItemId, ...$path]));
 
-            throw new DocumentException("Circular BOM: {$chain}.");
+            throw new DocumentException(__('Circular BOM: :chain.', ['chain' => $chain]));
         }
     }
 

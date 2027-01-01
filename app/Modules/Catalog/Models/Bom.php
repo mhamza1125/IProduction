@@ -58,7 +58,7 @@ class Bom extends Model implements Attachable
 
         static::deleting(function (Bom $bom) {
             if ($bom->status !== self::DRAFT) {
-                throw new DocumentException('Only draft BOM versions can be deleted.');
+                throw new DocumentException(__('Only draft BOM versions can be deleted.'));
             }
         });
     }

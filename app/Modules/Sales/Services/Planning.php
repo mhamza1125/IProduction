@@ -212,10 +212,10 @@ class Planning
             throw new DocumentException("{$item->code} cannot be made.");
         }
         if (Decimal::compare($make, '0') > 0 && $routeId === null) {
-            throw new DocumentException('Choose the route for the quantity to make.');
+            throw new DocumentException(__('Choose the route for the quantity to make.'));
         }
         if ($routeId !== null && ! ProductionRoute::query()->whereKey($routeId)->where('item_id', $item->id)->where('is_active', true)->exists()) {
-            throw new DocumentException("Choose an active route of {$item->code}.");
+            throw new DocumentException(__('Choose an active route of :code.', ['code' => $item->code]));
         }
 
         $line->update(['plan_buy' => $buy, 'plan_make' => $make, 'plan_contractor' => $contractor, 'route_id' => $routeId]);

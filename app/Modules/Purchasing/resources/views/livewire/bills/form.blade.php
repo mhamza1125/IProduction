@@ -4,7 +4,7 @@
 <x-form-errors />
         <x-card class="max-w-5xl">
             <div class="grid gap-4 sm:grid-cols-4">
-                <x-select :label="__('Vendor')" wire:model.live="vendor_id" :options="$vendors" :placeholder="__('Choose…')" required class="sm:col-span-2" :disabled="(bool) $bill" />
+                <x-select :label="__('Vendor')" wire:model.live="vendor_id" :options="$vendors" :placeholder="__('Choose…')" required class="sm:col-span-2"  />
                 <x-input :label="__('Vendor invoice no.')" wire:model="vendor_invoice_number" required />
                 <x-date-input :label="__('Bill date')" wire:model="bill_date" required />
                 <x-date-input :label="__('Due date')" wire:model="due_date" />

@@ -19,6 +19,9 @@ class Index extends Component
     #[Url(except: 'active')]
     public string $status = 'active';
 
+    #[Url]
+    public string $kind = '';
+
     protected function sortable(): array
     {
         return ['code', 'name', 'created_at'];
@@ -28,7 +31,8 @@ class Index extends Component
     private function query(): Builder
     {
         return $this->applyDateRange($this->applySearch(Contractor::query(), ['code', 'name', 'contact_person', 'phone', 'tax_ids', 'work_types'])
-            ->when($this->status !== '', fn ($q) => $q->where('is_active', $this->status === 'active')), 'created_at');
+            ->when($this->status !== '', fn ($q) => $q->where('is_active', $this->status === 'active'))
+            ->when(isset(Contractor::KINDS[$this->kind]), fn ($q) => $q->where('kind', $this->kind)), 'created_at');
     }
 
     protected function exportPermission(): string
@@ -46,6 +50,7 @@ class Index extends Component
         $columns = [
             'Code' => 'code', 'Name' => 'name', 'Contact person' => 'contact_person',
             'Phone' => 'phone', 'Address' => 'address',
+            'Kind' => fn (Contractor $c) => Contractor::KINDS[$c->kind] ?? $c->kind,
             'Work types' => fn (Contractor $c) => implode(', ', $c->work_types ?? []),
             'Active' => fn (Contractor $c) => $c->is_active ? 'Yes' : 'No',
         ];

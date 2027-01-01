@@ -309,11 +309,12 @@ class DemoDataSeeder extends Seeder
             $this->vendors[$key] = Vendor::query()->create(['name' => $name, 'contact_person' => $contact, 'phone' => '+92 300 0000000', 'payment_terms' => 'Net 30', 'is_active' => true]);
         }
 
+        // A contractor leading a stitching team (labour plus commission) and a maker (an outside workshop on its own rate).
         foreach ([
-            'stitching' => ['Rafiq Stitching Unit', ['Stitching']],
-            'balls' => ['Yaqoob Ball Workshop', ['Ball Stitching']],
-        ] as $key => [$name, $work]) {
-            $this->contractors[$key] = Contractor::query()->create(['name' => $name, 'phone' => '+92 321 0000000', 'work_types' => $work, 'is_active' => true]);
+            'stitching' => ['Rafiq Stitching Unit', ['Stitching'], 'contractor'],
+            'balls' => ['Yaqoob Ball Workshop', ['Ball Stitching'], 'maker'],
+        ] as $key => [$name, $work, $kind]) {
+            $this->contractors[$key] = Contractor::query()->create(['name' => $name, 'kind' => $kind, 'phone' => '+92 321 0000000', 'work_types' => $work, 'is_active' => true]);
         }
 
         $department = fn (string $name) => Lookup::query()->where('type', 'department')->where('name', $name)->value('id');
@@ -400,7 +401,9 @@ class DemoDataSeeder extends Seeder
                 'sequence' => $i + 1,
                 'is_optional' => $name === 'Logo Embossing',
                 'wage_rate' => $name === 'Stitching' ? '45' : null,
-                'contractor_rate' => $name === 'Stitching' ? '55' : null,
+                'contractor_rate' => $name === 'Stitching' ? '50' : null,
+                'contractor_commission' => $name === 'Stitching' ? '5' : null,
+                'maker_rate' => $name === 'Stitching' ? '52' : null,
             ]);
         }
         $this->routes[$item] = $route;
@@ -572,12 +575,12 @@ class DemoDataSeeder extends Seeder
         $ptcs = app(Ptcs::class);
 
         // Individual piece rates: Javed stitches boxing gloves at Rs. 48 (route: 45);
-        // the stitching contractor gets Rs. 58 for any item (route: 55).
+        // the stitching contractor gets Rs. 52 plus Rs. 6 commission for any item (route: 50 + 5).
         $stitching = Stage::query()->where('name', 'Stitching')->value('id');
         WorkerRate::query()->create(['worker_type' => 'employee', 'employee_id' => $this->employees['stitcher2']->id, 'stage_id' => $stitching,
             'item_id' => $this->items['boxing']->id, 'rate' => '48', 'effective_from' => '2026-09-01', 'notes' => 'Senior stitcher']);
         WorkerRate::query()->create(['worker_type' => 'contractor', 'contractor_id' => $this->contractors['stitching']->id, 'stage_id' => $stitching,
-            'rate' => '58', 'effective_from' => '2026-09-01']);
+            'rate' => '52', 'commission' => '6', 'effective_from' => '2026-09-01']);
 
         // Made for stock: finished, with a few pieces rejected at stitching.
         $ptc = $this->ptc('boxing12oz', 'boxing', '300', '2026-09-10');
@@ -589,7 +592,7 @@ class DemoDataSeeder extends Seeder
         // Made against an order: the release reserves the pieces to that order line.
         $ptc = $this->ptc('boxing16oz', 'boxing', '200', '2026-10-06', $this->orders['packed']);
         $this->issueMaterials($ptc, [['leather', '70'], ['lining', '80'], ['thread', '4']], '2026-10-06');
-        $this->runAllStages($ptc, '200', '0', '2026-10-08');
+        $this->runAllStages($ptc, '200', '0', '2026-10-08', Worker::from('contractor', null, $this->contractors['stitching']->id));
         $tx->release($ptc->fresh(), '200', Carbon::parse('2026-10-14'));
         $ptcs->complete($ptc->fresh());
 
@@ -641,8 +644,10 @@ class DemoDataSeeder extends Seeder
         }
     }
 
-    private function runAllStages(Ptc $ptc, string $quantity, string $rejected, string $date): void
+    /** $stitcher: who stitches (default the employee stitcher; a contractor for one order). */
+    private function runAllStages(Ptc $ptc, string $quantity, string $rejected, string $date, ?Worker $stitcher = null): void
     {
+        $stitcher ??= $this->worker('stitcher');
         $tx = app(PtcTransactions::class);
         $day = Carbon::parse($date);
         $stages = $ptc->stages()->get()->keyBy(fn ($s) => $s->stage->name);
@@ -650,8 +655,8 @@ class DemoDataSeeder extends Seeder
 
         $tx->issueStage($ptc, $stages['Cutting'], $quantity, $this->worker('cutter'), $day);
         $tx->receiveStage($ptc, $stages['Cutting'], $this->worker('cutter'), $quantity, '0', $day);
-        $tx->issueStage($ptc, $stages['Stitching'], $quantity, $this->worker('stitcher'), $day);
-        $tx->receiveStage($ptc, $stages['Stitching'], $this->worker('stitcher'), $good, $rejected, $day, $rejected !== '0' ? 'Stitching defect' : null);
+        $tx->issueStage($ptc, $stages['Stitching'], $quantity, $stitcher, $day);
+        $tx->receiveStage($ptc, $stages['Stitching'], $stitcher, $good, $rejected, $day, $rejected !== '0' ? 'Stitching defect' : null);
         $tx->skipStage($ptc, $stages['Logo Embossing'], 'Plain model', $day);
         $tx->issueStage($ptc, $stages['Packing'], $good, $this->worker('packer'), $day);
         $tx->receiveStage($ptc, $stages['Packing'], $this->worker('packer'), $good, '0', $day);

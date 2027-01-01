@@ -80,7 +80,8 @@ class Dimensions
 
     private function defaultOf(?Model $model, int $slot): ?int
     {
-        $v = $model?->getAttribute('dimension'.$slot.'_id');
+        // Parties without dimension defaults (contractors) have no such column: no default.
+        $v = $model !== null && array_key_exists('dimension'.$slot.'_id', $model->getAttributes()) ? $model->getAttribute('dimension'.$slot.'_id') : null;
 
         return $v === null ? null : (int) $v;
     }

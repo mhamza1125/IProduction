@@ -32,7 +32,7 @@ class Conversions extends Component
 
     public function add(): void
     {
-        $this->authorize('items.edit');
+        $this->authorize(Item::ability($this->item->type, 'edit'));
         $activeUnit = Rule::exists('units', 'id')->where('is_active', true)->whereNull('deleted_at');
 
         $data = $this->validate([
@@ -51,7 +51,7 @@ class Conversions extends Component
 
     public function remove(int $id): void
     {
-        $this->authorize('items.edit');
+        $this->authorize(Item::ability($this->item->type, 'edit'));
         UnitConversion::query()->where('item_id', $this->item->id)->findOrFail($id)->delete();
     }
 
@@ -60,7 +60,7 @@ class Conversions extends Component
         return view('catalog::livewire.items.conversions', [
             'conversions' => UnitConversion::query()->where('item_id', $this->item->id)->with(['fromUnit', 'toUnit'])->get(),
             'units' => Unit::query()->active()->orderBy('name')->pluck('name', 'id'),
-            'canEdit' => auth()->user()?->can('items.edit') ?? false,
+            'canEdit' => auth()->user()?->can(Item::ability($this->item->type, 'edit')) ?? false,
         ]);
     }
 }

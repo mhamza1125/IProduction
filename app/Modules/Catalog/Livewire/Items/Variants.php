@@ -49,7 +49,7 @@ class Variants extends Component
 
     public function openGenerator(): void
     {
-        $this->authorize('items.edit');
+        $this->authorize(Item::ability($this->item->type, 'edit'));
 
         // Preselect the values already used by this item's variants.
         $this->selected = [];
@@ -64,7 +64,7 @@ class Variants extends Component
 
     public function generate(VariantGenerator $generator): void
     {
-        $this->authorize('items.edit');
+        $this->authorize(Item::ability($this->item->type, 'edit'));
 
         $clean = [];
         foreach ($this->selected as $attributeId => $ids) {
@@ -95,7 +95,7 @@ class Variants extends Component
 
     public function save(): void
     {
-        $this->authorize('items.edit');
+        $this->authorize(Item::ability($this->item->type, 'edit'));
         $variant = $this->item->variants()->findOrFail($this->editingId);
         $canSeeCost = auth()->user()?->can('cost.view') ?? false;
 
@@ -126,7 +126,7 @@ class Variants extends Component
 
     public function remove(int $id): void
     {
-        $this->authorize('items.edit');
+        $this->authorize(Item::ability($this->item->type, 'edit'));
         $variant = $this->item->variants()->findOrFail($id);
 
         if ($this->item->variants()->count() <= 1) {
@@ -153,7 +153,7 @@ class Variants extends Component
             'variants' => $this->item->variants()->with('attributeValues.attribute')->orderBy('label')->get(),
             'attributeList' => Attribute::query()->with('values')->orderBy('sort_order')->orderBy('name')->get(),
             'canSeeCost' => auth()->user()?->can('cost.view') ?? false,
-            'canEdit' => auth()->user()?->can('items.edit') ?? false,
+            'canEdit' => auth()->user()?->can(Item::ability($this->item->type, 'edit')) ?? false,
         ]);
     }
 }

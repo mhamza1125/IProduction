@@ -88,7 +88,8 @@ class ProductionServiceProvider extends ModuleServiceProvider
         ProductionRoute::whenUsed('production.route', fn (ProductionRoute $r) => Ptc::query()->where('route_id', $r->id)->exists());
         Employee::whenUsed('production.employee', fn (Employee $e) => PtcTransaction::query()->where('employee_id', $e->id)->exists() || WageWork::query()->where('employee_id', $e->id)->exists());
         Contractor::whenUsed('production.contractor', fn (Contractor $c) => ContractorJob::query()->where('contractor_id', $c->id)->exists()
-            || PtcTransaction::query()->where('contractor_id', $c->id)->exists() || MaterialProcess::query()->where('contractor_id', $c->id)->exists());
+            || PtcTransaction::query()->where('contractor_id', $c->id)->exists() || MaterialProcess::query()->where('contractor_id', $c->id)->exists()
+            || WageWork::query()->where('paid_to_contractor_id', $c->id)->exists());
         ItemVariant::whenUsed('production.variant.materials', fn (ItemVariant $v) => DB::table('ptc_materials')->where('item_variant_id', $v->id)->exists()
             || DB::table('contractor_job_materials')->where('item_variant_id', $v->id)->exists());
         Item::whenUsed('production.item.rates', fn (Item $i) => DB::table('worker_rates')->where('item_id', $i->id)->exists());
@@ -111,7 +112,7 @@ class ProductionServiceProvider extends ModuleServiceProvider
         return [
             new PermissionSet('ptcs', 'PTCs', [...PermissionSet::DOCUMENT, 'override'], 'Production'),
             new PermissionSet('production_transactions', 'Stage transactions', ['view', 'create', 'export'], 'Production'),
-            new PermissionSet('wage_work', 'Piece work (wages and contractors)', ['view', 'create', 'approve', 'override', 'export'], 'Production'),
+            new PermissionSet('wage_work', 'Piece work (wages and contractors)', ['view', 'create', 'approve', 'override', 'print', 'export'], 'Production'),
             new PermissionSet('contractor_jobs', 'Contractor jobs', PermissionSet::DOCUMENT, 'Production'),
             new PermissionSet('material_processes', 'Material processing', PermissionSet::DOCUMENT, 'Production'),
             new PermissionSet('rejections', 'Rejections', [...PermissionSet::DOCUMENT], 'Production'),

@@ -33,6 +33,8 @@ class Form extends Component
     /** @var list<string> */
     public array $work_types = [];
 
+    public string $kind = 'contractor';
+
     public string $notes = '';
 
     public bool $is_active = true;
@@ -46,7 +48,7 @@ class Form extends Component
             $this->contractor = $contractor;
             $this->tax_ids = array_map('strval', $contractor->tax_ids ?? []);
             $this->fill(array_map(fn ($v) => $v ?? '', $contractor->only([
-                'code', 'name', 'contact_person', 'phone', 'address', 'notes', 'is_active',
+                'code', 'name', 'kind', 'contact_person', 'phone', 'address', 'notes', 'is_active',
             ])));
             $this->work_types = $contractor->work_types ?? [];
             $this->linked_vendor_id = Vendor::query()->where('party_id', $contractor->party_id)->value('id');
@@ -63,6 +65,7 @@ class Form extends Component
         $data = $this->validate([
             'code' => ['nullable', 'string', 'max:30', Rule::unique('contractors', 'code')->ignore($this->contractor?->id)],
             'name' => ['required', 'string', 'max:150'],
+            'kind' => ['required', Rule::in(array_keys(Contractor::KINDS))],
             'contact_person' => ['nullable', 'string', 'max:150'],
             'phone' => ['nullable', 'string', 'max:50'],
             'address' => ['nullable', 'string', 'max:1000'],
