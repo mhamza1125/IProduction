@@ -27,7 +27,7 @@
                             <th class="px-3 py-2 text-start">#</th>
                             <th class="px-3 py-2 text-start">{{ __('Stage') }}</th>
                             @if ($canSeeCost)
-                                <th class="px-3 py-2 text-end">{{ __('Wage rate') }}</th>
+                                <th class="px-3 py-2 text-end">{{ __('Employee rate') }}</th>
                                 <th class="px-3 py-2 text-center">{{ __('Contractor') }}<div class="font-normal normal-case text-subtle">{{ __('rate + commission = total') }}</div></th>
                                 <th class="px-3 py-2 text-end">{{ __('Maker rate') }}</th>
                             @endif
@@ -49,7 +49,7 @@
                                     <input type="text" wire:model="lines.{{ $i }}.instructions" placeholder="{{ __('Instructions') }}" aria-label="{{ __('Instructions') }}" class="mt-1 block w-40 rounded-md border-0 py-1 text-xs ring-1 ring-line bg-surface">
                                 </td>
                                 @if ($canSeeCost)
-                                    <td class="px-3 py-2"><input type="number" step="any" min="0" wire:model="lines.{{ $i }}.wage_rate" aria-label="{{ __('Wage rate') }}" class="w-24 rounded-md border-0 py-1.5 text-end text-sm ring-1 ring-line-strong bg-surface"></td>
+                                    <td class="px-3 py-2"><input type="number" step="any" min="0" wire:model="lines.{{ $i }}.wage_rate" aria-label="{{ __('Employee rate') }}" class="w-24 rounded-md border-0 py-1.5 text-end text-sm ring-1 ring-line-strong bg-surface"></td>
                                     <td class="px-3 py-2">
                                         <div class="flex items-center justify-center gap-1 whitespace-nowrap" x-data="{ r: @js((string) $line['contractor_rate']), c: @js((string) ($line['contractor_commission'] ?? '')),
                                              get total() { const t = (parseFloat(this.r) || 0) + (parseFloat(this.c) || 0); return t ? (Math.round(t * 10000) / 10000).toLocaleString() : '—'; } }">

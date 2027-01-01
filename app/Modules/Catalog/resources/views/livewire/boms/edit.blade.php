@@ -34,40 +34,14 @@
         </x-card>
 
         @php($showVariants = $variantCount > 1 && $gridColumns)
-        <x-card :title="__('Components')" :padding="false" :description="$showVariants ? __('Type each size or variant\'s quantity in its column. Empty uses the base quantity; 0 means not used for that column.') : null">
-            @if ($showVariants)
-                <x-slot:actions>
-                    <label class="flex items-center gap-2 text-sm text-muted">
-                        {{ __('Columns') }}
-                        <select wire:model.live="gridBy" class="rounded-md border-0 py-1.5 ps-3 pe-8 text-sm ring-1 ring-line-strong bg-surface text-fg">
-                            @foreach ($gridModes as $k => $label) <option value="{{ $k }}">{{ $label }}</option> @endforeach
-                        </select>
-                    </label>
-                </x-slot:actions>
-            @endif
+        <x-card :title="__('Components')" :padding="false">
             <div class="relative overflow-x-auto">
                 <table class="min-w-full text-sm">
                     <thead class="bg-sunken text-xs uppercase text-subtle">
                         <tr>
                             <th class="px-3 py-2 text-start">{{ __('Component') }}</th>
                             <th class="px-3 py-2 text-start">{{ __('Component variant') }}<div class="font-normal normal-case text-subtle">{{ __('only if it has several') }}</div></th>
-                            <th class="px-3 py-2 text-end">{{ __('Base quantity') }}<div class="font-normal normal-case text-subtle">{{ $showVariants ? __('default for all') : '' }}</div></th>
-                            @if ($showVariants)
-                                @foreach ($gridColumns as $key => $label)
-                                    <th class="bg-selected/40 px-2 py-2 text-center align-bottom" wire:key="col-{{ $key }}">
-                                        <div class="font-semibold normal-case text-fg">{{ $label }}</div>
-                                        @if ($editable)
-                                            <div class="mt-1 flex items-center justify-center gap-1 normal-case">
-                                                <select x-on:change="if ($event.target.value) { $wire.copyColumn($event.target.value, @js($key)); $event.target.value = '' }" aria-label="{{ __('Copy column from') }}" class="w-20 rounded border-0 py-0.5 text-xs ring-1 ring-line bg-surface">
-                                                    <option value="">{{ __('Copy…') }}</option>
-                                                    @foreach ($gridColumns as $k2 => $l2) @if ($k2 !== $key) <option value="{{ $k2 }}">{{ $l2 }}</option> @endif @endforeach
-                                                </select>
-                                                <button type="button" wire:click="clearColumn(@js($key))" class="text-xs text-subtle hover:text-danger" title="{{ __('Use the base quantity for this column') }}">{{ __('Clear') }}</button>
-                                            </div>
-                                        @endif
-                                    </th>
-                                @endforeach
-                            @endif
+                            <th class="px-3 py-2 text-end">{{ __('Base quantity') }}<div class="font-normal normal-case text-subtle">{{ $showVariants ? __('default for all sizes') : '' }}</div></th>
                             <th class="px-3 py-2 text-start">{{ __('Unit') }}</th>
                             <th class="px-3 py-2 text-end">{{ __('Wastage') }} %</th>
                             <th class="px-3 py-2 text-start">{{ __('Issued at stage') }}</th>
@@ -101,21 +75,6 @@
                                     <input type="number" step="any" min="0" wire:model="lines.{{ $i }}.quantity" @disabled(! $editable) aria-label="{{ __('Quantity') }}" class="w-24 rounded-md border-0 py-1.5 text-end text-sm ring-1 ring-line-strong bg-surface disabled:bg-hover disabled:text-subtle disabled:cursor-not-allowed">
                                     @error("lines.$i.quantity") <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
                                 </td>
-                                @if ($showVariants)
-                                    @foreach ($gridColumns as $key => $label)
-                                        <td class="bg-selected/20 px-2 py-2 text-center" wire:key="cell-{{ $i }}-{{ $key }}">
-                                            @if ($line['id'] && ($grid['locked'][$line['id']][$key] ?? false))
-                                                <span class="text-xs text-warning" title="{{ __('Changed in Variant overrides below (component or wastage).') }}">{{ __('see overrides') }}</span>
-                                            @else
-                                                @php($cell = (string) ($cells[$i][$key] ?? ''))
-                                                <input type="number" step="any" min="0" wire:model="cells.{{ $i }}.{{ $key }}" @disabled(! $editable)
-                                                       placeholder="{{ is_numeric($line['quantity']) ? \App\Support\Format::qty($line['quantity']) : '0' }}" aria-label="{{ $label }}"
-                                                       @class(['w-20 rounded-md border-0 py-1.5 text-end text-sm ring-1 ring-line-strong placeholder:italic placeholder:text-subtle disabled:cursor-not-allowed', 'bg-selected text-selected-fg font-semibold' => $cell !== '', 'bg-surface disabled:bg-hover' => $cell === ''])>
-                                                @error("cells.$i.$key") <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
-                                            @endif
-                                        </td>
-                                    @endforeach
-                                @endif
                                 <td class="px-3 py-2">
                                     <select wire:model="lines.{{ $i }}.unit_id" @disabled(! $editable) aria-label="{{ __('Unit') }}" class="w-24 rounded-md border-0 py-1.5 text-sm ring-1 ring-line-strong bg-surface disabled:bg-hover disabled:text-subtle disabled:cursor-not-allowed">
                                         @foreach ($units as $id => $symbol) <option value="{{ $id }}">{{ $symbol }}</option> @endforeach
@@ -136,7 +95,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="{{ 8 + ($showVariants ? count($gridColumns) : 0) }}" class="px-3 py-6 text-center text-sm text-subtle">{{ __('No components yet.') }}</td></tr>
+                            <tr><td colspan="8" class="px-3 py-6 text-center text-sm text-subtle">{{ __('No components yet.') }}</td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -149,6 +108,75 @@
                 </x-slot:footer>
             @endif
         </x-card>
+
+        @if ($showVariants)
+            {{-- Quantities per size or variant: their own table, so the components table stays narrow. Saved with the components. --}}
+            <x-card class="mt-6" :title="__('Variant quantities')" :padding="false" :description="__('Each size\'s (or variant\'s) quantity per component. Empty uses the base quantity above; 0 means not used for that size. Saved with the components.')">
+            
+                <x-slot:actions>
+                    <label class="flex items-center gap-2 text-sm text-muted">
+                        {{ __('Columns') }}
+                        <select wire:model.live="gridBy" class="rounded-md border-0 py-1.5 ps-3 pe-8 text-sm ring-1 ring-line-strong bg-surface text-fg">
+                            @foreach ($gridModes as $k => $label) <option value="{{ $k }}">{{ $label }}</option> @endforeach
+                        </select>
+                    </label>
+                </x-slot:actions>
+            
+                <div class="relative overflow-x-auto">
+                    <table class="min-w-full text-sm">
+                        <thead class="bg-sunken text-xs uppercase text-subtle">
+                            <tr>
+                                <th class="px-3 py-2 text-start">{{ __('Component') }}</th>
+                                <th class="px-3 py-2 text-end">{{ __('Base') }}</th>
+                            
+                                @foreach ($gridColumns as $key => $label)
+                                    <th class="bg-selected/40 px-2 py-2 text-center align-bottom" wire:key="col-{{ $key }}">
+                                        <div class="font-semibold normal-case text-fg">{{ $label }}</div>
+                                        @if ($editable)
+                                            <div class="mt-1 flex items-center justify-center gap-1 normal-case">
+                                                <select x-on:change="if ($event.target.value) { $wire.copyColumn($event.target.value, @js($key)); $event.target.value = '' }" aria-label="{{ __('Copy column from') }}" class="w-20 rounded border-0 py-0.5 text-xs ring-1 ring-line bg-surface">
+                                                    <option value="">{{ __('Copy…') }}</option>
+                                                    @foreach ($gridColumns as $k2 => $l2) @if ($k2 !== $key) <option value="{{ $k2 }}">{{ $l2 }}</option> @endif @endforeach
+                                                </select>
+                                                <button type="button" wire:click="clearColumn(@js($key))" class="text-xs text-subtle hover:text-danger" title="{{ __('Use the base quantity for this column') }}">{{ __('Clear') }}</button>
+                                            </div>
+                                        @endif
+                                    </th>
+                                @endforeach
+                            
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-line">
+                            @foreach ($lines as $i => $line)
+                                <tr wire:key="vq-{{ $i }}-{{ $line['id'] ?? 'new' }}">
+                                    <td class="px-3 py-2">{{ $components[(int) $line['component_item_id']] ?? __('(choose a component above)') }}
+                                        <span class="text-xs text-subtle">{{ $units[(int) ($line['unit_id'] ?? 0)] ?? '' }}</span></td>
+                                    <td class="px-3 py-2 text-end tabular text-muted">{{ is_numeric($line['quantity']) ? \App\Support\Format::qty($line['quantity']) : '0' }}</td>
+                                
+                                    @foreach ($gridColumns as $key => $label)
+                                        <td class="bg-selected/20 px-2 py-2 text-center" wire:key="cell-{{ $i }}-{{ $key }}">
+                                            @if ($line['id'] && ($grid['locked'][$line['id']][$key] ?? false))
+                                                <span class="text-xs text-warning" title="{{ __('Changed in Variant overrides below (component or wastage).') }}">{{ __('see overrides') }}</span>
+                                            @else
+                                                @php($cell = (string) ($cells[$i][$key] ?? ''))
+                                                <input type="number" step="any" min="0" wire:model="cells.{{ $i }}.{{ $key }}" @disabled(! $editable)
+                                                       placeholder="{{ is_numeric($line['quantity']) ? \App\Support\Format::qty($line['quantity']) : '0' }}" aria-label="{{ $label }}"
+                                                       @class(['w-20 rounded-md border-0 py-1.5 text-end text-sm ring-1 ring-line-strong placeholder:italic placeholder:text-subtle disabled:cursor-not-allowed', 'bg-selected text-selected-fg font-semibold' => $cell !== '', 'bg-surface disabled:bg-hover' => $cell === ''])>
+                                                @error("cells.$i.$key") <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
+                                            @endif
+                                        </td>
+                                    @endforeach
+                                
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                @if ($editable)
+                    <x-slot:footer><x-button type="submit" class="ms-auto" wire:loading.attr="disabled">{{ __('Save') }}</x-button></x-slot:footer>
+                @endif
+            </x-card>
+        @endif
     </form>
 
     <div class="mt-6 grid gap-6 xl:grid-cols-2" x-data="{ showFor: '' }">
