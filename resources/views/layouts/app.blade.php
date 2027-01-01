@@ -18,9 +18,12 @@
             this.collapsed ? document.documentElement.dataset.nav = 'collapsed' : delete document.documentElement.dataset.nav;
             try { localStorage.setItem('nav-collapsed', this.collapsed ? '1' : '0'); } catch (e) {}
         },
-        menuButton() { window.innerWidth >= 1024 ? this.toggleNav() : this.sidebar = true; },
+        // Same breakpoint as the layout's lg: classes (64rem, so it follows the browser's text size and zoom).
+        wide() { return window.matchMedia('(min-width: 64rem)').matches; },
+        // Wide screens: collapse to icons or open again. Narrow screens: open or close the drawer.
+        menuButton() { this.wide() ? this.toggleNav() : this.sidebar = ! this.sidebar; },
         findMenu() {
-            if (window.innerWidth < 1024) this.sidebar = true; else if (this.collapsed) this.toggleNav();
+            if (! this.wide()) this.sidebar = true; else if (this.collapsed) this.toggleNav();
             this.$nextTick(() => document.getElementById('nav-search')?.focus());
         },
      }" x-on:keydown.window.ctrl.k.prevent="findMenu()" x-on:keydown.window.meta.k.prevent="findMenu()" class="min-h-full">
@@ -95,7 +98,7 @@
         {{-- Top bar --}}
         <header class="sticky top-0 z-30 flex h-14 items-center gap-3 bg-topbar px-4 text-topbar-fg shadow-sm sm:px-6">
             <button type="button" class="-ms-1 rounded p-1 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white" x-on:click="menuButton()"
-                    title="{{ __('Show or hide the menu') }}" :aria-expanded="window.innerWidth >= 1024 ? ! collapsed : sidebar">
+                    title="{{ __('Show or hide the menu') }}" :aria-expanded="wide() ? ! collapsed : sidebar">
                 <x-icon name="menu" /><span class="sr-only">{{ __('Show or hide the menu') }}</span>
             </button>
 
